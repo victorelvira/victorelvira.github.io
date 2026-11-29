@@ -1,4 +1,4 @@
-import { textos, md } from "./textos.js?v=0.3.0";
+import { textos, md } from "./textos.js?v=0.3.1";
 
 // the prose and the tiles are textos/explora.md
 export async function renderExplora(app) {

@@ -502,5 +502,8 @@ export default {
   "Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.": "Source: Ministry of the Interior, provisional results. The final seats are proclaimed by the electoral boards after the general count.",
   "Recuento": "Count",
   "Previsión": "Forecast",
+  "Hemiciclo del recuento por partidos": "Hemicycle of the count by party",
+  "Hemiciclo del recuento por bloques": "Hemicycle of the count by bloc",
+  "La mayoría absoluta son 176 escaños; la línea marca la mitad del hemiciclo.": "An absolute majority is 176 seats; the line marks the middle of the chamber.",
   "Ver la noche completa: mapa, provincias y nuestros escaños uno a uno": "See the whole night: map, provinces and our seats one by one"
 };

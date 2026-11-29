@@ -5,11 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.0";
-import { seatRows, fam } from "./charts.js?v=0.3.0";
-import { CLASES } from "./parlamento.js?v=0.3.0";
-import { rewind } from "./mapa.js?v=0.3.0";
-import { t, loc, fix } from "./i18n.js?v=0.3.0";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.1";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.1";
+import { asientos } from "./resultados.js?v=0.3.1";
+import { CLASES } from "./parlamento.js?v=0.3.1";
+import { rewind } from "./mapa.js?v=0.3.1";
+import { t, loc, fix } from "./i18n.js?v=0.3.1";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -32,6 +33,40 @@ function porLinea(partidos) {
   return { s, v, pc };
 }
 const barra = (e) => { const o = {}; for (const [f, n] of Object.entries(e)) if (n) { const k = f === "reg" ? "otros" : f; o[k] = (o[k] ?? 0) + n; } return o; };
+
+// Two hemicycles of the count, one dot per seat (Víctor, 29 Nov: "como en el parlamento, en modo partidos y en modo bloques,
+// side by side en pantalla grande"): by party, left to right, and by bloc (the site's default grouping, BLOQUE_INICIAL).
+const BLOQ = [["izquierda", "Izquierda", "#e30613"], ["otros", "Otros", "#9b9a93"], ["derecha", "Derecha", "#1d84ce"]];
+const bloqueDe = (f) => BLOQUE_INICIAL[f] ?? "otros";
+function hemiciclos(el, s) {
+  const junto = {};
+  for (const [f, n] of Object.entries(s)) if (n > 0) { const k = f === "reg" ? "otros" : f; junto[k] = (junto[k] ?? 0) + n; }
+  const lista = Object.entries(junto).map(([f, n]) => ({ f, n }));
+  const total = d3.sum(lista, (d) => d.n);
+  if (!total) return;
+  const ideo = (f) => { const i = IDEO.indexOf(f); return i < 0 ? IDEO.indexOf("otros") : i; };
+  const bi = (f) => BLOQ.findIndex((b) => b[0] === bloqueDe(f));
+  const { pts, punto } = asientos(total);
+  const dibuja = (svgEl, orden, color, nombre) => {
+    const seats = [...lista].sort(orden).flatMap((d) => d3.range(d.n).map(() => d.f));
+    const svg = d3.select(svgEl).attr("viewBox", "-1.04 -1.06 2.08 1.1");
+    svg.selectAll("circle").data(pts.map((p, i) => ({ ...p, f: seats[i] }))).join("circle").attr("r", punto).attr("cx", (d) => d.x).attr("cy", (d) => d.y)
+      .attr("fill", (d) => color(d.f))
+      .on("mousemove", (ev, d) => showTip(nombre(d.f), ev)).on("mouseleave", hideTip);
+    svg.append("line").attr("x1", 0).attr("x2", 0).attr("y1", -1.04).attr("y2", -0.36).attr("class", "nc-mitad");
+  };
+  const porPartido = [...lista].sort((a, b) => b.n - a.n);
+  const porBloque = BLOQ.map(([g, n, c]) => ({ g, n, c, e: d3.sum(lista.filter((d) => bloqueDe(d.f) === g), (d) => d.n), quien: lista.filter((d) => bloqueDe(d.f) === g).sort((a, b) => b.n - a.n) }));
+  el.innerHTML = `<div class="nc-hemis">
+    <figure><figcaption>${t("Por partidos")}</figcaption><svg class="nc-hemi" role="img" aria-label="${t("Hemiciclo del recuento por partidos")}"></svg>
+      <div class="legend">${porPartido.map((d) => `<span>${dot(d.f)}${nom(d.f)} <b>${d.n}</b></span>`).join("")}</div></figure>
+    <figure><figcaption>${t("Por bloques")}</figcaption><svg class="nc-hemi" role="img" aria-label="${t("Hemiciclo del recuento por bloques")}"></svg>
+      <div class="legend">${porBloque.filter((b) => b.e).map((b) => `<span><i class="dot" style="background:${b.c}"></i>${t(b.n)} <b>${b.e}</b></span>`).join("")}</div>
+      <p class="note">${porBloque.filter((b) => b.e).map((b) => `${t(b.n)}: ${b.quien.map((d) => nom(d.f)).join(", ")}`).join(". ")}. ${t("La mayoría absoluta son 176 escaños; la línea marca la mitad del hemiciclo.")}</p></figure></div>`;
+  const [a, b] = el.querySelectorAll("svg");
+  dibuja(a, (x, y) => ideo(x.f) - ideo(y.f) || y.n - x.n, (f) => fam(f).color, (f) => `${nom(f)} · ${junto[f]}`);
+  dibuja(b, (x, y) => bi(x.f) - bi(y.f) || ideo(x.f) - ideo(y.f), (f) => BLOQ[bi(f)][2], (f) => `${t(BLOQ[bi(f)][1])} · ${porBloque[bi(f)].e} (${nom(f)})`);
+}
 
 export async function renderNoche(app, args = []) {
   const demo = args[0] === "demo";
@@ -117,7 +152,7 @@ export async function renderNoche(app, args = []) {
   }
 
   app.innerHTML = `<div class="noche-pag">
-    <section class="card live">${cab}<div id="nc-seats"></div></section>
+    <section class="card live">${cab}<div id="nc-hemis"></div><div id="nc-seats"></div></section>
     <section class="card"><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</section>
     ${contando ? `<section class="card"><h2>${t("Quién va primero en cada provincia")}</h2>
       <p class="sub">${t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.")}</p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
@@ -129,6 +164,7 @@ export async function renderNoche(app, args = []) {
   if (Object.keys(prev).length) rows.push({ label: t("Previsión"), e: barra(prev), muted: contando });
   if (rows.length) seatRows(app.querySelector("#nc-seats"), rows, { labelWidth: 90, eid: LIVE_ELECTION });
 
+  if (contando) hemiciclos(app.querySelector("#nc-hemis"), nac.s);
   if (contando) mapa(app.querySelector(".nc-mapa svg"), P);
 
   clearTimeout(window.__nochePagTimer);
