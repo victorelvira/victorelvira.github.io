@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.21";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.21";
-import { asientos } from "./resultados.js?v=0.3.21";
-import { CLASES } from "./parlamento.js?v=0.3.21";
-import { rewind } from "./mapa.js?v=0.3.21";
-import { t, loc, fix } from "./i18n.js?v=0.3.21";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.22";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.22";
+import { asientos } from "./resultados.js?v=0.3.22";
+import { CLASES } from "./parlamento.js?v=0.3.22";
+import { rewind } from "./mapa.js?v=0.3.22";
+import { t, loc, fix } from "./i18n.js?v=0.3.22";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -110,20 +110,30 @@ function evolucion(el, puntos, ant = []) {
 function comparativa(el, C) {
   const sg = (x, d = 1) => (x == null ? "·" : x > 0 ? `+${n1(x, d)}` : x < 0 ? `−${n1(-x, d)}` : n1(0, d));
   const QUIEN = { nuestra: t("Nuestra previsión"), promedio: t("Nuestro promedio de encuestas"), media: t("Media de las casas") };
-  const fila = (r, extra = "") => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}${extra}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
-    <td class="num"><b>${n1(r.mal, 1)}</b></td>${["pp", "psoe", "vox", "sumar"].map((k) => `<td class="num">${sg(r.err[k])}</td>`).join("")}</tr>`;
-  // the whole list, without our own poll average (Víctor, 29 Nov); ranks recomputed without it
+  const BIG = ["pp", "psoe", "vox", "sumar"];
+  // the whole list, without our own poll average (Víctor, 29 Nov), plus El País's forecast as one more row
   const lista = C.encuestas.filter((r) => r.tipo !== "promedio");
-  // El País's forecast as one more row (its vote figure is its poll average), with the same measure
-  const vEp = C.elpais?.voto ?? [];
-  if (vEp.length === 4) {
-    const err = Object.fromEntries(vEp.map((r) => [r.f, Math.round((r.ep - r.recuento) * 10) / 10]));
-    const dif = vEp.map((r) => r.ep - r.recuento);
-    lista.push({ tipo: "elpais", quien: "El País", medio: "Llaneras y Andrino", mal: (d3.sum(dif, Math.abs) + Math.abs(d3.sum(dif))) / 2, err });
-    lista.sort((x, y) => x.mal - y.mal);
-  }
-  lista.forEach((r) => { r.puesto = 1 + lista.filter((y) => y.mal < r.mal - 1e-9).length; });
-  const cab = `<tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Votos mal asignados")}</th><th class="num">PP</th><th class="num">PSOE</th><th class="num">Vox</th><th class="num">${NOMBRE.sumar}</th></tr>`;
+  const mal2 = (dif) => (d3.sum(dif, Math.abs) + Math.abs(d3.sum(dif))) / 2;
+  const vEp = C.elpais?.voto ?? [], eEp = BIG.map((k) => (C.elpais?.escanos ?? []).find((r) => r.f === k)).filter(Boolean);
+  if (vEp.length === 4) lista.push({ tipo: "elpais", quien: "El País", medio: "Llaneras y Andrino", mal: mal2(vEp.map((r) => r.ep - r.recuento)),
+    err: Object.fromEntries(vEp.map((r) => [r.f, r.ep - r.recuento])),
+    mal_e: eEp.length === 4 ? mal2(eEp.map((r) => r.ep - r.recuento)) : null, err_e: eEp.length === 4 ? Object.fromEntries(eEp.map((r) => [r.f, r.ep - r.recuento])) : null });
+  // sortable by either measure (click a heading); a row without seats goes last when sorting by seats
+  const pintaLista = () => {
+    const k = window.__ncOrden === "mal_e" ? "mal_e" : "mal";
+    const xs = [...lista].sort((a, b) => (a[k] ?? 1e9) - (b[k] ?? 1e9) || a.mal - b.mal);
+    xs.forEach((r) => { r.puesto = r[k] == null ? "" : 1 + xs.filter((y) => y[k] != null && y[k] < r[k] - 1e-9).length; });
+    const fila = (r) => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
+      <td class="num nc-sep"><b>${n1(r.mal, 1)}</b></td>${BIG.map((f) => `<td class="num">${sg(r.err[f])}</td>`).join("")}
+      <td class="num nc-sep"><b>${r.mal_e == null ? "·" : n1(r.mal_e, 1)}</b></td>${BIG.map((f) => `<td class="num">${r.err_e ? sg(r.err_e[f], Number.isInteger(r.err_e[f]) ? 0 : 1) : "·"}</td>`).join("")}</tr>`;
+    const th = (key, txt) => `<th class="num nc-sep nc-orden${k === key ? " on" : ""}" data-k="${key}" role="button" tabindex="0" aria-sort="${k === key ? "ascending" : "none"}">${txt}${k === key ? " ▲" : ""}</th>`;
+    const partidos = BIG.map((f) => `<th class="num">${f === "sumar" ? "FA" : nom(f)}</th>`).join("");
+    el.querySelector("#nc-lista").innerHTML = `<div class="scrollx"><table class="nosort nc-tabla">
+      <tr><th rowspan="2" class="num">${t("Puesto")}</th><th rowspan="2">${t("Quién")}</th><th colspan="5" class="nc-grupo nc-sep">${t("Voto, en puntos")}</th><th colspan="5" class="nc-grupo nc-sep">${t("Escaños")}</th></tr>
+      <tr>${th("mal", t("Mal asignados de cada 100"))}${partidos}${th("mal_e", t("Mal asignados de 350"))}${partidos}</tr>
+      ${xs.map(fila).join("")}${C.media_casas ? fila({ ...C.media_casas, puesto: "", err_e: null }) : ""}</table></div>`;
+    el.querySelectorAll(".nc-orden").forEach((h) => h.addEventListener("click", () => { window.__ncOrden = h.dataset.k; pintaLista(); }));
+  };
   const E = C.elpais, es = E.escanos;
   const sumEp = d3.sum(es, (r) => Math.abs(r.ep - r.recuento)), sumAt = d3.sum(es, (r) => Math.abs(r.at - r.recuento));
   const dentro = (x, lo, hi) => lo != null && hi != null && x >= lo && x <= hi;
@@ -134,10 +144,11 @@ function comparativa(el, C) {
     <td class="num nc-sep">${r.at}</td><td class="num rng">(${r.at_lo}–${r.at_hi})</td><td class="num${dentro(r.recuento, r.at_lo, r.at_hi) ? "" : " nc-err-fuera"}">${sg(r.at - r.recuento, 0)}</td></tr>`;
   el.innerHTML = `<section class="card"><h2>${t("Cómo quedamos frente a las encuestas y a El País")}</h2>
     <p class="sub">${t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
+    <h3>${t("La última encuesta de cada casa, El País y nuestra previsión")}</h3>
+    <p class="sub">${t("Pulsa en «Mal asignados» de voto o de escaños para ordenar por una u otra medida.")}</p>
+    <div id="nc-lista"></div>
+    <p class="note">${t("Mal asignados: de cada 100 votantes (o de los 350 escaños), cuántos puso la estimación en una candidatura que no era. Es la mitad de la suma de los errores absolutos en PP, PSOE, Vox, Frente Amplio (FA) y el resto de candidaturas juntas. Las columnas de cada partido son la estimación menos el recuento: positivo, se pasó. Cuenta la última encuesta de cada casa con campo en los diez días anteriores al apagón; una horquilla de escaños cuenta por su punto medio y un punto indica que la casa no dio escaños. La cifra de voto de El País es su promedio de encuestas.")}</p>
     <div class="nc-dos">
-    <div><h3>${t("Voto: la última encuesta de cada casa")}</h3>
-      <div class="scrollx"><table class="nosort nc-tabla">${cab}${lista.map((r) => fila(r)).join("")}${C.media_casas ? fila(C.media_casas) : ""}</table></div>
-      <p class="note">${t("Votos mal asignados: de cada 100 votantes, cuántos puso la estimación en una candidatura que no era. Es la mitad de la suma de los errores absolutos en PP, PSOE, Vox, Frente Amplio y el resto de candidaturas juntas; no depende de la participación. Las columnas de cada partido son la estimación menos el recuento: positivo, se pasó. Cuenta la última encuesta de cada casa con campo en los diez días anteriores al apagón, el CIS incluido.")}</p></div>
     <div><h3>${t("Escaños: la previsión de El País y la nuestra")}</h3>
       <div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th rowspan="2" class="num">${t("Recuento")}</th><th colspan="3" class="nc-grupo nc-sep">El País</th><th colspan="3" class="nc-grupo nc-sep">Atlas</th></tr>
         <tr><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th></tr>
@@ -147,6 +158,7 @@ function comparativa(el, C) {
         { a: n1(mv("ep"), 1), b: n1(mv("at"), 1), ea: n1(sumEp / 2, 0), eb: n1(sumAt / 2, 0), c: cEp, n: nEp, d: cAt, m: es.length, p: Math.round(E.p_ppvox * 100), q: Math.round(E.p_ppvox_atlas * 100) })}</p>
       <p class="note">${t("El País: la previsión de Kiko Llaneras y Borja Andrino publicada el 26 de noviembre, con encuestas hasta el 23. Sus horquillas recogen 8 de cada 10 simulaciones y las nuestras 9 de cada 10, así que las suyas son más estrechas por definición. Su cifra de voto es su promedio de encuestas. No consta si sus 129 escaños del PP incluyen los de UPN; aquí el PP los lleva. Adelante Andalucía (El País, 4) queda fuera porque nuestra previsión no tenía línea propia para ella.")}</p></div>
     </div></section>`;
+  pintaLista();
 }
 
 export async function renderNoche(app, args = [], opt = {}) {

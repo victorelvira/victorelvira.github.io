@@ -1,8 +1,8 @@
 // Version: also the cache-bust for data files and the ?v= in the entry page (keep in sync).
-export const DATA_V = "0.3.21";
-export const BUILD_AT = "2026-11-29 22:47";
+export const DATA_V = "0.3.22";
+export const BUILD_AT = "2026-11-29 22:50";
 
-import { loc, fix } from "./i18n.js?v=0.3.21";
+import { loc, fix } from "./i18n.js?v=0.3.22";
 
 // data/ sits beside src/ inside the app folder; resolve it from this module, not from the page
 const DATA_BASE = new URL("../data/", import.meta.url).href;

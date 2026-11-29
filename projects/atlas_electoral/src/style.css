@@ -1064,3 +1064,5 @@ main h3 { font-size: 19px; }
 @media (min-width: 1100px) { .noche-pag .nc-dos { grid-template-columns: 1fr 1fr; } }
 .noche-pag .nc-tabla tr.nc-nos td { background: color-mix(in srgb, var(--accent, #3b6fd4) 9%, transparent); font-weight: 600; }
 .noche-pag .nc-tabla tr.nc-ep td { background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 600; }
+.noche-pag .nc-orden { cursor: pointer; text-decoration: underline dotted; }
+.noche-pag .nc-orden.on { text-decoration: none; color: var(--ink); }
