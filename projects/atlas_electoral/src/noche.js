@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.20";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.20";
-import { asientos } from "./resultados.js?v=0.3.20";
-import { CLASES } from "./parlamento.js?v=0.3.20";
-import { rewind } from "./mapa.js?v=0.3.20";
-import { t, loc, fix } from "./i18n.js?v=0.3.20";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.21";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.21";
+import { asientos } from "./resultados.js?v=0.3.21";
+import { CLASES } from "./parlamento.js?v=0.3.21";
+import { rewind } from "./mapa.js?v=0.3.21";
+import { t, loc, fix } from "./i18n.js?v=0.3.21";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -110,10 +110,18 @@ function evolucion(el, puntos, ant = []) {
 function comparativa(el, C) {
   const sg = (x, d = 1) => (x == null ? "·" : x > 0 ? `+${n1(x, d)}` : x < 0 ? `−${n1(-x, d)}` : n1(0, d));
   const QUIEN = { nuestra: t("Nuestra previsión"), promedio: t("Nuestro promedio de encuestas"), media: t("Media de las casas") };
-  const fila = (r, extra = "") => `<tr class="${r.tipo !== "casa" ? "nc-nos" : ""}${extra}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
+  const fila = (r, extra = "") => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}${extra}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
     <td class="num"><b>${n1(r.mal, 1)}</b></td>${["pp", "psoe", "vox", "sumar"].map((k) => `<td class="num">${sg(r.err[k])}</td>`).join("")}</tr>`;
   // the whole list, without our own poll average (Víctor, 29 Nov); ranks recomputed without it
   const lista = C.encuestas.filter((r) => r.tipo !== "promedio");
+  // El País's forecast as one more row (its vote figure is its poll average), with the same measure
+  const vEp = C.elpais?.voto ?? [];
+  if (vEp.length === 4) {
+    const err = Object.fromEntries(vEp.map((r) => [r.f, Math.round((r.ep - r.recuento) * 10) / 10]));
+    const dif = vEp.map((r) => r.ep - r.recuento);
+    lista.push({ tipo: "elpais", quien: "El País", medio: "Llaneras y Andrino", mal: (d3.sum(dif, Math.abs) + Math.abs(d3.sum(dif))) / 2, err });
+    lista.sort((x, y) => x.mal - y.mal);
+  }
   lista.forEach((r) => { r.puesto = 1 + lista.filter((y) => y.mal < r.mal - 1e-9).length; });
   const cab = `<tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Votos mal asignados")}</th><th class="num">PP</th><th class="num">PSOE</th><th class="num">Vox</th><th class="num">${NOMBRE.sumar}</th></tr>`;
   const E = C.elpais, es = E.escanos;
