@@ -1029,3 +1029,7 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-fin { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .noche-pag .nc-may { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
 .noche-pag .nc-hemi circle.nc-vac { stroke: var(--ink-3); stroke-width: 0.005; }
+.noche-pag .nc-tres { display: grid; grid-template-columns: 1fr; gap: 18px 28px; align-items: start; }
+.noche-pag .nc-tres > * { min-width: 0; }
+.noche-pag .nc-tres h2 { margin-top: 0; }
+@media (min-width: 1100px) { .noche-pag .nc-tres { grid-template-columns: minmax(340px, 1.15fr) 2fr; } }
