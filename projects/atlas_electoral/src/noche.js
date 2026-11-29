@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.15";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.15";
-import { asientos } from "./resultados.js?v=0.3.15";
-import { CLASES } from "./parlamento.js?v=0.3.15";
-import { rewind } from "./mapa.js?v=0.3.15";
-import { t, loc, fix } from "./i18n.js?v=0.3.15";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.16";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.16";
+import { asientos } from "./resultados.js?v=0.3.16";
+import { CLASES } from "./parlamento.js?v=0.3.16";
+import { rewind } from "./mapa.js?v=0.3.16";
+import { t, loc, fix } from "./i18n.js?v=0.3.16";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -199,10 +199,10 @@ export async function renderNoche(app, args = [], opt = {}) {
 
   app.innerHTML = `<div class="noche-pag">
     <section class="card live">${cab}</section>
+    <section class="card"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
     ${contando && EV?.puntos?.length > 1 ? `<section class="card"><h2>${t("La evolución de los bloques durante el recuento")}</h2>
       <p class="sub">${t("Voto y escaños de cada bloque según avanza el escrutinio, un punto por cada envío del Ministerio. Las primeras mesas no representan al conjunto: lo que importa es hacia dónde se estabilizan las líneas.")}</p><div id="nc-evo"></div>
       <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
-    <section class="card"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
     ${contando ? `<section class="card"><h2>${t("Quién va primero, municipio a municipio")}</h2>
       <div class="seg nc-nivel" role="group"><button type="button" data-n="muni">${t("Municipios")}</button><button type="button" data-n="prov">${t("Provincias")}</button></div>
       <p class="sub nc-mapa-sub"></p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}

@@ -1,5 +1,5 @@
-import { fam, famName, IDEO } from "./charts.js?v=0.3.15";
-import { showTip, hideTip } from "./data.js?v=0.3.15";
+import { fam, famName, IDEO } from "./charts.js?v=0.3.16";
+import { showTip, hideTip } from "./data.js?v=0.3.16";
 
 // Pieces of the D'Hondt tab other than the sand: turns (bars that split), the staircase of quotients, the
 // find-the-price game, the votes that elected nobody, proportional-to-D'Hondt in three steps, and the last seats.
