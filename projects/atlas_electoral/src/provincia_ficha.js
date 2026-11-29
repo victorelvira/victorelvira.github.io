@@ -3,12 +3,12 @@
 // worth (electors per seat), the last seat, the heads of the proclaimed lists, 2019 against 2023, the D'Hondt quotients
 // of 2023 and the municipalities. The prose is textos/provincia.md (parts named after each block).
 const d3 = window.d3;
-import { META, load, loadMuni, norm, showTip, hideTip } from "./data.js?v=0.3.13";
-import { md } from "./textos.js?v=0.3.13";
-import { fam, famName } from "./charts.js?v=0.3.13";
-import { reparto as dhondt } from "./dhondt_vis.js?v=0.3.13";
-import { short, pc, nm, frecuencia } from "./masvotado.js?v=0.3.13";
-import { t as tr, deCada, ordinal } from "./i18n.js?v=0.3.13";
+import { META, load, loadMuni, norm, showTip, hideTip } from "./data.js?v=0.3.15";
+import { md } from "./textos.js?v=0.3.15";
+import { fam, famName } from "./charts.js?v=0.3.15";
+import { reparto as dhondt } from "./dhondt_vis.js?v=0.3.15";
+import { short, pc, nm, frecuencia } from "./masvotado.js?v=0.3.15";
+import { t as tr, deCada, ordinal } from "./i18n.js?v=0.3.15";
 
 const f0 = (x) => d3.format(",.0f")(x);   // at call time: the Spanish locale is set after the imports run
 const E23 = "generales_2023-07", E19 = "generales_2019-11";

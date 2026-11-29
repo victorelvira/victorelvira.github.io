@@ -1,10 +1,10 @@
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
 const topojson = window.topojson;
 const geoConicConformalSpain = d3.geoConicConformalSpain;
-import { searchBox } from "./pueblo.js?v=0.3.13";
-import { load, META, FAM, FAM_IDS, parseRow, winner, pct, fmt, elecLabel, byTipo, showTip, hideTip } from "./data.js?v=0.3.13";
-import { addZoom } from "./zoom.js?v=0.3.13";
-import { textos, md } from "./textos.js?v=0.3.13";
+import { searchBox } from "./pueblo.js?v=0.3.15";
+import { load, META, FAM, FAM_IDS, parseRow, winner, pct, fmt, elecLabel, byTipo, showTip, hideTip } from "./data.js?v=0.3.15";
+import { addZoom } from "./zoom.js?v=0.3.15";
+import { textos, md } from "./textos.js?v=0.3.15";
 
 const state = { tipo: "generales", eleccion: null, modo: "ganador", familia: "psoe", playing: null };
 let geo; // cached {features, provMesh, path}

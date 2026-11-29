@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.13";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.13";
-import { asientos } from "./resultados.js?v=0.3.13";
-import { CLASES } from "./parlamento.js?v=0.3.13";
-import { rewind } from "./mapa.js?v=0.3.13";
-import { t, loc, fix } from "./i18n.js?v=0.3.13";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.15";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.15";
+import { asientos } from "./resultados.js?v=0.3.15";
+import { CLASES } from "./parlamento.js?v=0.3.15";
+import { rewind } from "./mapa.js?v=0.3.15";
+import { t, loc, fix } from "./i18n.js?v=0.3.15";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -138,16 +138,24 @@ export async function renderNoche(app, args = [], opt = {}) {
     const s = nac.s[f] ?? 0, d = s - (ANT[f] ?? 0);
     const dentro = e && contando ? s >= e.p05 && s <= e.p95 : null;
     const dif = !contando ? "·" : d > 0 ? `<span class="nc-sube">▲ +${d}</span>` : d < 0 ? `<span class="nc-baja">▼ −${-d}</span>` : `<span class="muted">=</span>`;
+    // error = count minus the forecast median; signed, with a true minus
+    const sg = (x, d) => (x == null || isNaN(x) ? "·" : x > 0 ? `+${n1(x, d)}` : x < 0 ? `−${n1(-x, d)}` : n1(0, d));
+    const eEsc = contando && e ? s - e.p50 : null, eVoto = contando && q?.voto ? (nac.pc[f] ?? 0) - q.voto.p50 : null;
     return `<tr><td>${dot(f)}${nom(f)}</td>
       <td class="num"><b>${contando ? s : "·"}</b></td>
       <td class="num nc-dif">${dif}</td>
-      <td class="num muted">${e ? `${e.p50} <span class="rng">${e.p05}–${e.p95}</span>` : "·"}${dentro === false ? ` <b class="nc-fuera">${t("fuera")}</b>` : ""}</td>
-      <td class="num">${contando ? n1(nac.pc[f], 2) : "·"}</td>
-      <td class="num muted">${q?.voto ? `${n1(q.voto.p50)} <span class="rng">${n1(q.voto.p05)}–${n1(q.voto.p95)}</span>` : "·"}</td></tr>`;
+      <td class="num">${e ? e.p50 : "·"}</td>
+      <td class="num rng">${e ? `(${e.p05}–${e.p95})` : ""}</td>
+      <td class="num${dentro === false ? " nc-err-fuera" : ""}">${sg(eEsc, 0)}</td>
+      <td class="num nc-sep"><b>${contando ? n1(nac.pc[f], 2) : "·"}</b></td>
+      <td class="num">${q?.voto ? n1(q.voto.p50) : "·"}</td>
+      <td class="num rng">${q?.voto ? `(${n1(q.voto.p05)}–${n1(q.voto.p95)})` : ""}</td>
+      <td class="num${eVoto != null && ((nac.pc[f] ?? 0) < q.voto.p05 || (nac.pc[f] ?? 0) > q.voto.p95) ? " nc-err-fuera" : ""}">${sg(eVoto, 1)}</td></tr>`;
   };
-  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th>${t("Candidatura")}</th><th class="num">${t("Escaños")}</th><th class="num">${t("Dif. 2023")}</th><th class="num">${t("Previstos")}</th>
-    <th class="num">${t("Voto %")}</th><th class="num">${t("Previsto")}</th></tr>${fams.map(fila).join("")}</table></div>
-    <p class="note">${t("La flecha compara los escaños del recuento con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). «Previsto» es la mediana de nuestra previsión, congelada el 23 de noviembre, y entre qué valores caía en 9 de cada 10 simulaciones; «fuera» marca los escaños que caen fuera de esa horquilla. Con el escrutinio a medias es solo orientativo.")}</p>`;
+  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="5" class="nc-grupo">${t("Escaños")}</th><th colspan="4" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
+    <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>
+    <th class="num nc-sep">${t("Recuento")}</th><th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th></tr>${fams.map(fila).join("")}</table></div>
+    <p class="note">${t("«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). Con el escrutinio a medias es solo orientativo.")}</p>`;
 
   // ---- the 350 forecast seats one by one
   let unoAUno = "";

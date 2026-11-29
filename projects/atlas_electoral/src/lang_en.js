@@ -513,6 +513,8 @@ export default {
   "Hemiciclo del recuento por bloques": "Hemicycle of the count by bloc",
   "La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.": "The vertical bar marks the middle of the chamber: a bloc has an absolute majority (176 seats) if its dots cross it.",
   "Mayoría: 176": "Majority: 176",
+  "Error": "Error",
+  "«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). Con el escrutinio a medias es solo orientativo.": "\"Error\" is the count minus the median of our forecast, frozen on 23 November; in bold when the count falls outside the range in brackets, where it fell in 9 of 10 simulations. The arrow compares seats with July 2023 (PP with UPN's seat; Frente Amplio against Sumar). With the count under way it is only indicative.",
   "Municipios": "Municipalities",
   "sin datos todavía": "no data yet",
   "Quién va primero, municipio a municipio": "Who leads, municipality by municipality",
