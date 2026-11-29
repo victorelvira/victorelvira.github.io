@@ -1,16 +1,16 @@
-import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.2.178";
-import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.2.178";
-import { projectFromPolls } from "./simulador.js?v=0.2.178";
-import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.2.178";
-import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.2.178";
-import { parlamento } from "./parlamento.js?v=0.2.178";
-import { opciones, simula } from "./opciones.js?v=0.2.178";
-import { diaADia } from "./dia.js?v=0.2.178";
-import { mosaico } from "./mosaico.js?v=0.2.178";
-import { textos, md, INDICE } from "./textos.js?v=0.2.178";
-import { resultadosHtml, wireResultados } from "./resultados.js?v=0.2.178";
-import { mapaMasVotado } from "./masvotado.js?v=0.2.178";
-import { t, N_, loc, fix, sep } from "./i18n.js?v=0.2.178";
+import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.0";
+import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.0";
+import { projectFromPolls } from "./simulador.js?v=0.3.0";
+import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.0";
+import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.0";
+import { parlamento } from "./parlamento.js?v=0.3.0";
+import { opciones, simula } from "./opciones.js?v=0.3.0";
+import { diaADia } from "./dia.js?v=0.3.0";
+import { mosaico } from "./mosaico.js?v=0.3.0";
+import { textos, md, INDICE } from "./textos.js?v=0.3.0";
+import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.0";
+import { mapaMasVotado } from "./masvotado.js?v=0.3.0";
+import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.0";
 
 const ELECTION_DAY = new Date("2026-11-29T09:00:00+01:00");
 
@@ -31,7 +31,7 @@ let ultimo = null, mqListo = false;   // the reader's groups in "Forma tu mayor�
 async function noche(demo) {
   try {
     const d = await loadFresh("noche/nacional.json");
-    return d && (d.eleccion === LIVE_ELECTION || demo) ? d : null;
+    return d && (d.eleccion === LIVE_ELECTION || demo) && d.estado === "escrutinio" ? d : null;   // nothing until the count starts
   } catch { return null; }
 }
 
@@ -45,7 +45,7 @@ function nocheHtml(d, T) {
         <td class="num">${p.escanos_ant ?? "·"}</td></tr>`).join("")}</table>`;
   const vars = { titulo_noche: d.eleccion === LIVE_ELECTION ? t("Resultados provisionales") : t("Prueba con datos de {e}", { e: d.eleccion }),
     escrutado: n1(d.mesas_pct ?? d.censo_pct), hora, participacion: n1(d.participacion) };
-  return `<section class="card live">${md(T.noche, { vars, slots: { tabla_noche: tabla }, page: "portada" }).html}</section>`;
+  return `<section class="card live">${md(T.noche, { vars, slots: { tabla_noche: tabla }, page: "portada" }).html}<p><a href="#noche">${t("Ver la noche completa: mapa, provincias y nuestros escaños uno a uno")}</a></p></section>`;
 }
 
 export async function renderInicio(app, args = []) {

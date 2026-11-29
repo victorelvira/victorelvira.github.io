@@ -1,5 +1,5 @@
 /* family typefaces (CONVENTIONS.md, chosen by Víctor 2026-11-16): Source Serif 4 for titles, Inter for text and data;
-   variable woff2, latin subset, weights 400 to 600, self-hosted (OFL, vendor/fonts/; source of truth chassis/fonts/) */
+   variable woff2, latin subset, weights 400 to 600, self-hosted (OFL, vendor/fonts/; source of truth _chasis/fonts/) */
 @font-face { font-family: "Inter"; src: url("../vendor/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: "Source Serif 4"; src: url("../vendor/fonts/sourceserif4-latin-var.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 :root {
@@ -1007,3 +1007,10 @@ main h3 { font-size: 19px; }
 .rg-d { position: absolute; top: 3px; height: 10px; }
 .rg-caja { position: absolute; top: 2px; height: 12px; border: 1px solid var(--ink-3); border-radius: 3px; box-sizing: border-box; }
 .rg-enc { position: absolute; top: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink-3); opacity: .55; }   /* one poll of the last month (2026-11-18) */
+
+/* election night page (noche.js) */
+.noche-pag .rng { color: var(--ink-3); font-size: var(--t-xs); margin-left: 4px; white-space: nowrap; }
+.noche-pag .nc-fallos { margin: 6px 0 0; padding-left: 18px; }
+.noche-pag .nc-fallos li { margin: 2px 0; }
+.noche-pag .nc-mapa svg { width: 100%; height: auto; max-height: 560px; }
+.noche-pag .nc-prov td { vertical-align: top; }

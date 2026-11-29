@@ -1,0 +1,158 @@
+// Election night page (#noche; Claude, 2026-11-29): the Ministry's provisional count written by
+// pipeline/noche_electoral.py (data/noche/nacional.json, provincias.json) next to our frozen forecast.
+// Sections: seat bars (count vs forecast), national table, map of the leading list by province,
+// the 350 forecast seats one by one (sure / likely / in play: how many happened) and a table by province.
+// #noche/demo reads data/noche_demo/ (a test sample), never the live files.
+const d3 = window.d3;
+const topojson = window.topojson;
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.0";
+import { seatRows, fam } from "./charts.js?v=0.3.0";
+import { CLASES } from "./parlamento.js?v=0.3.0";
+import { rewind } from "./mapa.js?v=0.3.0";
+import { t, loc, fix } from "./i18n.js?v=0.3.0";
+
+const LIVE_ELECTION = "generales_2026-11";
+const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
+  erc: "ERC", pnv: "PNV", bng: "BNG", cc: "CC", izq: "Sumar" };
+const nom = (f) => (f === "otros" ? t("Otros") : f === "reg" ? t("Regionalistas") : NOMBRE[f] ?? fam(f).nombre);
+const dot = (f) => `<i class="dot" style="background:${fam(f).color}"></i>`;
+const n1 = (x, d = 1) => (x == null || isNaN(x) ? "·" : fix(x, d));
+const CLASE_TXT = { seguro: "Casi seguros", probable: "Probables", juego: "En juego" };
+const clase = (p) => CLASES.find(([, u]) => p >= u)[0];
+
+// seats and vote share by forecast line (f29) of one scope's party list
+function porLinea(partidos) {
+  const s = {}, v = {}, pc = {};
+  for (const p of partidos ?? []) {
+    const f = p.f29 ?? p.familia ?? "otros";
+    s[f] = (s[f] ?? 0) + (p.escanos ?? 0);
+    v[f] = (v[f] ?? 0) + (p.votos ?? 0);
+    pc[f] = (pc[f] ?? 0) + (p.pct ?? 0);
+  }
+  return { s, v, pc };
+}
+const barra = (e) => { const o = {}; for (const [f, n] of Object.entries(e)) if (n) { const k = f === "reg" ? "otros" : f; o[k] = (o[k] ?? 0) + n; } return o; };
+
+export async function renderNoche(app, args = []) {
+  const demo = args[0] === "demo";
+  const dir = demo ? "noche_demo" : "noche";
+  const [N, PJ, F, E3] = await Promise.all([
+    loadFresh(`${dir}/nacional.json`).catch(() => null), loadFresh(`${dir}/provincias.json`).catch(() => null),
+    load("modelos/nuestra.json").catch(() => null), load("escanos_350.json").catch(() => null)]);
+  const P = PJ?.provincias ?? {};
+  const vivo = N && (demo || N.eleccion === LIVE_ELECTION);
+  const contando = vivo && N.estado === "escrutinio";
+  const hora = N?.actualizado ? new Date(N.actualizado).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) : "";
+  const nac = porLinea(contando ? N.partidos : []);
+  const prev = F?.central ?? {};
+
+  // ---- header
+  const av = (N?.avances ?? []).filter((a) => a.participacion);
+  const cab = contando
+    ? `<p class="eyebrow">${demo ? t("Prueba con datos de ensayo") : t("Resultados provisionales")}</p>
+       <h1>${t("Escrutado el {x}%", { x: n1(N.mesas_pct ?? N.censo_pct, 2) })}${hora ? ` · ${hora}` : ""}</h1>
+       <p class="sub">${t("Participación {x}%", { x: n1(N.participacion, 2) })} · ${t("datos provisionales del Ministerio del Interior; esta página se actualiza sola cada minuto.")}</p>`
+    : `<p class="eyebrow">${t("Noche electoral")}</p><h1>${t("El escrutinio aún no ha empezado")}</h1>
+       <p class="sub">${t("Los colegios cierran a las 20:00 y los primeros resultados se difunden a partir de las 21:00. Esta página se actualiza sola.")}
+       ${av.length ? av.map((a) => t("Participación a las {h}: {x}%", { h: a.hora, x: n1(a.participacion, 2) }) + (a.participacion_ant != null ? ` (${t("en 2023, {x}%", { x: n1(a.participacion_ant, 2) })})` : "")).join(" · ") : ""}</p>`;
+
+  // ---- national table: count next to the forecast
+  const fams = [...new Set([...Object.keys(F?.partidos ?? {}), ...Object.keys(prev), ...Object.keys(nac.s).filter((f) => nac.s[f]), ...Object.keys(nac.pc).filter((f) => nac.pc[f] >= 1)])]
+    .filter((f) => f !== "otros" && f !== "reg")
+    .sort((a, b) => (contando ? (nac.s[b] ?? 0) - (nac.s[a] ?? 0) || (nac.pc[b] ?? 0) - (nac.pc[a] ?? 0) : (prev[b] ?? 0) - (prev[a] ?? 0)));
+  const fila = (f) => {
+    const q = F?.partidos?.[f], o = F?.otros_escanos?.[f];
+    const e = q?.escanos ?? (o ? { p50: Math.round(o.media), p05: o.p05, p95: o.p95 } : null);
+    const s = nac.s[f] ?? 0;
+    const dentro = e && contando ? s >= e.p05 && s <= e.p95 : null;
+    return `<tr><td>${dot(f)}${nom(f)}</td>
+      <td class="num">${contando ? n1(nac.pc[f], 2) : "·"}</td>
+      <td class="num muted">${q?.voto ? `${n1(q.voto.p50)} <span class="rng">${n1(q.voto.p05)}–${n1(q.voto.p95)}</span>` : "·"}</td>
+      <td class="num"><b>${contando ? s : "·"}</b></td>
+      <td class="num muted">${e ? `${e.p50} <span class="rng">${e.p05}–${e.p95}</span>` : "·"}</td>
+      <td>${dentro == null ? "" : dentro ? t("dentro") : `<b>${t("fuera")}</b>`}</td></tr>`;
+  };
+  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th>${t("Candidatura")}</th><th class="num">${t("Voto %")}</th><th class="num">${t("Previsto")}</th>
+    <th class="num">${t("Escaños")}</th><th class="num">${t("Previstos")}</th><th>${t("Horquilla")}</th></tr>${fams.map(fila).join("")}</table></div>
+    <p class="note">${t("«Previsto» es la mediana de nuestra previsión, congelada el 23 de noviembre, y entre qué valores caía en 9 de cada 10 simulaciones. «Dentro» o «fuera» compara los escaños del recuento con esa horquilla; con el escrutinio a medias es solo orientativo.")}</p>`;
+
+  // ---- the 350 forecast seats one by one
+  let unoAUno = "";
+  if (contando && E3?.escanos) {
+    const tot = { seguro: [0, 0, 0], probable: [0, 0, 0], juego: [0, 0, 0] }, fallos = [];
+    for (const e of E3.escanos) {
+      const pr = P[e.prov];
+      if (!pr || pr.estado !== "escrutinio") continue;
+      const s = porLinea(pr.partidos).s;
+      const c = clase(e.p), ok = (s[e.f] ?? 0) >= e.k;
+      tot[c][0]++; tot[c][1] += ok ? 1 : 0; tot[c][2] += e.p;
+      if (!ok && c !== "juego") fallos.push({ ...e, c, n: pr.nombre ?? e.prov, pct: pr.mesas_pct ?? pr.censo_pct });
+    }
+    const filas = CLASES.map(([c]) => `<tr><td>${t(CLASE_TXT[c])}</td><td class="num">${tot[c][0]}</td><td class="num"><b>${tot[c][1]}</b></td><td class="num muted">${n1(tot[c][2], 0)}</td></tr>`).join("");
+    fallos.sort((a, b) => b.p - a.p);
+    unoAUno = `<section class="card"><h2>${t("Nuestros escaños, uno a uno")}</h2>
+      <p class="sub">${t("La previsión asignó cada uno de los 350 escaños a una candidatura con una probabilidad. Aquí se cuenta cuántos se están cumpliendo, en las provincias con recuento.")}</p>
+      <div class="scrollx"><table class="nosort"><tr><th>${t("Tipo de escaño")}</th><th class="num">${t("Previstos")}</th><th class="num">${t("Se cumplen")}</th><th class="num">${t("Esperados")}</th></tr>${filas}</table></div>
+      <p class="note">${t("«Esperados» es cuántos deberían cumplirse si las probabilidades estuvieran bien calibradas. Los escaños bailan mientras el escrutinio avanza: un fallo de ahora puede dejar de serlo.")}</p>
+      ${fallos.length ? `<h3>${t("Escaños casi seguros o probables que ahora no salen")}</h3><ul class="nc-fallos">${fallos.slice(0, 40).map((e) =>
+        `<li>${e.n} · ${dot(e.f)}${nom(e.f)}, ${t("escaño n.º {k}", { k: e.k })} · ${t("le dábamos {x} de cada 100", { x: Math.round(e.p * 100) })} · <span class="muted">${t("escrutado {x}%", { x: n1(e.pct, 0) })}</span></li>`).join("")}</ul>` : ""}
+    </section>`;
+  }
+
+  // ---- by province
+  let porProv = "";
+  if (contando) {
+    const prevProv = {};
+    for (const e of E3?.escanos ?? []) (prevProv[e.prov] ??= {})[e.f] = Math.max(prevProv[e.prov]?.[e.f] ?? 0, e.k);
+    const rep = (s) => Object.entries(s).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([f, n]) => `${dot(f)}${nom(f)} ${n}`).join(" · ");
+    const rows = Object.entries(P).sort((a, b) => (a[1].nombre ?? "").localeCompare(b[1].nombre ?? "", "es")).map(([c, pr]) => {
+      const s = porLinea(pr.partidos).s, pv = prevProv[c] ?? {};
+      const esc = pr.escanos ?? Object.values(s).reduce((a, b) => a + b, 0);
+      const ok = Object.keys({ ...s, ...pv }).reduce((a, f) => a + Math.min(s[f] ?? 0, pv[f] ?? 0), 0);
+      return `<tr><td>${pr.nombre ?? c}</td><td class="num">${n1(pr.mesas_pct ?? pr.censo_pct, 0)}</td><td>${pr.estado === "escrutinio" ? rep(s) : "·"}</td><td class="muted">${rep(pv)}</td>
+        <td class="num">${pr.estado === "escrutinio" ? `${ok}/${esc}` : "·"}</td></tr>`;
+    }).join("");
+    porProv = `<section class="card"><h2>${t("Provincia a provincia")}</h2>
+      <div class="scrollx"><table class="nosort nc-prov"><tr><th>${t("Provincia")}</th><th class="num">${t("Escrutado %")}</th><th>${t("Reparto del recuento")}</th><th>${t("Reparto previsto")}</th><th class="num">${t("Coinciden")}</th></tr>${rows}</table></div></section>`;
+  }
+
+  app.innerHTML = `<div class="noche-pag">
+    <section class="card live">${cab}<div id="nc-seats"></div></section>
+    <section class="card"><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</section>
+    ${contando ? `<section class="card"><h2>${t("Quién va primero en cada provincia")}</h2>
+      <p class="sub">${t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.")}</p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
+    ${unoAUno}${porProv}
+    <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
+
+  const rows = [];
+  if (contando) rows.push({ label: t("Recuento"), e: barra(nac.s) });
+  if (Object.keys(prev).length) rows.push({ label: t("Previsión"), e: barra(prev), muted: contando });
+  if (rows.length) seatRows(app.querySelector("#nc-seats"), rows, { labelWidth: 90, eid: LIVE_ELECTION });
+
+  if (contando) mapa(app.querySelector(".nc-mapa svg"), P);
+
+  clearTimeout(window.__nochePagTimer);
+  window.__nochePagTimer = setTimeout(() => { if (location.hash.replace("#", "").split(/[/?]/)[0] === "noche") renderNoche(app, args); }, 60000);
+}
+
+async function mapa(svg, P) {
+  const topo = await load("municipios.topo.json");
+  const feats = topojson.feature(topo, topo.objects.provinces).features.map(rewind);
+  const projection = d3.geoConicConformalSpain().fitSize([960, 720], { type: "FeatureCollection", features: feats });
+  const path = d3.geoPath(projection);
+  const sel = d3.select(svg);
+  sel.selectAll("*").remove();
+  sel.append("g").selectAll("path").data(feats).join("path").attr("d", path).attr("stroke", "var(--bg, #fff)").attr("stroke-width", 0.8)
+    .each(function (d) {
+      const pr = P[d.id];
+      const { v, s, pc } = porLinea(pr?.estado === "escrutinio" ? pr.partidos : []);
+      const top = Object.entries(v).sort((a, b) => b[1] - a[1]);
+      const lider = top[0]?.[1] ? top[0][0] : null;
+      const pct = pr?.mesas_pct ?? pr?.censo_pct ?? 0;
+      d3.select(this).attr("fill", lider ? fam(lider).color : "var(--line, #ddd)").attr("fill-opacity", lider ? 0.3 + 0.7 * Math.min(1, pct / 100) : 1)
+        .on("mousemove", (ev) => showTip(`<b>${pr?.nombre ?? d.properties.name}</b> · ${t("escrutado {x}%", { x: n1(pct, 0) })}
+          ${top.filter(([f, n]) => n && (pc[f] >= 3 || s[f])).slice(0, 7).map(([f]) => `<div class="row"><span>${dot(f)}${nom(f)}</span><span>${n1(pc[f], 1)}% · ${s[f] ?? 0}</span></div>`).join("")}`, ev))
+        .on("mouseleave", hideTip);
+    });
+  sel.append("path").attr("d", projection.getCompositionBorders()).attr("fill", "none").attr("stroke", "var(--muted, #999)").attr("stroke-width", 0.6);
+}
