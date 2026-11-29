@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.2";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.2";
-import { asientos } from "./resultados.js?v=0.3.2";
-import { CLASES } from "./parlamento.js?v=0.3.2";
-import { rewind } from "./mapa.js?v=0.3.2";
-import { t, loc, fix } from "./i18n.js?v=0.3.2";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.3";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.3";
+import { asientos } from "./resultados.js?v=0.3.3";
+import { CLASES } from "./parlamento.js?v=0.3.3";
+import { rewind } from "./mapa.js?v=0.3.3";
+import { t, loc, fix } from "./i18n.js?v=0.3.3";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -70,36 +70,37 @@ function hemiciclos(el, s) {
 
 // How the two blocs moved as the count advanced (Víctor, 29 Nov): vote share and seats against the share of stations counted,
 // one point per Ministry send (data/noche/evolucion.json, pipeline/noche_evolucion.py). Seats are a step line; 176 is marked.
-function evolucion(el, puntos) {
+function evolucion(el, puntos, ant = []) {
   const G = BLOQ.filter(([g]) => g !== "otros");
   const W = 460, H = 300, m = { t: 14, r: 46, b: 34, l: 48 };
   const x = d3.scaleLinear([0, 100], [m.l, W - m.r]);
   const panel = (titulo, k, paso, fmt, extra) => {
-    const vals = puntos.flatMap((p) => G.map(([g]) => p.bloques[g]?.[k] ?? null)).filter((v) => v != null);
+    const vals = [...puntos.map((p) => p.nucleo), ...ant.map((p) => p.bloques)].flatMap((q) => G.map(([g]) => q[g]?.[k] ?? null)).filter((v) => v != null);
     const lo = d3.min(vals), hi = d3.max(vals), pad = Math.max((hi - lo) * 0.15, k === "e" ? 4 : 1);
     const y = d3.scaleLinear([Math.min(lo - pad, extra ?? Infinity), Math.max(hi + pad, (extra ?? -Infinity) + (extra ? 3 : 0))], [H - m.b, m.t]).nice();
     const line = d3.line().x((p) => x(p.mesas_pct)).y((p) => y(p.v)).curve(paso ? d3.curveStepAfter : d3.curveLinear);
-    const series = G.map(([g, n, c]) => ({ g, n, c, pts: puntos.filter((p) => p.bloques[g]).map((p) => ({ mesas_pct: p.mesas_pct, v: p.bloques[g][k], hora: p.hora })) }));
+    const series = G.map(([g, n, c]) => ({ g, n, c, pts: puntos.filter((p) => p.nucleo[g]).map((p) => ({ mesas_pct: p.mesas_pct, v: p.nucleo[g][k], hora: p.hora })) }));
     return `<figure><figcaption>${t(titulo)}</figcaption><svg viewBox="0 0 ${W} ${H}" class="nc-evo" role="img" aria-label="${t(titulo)}">
       ${y.ticks(5).map((v) => `<line class="nc-grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="nc-tick" x="${m.l - 6}" y="${y(v)}" dy=".32em" text-anchor="end">${fmt(v)}</text>`).join("")}
       ${[0, 20, 40, 60, 80, 100].map((v) => `<text class="nc-tick" x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}%</text>`).join("")}
       <text class="nc-tick" x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">${t("% de mesas escrutadas")}</text>
       ${extra ? `<line class="nc-may" x1="${m.l}" x2="${W - m.r}" y1="${y(extra)}" y2="${y(extra)}"/><text class="nc-tick" x="${W - m.r}" y="${y(extra) - 5}" text-anchor="end">${t("Mayoría absoluta: 176")}</text>` : ""}
-      ${series.map((sr) => { const u = sr.pts[sr.pts.length - 1]; return `<path d="${line(sr.pts)}" fill="none" stroke="${sr.c}" stroke-width="2"/>
+      ${ant.length ? G.map(([g, , c]) => `<path d="${line(ant.map((p) => ({ mesas_pct: p.mesas_pct, v: p.bloques[g][k] })))}" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".6"/>`).join("") : ""}
+      ${series.filter((sr) => sr.pts.length).map((sr) => { const u = sr.pts[sr.pts.length - 1]; return `<path d="${line(sr.pts)}" fill="none" stroke="${sr.c}" stroke-width="2"/>
         ${sr.pts.map((q) => `<circle cx="${x(q.mesas_pct)}" cy="${y(q.v)}" r="${paso ? 0 : 2}" fill="${sr.c}"><title>${t(sr.n)} · ${fmt(q.v)} · ${n1(q.mesas_pct, 1)}%</title></circle>`).join("")}
         <circle cx="${x(u.mesas_pct)}" cy="${y(u.v)}" r="3.5" fill="${sr.c}" stroke="var(--surface)" stroke-width="1.5"/>
         <text class="nc-fin" x="${x(u.mesas_pct) + 7}" y="${y(u.v)}" dy=".35em">${fmt(u.v)}</text>`; }).join("")}
     </svg></figure>`;
   };
-  el.innerHTML = `<div class="legend">${G.map(([, n, c]) => `<span><i class="dot" style="background:${c}"></i>${t(n)}</span>`).join("")}</div>
+  el.innerHTML = `<div class="legend">${G.map(([, n, c]) => `<span><i class="dot" style="background:${c}"></i>${t(n)}</span>`).join("")}${ant.length ? `<span class="muted">${t("2026, línea continua; 2023, discontinua")}</span>` : ""}</div>
     <div class="nc-hemis">${panel("Voto", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
 }
 
 export async function renderNoche(app, args = []) {
   const demo = args[0] === "demo";
   const dir = demo ? "noche_demo" : "noche";
-  const [N, PJ, EV, F, E3] = await Promise.all([
-    loadFresh(`${dir}/nacional.json`).catch(() => null), loadFresh(`${dir}/provincias.json`).catch(() => null), loadFresh(`${dir}/evolucion.json`).catch(() => null),
+  const [N, PJ, EV, EV23, F, E3] = await Promise.all([
+    loadFresh(`${dir}/nacional.json`).catch(() => null), loadFresh(`${dir}/provincias.json`).catch(() => null), loadFresh(`${dir}/evolucion.json`).catch(() => null), load("noche/evolucion_2023.json").catch(() => null),
     load("modelos/nuestra.json").catch(() => null), load("escanos_350.json").catch(() => null)]);
   const P = PJ?.provincias ?? {};
   const vivo = N && (demo || N.eleccion === LIVE_ELECTION);
@@ -185,7 +186,7 @@ export async function renderNoche(app, args = []) {
       <p class="sub">${t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.")}</p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
     ${contando && EV?.puntos?.length > 1 ? `<section class="card"><h2>${t("La evolución de los bloques durante el recuento")}</h2>
       <p class="sub">${t("Voto y escaños de cada bloque según avanza el escrutinio, un punto por cada envío del Ministerio. Las primeras mesas no representan al conjunto: lo que importa es hacia dónde se estabilizan las líneas.")}</p><div id="nc-evo"></div>
-      <p class="note">${t("Los bloques son los de la portada: en la izquierda, PSOE, Frente Amplio, Podemos, ERC, EH Bildu, PNV y BNG; en la derecha, PP, Vox y SALF. Nuestro registro empieza en el 9% escrutado.")}</p></section>` : ""}
+      <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
     ${unoAUno}${porProv}
     <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
 
@@ -195,7 +196,7 @@ export async function renderNoche(app, args = []) {
   if (rows.length) seatRows(app.querySelector("#nc-seats"), rows, { labelWidth: 90, eid: LIVE_ELECTION });
 
   if (contando) hemiciclos(app.querySelector("#nc-hemis"), nac.s);
-  if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null));
+  if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null && p.nucleo), EV23?.puntos ?? []);
   if (contando) mapa(app.querySelector(".nc-mapa svg"), P);
 
   clearTimeout(window.__nochePagTimer);

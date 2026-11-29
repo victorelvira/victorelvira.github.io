@@ -1,23 +1,23 @@
-import { init } from "./data.js?v=0.3.2";
-import { renderMapa } from "./mapa.js?v=0.3.2";
-import { renderPueblo } from "./pueblo.js?v=0.3.2";
-import { renderMiniatura } from "./miniatura.js?v=0.3.2";
-import { renderSimulador } from "./simulador.js?v=0.3.2";
-import { renderEncuestas } from "./encuestas.js?v=0.3.2";
-import { renderHistorico } from "./historico.js?v=0.3.2";
-import { renderModelo } from "./modelo.js?v=0.3.2";
-import { renderInicio } from "./inicio.js?v=0.3.2";
-import { renderNoche } from "./noche.js?v=0.3.2";
-import { renderHistoria } from "./historia.js?v=0.3.2";
-import { renderComunidad } from "./comunidad.js?v=0.3.2";
-import { renderExplora } from "./explora.js?v=0.3.2";
-import { renderDhondt } from "./dhondt.js?v=0.3.2";
-import { renderProvincia } from "./provincia.js?v=0.3.2";
-import { renderSenado } from "./senado.js?v=0.3.2";
-import { renderVoto } from "./voto.js?v=0.3.2";
-import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.3.2";
-import { LANG, setView, chrome, t } from "./i18n.js?v=0.3.2";
-import { textos, md, VEDA } from "./textos.js?v=0.3.2";
+import { init } from "./data.js?v=0.3.3";
+import { renderMapa } from "./mapa.js?v=0.3.3";
+import { renderPueblo } from "./pueblo.js?v=0.3.3";
+import { renderMiniatura } from "./miniatura.js?v=0.3.3";
+import { renderSimulador } from "./simulador.js?v=0.3.3";
+import { renderEncuestas } from "./encuestas.js?v=0.3.3";
+import { renderHistorico } from "./historico.js?v=0.3.3";
+import { renderModelo } from "./modelo.js?v=0.3.3";
+import { renderInicio } from "./inicio.js?v=0.3.3";
+import { renderNoche } from "./noche.js?v=0.3.3";
+import { renderHistoria } from "./historia.js?v=0.3.3";
+import { renderComunidad } from "./comunidad.js?v=0.3.3";
+import { renderExplora } from "./explora.js?v=0.3.3";
+import { renderDhondt } from "./dhondt.js?v=0.3.3";
+import { renderProvincia } from "./provincia.js?v=0.3.3";
+import { renderSenado } from "./senado.js?v=0.3.3";
+import { renderVoto } from "./voto.js?v=0.3.3";
+import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.3.3";
+import { LANG, setView, chrome, t } from "./i18n.js?v=0.3.3";
+import { textos, md, VEDA } from "./textos.js?v=0.3.3";
 
 // d3's number and date formats follow the language of each view (i18n.js, setView, called by the router)
 
