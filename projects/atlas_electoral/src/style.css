@@ -1066,3 +1066,6 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-tabla tr.nc-ep td { background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 600; }
 .noche-pag .nc-orden { cursor: pointer; text-decoration: underline dotted; }
 .noche-pag .nc-orden.on { text-decoration: none; color: var(--ink); }
+.noche-pag .nc-ancla { color: var(--ink-3); text-decoration: none; font-weight: 400; font-size: .8em; margin-left: 4px; }
+.noche-pag .nc-ancla:hover { color: var(--accent, #3b6fd4); }
+.noche-pag section[id^="s-"] { scroll-margin-top: 110px; }

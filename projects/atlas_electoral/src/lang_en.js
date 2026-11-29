@@ -513,6 +513,7 @@ export default {
   "Hemiciclo del recuento por bloques": "Hemicycle of the count by bloc",
   "La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.": "The vertical bar marks the middle of the chamber: a bloc has an absolute majority (176 seats) if its dots cross it.",
   "Mayoría: 176": "Majority: 176",
+  "Enlace a este panel": "Link to this panel",
   "Voto, en puntos": "Vote, in points",
   "Mal asignados de cada 100": "On the wrong list per 100",
   "Mal asignados de 350": "On the wrong list of 350",

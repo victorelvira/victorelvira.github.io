@@ -1,7 +1,7 @@
-import { fix } from "./i18n.js?v=0.3.22";
-import { load, FAM_IDS, elecLabel } from "./data.js?v=0.3.22";
-import { textos, md, INDICE } from "./textos.js?v=0.3.22";
-import { fam, famName, IDEO, EXTRA, indexHtml, sectionIndex, bloques } from "./charts.js?v=0.3.22";
+import { fix } from "./i18n.js?v=0.3.24";
+import { load, FAM_IDS, elecLabel } from "./data.js?v=0.3.24";
+import { textos, md, INDICE } from "./textos.js?v=0.3.24";
+import { fam, famName, IDEO, EXTRA, indexHtml, sectionIndex, bloques } from "./charts.js?v=0.3.24";
 
 /** D'Hondt with the 3% provincial threshold over valid votes (candidaturas + blancos). */
 export function dhondt(lists, seats, validos, threshold = 0.03, detail = null) {

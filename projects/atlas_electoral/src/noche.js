@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.22";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.22";
-import { asientos } from "./resultados.js?v=0.3.22";
-import { CLASES } from "./parlamento.js?v=0.3.22";
-import { rewind } from "./mapa.js?v=0.3.22";
-import { t, loc, fix } from "./i18n.js?v=0.3.22";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.24";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.24";
+import { asientos } from "./resultados.js?v=0.3.24";
+import { CLASES } from "./parlamento.js?v=0.3.24";
+import { rewind } from "./mapa.js?v=0.3.24";
+import { t, loc, fix } from "./i18n.js?v=0.3.24";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -142,7 +142,7 @@ function comparativa(el, C) {
   const filaE = (r) => `<tr><td>${dot(r.f)}${nom(r.f)}</td><td class="num"><b>${r.recuento}</b></td>
     <td class="num nc-sep">${r.ep}</td><td class="num rng">${r.ep_lo != null ? `(${r.ep_lo}–${r.ep_hi})` : ""}</td><td class="num${dentro(r.recuento, r.ep_lo, r.ep_hi) || r.ep_lo == null ? "" : " nc-err-fuera"}">${sg(r.ep - r.recuento, 0)}</td>
     <td class="num nc-sep">${r.at}</td><td class="num rng">(${r.at_lo}–${r.at_hi})</td><td class="num${dentro(r.recuento, r.at_lo, r.at_hi) ? "" : " nc-err-fuera"}">${sg(r.at - r.recuento, 0)}</td></tr>`;
-  el.innerHTML = `<section class="card"><h2>${t("Cómo quedamos frente a las encuestas y a El País")}</h2>
+  el.innerHTML = `<section class="card" id="s-comparativa"><h2>${t("Cómo quedamos frente a las encuestas y a El País")}</h2>
     <p class="sub">${t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
     <h3>${t("La última encuesta de cada casa, El País y nuestra previsión")}</h3>
     <p class="sub">${t("Pulsa en «Mal asignados» de voto o de escaños para ordenar por una u otra medida.")}</p>
@@ -245,7 +245,7 @@ export async function renderNoche(app, args = [], opt = {}) {
     }
     const filas = CLASES.map(([c]) => `<tr><td>${t(CLASE_TXT[c])}</td><td class="num">${tot[c][0]}</td><td class="num"><b>${tot[c][1]}</b></td><td class="num muted">${n1(tot[c][2], 0)}</td></tr>`).join("");
     fallos.sort((a, b) => b.p - a.p);
-    unoAUno = `<section class="card"><h2>${t("Nuestros escaños, uno a uno")}</h2>
+    unoAUno = `<section class="card" id="s-escanos"><h2>${t("Nuestros escaños, uno a uno")}</h2>
       <p class="sub">${t("La previsión asignó cada uno de los 350 escaños a una candidatura con una probabilidad. Aquí se cuenta cuántos se están cumpliendo, en las provincias con recuento.")}</p>
       <div class="scrollx"><table class="nosort"><tr><th>${t("Tipo de escaño")}</th><th class="num">${t("Previstos")}</th><th class="num">${t("Se cumplen")}</th><th class="num">${t("Esperados")}</th></tr>${filas}</table></div>
       <p class="note">${t("«Esperados» es cuántos deberían cumplirse si las probabilidades estuvieran bien calibradas. Los escaños bailan mientras el escrutinio avanza: un fallo de ahora puede dejar de serlo.")}</p>
@@ -267,14 +267,14 @@ export async function renderNoche(app, args = [], opt = {}) {
       return `<tr><td>${pr.nombre ?? c}</td><td class="num">${n1(pr.mesas_pct ?? pr.censo_pct, 0)}</td><td>${pr.estado === "escrutinio" ? rep(s) : "·"}</td><td class="muted">${rep(pv)}</td>
         <td class="num">${pr.estado === "escrutinio" ? `${ok}/${esc}` : "·"}</td></tr>`;
     }).join("");
-    porProv = `<section class="card"><h2>${t("Provincia a provincia")}</h2>
+    porProv = `<section class="card" id="s-provincias"><h2>${t("Provincia a provincia")}</h2>
       <div class="scrollx"><table class="nosort nc-prov"><tr><th>${t("Provincia")}</th><th class="num">${t("Escrutado %")}</th><th>${t("Reparto del recuento")}</th><th>${t("Reparto previsto")}</th><th class="num">${t("Coinciden")}</th></tr>${rows}</table></div></section>`;
   }
 
   app.innerHTML = `<div class="noche-pag">
     <section class="card live">${cab}</section>
-    <section class="card"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
-    ${contando && EV?.puntos?.length > 1 ? `<section class="card"><h2>${t("Mapas y evolución del recuento")}</h2>
+    <section class="card" id="s-recuento"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
+    ${contando && EV?.puntos?.length > 1 ? `<section class="card" id="s-mapas"><h2>${t("Mapas y evolución del recuento")}</h2>
       <p class="sub">${t("En los mapas, el color es la candidatura con más votos; en el de municipios, más intenso cuanto mayor es su porcentaje (los municipios llegan por tandas, con algunos minutos de retraso). En los gráficos, el voto y los escaños de cada bloque según avanza el escrutinio.")}</p><div id="nc-evo"></div>
       <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
     <div id="nc-comp"></div>
@@ -294,6 +294,27 @@ export async function renderNoche(app, args = [], opt = {}) {
     if (MU && app.querySelector(".nc-muni-mapa")) mapaMuni(app.querySelector(".nc-muni-mapa"), MU);
     const CP = await loadFresh(`${dir}/comparativa.json`).catch(() => null);
     if (CP && app.querySelector("#nc-comp")) comparativa(app.querySelector("#nc-comp"), CP);
+  }
+
+  // every panel has an address (Víctor, 29 Nov): "#inicio/comparativa" opens the page at that panel, on a phone too.
+  // A small "#" beside each heading is the link to copy; the first drawing scrolls to the panel named in the address.
+  const base = opt.embed ? "inicio" : "noche";
+  app.querySelectorAll("section[id^='s-']").forEach((sec) => {
+    const h = sec.querySelector("h2");
+    if (h && !h.querySelector(".nc-ancla")) h.insertAdjacentHTML("beforeend", ` <a class="nc-ancla" href="#${base}/${sec.id.slice(2)}" title="${t("Enlace a este panel")}" aria-label="${t("Enlace a este panel")}">#</a>`);
+  });
+  if (!opt.situado) {
+    opt.situado = true;
+    const quiere = location.hash.replace(/^#/, "").split(/[/?]/)[1];
+    const sec = quiere && /^[\w-]+$/.test(quiere) ? app.querySelector(`#s-${quiere}`) : null;
+    if (sec) {
+      // the maps and charts above keep growing for a moment: go there now and again once they have settled,
+      // unless the reader has started to scroll
+      let libre = true;
+      const suelta = () => { libre = false; };
+      ["wheel", "touchstart", "keydown"].forEach((e) => addEventListener(e, suelta, { once: true, passive: true }));
+      [0, 400, 1200, 2500].forEach((ms) => setTimeout(() => { if (libre && sec.isConnected) sec.scrollIntoView({ block: "start" }); }, ms));
+    }
   }
 
   clearTimeout(window.__nochePagTimer);
