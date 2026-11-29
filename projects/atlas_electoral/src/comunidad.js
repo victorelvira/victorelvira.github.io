@@ -1,10 +1,10 @@
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
-import { load, META, FAM, FAM_IDS, parseRow, winner, pct, fmt, elecLabel, byTipo, showTip, hideTip } from "./data.js?v=0.3.3";
-import { seatRows, lines, dateOf, familySeries, IDEO } from "./charts.js?v=0.3.3";
-import { getGeo } from "./mapa.js?v=0.3.3";
-import { addZoom } from "./zoom.js?v=0.3.3";
-import { electosList } from "./electos.js?v=0.3.3";
-import { textos, md } from "./textos.js?v=0.3.3";
+import { load, META, FAM, FAM_IDS, parseRow, winner, pct, fmt, elecLabel, byTipo, showTip, hideTip } from "./data.js?v=0.3.5";
+import { seatRows, lines, dateOf, familySeries, IDEO } from "./charts.js?v=0.3.5";
+import { getGeo } from "./mapa.js?v=0.3.5";
+import { addZoom } from "./zoom.js?v=0.3.5";
+import { electosList } from "./electos.js?v=0.3.5";
+import { textos, md } from "./textos.js?v=0.3.5";
 
 const state = { cc: "MD", eleccion: null };
 

@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.3";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.3";
-import { asientos } from "./resultados.js?v=0.3.3";
-import { CLASES } from "./parlamento.js?v=0.3.3";
-import { rewind } from "./mapa.js?v=0.3.3";
-import { t, loc, fix } from "./i18n.js?v=0.3.3";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.5";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.5";
+import { asientos } from "./resultados.js?v=0.3.5";
+import { CLASES } from "./parlamento.js?v=0.3.5";
+import { rewind } from "./mapa.js?v=0.3.5";
+import { t, loc, fix } from "./i18n.js?v=0.3.5";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -44,16 +44,22 @@ function hemiciclos(el, s) {
   const lista = Object.entries(junto).map(([f, n]) => ({ f, n }));
   const total = d3.sum(lista, (d) => d.n);
   if (!total) return;
-  const ideo = (f) => { const i = IDEO.indexOf(f); return i < 0 ? IDEO.indexOf("otros") : i; };
-  const bi = (f) => BLOQ.findIndex((b) => b[0] === bloqueDe(f));
-  const { pts, punto } = asientos(total);
+  const ideo = (f) => { const i = IDEO.indexOf(f); return f === "_vac" ? IDEO.indexOf("otros") + 0.5 : i < 0 ? IDEO.indexOf("otros") : i; };
+  const bi = (f) => (f === "_vac" ? 1 : BLOQ.findIndex((b) => b[0] === bloqueDe(f)));
+  // always 350 dots, so the bar in the middle is the 176 mark: seats not yet assigned are hollow, in the centre
+  const vac = Math.max(0, 350 - total);
+  const conVac = vac ? [...lista, { f: "_vac", n: vac }] : lista;
+  const { pts, punto } = asientos(total + vac);
   const dibuja = (svgEl, orden, color, nombre) => {
-    const seats = [...lista].sort(orden).flatMap((d) => d3.range(d.n).map(() => d.f));
-    const svg = d3.select(svgEl).attr("viewBox", "-1.04 -1.06 2.08 1.1");
+    const seats = [...conVac].sort(orden).flatMap((d) => d3.range(d.n).map(() => d.f));
+    const svg = d3.select(svgEl).attr("viewBox", "-1.04 -1.2 2.08 1.24");
     svg.selectAll("circle").data(pts.map((p, i) => ({ ...p, f: seats[i] }))).join("circle").attr("r", punto).attr("cx", (d) => d.x).attr("cy", (d) => d.y)
-      .attr("fill", (d) => color(d.f))
-      .on("mousemove", (ev, d) => showTip(nombre(d.f), ev)).on("mouseleave", hideTip);
-    svg.append("line").attr("x1", 0).attr("x2", 0).attr("y1", -1.04).attr("y2", -0.36).attr("class", "nc-mitad");
+      .attr("fill", (d) => (d.f === "_vac" ? "var(--surface)" : color(d.f))).attr("class", (d) => (d.f === "_vac" ? "nc-vac" : null))
+      .on("mousemove", (ev, d) => showTip(d.f === "_vac" ? t("Escaño aún sin asignar") : nombre(d.f), ev)).on("mouseleave", hideTip);
+    // the majority mark: a vertical bar through the middle of the chamber, with a halo so it reads over the dots
+    svg.append("line").attr("x1", 0).attr("x2", 0).attr("y1", -1.09).attr("y2", -0.3).attr("class", "nc-mitad-halo");
+    svg.append("line").attr("x1", 0).attr("x2", 0).attr("y1", -1.09).attr("y2", -0.3).attr("class", "nc-mitad");
+    svg.append("text").attr("x", 0).attr("y", -1.12).attr("text-anchor", "middle").attr("class", "nc-mitad-txt").text(t("Mayoría: 176"));
   };
   const porPartido = [...lista].sort((a, b) => b.n - a.n);
   const porBloque = BLOQ.map(([g, n, c]) => ({ g, n, c, e: d3.sum(lista.filter((d) => bloqueDe(d.f) === g), (d) => d.n), quien: lista.filter((d) => bloqueDe(d.f) === g).sort((a, b) => b.n - a.n) }));
@@ -62,10 +68,10 @@ function hemiciclos(el, s) {
       <div class="legend">${porPartido.map((d) => `<span>${dot(d.f)}${nom(d.f)} <b>${d.n}</b></span>`).join("")}</div></figure>
     <figure><figcaption>${t("Por bloques")}</figcaption><svg class="nc-hemi" role="img" aria-label="${t("Hemiciclo del recuento por bloques")}"></svg>
       <div class="legend">${porBloque.filter((b) => b.e).map((b) => `<span><i class="dot" style="background:${b.c}"></i>${t(b.n)} <b>${b.e}</b></span>`).join("")}</div>
-      <p class="note">${porBloque.filter((b) => b.e).map((b) => `${t(b.n)}: ${b.quien.map((d) => nom(d.f)).join(", ")}`).join(". ")}. ${t("La mayoría absoluta son 176 escaños; la línea marca la mitad del hemiciclo.")}</p></figure></div>`;
+      <p class="note">${porBloque.filter((b) => b.e).map((b) => `${t(b.n)}: ${b.quien.map((d) => nom(d.f)).join(", ")}`).join(". ")}. ${t("La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.")}</p></figure></div>`;
   const [a, b] = el.querySelectorAll("svg");
   dibuja(a, (x, y) => ideo(x.f) - ideo(y.f) || y.n - x.n, (f) => fam(f).color, (f) => `${nom(f)} · ${junto[f]}`);
-  dibuja(b, (x, y) => bi(x.f) - bi(y.f) || ideo(x.f) - ideo(y.f), (f) => BLOQ[bi(f)][2], (f) => `${t(BLOQ[bi(f)][1])} · ${porBloque[bi(f)].e} (${nom(f)})`);
+  dibuja(b, (x, y) => bi(x.f) - bi(y.f) || (x.f === "_vac") - (y.f === "_vac") || ideo(x.f) - ideo(y.f), (f) => BLOQ[bi(f)][2], (f) => `${t(BLOQ[bi(f)][1])} · ${porBloque[bi(f)].e} (${nom(f)})`);
 }
 
 // How the two blocs moved as the count advanced (Víctor, 29 Nov): vote share and seats against the share of stations counted,

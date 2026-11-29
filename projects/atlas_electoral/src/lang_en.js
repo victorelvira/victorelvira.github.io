@@ -511,6 +511,8 @@ export default {
   "2026, línea continua; 2023, discontinua": "2026, solid line; 2023, dashed",
   "Hemiciclo del recuento por partidos": "Hemicycle of the count by party",
   "Hemiciclo del recuento por bloques": "Hemicycle of the count by bloc",
-  "La mayoría absoluta son 176 escaños; la línea marca la mitad del hemiciclo.": "An absolute majority is 176 seats; the line marks the middle of the chamber.",
+  "La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.": "The vertical bar marks the middle of the chamber: a bloc has an absolute majority (176 seats) if its dots cross it.",
+  "Mayoría: 176": "Majority: 176",
+  "Escaño aún sin asignar": "Seat not yet assigned",
   "Ver la noche completa: mapa, provincias y nuestros escaños uno a uno": "See the whole night: map, provinces and our seats one by one"
 };

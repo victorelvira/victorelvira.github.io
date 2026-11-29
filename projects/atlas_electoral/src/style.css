@@ -1020,9 +1020,12 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-hemis figcaption { font-weight: 600; margin-bottom: 4px; }
 .noche-pag .nc-hemi { width: 100%; height: auto; display: block; }
 .noche-pag .nc-hemi circle { stroke: var(--surface); stroke-width: 0.004; }
-.noche-pag .nc-mitad { stroke: var(--ink-3); stroke-width: 0.006; stroke-dasharray: 0.02 0.02; }
+.noche-pag .nc-mitad { stroke: var(--ink); stroke-width: 0.012; }
+.noche-pag .nc-mitad-halo { stroke: var(--surface); stroke-width: 0.034; }
+.noche-pag .nc-mitad-txt { fill: var(--ink); font-size: 0.062px; font-weight: 600; }
 .noche-pag .nc-evo { width: 100%; height: auto; display: block; }
 .noche-pag .nc-grid { stroke: var(--line, #e4e0d8); stroke-width: 1; }
 .noche-pag .nc-tick { fill: var(--ink-3); font-size: 11px; }
 .noche-pag .nc-fin { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .noche-pag .nc-may { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+.noche-pag .nc-hemi circle.nc-vac { stroke: var(--ink-3); stroke-width: 0.005; }
