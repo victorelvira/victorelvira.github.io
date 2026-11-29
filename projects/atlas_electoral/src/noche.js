@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.6";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.6";
-import { asientos } from "./resultados.js?v=0.3.6";
-import { CLASES } from "./parlamento.js?v=0.3.6";
-import { rewind } from "./mapa.js?v=0.3.6";
-import { t, loc, fix } from "./i18n.js?v=0.3.6";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.7";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.7";
+import { asientos } from "./resultados.js?v=0.3.7";
+import { CLASES } from "./parlamento.js?v=0.3.7";
+import { rewind } from "./mapa.js?v=0.3.7";
+import { t, loc, fix } from "./i18n.js?v=0.3.7";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -102,7 +102,7 @@ function evolucion(el, puntos, ant = []) {
     <div class="nc-hemis">${panel("Voto", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
 }
 
-export async function renderNoche(app, args = []) {
+export async function renderNoche(app, args = [], opt = {}) {
   const demo = args[0] === "demo";
   const dir = demo ? "noche_demo" : "noche";
   const [N, PJ, EV, EV23, F, E3] = await Promise.all([
@@ -206,7 +206,8 @@ export async function renderNoche(app, args = []) {
   if (contando) mapa(app.querySelector(".nc-mapa svg"), P);
 
   clearTimeout(window.__nochePagTimer);
-  window.__nochePagTimer = setTimeout(() => { if (location.hash.replace("#", "").split(/[/?]/)[0] === "noche") renderNoche(app, args); }, 60000);
+  // embedded in the front page (inicio.js): refresh while that container is still in the document
+  window.__nochePagTimer = setTimeout(() => { if (opt.embed ? app.isConnected : location.hash.replace("#", "").split(/[/?]/)[0] === "noche") renderNoche(app, args, opt); }, 60000);
 }
 
 async function mapa(svg, P) {

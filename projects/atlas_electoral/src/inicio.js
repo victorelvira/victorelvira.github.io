@@ -1,16 +1,17 @@
-import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.6";
-import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.6";
-import { projectFromPolls } from "./simulador.js?v=0.3.6";
-import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.6";
-import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.6";
-import { parlamento } from "./parlamento.js?v=0.3.6";
-import { opciones, simula } from "./opciones.js?v=0.3.6";
-import { diaADia } from "./dia.js?v=0.3.6";
-import { mosaico } from "./mosaico.js?v=0.3.6";
-import { textos, md, INDICE } from "./textos.js?v=0.3.6";
-import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.6";
-import { mapaMasVotado } from "./masvotado.js?v=0.3.6";
-import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.6";
+import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.7";
+import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.7";
+import { projectFromPolls } from "./simulador.js?v=0.3.7";
+import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.7";
+import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.7";
+import { parlamento } from "./parlamento.js?v=0.3.7";
+import { opciones, simula } from "./opciones.js?v=0.3.7";
+import { diaADia } from "./dia.js?v=0.3.7";
+import { mosaico } from "./mosaico.js?v=0.3.7";
+import { textos, md, INDICE } from "./textos.js?v=0.3.7";
+import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.7";
+import { mapaMasVotado } from "./masvotado.js?v=0.3.7";
+import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.7";
+import { renderNoche } from "./noche.js?v=0.3.7";
 
 const ELECTION_DAY = new Date("2026-11-29T09:00:00+01:00");
 
@@ -131,7 +132,7 @@ export async function renderInicio(app, args = []) {
     <div class="layout portada${ancho ? " tablero" : ""}">
     ${IX.aside}
     <div class="content">
-    ${live ? nocheHtml(live, T) : ""}
+    ${live ? `<div id="noche-portada"></div>` : ""}
     ${html.replace(INDICE, IX.row)}
     </div></div>`;
   // the chosen model's one-line description goes above "Resumen", on every screen (Víctor, 2026-11-17); since 2026-11-16 at the
@@ -150,14 +151,9 @@ export async function renderInicio(app, args = []) {
     for (const q of [ANCHO, PAREJAS]) matchMedia(q).addEventListener("change", () => { if (document.body.contains(ultimo.app.querySelector(".layout.portada"))) renderInicio(ultimo.app, ultimo.args); });
   }
 
-  if (live) {
-    const fam = {};
-    live.partidos.forEach((p) => { if (p.escanos) fam[p.familia] = (fam[p.familia] ?? 0) + p.escanos; });
-    seatRows(app.querySelector("#live-seats"), [{ label: t("Escaños"), e: fam }], { labelWidth: 90, eid: "generales_2026-11" });
-    // refresh while the page is open on election night
-    clearTimeout(window.__nocheTimer);
-    window.__nocheTimer = setTimeout(() => { if (location.hash.replace("#", "").split(/[/?]/)[0] in { "": 1, inicio: 1 }) renderInicio(app, args); }, 60000);
-  }
+  // election night (Víctor, 29 Nov: "quiero la noche electoral en portada, todo ahí"): the whole night page above the forecast;
+  // it refreshes itself every minute (noche.js), so the front page is not redrawn
+  if (live) renderNoche(app.querySelector("#noche-portada"), args[0] === "demo" ? ["demo"] : [], { embed: true });
   // without a model, portada.md has its own seat bar and groups (the poll projection): the same wiring
   // the map's "Bloques" view follows the groups of "Forma tu mayoría" (mapaMV is set below, once the map is drawn)
   let mapaMV = null;

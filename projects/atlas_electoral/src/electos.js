@@ -1,4 +1,4 @@
-import { FAM } from "./data.js?v=0.3.6";
+import { FAM } from "./data.js?v=0.3.7";
 
 const LOWER = new Set(["de", "del", "la", "las", "los", "y", "i", "da", "do", "das", "dos", "e"]);
 
