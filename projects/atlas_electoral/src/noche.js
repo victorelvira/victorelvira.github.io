@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.27";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.27";
-import { asientos } from "./resultados.js?v=0.3.27";
-import { CLASES } from "./parlamento.js?v=0.3.27";
-import { rewind } from "./mapa.js?v=0.3.27";
-import { t, loc, fix } from "./i18n.js?v=0.3.27";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.28";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.28";
+import { asientos } from "./resultados.js?v=0.3.28";
+import { CLASES } from "./parlamento.js?v=0.3.28";
+import { rewind } from "./mapa.js?v=0.3.28";
+import { t, loc, fix } from "./i18n.js?v=0.3.28";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -154,6 +154,15 @@ function comparativa(el, C) {
         <tr><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th></tr>
         ${es.map(filaE).join("")}
         <tr class="nc-nos"><td>${t("Suma de errores")}</td><td></td><td class="nc-sep" colspan="2"></td><td class="num">${sumEp}</td><td class="nc-sep" colspan="2"></td><td class="num">${sumAt}</td></tr></table></div>
+      ${(() => {
+        // seats with the twelve lists broken out (Víctor, 30 Nov): only those who published all twelve, so it is like for like
+        const doce = lista.filter((r) => r.n_et === 12 && r.mal_et != null).sort((x, y) => x.mal_et - y.mal_et);
+        if (doce.length < 3) return "";
+        return `<h3>${t("Escaños con las doce candidaturas")}</h3>
+        <div class="scrollx"><table class="nosort nc-tabla"><tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Mal asignados de 350")}</th></tr>
+        ${doce.map((r) => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}"><td class="num">${1 + doce.filter((y) => y.mal_et < r.mal_et - 1e-9).length}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td><td class="num"><b>${n1(r.mal_et, 1)}</b></td></tr>`).join("")}</table></div>
+        <p class="note">${t("Solo quienes publicaron escaños para las doce candidaturas (PP, PSOE, Vox, Frente Amplio, Podemos, SALF, ERC, Junts, EH Bildu, PNV, BNG y CC), más el resto junto. Las demás casas dieron menos candidaturas y no entran, para comparar igual a igual.")}</p>`;
+      })()}
       <p class="nc-resumen">${t("Votos mal asignados de cada 100: El País {a}, Atlas {b} · Escaños mal asignados: El País {ea}, Atlas {eb} · Dentro de la horquilla: El País {c} de {n}, Atlas {d} de {m} · Mayoría de PP y Vox: El País {p} de cada 100, Atlas {q}",
         { a: n1(mv("ep"), 1), b: n1(mv("at"), 1), ea: n1(sumEp / 2, 0), eb: n1(sumAt / 2, 0), c: cEp, n: nEp, d: cAt, m: es.length, p: Math.round(E.p_ppvox * 100), q: Math.round(E.p_ppvox_atlas * 100) })}</p>
       <p class="note">${t("El País: la previsión de Kiko Llaneras y Borja Andrino publicada el 26 de noviembre, con encuestas hasta el 23. Sus horquillas recogen 8 de cada 10 simulaciones y las nuestras 9 de cada 10, así que las suyas son más estrechas por definición. Su cifra de voto es su promedio de encuestas. No consta si sus 129 escaños del PP incluyen los de UPN; aquí el PP los lleva. Adelante Andalucía (El País, 4) queda fuera porque nuestra previsión no tenía línea propia para ella.")}</p></div>

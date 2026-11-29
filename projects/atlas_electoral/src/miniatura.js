@@ -1,6 +1,6 @@
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
-import { load, META, elecLabel } from "./data.js?v=0.3.27";
-import { textos, md } from "./textos.js?v=0.3.27";
+import { load, META, elecLabel } from "./data.js?v=0.3.28";
+import { textos, md } from "./textos.js?v=0.3.28";
 
 export async function renderMiniatura(app) {
   const mini = await load("miniatura.json");
