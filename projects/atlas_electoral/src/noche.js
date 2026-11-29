@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.28";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.28";
-import { asientos } from "./resultados.js?v=0.3.28";
-import { CLASES } from "./parlamento.js?v=0.3.28";
-import { rewind } from "./mapa.js?v=0.3.28";
-import { t, loc, fix } from "./i18n.js?v=0.3.28";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.29";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.29";
+import { asientos } from "./resultados.js?v=0.3.29";
+import { CLASES } from "./parlamento.js?v=0.3.29";
+import { rewind } from "./mapa.js?v=0.3.29";
+import { t, loc, fix } from "./i18n.js?v=0.3.29";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -160,8 +160,8 @@ function comparativa(el, C) {
         if (doce.length < 3) return "";
         return `<h3>${t("Escaños con las doce candidaturas")}</h3>
         <div class="scrollx"><table class="nosort nc-tabla"><tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Mal asignados de 350")}</th></tr>
-        ${doce.map((r) => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}"><td class="num">${1 + doce.filter((y) => y.mal_et < r.mal_et - 1e-9).length}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td><td class="num"><b>${n1(r.mal_et, 1)}</b></td></tr>`).join("")}</table></div>
-        <p class="note">${t("Solo quienes publicaron escaños para las doce candidaturas (PP, PSOE, Vox, Frente Amplio, Podemos, SALF, ERC, Junts, EH Bildu, PNV, BNG y CC), más el resto junto. Las demás casas dieron menos candidaturas y no entran, para comparar igual a igual.")}</p>`;
+        ${doce.map((r) => `<tr class="${r.tipo === "elpais" ? "nc-ep" : r.tipo !== "casa" ? "nc-nos" : ""}"><td class="num">${1 + doce.filter((y) => y.mal_et < r.mal_et - 1e-9).length}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.salf0 ? "*" : ""}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td><td class="num"><b>${n1(r.mal_et, 1)}</b></td></tr>`).join("")}</table></div>
+        <p class="note">${t("Solo quienes publicaron escaños para las doce candidaturas (PP, PSOE, Vox, Frente Amplio, Podemos, SALF, ERC, Junts, EH Bildu, PNV, BNG y CC), más el resto junto. Las demás casas dieron menos candidaturas y no entran, para comparar igual a igual.")} ${doce.some((r) => r.salf0) ? t("* No publicó escaños de SALF: se le cuentan cero.") : ""}</p>`;
       })()}
       <p class="nc-resumen">${t("Votos mal asignados de cada 100: El País {a}, Atlas {b} · Escaños mal asignados: El País {ea}, Atlas {eb} · Dentro de la horquilla: El País {c} de {n}, Atlas {d} de {m} · Mayoría de PP y Vox: El País {p} de cada 100, Atlas {q}",
         { a: n1(mv("ep"), 1), b: n1(mv("at"), 1), ea: n1(sumEp / 2, 0), eb: n1(sumAt / 2, 0), c: cEp, n: nEp, d: cAt, m: es.length, p: Math.round(E.p_ppvox * 100), q: Math.round(E.p_ppvox_atlas * 100) })}</p>
