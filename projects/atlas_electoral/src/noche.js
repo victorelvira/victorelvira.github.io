@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.17";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.17";
-import { asientos } from "./resultados.js?v=0.3.17";
-import { CLASES } from "./parlamento.js?v=0.3.17";
-import { rewind } from "./mapa.js?v=0.3.17";
-import { t, loc, fix } from "./i18n.js?v=0.3.17";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.18";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.18";
+import { asientos } from "./resultados.js?v=0.3.18";
+import { CLASES } from "./parlamento.js?v=0.3.18";
+import { rewind } from "./mapa.js?v=0.3.18";
+import { t, loc, fix } from "./i18n.js?v=0.3.18";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -99,8 +99,45 @@ function evolucion(el, puntos, ant = []) {
     </svg></figure>`;
   };
   el.innerHTML = `<div class="legend">${G.map(([, n, c]) => `<span><i class="dot" style="background:${c}"></i>${t(n)}</span>`).join("")}${ant.length ? `<span class="muted">${t("2026, línea continua; 2023, discontinua")}</span>` : ""}</div>
-    <div class="nc-evo3">${panel("Voto", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños", "e", true, (v) => `${Math.round(v)}`, 176)}
-      <figure><figcaption>${t("Quién va primero en cada provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure></div>`;
+    <div class="nc-cuatro">
+      <figure><figcaption>${t("Quién va primero, municipio a municipio")}</figcaption><svg class="nc-muni-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de municipios")}"></svg></figure>
+      <figure><figcaption>${t("Quién va primero en cada provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure>
+      ${panel("Voto de los bloques", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños de los bloques", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
+}
+
+// Our forecast against the polls and against El País's forecast (Víctor, 29 Nov: "pon esa comparación con encuestas y Kiko en
+// la portada"). Data: data/noche/comparativa.json (pipeline/noche_comparativa.py). Errors are estimate minus count.
+function comparativa(el, C) {
+  const sg = (x, d = 1) => (x == null ? "·" : x > 0 ? `+${n1(x, d)}` : x < 0 ? `−${n1(-x, d)}` : n1(0, d));
+  const QUIEN = { nuestra: t("Nuestra previsión"), promedio: t("Nuestro promedio de encuestas"), media: t("Media de las casas") };
+  const fila = (r, extra = "") => `<tr class="${r.tipo !== "casa" ? "nc-nos" : ""}${extra}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
+    <td class="num"><b>${n1(r.mae, 2)}</b></td>${["pp", "psoe", "vox", "sumar"].map((k) => `<td class="num">${sg(r.err[k])}</td>`).join("")}</tr>`;
+  const top = C.encuestas.slice(0, 10), resto = C.encuestas.slice(10);
+  const cab = `<tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Error medio")}</th><th class="num">PP</th><th class="num">PSOE</th><th class="num">Vox</th><th class="num">${NOMBRE.sumar}</th></tr>`;
+  const E = C.elpais, es = E.escanos;
+  const sumEp = d3.sum(es, (r) => Math.abs(r.ep - r.recuento)), sumAt = d3.sum(es, (r) => Math.abs(r.at - r.recuento));
+  const dentro = (x, lo, hi) => lo != null && hi != null && x >= lo && x <= hi;
+  const nEp = es.filter((r) => r.ep_lo != null).length, cEp = es.filter((r) => dentro(r.recuento, r.ep_lo, r.ep_hi)).length, cAt = es.filter((r) => dentro(r.recuento, r.at_lo, r.at_hi)).length;
+  const mv = (k) => d3.mean(E.voto, (r) => Math.abs(r[k] - r.recuento));
+  const filaE = (r) => `<tr><td>${dot(r.f)}${nom(r.f)}</td><td class="num"><b>${r.recuento}</b></td>
+    <td class="num nc-sep">${r.ep}</td><td class="num rng">${r.ep_lo != null ? `(${r.ep_lo}–${r.ep_hi})` : ""}</td><td class="num${dentro(r.recuento, r.ep_lo, r.ep_hi) || r.ep_lo == null ? "" : " nc-err-fuera"}">${sg(r.ep - r.recuento, 0)}</td>
+    <td class="num nc-sep">${r.at}</td><td class="num rng">(${r.at_lo}–${r.at_hi})</td><td class="num${dentro(r.recuento, r.at_lo, r.at_hi) ? "" : " nc-err-fuera"}">${sg(r.at - r.recuento, 0)}</td></tr>`;
+  el.innerHTML = `<section class="card"><h2>${t("Cómo quedamos frente a las encuestas y a El País")}</h2>
+    <p class="sub">${t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
+    <div class="nc-dos">
+    <div><h3>${t("Voto: la última encuesta de cada casa")}</h3>
+      <div class="scrollx"><table class="nosort nc-tabla">${cab}${top.map((r) => fila(r)).join("")}${C.media_casas ? fila(C.media_casas) : ""}</table></div>
+      ${resto.length ? `<details><summary>${t("Las demás casas ({n})", { n: resto.length })}</summary><div class="scrollx"><table class="nosort nc-tabla">${cab}${resto.map((r) => fila(r)).join("")}</table></div></details>` : ""}
+      <p class="note">${t("Error medio: la media de los errores absolutos, en puntos, en PP, PSOE, Vox y Frente Amplio. Cada columna es la estimación menos el recuento: positivo, se pasó. Cuenta la última encuesta de cada casa con campo en los diez días anteriores al apagón; el CIS incluido.")}</p></div>
+    <div><h3>${t("Escaños: la previsión de El País y la nuestra")}</h3>
+      <div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th rowspan="2" class="num">${t("Recuento")}</th><th colspan="3" class="nc-grupo nc-sep">El País</th><th colspan="3" class="nc-grupo nc-sep">Atlas</th></tr>
+        <tr><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th><th class="num nc-sep" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th></tr>
+        ${es.map(filaE).join("")}
+        <tr class="nc-nos"><td>${t("Suma de errores")}</td><td></td><td class="nc-sep" colspan="2"></td><td class="num">${sumEp}</td><td class="nc-sep" colspan="2"></td><td class="num">${sumAt}</td></tr></table></div>
+      <p class="nc-resumen">${t("Error medio en voto, los cuatro grandes: El País {a} puntos, Atlas {b} · Dentro de la horquilla: El País {c} de {n}, Atlas {d} de {m} · Mayoría de PP y Vox: El País {p} de cada 100, Atlas {q}",
+        { a: n1(mv("ep"), 2), b: n1(mv("at"), 2), c: cEp, n: nEp, d: cAt, m: es.length, p: Math.round(E.p_ppvox * 100), q: Math.round(E.p_ppvox_atlas * 100) })}</p>
+      <p class="note">${t("El País: la previsión de Kiko Llaneras y Borja Andrino publicada el 26 de noviembre, con encuestas hasta el 23. Sus horquillas recogen 8 de cada 10 simulaciones y las nuestras 9 de cada 10, así que las suyas son más estrechas por definición. Su cifra de voto es su promedio de encuestas. No consta si sus 129 escaños del PP incluyen los de UPN; aquí el PP los lleva. Adelante Andalucía (El País, 4) queda fuera porque nuestra previsión no tenía línea propia para ella.")}</p></div>
+    </div></section>`;
 }
 
 export async function renderNoche(app, args = [], opt = {}) {
@@ -214,12 +251,10 @@ export async function renderNoche(app, args = [], opt = {}) {
   app.innerHTML = `<div class="noche-pag">
     <section class="card live">${cab}</section>
     <section class="card"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
-    ${contando && EV?.puntos?.length > 1 ? `<section class="card"><h2>${t("La evolución de los bloques durante el recuento")}</h2>
-      <p class="sub">${t("Voto y escaños de cada bloque según avanza el escrutinio, un punto por cada envío del Ministerio. Las primeras mesas no representan al conjunto: lo que importa es hacia dónde se estabilizan las líneas.")}</p><div id="nc-evo"></div>
+    ${contando && EV?.puntos?.length > 1 ? `<section class="card"><h2>${t("Mapas y evolución del recuento")}</h2>
+      <p class="sub">${t("En los mapas, el color es la candidatura con más votos; en el de municipios, más intenso cuanto mayor es su porcentaje (los municipios llegan por tandas, con algunos minutos de retraso). En los gráficos, el voto y los escaños de cada bloque según avanza el escrutinio.")}</p><div id="nc-evo"></div>
       <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
-    ${contando ? `<section class="card"><h2>${t("Quién va primero, municipio a municipio")}</h2>
-      <div class="seg nc-nivel" role="group"><button type="button" data-n="muni">${t("Municipios")}</button><button type="button" data-n="prov">${t("Provincias")}</button></div>
-      <p class="sub nc-mapa-sub"></p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
+    <div id="nc-comp"></div>
     ${unoAUno}${porProv}
     <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
 
@@ -233,16 +268,9 @@ export async function renderNoche(app, args = [], opt = {}) {
   if (app.querySelector(".nc-mini-mapa")) mapa(app.querySelector(".nc-mini-mapa"), P);
   if (contando) {
     const MU = (await loadFresh(`${dir}/municipios.json`).catch(() => null))?.m;
-    const pinta = () => {
-      const n = MU && window.__nocheNivel !== "prov" ? "muni" : "prov";
-      app.querySelectorAll(".nc-nivel button").forEach((b) => { b.classList.toggle("on", b.dataset.n === n); b.hidden = !MU; });
-      app.querySelector(".nc-mapa-sub").textContent = n === "muni"
-        ? t("El color es la candidatura con más votos en cada municipio; más intenso cuanto mayor es su porcentaje. Los municipios se actualizan por tandas, con algunos minutos de retraso.")
-        : t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.");
-      (n === "muni" ? mapaMuni(app.querySelector(".nc-mapa svg"), MU) : mapa(app.querySelector(".nc-mapa svg"), P));
-    };
-    app.querySelector(".nc-nivel").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { window.__nocheNivel = b.dataset.n; pinta(); } });
-    pinta();
+    if (MU && app.querySelector(".nc-muni-mapa")) mapaMuni(app.querySelector(".nc-muni-mapa"), MU);
+    const CP = await loadFresh(`${dir}/comparativa.json`).catch(() => null);
+    if (CP && app.querySelector("#nc-comp")) comparativa(app.querySelector("#nc-comp"), CP);
   }
 
   clearTimeout(window.__nochePagTimer);
