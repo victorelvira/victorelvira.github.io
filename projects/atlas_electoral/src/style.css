@@ -1033,3 +1033,6 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-tres > * { min-width: 0; }
 .noche-pag .nc-tres h2 { margin-top: 0; }
 @media (min-width: 1100px) { .noche-pag .nc-tres { grid-template-columns: minmax(340px, 1.15fr) 2fr; } }
+.noche-pag .nc-sube { color: #1a7f37; font-weight: 600; white-space: nowrap; }
+.noche-pag .nc-baja { color: #c62828; font-weight: 600; white-space: nowrap; }
+.noche-pag .nc-fuera { color: var(--ink); font-size: var(--t-xs); }

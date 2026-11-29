@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.8";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.8";
-import { asientos } from "./resultados.js?v=0.3.8";
-import { CLASES } from "./parlamento.js?v=0.3.8";
-import { rewind } from "./mapa.js?v=0.3.8";
-import { t, loc, fix } from "./i18n.js?v=0.3.8";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.9";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.9";
+import { asientos } from "./resultados.js?v=0.3.9";
+import { CLASES } from "./parlamento.js?v=0.3.9";
+import { rewind } from "./mapa.js?v=0.3.9";
+import { t, loc, fix } from "./i18n.js?v=0.3.9";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -129,21 +129,24 @@ export async function renderNoche(app, args = [], opt = {}) {
   const fams = [...new Set([...Object.keys(F?.partidos ?? {}), ...Object.keys(prev), ...Object.keys(nac.s).filter((f) => nac.s[f]), ...Object.keys(nac.pc).filter((f) => nac.pc[f] >= 1)])]
     .filter((f) => f !== "otros" && f !== "reg")
     .sort((a, b) => (contando ? (nac.s[b] ?? 0) - (nac.s[a] ?? 0) || (nac.pc[b] ?? 0) - (nac.pc[a] ?? 0) : (prev[b] ?? 0) - (prev[a] ?? 0)));
+  // seats in July 2023 by forecast line (PP with UPN's seat, Frente Amplio against Sumar's 31), for the arrow and the difference
+  const ANT = { pp: 138, psoe: 121, vox: 33, sumar: 31, erc: 7, junts: 7, bildu: 6, pnv: 5, bng: 1, cc: 1 };
   const fila = (f) => {
     const q = F?.partidos?.[f], o = F?.otros_escanos?.[f];
     const e = q?.escanos ?? (o ? { p50: Math.round(o.media), p05: o.p05, p95: o.p95 } : null);
-    const s = nac.s[f] ?? 0;
+    const s = nac.s[f] ?? 0, d = s - (ANT[f] ?? 0);
     const dentro = e && contando ? s >= e.p05 && s <= e.p95 : null;
+    const dif = !contando ? "·" : d > 0 ? `<span class="nc-sube">▲ +${d}</span>` : d < 0 ? `<span class="nc-baja">▼ −${-d}</span>` : `<span class="muted">=</span>`;
     return `<tr><td>${dot(f)}${nom(f)}</td>
-      <td class="num">${contando ? n1(nac.pc[f], 2) : "·"}</td>
-      <td class="num muted">${q?.voto ? `${n1(q.voto.p50)} <span class="rng">${n1(q.voto.p05)}–${n1(q.voto.p95)}</span>` : "·"}</td>
       <td class="num"><b>${contando ? s : "·"}</b></td>
-      <td class="num muted">${e ? `${e.p50} <span class="rng">${e.p05}–${e.p95}</span>` : "·"}</td>
-      <td>${dentro == null ? "" : dentro ? t("dentro") : `<b>${t("fuera")}</b>`}</td></tr>`;
+      <td class="num nc-dif">${dif}</td>
+      <td class="num muted">${e ? `${e.p50} <span class="rng">${e.p05}–${e.p95}</span>` : "·"}${dentro === false ? ` <b class="nc-fuera">${t("fuera")}</b>` : ""}</td>
+      <td class="num">${contando ? n1(nac.pc[f], 2) : "·"}</td>
+      <td class="num muted">${q?.voto ? `${n1(q.voto.p50)} <span class="rng">${n1(q.voto.p05)}–${n1(q.voto.p95)}</span>` : "·"}</td></tr>`;
   };
-  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th>${t("Candidatura")}</th><th class="num">${t("Voto %")}</th><th class="num">${t("Previsto")}</th>
-    <th class="num">${t("Escaños")}</th><th class="num">${t("Previstos")}</th><th>${t("Horquilla")}</th></tr>${fams.map(fila).join("")}</table></div>
-    <p class="note">${t("«Previsto» es la mediana de nuestra previsión, congelada el 23 de noviembre, y entre qué valores caía en 9 de cada 10 simulaciones. «Dentro» o «fuera» compara los escaños del recuento con esa horquilla; con el escrutinio a medias es solo orientativo.")}</p>`;
+  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th>${t("Candidatura")}</th><th class="num">${t("Escaños")}</th><th class="num">${t("Dif. 2023")}</th><th class="num">${t("Previstos")}</th>
+    <th class="num">${t("Voto %")}</th><th class="num">${t("Previsto")}</th></tr>${fams.map(fila).join("")}</table></div>
+    <p class="note">${t("La flecha compara los escaños del recuento con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). «Previsto» es la mediana de nuestra previsión, congelada el 23 de noviembre, y entre qué valores caía en 9 de cada 10 simulaciones; «fuera» marca los escaños que caen fuera de esa horquilla. Con el escrutinio a medias es solo orientativo.")}</p>`;
 
   // ---- the 350 forecast seats one by one
   let unoAUno = "";
