@@ -1,29 +1,40 @@
-import { init } from "./data.js?v=0.3.9";
-import { renderMapa } from "./mapa.js?v=0.3.9";
-import { renderPueblo } from "./pueblo.js?v=0.3.9";
-import { renderMiniatura } from "./miniatura.js?v=0.3.9";
-import { renderSimulador } from "./simulador.js?v=0.3.9";
-import { renderEncuestas } from "./encuestas.js?v=0.3.9";
-import { renderHistorico } from "./historico.js?v=0.3.9";
-import { renderModelo } from "./modelo.js?v=0.3.9";
-import { renderInicio } from "./inicio.js?v=0.3.9";
-import { renderNoche } from "./noche.js?v=0.3.9";
-import { renderHistoria } from "./historia.js?v=0.3.9";
-import { renderComunidad } from "./comunidad.js?v=0.3.9";
-import { renderExplora } from "./explora.js?v=0.3.9";
-import { renderDhondt } from "./dhondt.js?v=0.3.9";
-import { renderProvincia } from "./provincia.js?v=0.3.9";
-import { renderSenado } from "./senado.js?v=0.3.9";
-import { renderVoto } from "./voto.js?v=0.3.9";
-import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.3.9";
-import { LANG, setView, chrome, t } from "./i18n.js?v=0.3.9";
-import { textos, md, VEDA } from "./textos.js?v=0.3.9";
+import { init, loadFresh } from "./data.js?v=0.3.10";
+import { renderMapa } from "./mapa.js?v=0.3.10";
+import { renderPueblo } from "./pueblo.js?v=0.3.10";
+import { renderMiniatura } from "./miniatura.js?v=0.3.10";
+import { renderSimulador } from "./simulador.js?v=0.3.10";
+import { renderEncuestas } from "./encuestas.js?v=0.3.10";
+import { renderHistorico } from "./historico.js?v=0.3.10";
+import { renderModelo } from "./modelo.js?v=0.3.10";
+import { renderInicio } from "./inicio.js?v=0.3.10";
+import { renderNoche } from "./noche.js?v=0.3.10";
+import { renderHistoria } from "./historia.js?v=0.3.10";
+import { renderComunidad } from "./comunidad.js?v=0.3.10";
+import { renderExplora } from "./explora.js?v=0.3.10";
+import { renderDhondt } from "./dhondt.js?v=0.3.10";
+import { renderProvincia } from "./provincia.js?v=0.3.10";
+import { renderSenado } from "./senado.js?v=0.3.10";
+import { renderVoto } from "./voto.js?v=0.3.10";
+import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.3.10";
+import { LANG, setView, chrome, t } from "./i18n.js?v=0.3.10";
+import { textos, md, VEDA } from "./textos.js?v=0.3.10";
 
 // d3's number and date formats follow the language of each view (i18n.js, setView, called by the router)
 
 const routes = {
   inicio: renderInicio,
-  encuestas: renderEncuestas,
+  // election night (Víctor, 29 Nov: "mueve la previsión antigua a encuestas 29N"): once the count has started the front page
+  // is the night alone, and the forecast of 23 November is drawn under the polls
+  encuestas: async (app, args) => {
+    await renderEncuestas(app, args);
+    const d = await loadFresh("noche/nacional.json").catch(() => null);
+    if (d?.eleccion === "generales_2026-11" && d.estado === "escrutinio") {
+      const box = document.createElement("div");
+      box.id = "prevision-23n";
+      app.append(box);
+      await renderInicio(box, ["prevision"]);
+    }
+  },
   modelo: renderModelo,
   historico: renderHistorico,
   generales: renderHistoria,

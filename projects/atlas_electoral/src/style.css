@@ -1036,3 +1036,5 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-sube { color: #1a7f37; font-weight: 600; white-space: nowrap; }
 .noche-pag .nc-baja { color: #c62828; font-weight: 600; white-space: nowrap; }
 .noche-pag .nc-fuera { color: var(--ink); font-size: var(--t-xs); }
+.layout.portada.solo-noche > aside, .layout.portada.solo-noche > .content > :not(#noche-portada):not(.nota-prevision) { display: none; }
+#prevision-23n { margin-top: 28px; }

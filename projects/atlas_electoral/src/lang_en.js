@@ -513,6 +513,7 @@ export default {
   "Hemiciclo del recuento por bloques": "Hemicycle of the count by bloc",
   "La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.": "The vertical bar marks the middle of the chamber: a bloc has an absolute majority (176 seats) if its dots cross it.",
   "Mayoría: 176": "Majority: 176",
+  "La previsión del 23 de noviembre y sus mapas están ahora en la pestaña": "The forecast of 23 November and its maps are now in the tab",
   "Dif. 2023": "Chg. 2023",
   "La flecha compara los escaños del recuento con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). «Previsto» es la mediana de nuestra previsión, congelada el 23 de noviembre, y entre qué valores caía en 9 de cada 10 simulaciones; «fuera» marca los escaños que caen fuera de esa horquilla. Con el escrutinio a medias es solo orientativo.": "The arrow compares the seats of the count with those of July 2023 (PP with UPN's seat; Frente Amplio against Sumar). \"Forecast\" is the median of our forecast, frozen on 23 November, and the range it fell in for 9 of 10 simulations; \"outside\" marks seats that fall outside that range. With the count under way it is only indicative.",
   "Escaño aún sin asignar": "Seat not yet assigned",

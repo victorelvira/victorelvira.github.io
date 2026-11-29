@@ -1,17 +1,17 @@
-import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.9";
-import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.9";
-import { projectFromPolls } from "./simulador.js?v=0.3.9";
-import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.9";
-import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.9";
-import { parlamento } from "./parlamento.js?v=0.3.9";
-import { opciones, simula } from "./opciones.js?v=0.3.9";
-import { diaADia } from "./dia.js?v=0.3.9";
-import { mosaico } from "./mosaico.js?v=0.3.9";
-import { textos, md, INDICE } from "./textos.js?v=0.3.9";
-import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.9";
-import { mapaMasVotado } from "./masvotado.js?v=0.3.9";
-import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.9";
-import { renderNoche } from "./noche.js?v=0.3.9";
+import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.10";
+import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.10";
+import { projectFromPolls } from "./simulador.js?v=0.3.10";
+import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.10";
+import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.10";
+import { parlamento } from "./parlamento.js?v=0.3.10";
+import { opciones, simula } from "./opciones.js?v=0.3.10";
+import { diaADia } from "./dia.js?v=0.3.10";
+import { mosaico } from "./mosaico.js?v=0.3.10";
+import { textos, md, INDICE } from "./textos.js?v=0.3.10";
+import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.10";
+import { mapaMasVotado } from "./masvotado.js?v=0.3.10";
+import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.10";
+import { renderNoche } from "./noche.js?v=0.3.10";
 
 const ELECTION_DAY = new Date("2026-11-29T09:00:00+01:00");
 
@@ -86,7 +86,8 @@ export async function renderInicio(app, args = []) {
   const proj = projectFromPolls(dh[base], E.ultimo, esc26, G);
   const top = ["pp", "psoe", "vox", "sumar", "podemos", "salf"].filter((p) => E.ultimo[p] != null);
 
-  const live = await noche(args[0] === "demo");
+  // "prevision" (from the Encuestas 29N tab on election night): the forecast alone, without the count
+  const live = args[0] === "prevision" ? null : await noche(args[0] === "demo");
   const T = await textos("portada");
   const R = PR ? await resultadosHtml(PR, { modelos: pick ? modelos : null, modelo: pick?.id ?? "k0", DR }) : null;   // the results block shared with the Modelo tab (textos/resultados.md)
   // the prose is textos/portada.md; here only the figures, the conditions and the computed blocks
@@ -129,10 +130,10 @@ export async function renderInicio(app, args = []) {
   // index: a sticky column on wide screens, a sticky scrollable row under the menu on phones
   const IX = indexHtml(sec);
   app.innerHTML = `
-    <div class="layout portada${ancho ? " tablero" : ""}">
+    <div class="layout portada${ancho ? " tablero" : ""}${live ? " solo-noche" : ""}">
     ${IX.aside}
     <div class="content">
-    ${live ? `<div id="noche-portada"></div>` : ""}
+    ${live ? `<div id="noche-portada"></div><p class="note nota-prevision">${t("La previsión del 23 de noviembre y sus mapas están ahora en la pestaña")} <a href="#encuestas">${t("Encuestas 29N")}</a>.</p>` : ""}
     ${html.replace(INDICE, IX.row)}
     </div></div>`;
   // the chosen model's one-line description goes above "Resumen", on every screen (Víctor, 2026-11-17); since 2026-11-16 at the
