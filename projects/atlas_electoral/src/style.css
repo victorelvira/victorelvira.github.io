@@ -1038,3 +1038,10 @@ main h3 { font-size: 19px; }
 .noche-pag .nc-fuera { color: var(--ink); font-size: var(--t-xs); }
 .layout.portada.solo-noche > aside, .layout.portada.solo-noche > .content > :not(#noche-portada):not(.nota-prevision) { display: none; }
 #prevision-23n { margin-top: 28px; }
+.layout.portada.solo-noche { display: block; }
+.noche-pag .nc-evo3 { display: grid; grid-template-columns: 1fr; gap: 18px 24px; margin: 10px 0 6px; align-items: start; }
+.noche-pag .nc-evo3 figure { margin: 0; min-width: 0; }
+.noche-pag .nc-evo3 figcaption { font-weight: 600; margin-bottom: 4px; }
+.noche-pag .nc-mini-mapa { width: 100%; height: auto; display: block; }
+@media (min-width: 760px) { .noche-pag .nc-evo3 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .noche-pag .nc-evo3 { grid-template-columns: 1fr 1fr 1fr; } }

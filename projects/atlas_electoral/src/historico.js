@@ -1,9 +1,9 @@
-import { fix } from "./i18n.js?v=0.3.10";
+import { fix } from "./i18n.js?v=0.3.13";
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
-import { load, FAM, showTip, hideTip } from "./data.js?v=0.3.10";
-import { indexHtml, sectionIndex, declutter, leaders } from "./charts.js?v=0.3.10";
-import { textos, md, INDICE } from "./textos.js?v=0.3.10";
-import { pollChart, num, partyName, partyColor, cycleLabel, signed, signCell } from "./encuestas.js?v=0.3.10";
+import { load, FAM, showTip, hideTip } from "./data.js?v=0.3.13";
+import { indexHtml, sectionIndex, declutter, leaders } from "./charts.js?v=0.3.13";
+import { textos, md, INDICE } from "./textos.js?v=0.3.13";
+import { pollChart, num, partyName, partyColor, cycleLabel, signed, signCell } from "./encuestas.js?v=0.3.13";
 
 // The polls of past elections (tab "Encuestas históricas", route #historico; prose in textos/historico.md):
 // any past general election's poll chart, polls against result per election, the final jump, pollster ratings.

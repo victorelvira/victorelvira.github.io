@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.10";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.10";
-import { asientos } from "./resultados.js?v=0.3.10";
-import { CLASES } from "./parlamento.js?v=0.3.10";
-import { rewind } from "./mapa.js?v=0.3.10";
-import { t, loc, fix } from "./i18n.js?v=0.3.10";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.13";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.13";
+import { asientos } from "./resultados.js?v=0.3.13";
+import { CLASES } from "./parlamento.js?v=0.3.13";
+import { rewind } from "./mapa.js?v=0.3.13";
+import { t, loc, fix } from "./i18n.js?v=0.3.13";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -99,7 +99,8 @@ function evolucion(el, puntos, ant = []) {
     </svg></figure>`;
   };
   el.innerHTML = `<div class="legend">${G.map(([, n, c]) => `<span><i class="dot" style="background:${c}"></i>${t(n)}</span>`).join("")}${ant.length ? `<span class="muted">${t("2026, línea continua; 2023, discontinua")}</span>` : ""}</div>
-    <div class="nc-hemis">${panel("Voto", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
+    <div class="nc-evo3">${panel("Voto", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños", "e", true, (v) => `${Math.round(v)}`, 176)}
+      <figure><figcaption>${t("Quién va primero en cada provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure></div>`;
 }
 
 export async function renderNoche(app, args = [], opt = {}) {
@@ -194,8 +195,9 @@ export async function renderNoche(app, args = [], opt = {}) {
       <p class="sub">${t("Voto y escaños de cada bloque según avanza el escrutinio, un punto por cada envío del Ministerio. Las primeras mesas no representan al conjunto: lo que importa es hacia dónde se estabilizan las líneas.")}</p><div id="nc-evo"></div>
       <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
     <section class="card"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
-    ${contando ? `<section class="card"><h2>${t("Quién va primero en cada provincia")}</h2>
-      <p class="sub">${t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.")}</p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
+    ${contando ? `<section class="card"><h2>${t("Quién va primero, municipio a municipio")}</h2>
+      <div class="seg nc-nivel" role="group"><button type="button" data-n="muni">${t("Municipios")}</button><button type="button" data-n="prov">${t("Provincias")}</button></div>
+      <p class="sub nc-mapa-sub"></p><div class="mapwrap nc-mapa"><svg viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></div></section>` : ""}
     ${unoAUno}${porProv}
     <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
 
@@ -206,11 +208,46 @@ export async function renderNoche(app, args = [], opt = {}) {
 
   if (contando) hemiciclos(app.querySelector("#nc-hemis"), nac.s);
   if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null && p.nucleo), EV23?.puntos ?? []);
-  if (contando) mapa(app.querySelector(".nc-mapa svg"), P);
+  if (app.querySelector(".nc-mini-mapa")) mapa(app.querySelector(".nc-mini-mapa"), P);
+  if (contando) {
+    const MU = (await loadFresh(`${dir}/municipios.json`).catch(() => null))?.m;
+    const pinta = () => {
+      const n = MU && window.__nocheNivel !== "prov" ? "muni" : "prov";
+      app.querySelectorAll(".nc-nivel button").forEach((b) => { b.classList.toggle("on", b.dataset.n === n); b.hidden = !MU; });
+      app.querySelector(".nc-mapa-sub").textContent = n === "muni"
+        ? t("El color es la candidatura con más votos en cada municipio; más intenso cuanto mayor es su porcentaje. Los municipios se actualizan por tandas, con algunos minutos de retraso.")
+        : t("El color es la candidatura con más votos; más pálido cuanto menos escrutado.");
+      (n === "muni" ? mapaMuni(app.querySelector(".nc-mapa svg"), MU) : mapa(app.querySelector(".nc-mapa svg"), P));
+    };
+    app.querySelector(".nc-nivel").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { window.__nocheNivel = b.dataset.n; pinta(); } });
+    pinta();
+  }
 
   clearTimeout(window.__nochePagTimer);
   // embedded in the front page (inicio.js): refresh while that container is still in the document
   window.__nochePagTimer = setTimeout(() => { if (opt.embed ? app.isConnected : location.hash.replace("#", "").split(/[/?]/)[0] === "noche") renderNoche(app, args, opt); }, 60000);
+}
+
+// The map (Víctor, 29 Nov: a municipal map like the papers'): by municipality, the colour is the leading list and its strength
+// the list's vote share; by province, as before. Municipal data: data/noche/municipios.json (pipeline/noche_municipios.py).
+async function mapaMuni(svg, M) {
+  const topo = await load("municipios.topo.json");
+  const feats = topojson.feature(topo, topo.objects.municipalities).features.map(rewind);
+  const provs = topojson.feature(topo, topo.objects.provinces).features.map(rewind);
+  const projection = d3.geoConicConformalSpain().fitSize([960, 720], { type: "FeatureCollection", features: provs });
+  const path = d3.geoPath(projection);
+  const sel = d3.select(svg);
+  sel.selectAll("*").remove();
+  const fuerza = d3.scaleLinear([20, 55], [0.3, 1]).clamp(true);
+  sel.append("g").selectAll("path").data(feats).join("path").attr("d", path)
+    .attr("fill", (d) => { const m = M[d.id]; return m ? fam(m[1][0][0]).color : "var(--line, #ddd)"; })
+    .attr("fill-opacity", (d) => { const m = M[d.id]; return m ? fuerza(m[1][0][1]) : 1; })
+    .attr("stroke", "var(--surface, #fff)").attr("stroke-width", 0.15)
+    .on("mousemove", (ev, d) => { const m = M[d.id]; showTip(`<b>${d.properties.name}</b>${m ? ` · ${t("escrutado {x}%", { x: n1(m[0], 0) })}
+      ${m[1].map(([f, v]) => `<div class="row"><span>${dot(f)}${nom(f)}</span><span>${n1(v, 1)}%</span></div>`).join("")}` : ` · ${t("sin datos todavía")}`}`, ev); })
+    .on("mouseleave", hideTip);
+  sel.append("path").attr("d", path(topojson.mesh(topo, topo.objects.provinces, (a, b) => a !== b))).attr("fill", "none").attr("stroke", "var(--ink, #222)").attr("stroke-width", 0.45).attr("pointer-events", "none");
+  sel.append("path").attr("d", projection.getCompositionBorders()).attr("fill", "none").attr("stroke", "var(--muted, #999)").attr("stroke-width", 0.6);
 }
 
 async function mapa(svg, P) {
