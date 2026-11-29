@@ -1,17 +1,17 @@
-import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.29";
-import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.29";
-import { projectFromPolls } from "./simulador.js?v=0.3.29";
-import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.29";
-import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.29";
-import { parlamento } from "./parlamento.js?v=0.3.29";
-import { opciones, simula } from "./opciones.js?v=0.3.29";
-import { diaADia } from "./dia.js?v=0.3.29";
-import { mosaico } from "./mosaico.js?v=0.3.29";
-import { textos, md, INDICE } from "./textos.js?v=0.3.29";
-import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.29";
-import { mapaMasVotado } from "./masvotado.js?v=0.3.29";
-import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.29";
-import { renderNoche } from "./noche.js?v=0.3.29";
+import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.31";
+import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.31";
+import { projectFromPolls } from "./simulador.js?v=0.3.31";
+import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.31";
+import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.31";
+import { parlamento } from "./parlamento.js?v=0.3.31";
+import { opciones, simula } from "./opciones.js?v=0.3.31";
+import { diaADia } from "./dia.js?v=0.3.31";
+import { mosaico } from "./mosaico.js?v=0.3.31";
+import { textos, md, INDICE } from "./textos.js?v=0.3.31";
+import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.31";
+import { mapaMasVotado } from "./masvotado.js?v=0.3.31";
+import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.31";
+import { renderNoche } from "./noche.js?v=0.3.31";
 
 const ELECTION_DAY = new Date("2026-11-29T09:00:00+01:00");
 

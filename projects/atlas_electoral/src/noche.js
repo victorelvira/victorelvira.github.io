@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.29";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.29";
-import { asientos } from "./resultados.js?v=0.3.29";
-import { CLASES } from "./parlamento.js?v=0.3.29";
-import { rewind } from "./mapa.js?v=0.3.29";
-import { t, loc, fix } from "./i18n.js?v=0.3.29";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.31";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.31";
+import { asientos } from "./resultados.js?v=0.3.31";
+import { CLASES } from "./parlamento.js?v=0.3.31";
+import { rewind } from "./mapa.js?v=0.3.31";
+import { t, loc, fix } from "./i18n.js?v=0.3.31";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -23,14 +23,15 @@ const clase = (p) => CLASES.find(([, u]) => p >= u)[0];
 
 // seats and vote share by forecast line (f29) of one scope's party list
 function porLinea(partidos) {
-  const s = {}, v = {}, pc = {};
+  const s = {}, v = {}, pc = {}, va = {};
   for (const p of partidos ?? []) {
     const f = p.f29 ?? p.familia ?? "otros";
+    va[f] = (va[f] ?? 0) + (p.votos_ant ?? 0);
     s[f] = (s[f] ?? 0) + (p.escanos ?? 0);
     v[f] = (v[f] ?? 0) + (p.votos ?? 0);
     pc[f] = (pc[f] ?? 0) + (p.pct ?? 0);
   }
-  return { s, v, pc };
+  return { s, v, pc, va };
 }
 const barra = (e) => { const o = {}; for (const [f, n] of Object.entries(e)) if (n) { const k = f === "reg" ? "otros" : f; o[k] = (o[k] ?? 0) + n; } return o; };
 
@@ -99,10 +100,7 @@ function evolucion(el, puntos, ant = []) {
     </svg></figure>`;
   };
   el.innerHTML = `<div class="legend">${G.map(([, n, c]) => `<span><i class="dot" style="background:${c}"></i>${t(n)}</span>`).join("")}${ant.length ? `<span class="muted">${t("2026, línea continua; 2023, discontinua")}</span>` : ""}</div>
-    <div class="nc-cuatro">
-      <figure><figcaption>${t("Quién va primero, municipio a municipio")}</figcaption><svg class="nc-muni-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de municipios")}"></svg></figure>
-      <figure><figcaption>${t("Quién va primero en cada provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure>
-      ${panel("Voto de los bloques", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños de los bloques", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
+    <div class="nc-dosg">${panel("Voto de los bloques", "v", false, (v) => `${n1(v, 1)}%`)}${panel("Escaños de los bloques", "e", true, (v) => `${Math.round(v)}`, 176)}</div>`;
 }
 
 // Our forecast against the polls and against El País's forecast (Víctor, 29 Nov: "pon esa comparación con encuestas y Kiko en
@@ -143,7 +141,7 @@ function comparativa(el, C) {
     <td class="num nc-sep">${r.ep}</td><td class="num rng">${r.ep_lo != null ? `(${r.ep_lo}–${r.ep_hi})` : ""}</td><td class="num${dentro(r.recuento, r.ep_lo, r.ep_hi) || r.ep_lo == null ? "" : " nc-err-fuera"}">${sg(r.ep - r.recuento, 0)}</td>
     <td class="num nc-sep">${r.at}</td><td class="num rng">(${r.at_lo}–${r.at_hi})</td><td class="num${dentro(r.recuento, r.at_lo, r.at_hi) ? "" : " nc-err-fuera"}">${sg(r.at - r.recuento, 0)}</td></tr>`;
   el.innerHTML = `<section class="card" id="s-comparativa"><h2>${t("Cómo quedamos frente a las encuestas y a El País")}</h2>
-    <p class="sub">${t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
+    <p class="sub">${(C.mesas_pct ?? 0) >= 99 ? t("Con el {x}% escrutado: recuento provisional, a falta del voto exterior y del escrutinio general.", { x: n1(C.mesas_pct, 2) }) : t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
     <h3>${t("La última encuesta de cada casa, El País y nuestra previsión")}</h3>
     <p class="sub">${t("Pulsa en «Mal asignados» de voto o de escaños para ordenar por una u otra medida.")}</p>
     <div id="nc-lista"></div>
@@ -185,10 +183,15 @@ export async function renderNoche(app, args = [], opt = {}) {
 
   // ---- header
   const av = (N?.avances ?? []).filter((a) => a.participacion);
+  const casi = (N?.mesas_pct ?? 0) >= 99;   // nearly final: the page drops the tone of a night in progress (Víctor, 30 Nov)
   const cab = contando
-    ? `<p class="eyebrow">${demo ? t("Prueba con datos de ensayo") : t("Resultados provisionales")}</p>
+    ? (casi
+      ? `<p class="eyebrow">${t("Elecciones generales del 29 de noviembre de 2026")}</p>
+       <h1>${t("Resultados")}</h1>
+       <p class="sub">${t("Escrutado el {x}%", { x: n1(N.mesas_pct ?? N.censo_pct, 2) })}${hora ? ` (${hora})` : ""} · ${t("Participación {x}%", { x: n1(N.participacion, 2) })} · ${t("Recuento provisional del Ministerio del Interior, a falta del voto exterior y del escrutinio general.")}</p>`
+      : `<p class="eyebrow">${demo ? t("Prueba con datos de ensayo") : t("Resultados provisionales")}</p>
        <h1>${t("Escrutado el {x}%", { x: n1(N.mesas_pct ?? N.censo_pct, 2) })}${hora ? ` · ${hora}` : ""}</h1>
-       <p class="sub">${t("Participación {x}%", { x: n1(N.participacion, 2) })} · ${t("datos provisionales del Ministerio del Interior; esta página se actualiza sola cada minuto.")}</p>`
+       <p class="sub">${t("Participación {x}%", { x: n1(N.participacion, 2) })} · ${t("datos provisionales del Ministerio del Interior; esta página se actualiza sola cada minuto.")}</p>`)
     : `<p class="eyebrow">${t("Noche electoral")}</p><h1>${t("El escrutinio aún no ha empezado")}</h1>
        <p class="sub">${t("Los colegios cierran a las 20:00 y los primeros resultados se difunden a partir de las 21:00. Esta página se actualiza sola.")}
        ${av.length ? av.map((a) => t("Participación a las {h}: {x}%", { h: a.hora, x: n1(a.participacion, 2) }) + (a.participacion_ant != null ? ` (${t("en 2023, {x}%", { x: n1(a.participacion_ant, 2) })})` : "")).join(" · ") : ""}</p>`;
@@ -199,6 +202,20 @@ export async function renderNoche(app, args = [], opt = {}) {
     .sort((a, b) => (contando ? (nac.s[b] ?? 0) - (nac.s[a] ?? 0) || (nac.pc[b] ?? 0) - (nac.pc[a] ?? 0) : (prev[b] ?? 0) - (prev[a] ?? 0)));
   // seats in July 2023 by forecast line (PP with UPN's seat, Frente Amplio against Sumar's 31), for the arrow and the difference
   const ANT = { pp: 138, psoe: 121, vox: 33, sumar: 31, erc: 7, junts: 7, bildu: 6, pnv: 5, bng: 1, cc: 1 };
+  // votes in July 2023 where the Ministry's file links no previous list: Frente Amplio against Sumar, CC against its 2023 list
+  const ANTV = { sumar: 3044996, cc: 116363 };
+  const miles = (n) => Math.round(n).toLocaleString(loc());
+  const flecha = (d) => (d > 0 ? `<span class="nc-sube">▲ +${miles(d)}</span>` : d < 0 ? `<span class="nc-baja">▼ −${miles(-d)}</span>` : `<span class="muted">=</span>`);
+  // the lists below the forecast's lines (Adelante Andalucía, PACMA...), folded under one row that opens on a click
+  const otras = contando ? (N.partidos ?? []).filter((p) => !["otros", "reg"].includes(p.f29 ?? "otros") ? false : (p.votos ?? 0) > 0).sort((x, y) => (y.votos ?? 0) - (x.votos ?? 0)) : [];
+  const abierto = !!window.__ncOtras;
+  const filaOtra = (p) => `<tr class="nc-otra"${abierto ? "" : " hidden"}><td class="nc-sangria">${p.siglas ?? p.nombre ?? ""}</td>
+      <td class="num">${miles(p.votos ?? 0)}</td><td class="num nc-dif">${p.votos_ant ? flecha((p.votos ?? 0) - p.votos_ant) : `<span class="muted">${t("nueva")}</span>`}</td>
+      <td class="num nc-sep">${p.escanos ?? 0}</td><td class="num nc-dif">${p.escanos_ant != null ? ((p.escanos ?? 0) - p.escanos_ant > 0 ? `<span class="nc-sube">▲ +${(p.escanos ?? 0) - p.escanos_ant}</span>` : (p.escanos ?? 0) - p.escanos_ant < 0 ? `<span class="nc-baja">▼ −${p.escanos_ant - (p.escanos ?? 0)}</span>` : `<span class="muted">=</span>`) : ""}</td><td colspan="3"></td>
+      <td class="num nc-sep">${n1(p.pct, 2)}</td><td colspan="3"></td></tr>`;
+  const filaOtras = otras.length ? `<tr class="nc-otras-cab" role="button" tabindex="0" aria-expanded="${abierto}"><td><span class="nc-tri">${abierto ? "▾" : "▸"}</span> ${t("Otras candidaturas ({n})", { n: otras.length })}</td>
+      <td class="num"><b>${miles(d3.sum(otras, (p) => p.votos ?? 0))}</b></td><td></td><td class="num nc-sep"><b>${d3.sum(otras, (p) => p.escanos ?? 0)}</b></td><td colspan="4"></td>
+      <td class="num nc-sep"><b>${n1(d3.sum(otras, (p) => p.pct ?? 0), 2)}</b></td><td colspan="3"></td></tr>${otras.map(filaOtra).join("")}` : "";
   const fila = (f) => {
     const q = F?.partidos?.[f], o = F?.otros_escanos?.[f];
     const e = q?.escanos ?? (o ? { p50: Math.round(o.media), p05: o.p05, p95: o.p95 } : null);
@@ -208,8 +225,11 @@ export async function renderNoche(app, args = [], opt = {}) {
     // error = count minus the forecast median; signed, with a true minus
     const sg = (x, d) => (x == null || isNaN(x) ? "·" : x > 0 ? `+${n1(x, d)}` : x < 0 ? `−${n1(-x, d)}` : n1(0, d));
     const eEsc = contando && e ? s - e.p50 : null, eVoto = contando && q?.voto ? (nac.pc[f] ?? 0) - q.voto.p50 : null;
+    const vt = nac.v[f] ?? 0, vAnt = nac.va[f] || ANTV[f] || 0;
     return `<tr><td>${dot(f)}${nom(f)}</td>
-      <td class="num"><b>${contando ? s : "·"}</b></td>
+      <td class="num"><b>${contando ? miles(vt) : "·"}</b></td>
+      <td class="num nc-dif">${contando && vAnt ? flecha(vt - vAnt) : contando ? `<span class="muted">${t("nueva")}</span>` : "·"}</td>
+      <td class="num nc-sep"><b>${contando ? s : "·"}</b></td>
       <td class="num nc-dif">${dif}</td>
       <td class="num">${e ? e.p50 : "·"}</td>
       <td class="num rng">${e ? `(${e.p05}–${e.p95})` : ""}</td>
@@ -219,9 +239,9 @@ export async function renderNoche(app, args = [], opt = {}) {
       <td class="num rng">${q?.voto ? `(${n1(q.voto.p05)}–${n1(q.voto.p95)})` : ""}</td>
       <td class="num${eVoto != null && ((nac.pc[f] ?? 0) < q.voto.p05 || (nac.pc[f] ?? 0) > q.voto.p95) ? " nc-err-fuera" : ""}">${sg(eVoto, 1)}</td></tr>`;
   };
-  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="5" class="nc-grupo">${t("Escaños")}</th><th colspan="4" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
-    <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>
-    <th class="num nc-sep">${t("Recuento")}</th><th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th></tr>${fams.map(fila).join("")}</table></div>
+  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="2" class="nc-grupo">${t("Votos")}</th><th colspan="5" class="nc-grupo nc-sep">${t("Escaños")}</th><th colspan="4" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
+    <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num nc-sep">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>
+    <th class="num nc-sep">${t("Recuento")}</th><th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th></tr>${fams.map(fila).join("")}${filaOtras}</table></div>
     ${contando ? (() => {
       // one line of summary under the table (Víctor, 29 Nov): mean absolute vote error, seats given to the wrong list
       // (half the sum of absolute seat errors) and how many results fall inside the 9-in-10 range
@@ -238,6 +258,7 @@ export async function renderNoche(app, args = [], opt = {}) {
         { v: n1((sa + Math.abs(sn)) / 2, 1), nv, e: n1(se / 2, 0), cv, ce, ne })}</p>` : "";
     })() : ""}
     <p class="note">${t("Votos mal asignados: de cada 100 votantes, cuántos puso la previsión en una candidatura que no era (PP, PSOE, Vox, Frente Amplio y el resto juntas). Escaños mal asignados: lo mismo con los 350 escaños.")}</p>
+    <p class="note">${t("Votos: los del recuento provisional, sin el voto exterior, frente a los definitivos de julio de 2023 (el Frente Amplio frente a Sumar); «nueva» es una candidatura sin lista equivalente entonces. Pulsa en «Otras candidaturas» para ver las que no tienen línea propia en la previsión.")}</p>
     <p class="note">${t("«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). Con el escrutinio a medias es solo orientativo.")}</p>`;
 
   // ---- the 350 forecast seats one by one
@@ -283,11 +304,17 @@ export async function renderNoche(app, args = [], opt = {}) {
   app.innerHTML = `<div class="noche-pag">
     <section class="card live">${cab}</section>
     <section class="card" id="s-recuento"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
-    ${contando && EV?.puntos?.length > 1 ? `<section class="card" id="s-mapas"><h2>${t("Mapas y evolución del recuento")}</h2>
-      <p class="sub">${t("En los mapas, el color es la candidatura con más votos; en el de municipios, más intenso cuanto mayor es su porcentaje (los municipios llegan por tandas, con algunos minutos de retraso). En los gráficos, el voto y los escaños de cada bloque según avanza el escrutinio.")}</p><div id="nc-evo"></div>
-      <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
+    ${contando ? `<section class="card" id="s-mapas"><h2>${t("Quién gana en cada sitio")}</h2>
+      <p class="sub">${t("El color es la candidatura con más votos. En el mapa de municipios, más intenso cuanto mayor es su porcentaje; en el de provincias, más pálido cuanto menos escrutado.")}</p>
+      <div class="nc-dosg">
+        <figure><figcaption>${t("Municipio a municipio")}</figcaption><svg class="nc-muni-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de municipios")}"></svg></figure>
+        <figure><figcaption>${t("Provincia a provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure>
+      </div></section>` : ""}
     <div id="nc-comp"></div>
     ${unoAUno}${porProv}
+    ${contando && EV?.puntos?.length > 1 ? `<section class="card" id="s-evolucion"><h2>${t("Cómo evolucionó la noche")}</h2>
+      <p class="sub">${t("El voto y los escaños de cada bloque según avanzaba el escrutinio, un punto por cada envío del Ministerio.")}</p><div id="nc-evo"></div>
+      <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
     <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
 
   const rows = [];
@@ -295,6 +322,17 @@ export async function renderNoche(app, args = [], opt = {}) {
   if (Object.keys(prev).length) rows.push({ label: t("Previsión"), e: barra(prev), muted: contando });
   if (rows.length) seatRows(app.querySelector("#nc-seats"), rows, { labelWidth: 90, eid: LIVE_ELECTION });
 
+  const cabOtras = app.querySelector(".nc-otras-cab");
+  if (cabOtras) {
+    const alterna = () => {
+      window.__ncOtras = !window.__ncOtras;
+      app.querySelectorAll(".nc-otra").forEach((r) => { r.hidden = !window.__ncOtras; });
+      cabOtras.setAttribute("aria-expanded", !!window.__ncOtras);
+      cabOtras.querySelector(".nc-tri").textContent = window.__ncOtras ? "▾" : "▸";
+    };
+    cabOtras.addEventListener("click", alterna);
+    cabOtras.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alterna(); } });
+  }
   if (contando) hemiciclos(app.querySelector("#nc-hemis"), nac.s);
   if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null && p.nucleo), EV23?.puntos ?? []);
   if (app.querySelector(".nc-mini-mapa")) mapa(app.querySelector(".nc-mini-mapa"), P);
