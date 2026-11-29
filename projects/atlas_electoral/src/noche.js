@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.16";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.16";
-import { asientos } from "./resultados.js?v=0.3.16";
-import { CLASES } from "./parlamento.js?v=0.3.16";
-import { rewind } from "./mapa.js?v=0.3.16";
-import { t, loc, fix } from "./i18n.js?v=0.3.16";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.17";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.17";
+import { asientos } from "./resultados.js?v=0.3.17";
+import { CLASES } from "./parlamento.js?v=0.3.17";
+import { rewind } from "./mapa.js?v=0.3.17";
+import { t, loc, fix } from "./i18n.js?v=0.3.17";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -155,6 +155,20 @@ export async function renderNoche(app, args = [], opt = {}) {
   const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="5" class="nc-grupo">${t("Escaños")}</th><th colspan="4" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
     <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>
     <th class="num nc-sep">${t("Recuento")}</th><th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th></tr>${fams.map(fila).join("")}</table></div>
+    ${contando ? (() => {
+      // one line of summary under the table (Víctor, 29 Nov): mean absolute vote error, seats given to the wrong list
+      // (half the sum of absolute seat errors) and how many results fall inside the 9-in-10 range
+      let nv = 0, sv = 0, cv = 0, ne = 0, se = 0, ce = 0;
+      for (const f of fams) {
+        const q = F?.partidos?.[f], o = F?.otros_escanos?.[f];
+        const e = q?.escanos ?? (o ? { p50: Math.round(o.media), p05: o.p05, p95: o.p95 } : null);
+        const s = nac.s[f] ?? 0, v = nac.pc[f] ?? 0;
+        if (q?.voto) { nv++; sv += Math.abs(v - q.voto.p50); cv += v >= q.voto.p05 && v <= q.voto.p95 ? 1 : 0; }
+        if (e) { ne++; se += Math.abs(s - e.p50); ce += s >= e.p05 && s <= e.p95 ? 1 : 0; }
+      }
+      return nv && ne ? `<p class="nc-resumen">${t("Error medio en voto: {v} puntos ({nv} candidaturas) · Escaños mal asignados: {e} de 350 · Dentro de la horquilla: {cv} de {nv} en voto y {ce} de {ne} en escaños",
+        { v: n1(sv / nv, 2), nv, e: n1(se / 2, 0), cv, ce, ne })}</p>` : "";
+    })() : ""}
     <p class="note">${t("«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN; el Frente Amplio frente a Sumar). Con el escrutinio a medias es solo orientativo.")}</p>`;
 
   // ---- the 350 forecast seats one by one
