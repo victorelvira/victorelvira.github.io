@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.19";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.19";
-import { asientos } from "./resultados.js?v=0.3.19";
-import { CLASES } from "./parlamento.js?v=0.3.19";
-import { rewind } from "./mapa.js?v=0.3.19";
-import { t, loc, fix } from "./i18n.js?v=0.3.19";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.20";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.20";
+import { asientos } from "./resultados.js?v=0.3.20";
+import { CLASES } from "./parlamento.js?v=0.3.20";
+import { rewind } from "./mapa.js?v=0.3.20";
+import { t, loc, fix } from "./i18n.js?v=0.3.20";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -112,7 +112,9 @@ function comparativa(el, C) {
   const QUIEN = { nuestra: t("Nuestra previsión"), promedio: t("Nuestro promedio de encuestas"), media: t("Media de las casas") };
   const fila = (r, extra = "") => `<tr class="${r.tipo !== "casa" ? "nc-nos" : ""}${extra}"><td class="num">${r.puesto ?? ""}</td><td>${QUIEN[r.tipo] ?? r.quien}${r.medio ? ` <span class="muted">· ${r.medio}</span>` : ""}</td>
     <td class="num"><b>${n1(r.mal, 1)}</b></td>${["pp", "psoe", "vox", "sumar"].map((k) => `<td class="num">${sg(r.err[k])}</td>`).join("")}</tr>`;
-  const top = C.encuestas.slice(0, 10), resto = C.encuestas.slice(10);
+  // the whole list, without our own poll average (Víctor, 29 Nov); ranks recomputed without it
+  const lista = C.encuestas.filter((r) => r.tipo !== "promedio");
+  lista.forEach((r) => { r.puesto = 1 + lista.filter((y) => y.mal < r.mal - 1e-9).length; });
   const cab = `<tr><th class="num">${t("Puesto")}</th><th>${t("Quién")}</th><th class="num">${t("Votos mal asignados")}</th><th class="num">PP</th><th class="num">PSOE</th><th class="num">Vox</th><th class="num">${NOMBRE.sumar}</th></tr>`;
   const E = C.elpais, es = E.escanos;
   const sumEp = d3.sum(es, (r) => Math.abs(r.ep - r.recuento)), sumAt = d3.sum(es, (r) => Math.abs(r.at - r.recuento));
@@ -126,8 +128,7 @@ function comparativa(el, C) {
     <p class="sub">${t("Con el {x}% escrutado. Todo es provisional y se moverá hasta el final del recuento.", { x: n1(C.mesas_pct, 1) })}</p>
     <div class="nc-dos">
     <div><h3>${t("Voto: la última encuesta de cada casa")}</h3>
-      <div class="scrollx"><table class="nosort nc-tabla">${cab}${top.map((r) => fila(r)).join("")}${C.media_casas ? fila(C.media_casas) : ""}</table></div>
-      ${resto.length ? `<details><summary>${t("Las demás casas ({n})", { n: resto.length })}</summary><div class="scrollx"><table class="nosort nc-tabla">${cab}${resto.map((r) => fila(r)).join("")}</table></div></details>` : ""}
+      <div class="scrollx"><table class="nosort nc-tabla">${cab}${lista.map((r) => fila(r)).join("")}${C.media_casas ? fila(C.media_casas) : ""}</table></div>
       <p class="note">${t("Votos mal asignados: de cada 100 votantes, cuántos puso la estimación en una candidatura que no era. Es la mitad de la suma de los errores absolutos en PP, PSOE, Vox, Frente Amplio y el resto de candidaturas juntas; no depende de la participación. Las columnas de cada partido son la estimación menos el recuento: positivo, se pasó. Cuenta la última encuesta de cada casa con campo en los diez días anteriores al apagón, el CIS incluido.")}</p></div>
     <div><h3>${t("Escaños: la previsión de El País y la nuestra")}</h3>
       <div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th rowspan="2" class="num">${t("Recuento")}</th><th colspan="3" class="nc-grupo nc-sep">El País</th><th colspan="3" class="nc-grupo nc-sep">Atlas</th></tr>
