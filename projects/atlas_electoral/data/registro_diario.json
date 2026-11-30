@@ -192,6 +192,30 @@
     "salf": 1.7
    },
    "cambio": false
+  },
+  {
+   "fecha": "2026-11-30",
+   "ultimo_campo": "2026-11-28",
+   "n_encuestas": 596,
+   "p_ppvox_176": 0.873,
+   "p_pp_primero": 0.705,
+   "esc": {
+    "pp": 130.0,
+    "psoe": 119.0,
+    "vox": 60.0,
+    "sumar": 12.0,
+    "podemos": 0.0,
+    "salf": 0.0
+   },
+   "voto": {
+    "pp": 31.4,
+    "psoe": 29.3,
+    "vox": 17.5,
+    "sumar": 6.9,
+    "podemos": 1.1,
+    "salf": 1.8
+   },
+   "cambio": true
   }
  ]
 }
