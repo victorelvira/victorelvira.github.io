@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.33";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.33";
-import { asientos } from "./resultados.js?v=0.3.33";
-import { CLASES } from "./parlamento.js?v=0.3.33";
-import { rewind } from "./mapa.js?v=0.3.33";
-import { t, loc, fix } from "./i18n.js?v=0.3.33";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.34";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.34";
+import { asientos } from "./resultados.js?v=0.3.34";
+import { CLASES } from "./parlamento.js?v=0.3.34";
+import { rewind } from "./mapa.js?v=0.3.34";
+import { t, loc, fix } from "./i18n.js?v=0.3.34";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -39,14 +39,17 @@ const barra = (e) => { const o = {}; for (const [f, n] of Object.entries(e)) if 
 // side by side en pantalla grande"): by party, left to right, and by bloc (the site's default grouping, BLOQUE_INICIAL).
 const BLOQ = [["izquierda", "Izquierda", "#e30613"], ["otros", "Otros", "#9b9a93"], ["derecha", "Derecha", "#1d84ce"]];
 const bloqueDe = (f) => BLOQUE_INICIAL[f] ?? "otros";
-function hemiciclos(el, s) {
+function hemiciclos(el, s, extra = {}) {
+  // `extra`: lists with seats and no forecast line (Adelante Andalucía), named one by one instead of under "Otros" (Víctor, 30 Nov)
+  const nomH = (f) => extra[f]?.nombre ?? nom(f), colorH = (f) => extra[f]?.color ?? fam(f).color, bloqueH = (f) => extra[f]?.bloque ?? bloqueDe(f);
+  const dotH = (f) => `<i class="dot" style="background:${colorH(f)}"></i>`;
   const junto = {};
   for (const [f, n] of Object.entries(s)) if (n > 0) { const k = f === "reg" ? "otros" : f; junto[k] = (junto[k] ?? 0) + n; }
   const lista = Object.entries(junto).map(([f, n]) => ({ f, n }));
   const total = d3.sum(lista, (d) => d.n);
   if (!total) return;
-  const ideo = (f) => { const i = IDEO.indexOf(f); return f === "_vac" ? IDEO.indexOf("otros") + 0.5 : i < 0 ? IDEO.indexOf("otros") : i; };
-  const bi = (f) => (f === "_vac" ? 1 : BLOQ.findIndex((b) => b[0] === bloqueDe(f)));
+  const ideo = (f) => { if (extra[f]?.ideo != null) return extra[f].ideo; const i = IDEO.indexOf(f); return f === "_vac" ? IDEO.indexOf("otros") + 0.5 : i < 0 ? IDEO.indexOf("otros") : i; };
+  const bi = (f) => (f === "_vac" ? 1 : BLOQ.findIndex((b) => b[0] === bloqueH(f)));
   // always 350 dots, so the bar in the middle is the 176 mark: seats not yet assigned are hollow, in the centre
   const vac = Math.max(0, 350 - total);
   const conVac = vac ? [...lista, { f: "_vac", n: vac }] : lista;
@@ -63,16 +66,16 @@ function hemiciclos(el, s) {
     svg.append("text").attr("x", 0).attr("y", -1.12).attr("text-anchor", "middle").attr("class", "nc-mitad-txt").text(t("Mayoría: 176"));
   };
   const porPartido = [...lista].sort((a, b) => b.n - a.n);
-  const porBloque = BLOQ.map(([g, n, c]) => ({ g, n, c, e: d3.sum(lista.filter((d) => bloqueDe(d.f) === g), (d) => d.n), quien: lista.filter((d) => bloqueDe(d.f) === g).sort((a, b) => b.n - a.n) }));
+  const porBloque = BLOQ.map(([g, n, c]) => ({ g, n, c, e: d3.sum(lista.filter((d) => bloqueH(d.f) === g), (d) => d.n), quien: lista.filter((d) => bloqueH(d.f) === g).sort((a, b) => b.n - a.n) }));
   el.innerHTML = `<div class="nc-hemis">
     <figure><figcaption>${t("Por partidos")}</figcaption><svg class="nc-hemi" role="img" aria-label="${t("Hemiciclo del recuento por partidos")}"></svg>
-      <div class="legend">${porPartido.map((d) => `<span>${dot(d.f)}${nom(d.f)} <b>${d.n}</b></span>`).join("")}</div></figure>
+      <div class="legend">${porPartido.map((d) => `<span>${dotH(d.f)}${nomH(d.f)} <b>${d.n}</b></span>`).join("")}</div></figure>
     <figure><figcaption>${t("Por bloques")}</figcaption><svg class="nc-hemi" role="img" aria-label="${t("Hemiciclo del recuento por bloques")}"></svg>
       <div class="legend">${porBloque.filter((b) => b.e).map((b) => `<span><i class="dot" style="background:${b.c}"></i>${t(b.n)} <b>${b.e}</b></span>`).join("")}</div>
-      <p class="note">${porBloque.filter((b) => b.e).map((b) => `${t(b.n)}: ${b.quien.map((d) => nom(d.f)).join(", ")}`).join(". ")}. ${t("La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.")}</p></figure></div>`;
+      <p class="note">${porBloque.filter((b) => b.e).map((b) => `${t(b.n)}: ${b.quien.map((d) => nomH(d.f)).join(", ")}`).join(". ")}. ${t("La barra vertical marca la mitad del hemiciclo: un bloque tiene mayoría absoluta (176 escaños) si sus puntos la cruzan.")}</p></figure></div>`;
   const [a, b] = el.querySelectorAll("svg");
-  dibuja(a, (x, y) => ideo(x.f) - ideo(y.f) || y.n - x.n, (f) => fam(f).color, (f) => `${nom(f)} · ${junto[f]}`);
-  dibuja(b, (x, y) => bi(x.f) - bi(y.f) || (x.f === "_vac") - (y.f === "_vac") || ideo(x.f) - ideo(y.f), (f) => BLOQ[bi(f)][2], (f) => `${t(BLOQ[bi(f)][1])} · ${porBloque[bi(f)].e} (${nom(f)})`);
+  dibuja(a, (x, y) => ideo(x.f) - ideo(y.f) || y.n - x.n, (f) => colorH(f), (f) => `${nomH(f)} · ${junto[f]}`);
+  dibuja(b, (x, y) => bi(x.f) - bi(y.f) || (x.f === "_vac") - (y.f === "_vac") || ideo(x.f) - ideo(y.f), (f) => BLOQ[bi(f)][2], (f) => `${t(BLOQ[bi(f)][1])} · ${porBloque[bi(f)].e} (${nomH(f)})`);
 }
 
 // How the two blocs moved as the count advanced (Víctor, 29 Nov): vote share and seats against the share of stations counted,
@@ -362,7 +365,20 @@ export async function renderNoche(app, args = [], opt = {}) {
     cabOtras.addEventListener("click", alterna);
     cabOtras.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alterna(); } });
   }
-  if (contando) hemiciclos(app.querySelector("#nc-hemis"), nac.s);
+  if (contando) {
+    // seats by line, with each seat-winning list outside the forecast's lines under its own name
+    const sH = { ...nac.s }, extra = {};
+    for (const p of N.partidos ?? []) {
+      const f = p.f29 ?? "otros";
+      if (!["otros", "reg"].includes(f) || !(p.escanos > 0)) continue;
+      const aa = /ADELANTE/i.test(p.siglas ?? "");
+      const k = `_l:${p.siglas}`;
+      sH[k] = p.escanos; sH[f] -= p.escanos;
+      extra[k] = aa ? { nombre: "Adelante Andalucía", color: "#2e8b57", bloque: "izquierda", ideo: IDEO.indexOf("sumar") - 0.5 }
+        : { nombre: (p.siglas ?? "").trim(), color: "#9b9a93", bloque: "otros", ideo: IDEO.indexOf("otros") };
+    }
+    hemiciclos(app.querySelector("#nc-hemis"), sH, extra);
+  }
   if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null && p.nucleo), EV23?.puntos ?? []);
   if (app.querySelector(".nc-mini-mapa")) mapa(app.querySelector(".nc-mini-mapa"), P);
   if (contando) {
