@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wiener Staatsoper · every night since 1869</title>
+  <meta name="description" content="Every performance of the Vienna State Opera since its opening in 1869, season by season: what was on each night, who conducted and who sang, from the house's own archive.">
+  <meta property="og:title" content="Wiener Staatsoper · every night since 1869">
+  <meta property="og:description" content="Every night of the Vienna State Opera since 1869, season by season: works, conductors and casts.">
+  <meta property="og:url" content="https://victorelvira.github.io/projects/opera_seasons/wienerstaatsoper/web/staatsoper.html">
+  <meta property="og:image" content="https://victorelvira.github.io/projects/opera_seasons/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="staatsoper/favicon.svg?v=0.21.0" type="image/svg+xml">
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="stylesheet" href="staatsoper/style.css?v=0.21.0">
+  <script src="staatsoper/i18n.js?v=0.21.0" defer></script>
+  <script src="staatsoper/app.js?v=0.21.0" defer></script>
+</head>
+<body>
+  <nav id="navbar">
+    <a class="wordmark" href="https://victorelvira.github.io">Víctor Elvira</a>
+    <span class="nav-sep">·</span>
+    <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-i18n>other interactive projects</a>
+    <span id="build" class="build"></span>
+    <div class="langs" role="group" aria-label="Language" data-i18n-label>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="it" aria-pressed="false">IT</button>
+    </div>
+  </nav>
+
+  <header class="mast">
+    <a class="brand" href="staatsoper.html">
+      <img class="brand-icon" src="staatsoper/favicon.svg?v=0.21.0" alt="" width="34" height="34">
+      <span class="brand-text">
+        <span class="brand-k">Wiener Staatsoper</span>
+        <span class="brand-s">every night since 1869, season by season · from the house's own archive</span>
+      </span>
+    </a>
+  </header>
+
+  <!-- pinned: the tabs, the search, the filters and what they leave -->
+  <div class="stick" id="stick">
+    <nav class="views" id="views" role="tablist" aria-label="Views" data-i18n-label>
+      <button type="button" class="view-tab" role="tab" data-view="all" aria-selected="false" data-i18n>Calendar</button>
+      <button type="button" class="view-tab" role="tab" data-view="season" aria-selected="false" data-i18n>Season</button>
+      <button type="button" class="view-tab" role="tab" data-view="works" aria-selected="false" data-i18n>Works</button>
+      <button type="button" class="view-tab" role="tab" data-view="people" aria-selected="false" data-i18n>People</button>
+      <button type="button" class="view-tab" role="tab" data-view="firsts" aria-selected="false" data-i18n>Milestones</button>
+      <button type="button" class="view-tab" role="tab" data-view="compare" aria-selected="false" data-i18n>Compare</button>
+    </nav>
+    <section class="bar" aria-label="Search and filters" data-i18n-label>
+      <div class="search-box">
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a work or a person: Carmen, Mahler, Jeritza…" aria-label="Search a work, a composer, a person or a production" data-i18n-label>
+        <button type="button" id="q-clear" class="q-clear" aria-label="Clear the search" data-i18n-label hidden>×</button>
+        <div class="suggest" id="suggest" role="listbox" hidden></div>
+      </div>
+      <div class="filters" id="filters" aria-label="Filters" data-i18n-label></div>
+      <p class="summary" id="summary" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="view" id="view-all">
+    <div class="rv-bar" id="rv-bar">
+      <div class="rv-ctl"><span data-i18n>View by</span> <span class="segs" id="rv-groups" role="group" aria-label="View the calendar by" data-i18n-label></span> <span class="segs" id="rv-views" role="group" aria-label="Kind of timeline" data-i18n-label></span> <span id="rv-sorts"></span></div>
+      <div class="rv-lit" id="rv-lit" aria-live="polite"></div>
+    </div>
+    <section class="rv" id="rv" style="display:none"></section>
+    <section class="mega-wrap">
+      <div class="mega-top" id="mega-top">
+        <p class="legend" id="mega-legend"></p>
+        <div class="zoom" role="group" aria-label="Zoom" data-i18n-label><span data-i18n>across</span> <button type="button" id="zx-out" aria-label="Zoom out across" data-i18n-label>−</button><button type="button" id="zx-in" aria-label="Zoom in across" data-i18n-label>+</button>
+          &nbsp; <span data-i18n>down</span> <button type="button" id="zy-out" aria-label="Zoom out down" data-i18n-label>−</button><button type="button" id="zy-in" aria-label="Zoom in down" data-i18n-label>+</button>
+          &nbsp; <button type="button" id="z-fit" data-i18n>fit</button></div>
+      </div>
+      <div class="mega-scroll" id="mega-scroll">
+        <div class="mega-months" id="mega-months" aria-hidden="true"></div>
+        <div class="mega-inner"><div class="mega-labels" id="mega-labels"></div><canvas id="mega" role="img" aria-label="Every season as a row of days" data-i18n-label></canvas></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="view" id="view-season">
+    <section class="pane season" id="season" aria-live="polite"></section>
+    <section class="pane season-sheet" id="season-sheet" aria-label="The season in numbers and names" data-i18n-label></section>
+  </div>
+
+  <div class="view" id="view-works">
+    <section class="wrap">
+      <div class="kinds" id="works-mode" role="group" aria-label="What to look at" data-i18n-label></div>
+      <div id="works-body"></div>
+    </section>
+  </div>
+
+  <div class="view" id="view-people">
+    <section class="wrap">
+      <div class="pcards" id="pcards"></div>
+      <h3 class="rep-h" id="people-with"></h3>
+      <div class="kinds" id="kinds" role="group" aria-label="What they did" data-i18n-label></div>
+      <p class="hint" id="people-sum"></p>
+      <ol class="plist cols-list" id="plist"></ol>
+      <button type="button" class="more" id="plist-more" hidden></button>
+    </section>
+  </div>
+
+  <div class="view" id="view-firsts">
+    <section class="wrap">
+      <div class="kinds" id="first-kind" role="group" aria-label="Which milestones" data-i18n-label></div>
+      <div class="onday" id="onday-controls" hidden></div>
+      <p class="legend" id="first-legend"></p>
+      <div class="pane firsts" id="firsts"></div>
+      <button type="button" class="more" id="firsts-more" hidden></button>
+    </section>
+  </div>
+
+  <div class="view" id="view-compare">
+    <section class="wrap">
+      <div class="cmp-add">
+        <div class="search-box"><input id="cmp-q" type="search" autocomplete="off" spellcheck="false" placeholder="Add a work, a composer, a person or a production to compare…" data-i18n-ph aria-label="Add something to compare" data-i18n-label><div class="suggest" id="cmp-suggest" role="listbox" hidden></div></div>
+      </div>
+      <div class="cmp-chips" id="cmp-chips"></div>
+      <div class="pane sheet" id="compare"></div>
+    </section>
+  </div>
+
+  <!-- the side panel: the sheet of whatever was clicked, over the view, which stays where it was -->
+  <aside class="drawer" id="drawer" aria-label="Details" data-i18n-label hidden>
+    <div class="drawer-head">
+      <span class="drawer-kind" id="drawer-kind"></span>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Close" data-i18n-label>×</button>
+    </div>
+    <div class="drawer-body sheet" id="drawer-body"></div>
+  </aside>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
+  <footer class="foot">
+    <span id="foot">Data: <a href="https://archiv.wiener-staatsoper.at/" rel="noopener">Spielplanarchiv der Wiener Staatsoper</a>, downloaded October 2026. Seasons are derived from the summer breaks in the data.</span>
+  </footer>
+</body>
+</html>

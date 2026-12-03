@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#1a1f33"/>
+  <!-- the house on the Ring, reduced to its loggia: five arches under a roof -->
+  <path d="M10 26 L32 13 L54 26 Z" fill="#c9a24a"/>
+  <rect x="10" y="27" width="44" height="4" fill="#c9a24a"/>
+  <g fill="#c9a24a">
+    <path d="M12.0 52 V40 a3.6 3.6 0 0 1 7.2 0 V52 Z"/>
+    <path d="M20.2 52 V40 a3.6 3.6 0 0 1 7.2 0 V52 Z"/>
+    <path d="M28.4 52 V40 a3.6 3.6 0 0 1 7.2 0 V52 Z"/>
+    <path d="M36.6 52 V40 a3.6 3.6 0 0 1 7.2 0 V52 Z"/>
+    <path d="M44.8 52 V40 a3.6 3.6 0 0 1 7.2 0 V52 Z"/>
+  </g>
+  <rect x="10" y="52" width="44" height="3" fill="#c9a24a"/>
+</svg>
