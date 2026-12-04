@@ -1,12 +1,12 @@
 // The model's results block (prose in textos/resultados.md), the same on the front page (#inicio, section "Qué dice
 // nuestro modelo") and at the top of the Modelo tab: seats and vote per party as ranges, and the "Forma tu mayoría"
 // box (seat bar, three draggable groups with their hatched bar, the evolution of the reader's blocs).
-import { load, fechaLarga, showTip, hideTip } from "./data.js?v=0.3.34";
-import { seatRows, bloques, declutter, leaders, cull, IDEO, BLOQUE_INICIAL, fam, famName } from "./charts.js?v=0.3.34";
-import { num } from "./encuestas.js?v=0.3.34";
-import { short, pc } from "./provincia.js?v=0.3.34";
-import { textos, md } from "./textos.js?v=0.3.34";
-import { t, loc, deCada, lang } from "./i18n.js?v=0.3.34";
+import { load, fechaLarga, showTip, hideTip } from "./data.js?v=0.4.0";
+import { seatRows, bloques, declutter, leaders, cull, IDEO, BLOQUE_INICIAL, fam, famName } from "./charts.js?v=0.4.0";
+import { num } from "./encuestas.js?v=0.4.0";
+import { short, pc } from "./provincia.js?v=0.4.0";
+import { textos, md } from "./textos.js?v=0.4.0";
+import { t, loc, deCada, lang } from "./i18n.js?v=0.4.0";
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
 
 /** The block's HTML and the index entries of its h3 subsections ([[id, label], ...]) for the page's section.
@@ -14,14 +14,27 @@ const d3 = window.d3; // vendored UMD build, loaded by the entry page
  *  wireResultados once it is in the document. modelos: the entries of data/modelos/index.json, to put the model selector
  *  (part "selector" of resultados.md, a <select id="modelo-sel">) at the top of the block; modelo: the id shown. The weekly
  *  evolution exists only for K0 (prediccion_serie_draws.json): with another model the part "nota_evolucion" goes above it. */
-export async function resultadosHtml(PR, { modelos = null, modelo = null, DR = null } = {}) {
+export async function resultadosHtml(PR, { modelos = null, modelo = null, DR = null, real = null } = {}) {
   const T = await textos("resultados");
   textosCache = T;
+  REAL = real;   // the count, drawn beside every forecast figure once the forecast is an archive (tab Nuestro modelo)
   const slots = { escanos_partido: `<div class="rg-esc">${rangos(escanosFilas(PR), { dec: 0, dens: DR ? densEscanos(DR) : null })}</div>${DR ? '<div class="cond"></div>' : ""}`, voto_partido: rangos(votoFilas(PR), { dec: 1, pct: true, dens: "cuantiles", puntos: await encuestasMes(PR) }) };
   // "¿Quién llega a 176?" (cards from the chosen model's draws), the shortcuts and the hemicycle of "Forma tu mayoría":
   // their captions are parts of resultados.md; without the part (or the draws) the slot stays empty
   // the selector and the cards are wrapped (.res-sel, .res-q176) so that the front page can lift them into its desktop grid
   slots.quien_176 = DR && T.quien_176 ? `<div class="res-q176">${md(T.quien_176, { vars: { ...tarjetasVars(DR), ...masVotadoVars(PR) }, flags: { mas_votado: !!masVotadoVars(PR).mv_pp }, page: "resultados" }).html}</div>` : null;
+  if (real && slots.quien_176) {
+    // what happened, under each card: the seats the group won and whether it reached 176; under "fuerza más votada", who was
+    const sumaR = (fs) => fs.reduce((a, f) => a + (real.escanos[f] ?? 0), 0);
+    const R = { ppvox: sumaR(["pp", "vox"]), pp: sumaR(["pp"]), investidura: sumaR(INVESTIDURA), inv_sin_junts: sumaR(INVESTIDURA.filter((f) => f !== "junts" && f !== "cc")) };
+    const d = document.createElement("div");
+    d.innerHTML = slots.quien_176;
+    d.querySelectorAll(".q176-c[data-q]").forEach((c) => { const n = R[c.dataset.q]; if (n == null) return;
+      c.insertAdjacentHTML("beforeend", `<div class="q176-real${n >= 176 ? " si" : ""}">${t("Resultado: {n} escaños", { n })} · ${n >= 176 ? t("llegó") : t("no llegó")}</div>`); });
+    const mv = ["pp", "psoe", "vox"], gana = mv.reduce((a, f) => ((real.voto[f] ?? 0) > (real.voto[a] ?? 0) ? f : a), "pp");
+    d.querySelectorAll(".q176-3 .q176-c").forEach((c, i) => c.insertAdjacentHTML("beforeend", `<div class="q176-real${mv[i] === gana ? " si" : ""}">${mv[i] === gana ? t("Fue la más votada") : t("No lo fue")} · ${num(real.voto[mv[i]], 1)}%</div>`));
+    slots.quien_176 = d.innerHTML;
+  }
   slots.atajos = T.atajos ? md(T.atajos, { page: "resultados" }).html : null;
   slots.hemiciclo = `<div class="hemi"><svg class="hemi-svg" role="img" aria-label="${t("Hemiciclo del escenario central")}"></svg><div class="hemi-foco"></div></div>`;
   if (modelo && modelo !== "k0" && T.nota_evolucion) slots.evolucion = md(T.nota_evolucion, { page: "resultados" }).html + '<div id="evolucion"></div>';
@@ -254,20 +267,24 @@ function densCuantiles(r) {
   for (let v = Math.max(0, r.c - 3 * sl); v <= r.c + 3 * sh; v += paso) { const z = (v - r.c) / (v < r.c ? sl : sh); out.push({ v, w: Math.exp(-0.5 * z * z), h: paso / 2 }); }
   return out;
 }
+let REAL = null;
 function rangos(rows, { dec = 0, pct = false, base = null, fijo = null, dens = null, puntos = null } = {}) {
+  // with the count (REAL): a black diamond at the result and the figure after the range, in bold when it fell outside it
+  const real = REAL?.[pct ? "voto" : "escanos"] ?? null;
+  if (real) rows = rows.map((r) => ({ ...r, real: real[r.f] ?? (pct ? null : 0) }));
   // base (f -> {lo, hi}): the unconditioned band, drawn faint under the conditioned one; fijo: the party held fixed
-  const max = Math.max(...rows.map((r) => Math.max(r.hi, r.avg ?? 0, base?.[r.f]?.hi ?? 0, ...(puntos?.[r.f] ?? [0])))) * 1.05;
+  const max = Math.max(...rows.map((r) => Math.max(r.hi, r.avg ?? 0, r.real ?? 0, base?.[r.f]?.hi ?? 0, ...(puntos?.[r.f] ?? [0])))) * 1.05;
   const x = (v) => `${(100 * v / max).toFixed(2)}%`;
   const n = (v) => `${num(v, dec)}${pct ? "%" : ""}`;
-  return `<div class="rangos">${rows.map((r) => `<div class="rg-fila${r.f === fijo ? " rg-fijo" : ""}">
+  return `<div class="rangos${real ? " con-real" : ""}">${rows.map((r) => `<div class="rg-fila${r.f === fijo ? " rg-fijo" : ""}">
     <span class="rg-nom"><i class="dot" style="background:${pc(r.f)}"></i>${short(r.f)}</span>
     <span class="rg-pista">${base?.[r.f] ? `<span class="rg-franja rg-base" style="left:${x(base[r.f].lo)};width:${x(base[r.f].hi - base[r.f].lo)}"></span>` : ""}${(() => {
       const ds = dens === "cuantiles" ? densCuantiles(r) : dens?.[r.f];
       if (!ds) return `<span class="rg-franja" style="left:${x(r.lo)};width:${x(r.hi - r.lo)};background:${pc(r.f)}"></span>`;
       return ds.filter((d) => d.w > 0.02).map((d) => `<i class="rg-d" style="left:${x(Math.max(0, d.v - d.h))};width:${x(2 * d.h)};opacity:${(0.06 + 0.8 * d.w).toFixed(2)};background:${pc(r.f)}"></i>`).join("")
         + `<span class="rg-caja" style="left:${x(r.lo)};width:${x(r.hi - r.lo)}"></span>`;
-    })()}${(puntos?.[r.f] ?? []).map((v, i) => `<i class="rg-enc" style="left:${x(v)};top:${-7 + (i % 3) * 3}px"></i>`).join("")}<span class="rg-punto" style="left:${x(r.c)};background:${pc(r.f)}"></span>${r.avg != null ? `<span class="rg-media" style="left:${x(r.avg)}" title="${t("Promedio de encuestas:")} ${n(r.avg)}"></span>` : ""}</span>
-    <span class="rg-num"><b>${n(r.c)}</b> <span class="muted">${num(r.lo, dec)}–${num(r.hi, dec)}</span></span></div>`).join("")}</div>`;
+    })()}${(puntos?.[r.f] ?? []).map((v, i) => `<i class="rg-enc" style="left:${x(v)};top:${-7 + (i % 3) * 3}px"></i>`).join("")}<span class="rg-punto" style="left:${x(r.c)};background:${pc(r.f)}"></span>${r.avg != null ? `<span class="rg-media" style="left:${x(r.avg)}" title="${t("Promedio de encuestas:")} ${n(r.avg)}"></span>` : ""}${r.real != null ? `<span class="rg-real" style="left:${x(r.real)}" title="${t("Resultado:")} ${n(r.real)}"></span>` : ""}</span>
+    <span class="rg-num"><b>${n(r.c)}</b> <span class="muted">${num(r.lo, dec)}–${num(r.hi, dec)}</span>${r.real != null ? ` <span class="rg-res${r.real < r.lo || r.real > r.hi ? " fuera" : ""}" title="${t("Resultado:")} ${n(r.real)}">◆ ${num(r.real, dec)}</span>` : ""}</span></div>`).join("")}</div>`;
 }
 
 // Seats of the reader's left and right blocs week by week since the election was called: each week's stored draws

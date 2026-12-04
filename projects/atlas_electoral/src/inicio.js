@@ -1,17 +1,17 @@
-import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.3.34";
-import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.3.34";
-import { projectFromPolls } from "./simulador.js?v=0.3.34";
-import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.3.34";
-import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.3.34";
-import { parlamento } from "./parlamento.js?v=0.3.34";
-import { opciones, simula } from "./opciones.js?v=0.3.34";
-import { diaADia } from "./dia.js?v=0.3.34";
-import { mosaico } from "./mosaico.js?v=0.3.34";
-import { textos, md, INDICE } from "./textos.js?v=0.3.34";
-import { resultadosHtml, wireResultados } from "./resultados.js?v=0.3.34";
-import { mapaMasVotado } from "./masvotado.js?v=0.3.34";
-import { t, N_, loc, fix, sep } from "./i18n.js?v=0.3.34";
-import { renderNoche } from "./noche.js?v=0.3.34";
+import { load, loadFresh, FAM, fmt, BUILD_AT, de100, fechaLarga } from "./data.js?v=0.4.0";
+import { seatRows, lines, indexHtml, sectionIndex } from "./charts.js?v=0.4.0";
+import { projectFromPolls } from "./simulador.js?v=0.4.0";
+import { POLL_PARTY, pollChart } from "./encuestas.js?v=0.4.0";
+import { pugnasHtml, pugnas as pugnasDe, pugnaVars } from "./provincia.js?v=0.4.0";
+import { parlamento } from "./parlamento.js?v=0.4.0";
+import { opciones, simula } from "./opciones.js?v=0.4.0";
+import { diaADia } from "./dia.js?v=0.4.0";
+import { mosaico } from "./mosaico.js?v=0.4.0";
+import { textos, md, INDICE } from "./textos.js?v=0.4.0";
+import { resultadosHtml, wireResultados } from "./resultados.js?v=0.4.0";
+import { mapaMasVotado } from "./masvotado.js?v=0.4.0";
+import { t, N_, loc, fix, sep } from "./i18n.js?v=0.4.0";
+import { renderNoche } from "./noche.js?v=0.4.0";
 
 const ELECTION_DAY = new Date("2026-11-29T09:00:00+01:00");
 
@@ -89,7 +89,11 @@ export async function renderInicio(app, args = []) {
   // "prevision" (from the Encuestas 29N tab on election night): the forecast alone, without the count
   const live = args[0] === "prevision" ? null : await noche(args[0] === "demo");
   const T = await textos("portada");
-  const R = PR ? await resultadosHtml(PR, { modelos: pick ? modelos : null, modelo: pick?.id ?? "k0", DR }) : null;   // the results block shared with the Modelo tab (textos/resultados.md)
+  // the forecast as an archive (tab Nuestro modelo, after the election): the count beside each figure, the heading in the
+  // past tense, and without what only made sense before the vote (calendar, "simulate the night")
+  const archivo = args[0] === "prevision";
+  const REAL = archivo ? (await load("noche/balance.json").catch(() => null))?.real ?? null : null;
+  const R = PR ? await resultadosHtml(PR, { modelos: pick ? modelos : null, modelo: pick?.id ?? "k0", DR, real: REAL }) : null;   // the results block shared with the Modelo tab (textos/resultados.md)
   // the prose is textos/portada.md; here only the figures, the conditions and the computed blocks
   const vars = {
     dias: days, ultimo_campo: PR ? fechaLarga(PR.ultimo_campo) : null, ppvox_176: ppvoxDR != null ? de100(ppvoxDR) : mayoria ? de100(mayoria.prob) : null,
@@ -127,13 +131,18 @@ export async function renderInicio(app, args = []) {
   if (R) sec.find(([id]) => id === "diputados")?.[2].push(...R.sec);   // Escaños and Voto, after Resumen
   if (mapa && ancho) sec.find(([id]) => id === "diputados")?.[2].splice(1, 0, ...mapa.sub);   // the map, after Resumen (centre card)
   else if (mapa) sec.find(([id]) => id === "aire")?.[2].push(...mapa.sub);   // the map, inside "Dónde se decide"
+  const CADUCO = ["calendario", "simula"];
+  if (archivo) {
+    for (let i = sec.length - 1; i >= 0; i--) { if (CADUCO.includes(sec[i][0])) sec.splice(i, 1); else if (sec[i][2]) sec[i][2] = sec[i][2].filter(([id]) => !CADUCO.includes(id)); }
+    const d = sec.find(([id]) => id === "diputados"); if (d && T.archivo_indice) d[1] = T.archivo_indice.trim();
+  }
   // index: a sticky column on wide screens, a sticky scrollable row under the menu on phones
   const IX = indexHtml(sec);
   app.innerHTML = `
     <div class="layout portada${ancho ? " tablero" : ""}${live ? " solo-noche" : ""}">
     ${IX.aside}
     <div class="content">
-    ${live ? `<div id="noche-portada"></div><p class="note nota-prevision">${t("La previsión del 23 de noviembre y sus mapas están ahora en la pestaña")} <a href="#encuestas">${t("Encuestas 29N")}</a>.</p>` : ""}
+    ${live ? '<div id="noche-portada"></div>' : ""}
     ${html.replace(INDICE, IX.row)}
     </div></div>`;
   // the chosen model's one-line description goes above "Resumen", on every screen (Víctor, 2026-11-17); since 2026-11-16 at the
@@ -144,6 +153,13 @@ export async function renderInicio(app, args = []) {
   else if (desc && resH) resH.before(desc);
   if (ancho) tablero(app);
   if (ancho && matchMedia(PAREJAS).matches) parejas(app);
+  if (archivo) {
+    CADUCO.forEach((id) => app.querySelector(`#s-${id}`)?.remove());
+    app.querySelector(".mosaico-enlaces, .tiles")?.remove();
+    const h = app.querySelector("#s-diputados > h2");
+    if (h && T.archivo_titulo) { const n = [...h.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (n) n.textContent = `${T.archivo_titulo.trim()} `; }
+    if (REAL && T.archivo_leyenda) app.querySelector("#s-diputados .note")?.insertAdjacentHTML("afterend", md(T.archivo_leyenda, { page: "portada" }).html);
+  }
   sectionIndex(app);
   // crossing the 1200 or the 1360 px line redraws the page in the other layout (one listener each for the module, on the last page drawn)
   ultimo = { app, args };
@@ -154,7 +170,7 @@ export async function renderInicio(app, args = []) {
 
   // election night (Víctor, 29 Nov: "quiero la noche electoral en portada, todo ahí"): the whole night page above the forecast;
   // it refreshes itself every minute (noche.js), so the front page is not redrawn
-  if (live) renderNoche(app.querySelector("#noche-portada"), args[0] === "demo" ? ["demo"] : [], { embed: true });
+  if (live) renderNoche(app.querySelector("#noche-portada"), args[0] === "demo" ? ["demo"] : [], { embed: true, modo: "resultados" });   // the front page is the results alone (main.js, routes)
   // without a model, portada.md has its own seat bar and groups (the poll projection): the same wiring
   // the map's "Bloques" view follows the groups of "Forma tu mayoría" (mapaMV is set below, once the map is drawn)
   let mapaMV = null;
@@ -162,9 +178,11 @@ export async function renderInicio(app, args = []) {
   // another model: the hash remembers it (replaceState, so the router does not reload the page) and the page is redrawn in place
   app.querySelector("#modelo-sel")?.addEventListener("change", async (ev) => {
     const id = ev.target.value;
-    history.replaceState(null, "", `#inicio${id === IDX?.por_defecto ? "" : `?modelo=${id}`}`);
-    const y = scrollY;
+    history.replaceState(null, "", `#${location.hash.replace(/^#/, "").split(/[/?]/)[0] || "inicio"}${id === IDX?.por_defecto ? "" : `?modelo=${id}`}`);
+    const y = scrollY, cam = app.querySelector("nav.camara");   // the Congreso | Senado toggle lives in the heading: carry it over
     await renderInicio(app, args);
+    const h = app.querySelector("#s-diputados > h2");
+    if (cam && h) { h.classList.add("h-camara"); h.append(cam); }
     scrollTo(0, y);
     app.querySelector("#modelo-sel")?.focus({ preventScroll: true });
   });
@@ -184,7 +202,10 @@ export async function renderInicio(app, args = []) {
     if (grid) grid.after(dd); else q176.after(dd);
     diaADia(dd).catch(() => dd.remove());
   }
-  if (pl) load("escanos_350.json").then((E3) => { parlamento(pl, E3, PV); if (op) opciones(op, E3, PV); if (sm) simula(sm, E3, PV); if (mz) mosaico(mz, E3, PV); })
+  // archive: the seats each line won in each province, from the count, to cross out the forecast seats that did not come out
+  const realProv = archivo ? await loadFresh("noche/provincias.json").then((j) => Object.fromEntries(Object.entries(j.provincias).map(([c, pr]) => {
+    const o = {}; for (const q of pr.partidos ?? []) { const f = q.f29 ?? "otros"; o[f] = (o[f] ?? 0) + (q.escanos ?? 0); } return [c, o]; }))).catch(() => null) : null;
+  if (pl) load("escanos_350.json").then((E3) => { parlamento(pl, E3, PV, realProv); if (op) opciones(op, E3, PV); if (sm) simula(sm, E3, PV); if (mz) mosaico(mz, E3, PV); })
     .catch(() => [pl, op, sm, mz].forEach((x) => x?.remove()));
 
 }

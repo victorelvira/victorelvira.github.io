@@ -1,41 +1,42 @@
-import { init, loadFresh } from "./data.js?v=0.3.34";
-import { renderMapa } from "./mapa.js?v=0.3.34";
-import { renderPueblo } from "./pueblo.js?v=0.3.34";
-import { renderMiniatura } from "./miniatura.js?v=0.3.34";
-import { renderSimulador } from "./simulador.js?v=0.3.34";
-import { renderEncuestas } from "./encuestas.js?v=0.3.34";
-import { renderHistorico } from "./historico.js?v=0.3.34";
-import { renderModelo } from "./modelo.js?v=0.3.34";
-import { renderInicio } from "./inicio.js?v=0.3.34";
-import { renderNoche } from "./noche.js?v=0.3.34";
-import { renderHistoria } from "./historia.js?v=0.3.34";
-import { renderComunidad } from "./comunidad.js?v=0.3.34";
-import { renderExplora } from "./explora.js?v=0.3.34";
-import { renderDhondt } from "./dhondt.js?v=0.3.34";
-import { renderProvincia } from "./provincia.js?v=0.3.34";
-import { renderSenado } from "./senado.js?v=0.3.34";
-import { renderVoto } from "./voto.js?v=0.3.34";
-import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.3.34";
-import { LANG, setView, chrome, t } from "./i18n.js?v=0.3.34";
-import { textos, md, VEDA } from "./textos.js?v=0.3.34";
+import { init, loadFresh } from "./data.js?v=0.4.0";
+import { renderMapa } from "./mapa.js?v=0.4.0";
+import { renderPueblo } from "./pueblo.js?v=0.4.0";
+import { renderMiniatura } from "./miniatura.js?v=0.4.0";
+import { renderSimulador } from "./simulador.js?v=0.4.0";
+import { renderEncuestas } from "./encuestas.js?v=0.4.0";
+import { renderHistorico } from "./historico.js?v=0.4.0";
+import { renderModelo } from "./modelo.js?v=0.4.0";
+import { renderInicio } from "./inicio.js?v=0.4.0";
+import { renderNoche } from "./noche.js?v=0.4.0";
+import { renderHistoria } from "./historia.js?v=0.4.0";
+import { renderComunidad } from "./comunidad.js?v=0.4.0";
+import { renderExplora } from "./explora.js?v=0.4.0";
+import { renderDhondt } from "./dhondt.js?v=0.4.0";
+import { renderProvincia } from "./provincia.js?v=0.4.0";
+import { renderSenado } from "./senado.js?v=0.4.0";
+import { renderVoto } from "./voto.js?v=0.4.0";
+import { renderEvaluacion } from "./evaluacion.js?v=0.4.0";
+import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.4.0";
+import { LANG, setView, chrome, t } from "./i18n.js?v=0.4.0";
+import { textos, md, VEDA } from "./textos.js?v=0.4.0";
 
 // d3's number and date formats follow the language of each view (i18n.js, setView, called by the router)
 
 const routes = {
+  // Three main tabs since 2 Dec 2026 (Víctor: "la primera pestaña será resultados exclusivamente, la segunda es evaluación de
+  // encuestas/modelos, y la tercera es nuestro modelo"). Resultados (#inicio) is the count alone (inicio.js draws noche.js in
+  // its "resultados" mode); Evaluación is evaluacion.js; Nuestro modelo is the forecast frozen on 23 November, which lived on
+  // the front page until election night, followed by the model page. The other 29N pages hang from these two (GRUPOS, below).
   inicio: renderInicio,
-  // election night (Víctor, 29 Nov: "mueve la previsión antigua a encuestas 29N"): once the count has started the front page
-  // is the night alone, and the forecast of 23 November is drawn under the polls
-  encuestas: async (app, args) => {
-    await renderEncuestas(app, args);
+  evaluacion: renderEvaluacion,
+  encuestas: renderEncuestas,
+  modelo: async (app, args) => {
     const d = await loadFresh("noche/nacional.json").catch(() => null);
-    if (d?.eleccion === "generales_2026-11" && d.estado === "escrutinio") {
-      const box = document.createElement("div");
-      box.id = "prevision-23n";
-      app.append(box);
-      await renderInicio(box, ["prevision"]);
-    }
+    if (!(d?.eleccion === "generales_2026-11" && d.estado === "escrutinio")) return renderModelo(app, args);
+    app.innerHTML = `<p class="aviso-archivo" role="note">${t("Esta es la previsión tal como quedó congelada el 23 de noviembre de 2026, antes de votar. No se ha vuelto a calcular: se conserva para poder compararla con el resultado.")} <a href="#evaluacion">${t("Cómo le fue")}</a>.</p><div id="prevision-23n"></div><div id="modelo-pag"></div>`;
+    await renderInicio(app.querySelector("#prevision-23n"), ["prevision"]);
+    await renderModelo(app.querySelector("#modelo-pag"), args);
   },
-  modelo: renderModelo,
   historico: renderHistorico,
   generales: renderHistoria,
   historia: renderHistoria, // old links
@@ -52,7 +53,16 @@ const routes = {
   noche: renderNoche,   // election night: the provisional count next to the forecast
 };
 // views without a tab of their own (reached from the maps and the footer) light up Generales
-const TAB = { historia: "generales", mapa: "generales", explora: "generales", pueblo: "generales", comunidad: "generales", miniatura: "generales" };
+const TAB = { historia: "generales", mapa: "generales", explora: "generales", pueblo: "generales", comunidad: "generales", miniatura: "generales",
+  encuestas: "evaluacion", noche: "evaluacion", balance: "evaluacion", provincia: "modelo", senado: "modelo", voto: "modelo" };
+// the pages under each main tab: a second row of links at the top of every page of the group
+const GRUPOS = {
+  evaluacion: [["evaluacion", "Evaluación"], ["encuestas", "Encuestas 29N"], ["noche", "La noche frente a la previsión"]],
+  modelo: [["modelo", "Previsión del 23N"], ["provincia", "Provincias"], ["senado", "Senado"], ["voto", "Tu voto"]],
+};
+// pages written before the vote and kept as they were: one line above each says so and links to how that part did
+// (the section of Evaluación with the same subject). Nuestro modelo has its own line (routes.modelo).
+const ARCHIVO = { encuestas: "encuestas", provincia: "provincias", senado: "senado", voto: "util" };
 
 // old links into the Encuestas page whose content now has a tab of its own: past cycles ("#encuestas/2019-11-10")
 // and the past-polls sections go to Encuestas históricas, the forecast to Modelo
@@ -64,6 +74,12 @@ function moved(name, args) {
   return name;
 }
 
+// "#balance", local only: the Evaluación page with the province-by-province comparison with El País, which Víctor keeps
+// private. Its data and text are in files that start with "_", which desplegar.command leaves out.
+if (["localhost", "127.0.0.1"].includes(location.hostname)) routes.balance = (app, args) => renderEvaluacion(app, args, { privado: true });
+
+const CAM = document.querySelector("nav.camara");
+const ELECCION_PASADA = Date.now() > Date.parse("2026-11-29T20:00:00+01:00");
 async function route() {
   hideTip();
   scrollTo(0, 0);
@@ -73,13 +89,13 @@ async function route() {
   setView(view);   // English only on the views that exist in English (i18n.js, EN_VIEWS)
   document.querySelectorAll("nav.sections a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${TAB[view] ?? view}`));
   // the chamber toggle in the header: Senado on its own page, Congreso everywhere else
-  document.querySelectorAll("nav.camara a").forEach((a) => {
+  CAM.querySelectorAll("a").forEach((a) => {
     const on = a.dataset.c === (view === "senado" ? "senado" : "congreso");
     a.classList.toggle("on", on);
     if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   });
   const app = document.getElementById("app");
-  const cam = document.querySelector("nav.camara");
+  const cam = CAM;   // kept in a variable: a view that redraws itself in place (another model chosen) drops it from the document
   const top = document.querySelector("header.top"), row = top.querySelector(":scope > .nav-wrap, :scope > nav.sections");
   top.insertBefore(cam, row);   // back home before the view is wiped
   cam.hidden = true;
@@ -87,8 +103,11 @@ async function route() {
   try {
     await routes[view](app, args.map(decodeURIComponent));
     // the Congreso | Senado toggle sits beside the forecast's heading (Víctor, 2026-11-15), only on those two pages
-    const hc = view === "inicio" ? app.querySelector("#s-diputados > h2") : view === "senado" ? app.querySelector("h2.sn-h") : null;
+    const hc = view === "modelo" ? app.querySelector("#s-diputados > h2") : view === "senado" ? app.querySelector("h2.sn-h") : null;
     if (hc) { hc.classList.add("h-camara"); hc.append(cam); cam.hidden = false; }
+    if (ARCHIVO[view] && ELECCION_PASADA) app.insertAdjacentHTML("afterbegin", `<p class="aviso-archivo" role="note">${t("Esta página se escribió antes de las elecciones del 29 de noviembre y se conserva tal como estaba, con las cifras de la previsión congelada el día 23.")} <a href="#evaluacion/${ARCHIVO[view]}">${t("Cómo le fue")}</a>.</p>`);
+    const grupo = GRUPOS[TAB[view] ?? view];
+    if (grupo) app.insertAdjacentHTML("afterbegin", `<nav class="subnav" aria-label="${t("Páginas de esta sección")}">${grupo.map(([v, n]) => `<a href="#${v}"${v === view || (view === "balance" && v === "evaluacion") ? ' class="on" aria-current="page"' : ""}>${t(n)}</a>`).join("")}</nav>`);
     // an English reader on a page that exists only in Spanish: one line above it says so
     if (LANG === "en" && document.documentElement.lang === "es") app.insertAdjacentHTML("afterbegin", '<p class="note lang-note" lang="en">This page is available in Spanish only.</p>');
     // the blackout notice (textos/portada.md, aviso_veda) on the pages with the forecast or the polls

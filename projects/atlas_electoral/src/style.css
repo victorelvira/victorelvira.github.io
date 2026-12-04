@@ -1081,3 +1081,85 @@ main h3 { font-size: 19px; }
 @media (min-width: 900px) { .noche-pag .nc-dosg { grid-template-columns: 1fr 1fr; } }
 .noche-pag .nc-grupo-fila td { background: color-mix(in srgb, var(--ink) 4%, transparent); font-weight: 600; }
 .noche-pag .nc-tabla td.nc-hijo { color: var(--ink); }
+
+/* Balance del 29N (#balance, local only): the night's table styles, with wrapped descriptions and normal page flow */
+.noche-pag.bal { margin: 10px 0 18px; }
+.noche-pag.bal .nc-tabla td:nth-child(2), .noche-pag.bal .nc-tabla td:first-child { white-space: normal; }
+.noche-pag.bal .bal-desc { font-size: .85em; font-weight: 400; }
+.bal-lista { margin: 8px 0 14px; padding-left: 1.2em; }
+.bal-lista li { margin: 6px 0; }
+.noche-pag.bal .nc-tabla td.bal-mod { min-width: 300px; }
+
+/* Balance del 29N: figures (reliability diagram, seat jars, vote scatter, first party) */
+.bal-fig { margin: 10px 0 16px; }
+.bal-svg { width: 100%; height: auto; display: inline-block; font-size: 11px; }
+.bal-svg text { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bal-svg .bal-eje { fill: var(--ink-2); font-size: 11.5px; }
+.bal-svg .bal-tit { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.bal-svg .bal-rot { fill: var(--ink); font-size: 10.5px; }
+.bal-svg .bal-grid { stroke: var(--line); stroke-width: 1; }
+.bal-svg .bal-diag { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+.bal-svg .bal-otros { fill: none; stroke: var(--ink-2); stroke-opacity: .28; stroke-width: 1; }
+.bal-svg .bal-linea { fill: none; stroke: var(--accent, #3b6fd4); stroke-width: 2; }
+.bal-svg .bal-pt { fill: var(--accent, #3b6fd4); stroke: var(--surface, #fff); stroke-width: 2; }
+.bal-svg .bal-banda { stroke: var(--ink-2); stroke-opacity: .55; stroke-width: 5; stroke-linecap: round; opacity: .35; }
+.bal-voto { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 14px; }
+.bal-ley { font-size: .82em; color: var(--ink-2); margin: 2px 0 0; }
+.bal-k { display: inline-block; vertical-align: middle; margin: 0 5px 0 12px; }
+.bal-k:first-child { margin-left: 0; }
+.bal-k-pt { width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #3b6fd4); }
+.bal-k-ba { width: 5px; height: 14px; border-radius: 3px; background: var(--ink-2); opacity: .35; }
+.bal-k-ot { width: 16px; height: 0; border-top: 1px solid var(--ink-2); opacity: .5; }
+.bal-botes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 16px; margin: 10px 0 16px; }
+.bal-prov { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px 7px; }
+.bal-prov-f { border-color: var(--ink-2); }
+.bal-prov-n { font-size: .82em; font-weight: 600; margin-bottom: 9px; }
+.bal-fila { display: flex; flex-wrap: wrap; gap: 9px 7px; }
+.bal-grupo { display: inline-flex; gap: 2px; }
+.bal-bote { position: relative; width: 9px; height: 26px; border: 1px solid var(--c); border-top: 0; border-radius: 0 0 3px 3px; background: linear-gradient(to top, var(--c) var(--p), transparent var(--p)); }
+.bal-bote i { position: absolute; left: 50%; top: -7px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
+.bal-bote.ok i { background: var(--c); }
+.bal-bote.mal { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.bal-ley-b { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: flex-end; font-size: .82em; color: var(--ink-2); margin: 14px 0 4px; }
+.bal-ley-b .bal-bote { display: inline-block; margin: 0 6px -2px 0; }
+
+/* Three main tabs (2 Dec 2026): the tools and the historical pages follow a thin rule, in a lighter ink; each main tab's
+   own pages are a second row of links at the top of the page (main.js, GRUPOS) */
+nav.sections .nav-corte { width: 1px; height: 16px; background: var(--line); flex: none; }
+nav.sections a.sec2 { color: var(--ink-3); }
+nav.sections a.sec2.on { color: var(--ink); }
+nav.subnav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: var(--t-m); }
+nav.subnav a { color: var(--ink-2); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+nav.subnav a.on { color: var(--ink); border-bottom-color: var(--ink); }
+.aviso-archivo { border: 1px solid var(--line); background: var(--nodata); border-radius: 6px; padding: 8px 12px; margin: 0 0 14px; color: var(--ink-2); }
+@media (max-width: 767px) { nav.subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } nav.subnav a { white-space: nowrap; flex: none; } }
+
+/* The forecast as an archive (tab Nuestro modelo): the count beside each forecast figure */
+.rg-real { position: absolute; top: 3px; width: 9px; height: 9px; background: var(--ink); transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 0 1.5px var(--bg); z-index: 3; }
+.rg-res { font-size: var(--t-xs); color: var(--ink-2); margin-left: 4px; }
+.rg-res.fuera { color: var(--ink); font-weight: 700; }
+.q176 .q176-c .q176-real { grid-column: 2 / -1; font-size: var(--t-xs); color: var(--ink-2); margin-top: 2px; }
+.q176 .q176-c .q176-real.si { color: var(--ink); font-weight: 600; }
+.q176.q176-3 .q176-c { grid-template-areas: "sw t n" "sw real n"; }
+.rangos.con-real .rg-fila { grid-template-columns: 130px 1fr 168px; }
+.tb-der .rangos.con-real .rg-fila { grid-template-columns: 70px 1fr 152px; gap: 6px; }
+.par-voto .rangos.con-real .rg-fila { grid-template-columns: 120px 1fr 176px; }
+@media (max-width: 600px) { .rangos.con-real .rg-fila, .par-voto .rangos.con-real .rg-fila { grid-template-columns: 78px 1fr 152px; gap: 6px; } }
+path.pl-x { stroke: var(--ink); stroke-width: 0.007; stroke-linecap: round; fill: none; pointer-events: none; }
+.pl-d.pl-fallo { opacity: .55; }
+.pl-sw.pl-x { border: 0; border-radius: 0; background: linear-gradient(45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--ink) 44% 56%, transparent 56%); }
+/* Evaluación on a phone: the wide tables scroll sideways with their first column held in place, so a row keeps its name */
+@media (max-width: 767px) {
+  .noche-pag.bal table td:first-child, .noche-pag.bal table tr:last-child > th:first-child, .noche-pag.bal table tr:only-child > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); max-width: 128px; white-space: normal; box-shadow: 1px 0 0 var(--line); }
+  .noche-pag.bal table tr:first-child > th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); }
+  .noche-pag.bal table { font-size: var(--t-xs); }
+}
+
+/* Resultados, "Dónde cambió el voto": municipalities by income and change in vote */
+.nc-renta-svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.nc-r-grid { stroke: var(--line); stroke-width: 1; }
+.nc-r-cero { stroke: var(--ink-3); stroke-width: 1; }
+.nc-r-eje { font-size: 11px; fill: var(--ink-3); font-family: var(--font-text); }
+.nc-r-p { fill-opacity: .32; stroke: var(--surface); stroke-width: .4; }
+.nc-r-p:hover { fill-opacity: .9; stroke: var(--ink); stroke-width: 1; }
+.nc-r-recta { stroke: var(--ink); stroke-width: 2; }

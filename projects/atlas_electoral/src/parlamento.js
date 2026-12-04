@@ -3,12 +3,12 @@
 // lighter from 75 in 100, a ring when it is in play. Hover or tap: the province, the seat, how often it is won, the votes it has
 // to spare (or lacks) in the median draw and who takes it when it is lost. Data: escanos_350.json (pipeline/escanos_350.py),
 // always «Nuestra predicción». Two orders: by party (left to right) or by how sure (in play in the middle).
-import { showTip, hideTip } from "./data.js?v=0.3.34";
-import { IDEO, fam } from "./charts.js?v=0.3.34";
-import { asientos } from "./resultados.js?v=0.3.34";
-import { short, pc } from "./provincia.js?v=0.3.34";
-import { textos, md } from "./textos.js?v=0.3.34";
-import { t, deCada, ordinal, loc } from "./i18n.js?v=0.3.34";
+import { showTip, hideTip } from "./data.js?v=0.4.0";
+import { IDEO, fam } from "./charts.js?v=0.4.0";
+import { asientos } from "./resultados.js?v=0.4.0";
+import { short, pc } from "./provincia.js?v=0.4.0";
+import { textos, md } from "./textos.js?v=0.4.0";
+import { t, deCada, ordinal, loc } from "./i18n.js?v=0.4.0";
 const d3 = window.d3;
 
 export const CLASES = [["seguro", 0.99], ["probable", 0.75], ["juego", 0]];   // the first threshold each seat reaches (El País's 99 / 75 / 25, Víctor 2026-11-18; 999 / 95 before)
@@ -22,14 +22,18 @@ const miles = (n) => n.toLocaleString(loc());
 const nombre = (f, prov) => { const [fa, sig] = f.split("|"); return sig ? `${sig === "U.P.N." ? "UPN" : sig.replace(/^JxCAT - /, "")} (${short(fa, prov)})` : short(fa, prov); };
 const familia = (f) => f.split("|")[0];
 
-export async function parlamento(el, E, D) {
+// real ({province: {line: seats}}, the count): once the forecast is an archive, a seat that did not come out is crossed out,
+// the legend counts them by class and the tooltip says what happened
+export async function parlamento(el, E, D, real = null) {
+  const salio = (s) => (real ? (real[s.prov]?.[familia(s.f)] ?? 0) >= s.k : null);
+  const fallos = real ? Object.fromEntries(CLASES.map(([c]) => [c, E.escanos.filter((s) => clase(s.p) === c && !salio(s)).length])) : null;
   const T = await textos("portada");
   const nomProv = Object.fromEntries(D.provincias.map((p) => [p.prov, p.n]));
   const cuenta = Object.fromEntries(CLASES.map(([c]) => [c, E.escanos.filter((s) => clase(s.p) === c).length]));
   let orden = "partido";
   el.innerHTML = `<div class="seg pl-orden" role="group" aria-label="${t("Orden de los escaños")}"><button type="button" data-o="partido">${t("Por partido")}</button><button type="button" data-o="seguridad">${t("Por seguridad")}</button></div>
     <div class="pl-wrap"><svg class="pl-svg" role="img" aria-label="${t("Hemiciclo de los 350 escaños, cada uno según lo seguro que está")}"></svg></div>
-    <div class="legend pl-leg">${CLASES.map(([c]) => `<span><i class="pl-sw pl-${c}"></i>${t({ seguro: "Casi seguros", probable: "Probables", juego: "En juego" }[c])} <b>${cuenta[c]}</b></span>`).join("")}</div>`;
+    <div class="legend pl-leg">${CLASES.map(([c]) => `<span><i class="pl-sw pl-${c}"></i>${t({ seguro: "Casi seguros", probable: "Probables", juego: "En juego" }[c])} <b>${cuenta[c]}</b>${fallos ? ` <span class="muted">(${t("no salieron {n}", { n: fallos[c] })})</span>` : ""}</span>`).join("")}${real ? `<span><i class="pl-sw pl-x"></i>${t("Tachado: no salió")}</span>` : ""}</div>`;
   const { pts, punto } = asientos(E.escanos.length);
   const svg = d3.select(el).select("svg").attr("viewBox", "-1.04 -1.06 2.08 1.1");
   const g = svg.append("g");
@@ -52,7 +56,8 @@ export async function parlamento(el, E, D) {
     const n = nombre(s.f, s.prov), quien = Object.entries(s.quien ?? {});
     return md(T.tooltip_350, { vars: { provincia: nomProv[s.prov] ?? s.prov, escano: ordinal(s.k), partido: n, frecuencia: frec(s.p),
       votos: miles(Math.abs(s.margen)), quien: quien.map(([f, x]) => `${nombre(f, s.prov)} (${deCada(Math.max(1, Math.round(x * 10)), 10)})`).join(", ") },
-      flags: { sobran: s.margen > 0, faltan: s.margen <= 0, quien: quien.length > 0 && s.p < 0.9995 }, page: "portada" }).html;
+      flags: { sobran: s.margen > 0, faltan: s.margen <= 0, quien: quien.length > 0 && s.p < 0.9995 }, page: "portada" }).html
+      + (real ? `<p class="note"><b>${t("Resultado:")}</b> ${salio(s) ? t("lo ganó") : t("no lo ganó")}</p>` : "");
   };
   // each seat keeps its dot (keyed by province, party and k), so a new order moves the dots; the first drawing places them at once
   const clave = (s) => `${s.prov}-${s.f}-${s.k}`;
@@ -61,9 +66,14 @@ export async function parlamento(el, E, D) {
     const xs = ordenar();
     const datos = pts.map((p, i) => ({ ...p, s: xs[i] }));
     const c = g.selectAll("circle").data(datos, (d) => clave(d.s)).join("circle").attr("r", punto)
-      .attr("class", (d) => `pl-d pl-${clase(d.s.p)}`)
+      .attr("class", (d) => `pl-d pl-${clase(d.s.p)}${real && !salio(d.s) ? " pl-fallo" : ""}`)
       .attr("style", (d) => `--c:${pc(familia(d.s.f)) === "#888" ? fam(familia(d.s.f)).color : pc(familia(d.s.f))}`);
     (primera ? c : c.transition().duration(600)).attr("cx", (d) => d.x).attr("cy", (d) => d.y);
+    if (real) {   // a cross over each seat that did not come out
+      const k = punto * 0.75, mal = datos.filter((d) => !salio(d.s));
+      const x = g.selectAll("path.pl-x").data(mal, (d) => clave(d.s)).join("path").attr("class", "pl-x").attr("d", `M${-k},${-k}L${k},${k}M${-k},${k}L${k},${-k}`);
+      (primera ? x : x.transition().duration(600)).attr("transform", (d) => `translate(${d.x},${d.y})`);
+    }
     primera = false;
     el.querySelectorAll(".pl-orden button").forEach((b) => { b.classList.toggle("on", b.dataset.o === orden); b.setAttribute("aria-pressed", b.dataset.o === orden); });
   };

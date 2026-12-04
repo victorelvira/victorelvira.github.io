@@ -240,3 +240,12 @@ On {desde}, PP and Vox reached 176 in {antes} simulations; today, in {hoy} ({esc
 === tooltip_mosaico ===
 **{provincia}**, {escanos} seats: {seguros} almost sure options, {probables} likely and {juego} in play.
 
+
+=== archivo_titulo ===
+What our model said
+
+=== archivo_indice ===
+What the model said
+
+=== archivo_leyenda ===
+[nota] The black diamond (◆) and the figure beside it are the result of the provisional count; in bold when it fell outside the forecast range.

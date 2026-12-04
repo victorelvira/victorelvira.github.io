@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.3.34";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.3.34";
-import { asientos } from "./resultados.js?v=0.3.34";
-import { CLASES } from "./parlamento.js?v=0.3.34";
-import { rewind } from "./mapa.js?v=0.3.34";
-import { t, loc, fix } from "./i18n.js?v=0.3.34";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.4.0";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.4.0";
+import { asientos } from "./resultados.js?v=0.4.0";
+import { CLASES } from "./parlamento.js?v=0.4.0";
+import { rewind } from "./mapa.js?v=0.4.0";
+import { t, loc, fix } from "./i18n.js?v=0.4.0";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
@@ -182,7 +182,11 @@ export async function renderNoche(app, args = [], opt = {}) {
   const contando = vivo && N.estado === "escrutinio";
   const hora = N?.actualizado ? new Date(N.actualizado).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" }) : "";
   const nac = porLinea(contando ? N.partidos : []);
-  const prev = F?.central ?? {};
+  // opt.modo "resultados" (the front page since 2 Dec 2026, Víctor: "la primera pestaña será resultados exclusivamente"):
+  // the count alone, without the forecast columns, the comparison with the polls or our seats one by one. Those are now
+  // in the tab Evaluación; "#noche" still draws the whole night as it was.
+  const res = opt.modo === "resultados", V3 = res ? "" : '<td colspan="3"></td>';
+  const prev = res ? {} : F?.central ?? {};
 
   // ---- header
   const av = (N?.avances ?? []).filter((a) => a.participacion);
@@ -200,7 +204,7 @@ export async function renderNoche(app, args = [], opt = {}) {
        ${av.length ? av.map((a) => t("Participación a las {h}: {x}%", { h: a.hora, x: n1(a.participacion, 2) }) + (a.participacion_ant != null ? ` (${t("en 2023, {x}%", { x: n1(a.participacion_ant, 2) })})` : "")).join(" · ") : ""}</p>`;
 
   // ---- national table: count next to the forecast
-  const fams = [...new Set([...Object.keys(F?.partidos ?? {}), ...Object.keys(prev), ...Object.keys(nac.s).filter((f) => nac.s[f]), ...Object.keys(nac.pc).filter((f) => nac.pc[f] >= 1)])]
+  const fams = [...new Set([...Object.keys(F?.partidos ?? {}), ...Object.keys(F?.central ?? {}), ...Object.keys(nac.s).filter((f) => nac.s[f]), ...Object.keys(nac.pc).filter((f) => nac.pc[f] >= 1)])]
     .filter((f) => f !== "otros" && f !== "reg")
     .sort((a, b) => (contando ? (nac.s[b] ?? 0) - (nac.s[a] ?? 0) || (nac.pc[b] ?? 0) - (nac.pc[a] ?? 0) : (prev[b] ?? 0) - (prev[a] ?? 0)));
   // seats in July 2023 by forecast line (PP with UPN's seat, Frente Amplio against Sumar's 31), for the arrow and the difference
@@ -221,11 +225,11 @@ export async function renderNoche(app, args = [], opt = {}) {
   const abierto = !!window.__ncOtras;
   const filaOtra = (p) => `<tr class="nc-otra"${abierto ? "" : " hidden"}><td class="nc-sangria">${p.siglas ?? p.nombre ?? ""}</td>
       <td class="num">${miles(p.votos ?? 0)}</td><td class="num nc-dif">${p.votos_ant ? flecha((p.votos ?? 0) - p.votos_ant) : `<span class="muted">${t("nueva")}</span>`}</td>
-      <td class="num nc-sep">${p.escanos ?? 0}</td><td class="num nc-dif">${p.escanos_ant != null ? ((p.escanos ?? 0) - p.escanos_ant > 0 ? `<span class="nc-sube">▲ +${(p.escanos ?? 0) - p.escanos_ant}</span>` : (p.escanos ?? 0) - p.escanos_ant < 0 ? `<span class="nc-baja">▼ −${p.escanos_ant - (p.escanos ?? 0)}</span>` : `<span class="muted">=</span>`) : ""}</td><td colspan="3"></td>
-      <td class="num nc-sep">${n1(p.pct, 2)}</td><td colspan="3"></td></tr>`;
+      <td class="num nc-sep">${p.escanos ?? 0}</td><td class="num nc-dif">${p.escanos_ant != null ? ((p.escanos ?? 0) - p.escanos_ant > 0 ? `<span class="nc-sube">▲ +${(p.escanos ?? 0) - p.escanos_ant}</span>` : (p.escanos ?? 0) - p.escanos_ant < 0 ? `<span class="nc-baja">▼ −${p.escanos_ant - (p.escanos ?? 0)}</span>` : `<span class="muted">=</span>`) : ""}</td>${V3}
+      <td class="num nc-sep">${n1(p.pct, 2)}</td>${V3}</tr>`;
   const filaOtras = otras.length ? `<tr class="nc-otras-cab" role="button" tabindex="0" aria-expanded="${abierto}"><td><span class="nc-tri">${abierto ? "▾" : "▸"}</span> ${t("Otras candidaturas ({n})", { n: otras.length })}</td>
-      <td class="num"><b>${miles(d3.sum(otras, (p) => p.votos ?? 0))}</b></td><td></td><td class="num nc-sep"><b>${d3.sum(otras, (p) => p.escanos ?? 0)}</b></td><td colspan="4"></td>
-      <td class="num nc-sep"><b>${n1(d3.sum(otras, (p) => p.pct ?? 0), 2)}</b></td><td colspan="3"></td></tr>${otras.map(filaOtra).join("")}` : "";
+      <td class="num"><b>${miles(d3.sum(otras, (p) => p.votos ?? 0))}</b></td><td></td><td class="num nc-sep"><b>${d3.sum(otras, (p) => p.escanos ?? 0)}</b></td><td colspan="${res ? 1 : 4}"></td>
+      <td class="num nc-sep"><b>${n1(d3.sum(otras, (p) => p.pct ?? 0), 2)}</b></td>${V3}</tr>${otras.map(filaOtra).join("")}` : "";
   const fila = (f) => {
     const q = F?.partidos?.[f], o = F?.otros_escanos?.[f];
     const e = q?.escanos ?? (o ? { p50: Math.round(o.media), p05: o.p05, p95: o.p95 } : null);
@@ -242,18 +246,18 @@ export async function renderNoche(app, args = [], opt = {}) {
       <td class="num nc-dif">${enEspacio ? "" : contando && vAnt ? flecha(vt - vAnt) : contando ? `<span class="muted">${t("nueva")}</span>` : "·"}</td>
       <td class="num nc-sep"><b>${contando ? s : "·"}</b></td>
       <td class="num nc-dif">${enEspacio ? "" : dif}</td>
-      <td class="num">${e ? e.p50 : "·"}</td>
+      ${res ? "" : `<td class="num">${e ? e.p50 : "·"}</td>
       <td class="num rng">${e ? `(${e.p05}–${e.p95})` : ""}</td>
-      <td class="num${dentro === false ? " nc-err-fuera" : ""}">${sg(eEsc, 0)}</td>
+      <td class="num${dentro === false ? " nc-err-fuera" : ""}">${sg(eEsc, 0)}</td>`}
       <td class="num nc-sep"><b>${contando ? n1(nac.pc[f], 2) : "·"}</b></td>
-      <td class="num">${q?.voto ? n1(q.voto.p50) : "·"}</td>
+      ${res ? "" : `<td class="num">${q?.voto ? n1(q.voto.p50) : "·"}</td>
       <td class="num rng">${q?.voto ? `(${n1(q.voto.p05)}–${n1(q.voto.p95)})` : ""}</td>
-      <td class="num${eVoto != null && ((nac.pc[f] ?? 0) < q.voto.p05 || (nac.pc[f] ?? 0) > q.voto.p95) ? " nc-err-fuera" : ""}">${sg(eVoto, 1)}</td></tr>`;
+      <td class="num${eVoto != null && ((nac.pc[f] ?? 0) < q.voto.p05 || (nac.pc[f] ?? 0) > q.voto.p95) ? " nc-err-fuera" : ""}">${sg(eVoto, 1)}</td>`}</tr>`;
   };
   const filaLista = (p, hijo) => `<tr><td${hijo ? ' class="nc-sangria nc-hijo"' : ""}><i class="dot" style="background:${fam(hijo ? "izq" : "otros").color}"></i>${hijo ? "Adelante Andalucía" : p.siglas ?? p.nombre}</td>
       <td class="num"><b>${miles(p.votos ?? 0)}</b></td><td class="num nc-dif">${hijo ? "" : p.votos_ant ? flecha((p.votos ?? 0) - p.votos_ant) : `<span class="muted">${t("nueva")}</span>`}</td>
-      <td class="num nc-sep"><b>${p.escanos ?? 0}</b></td><td class="num nc-dif">${hijo || p.escanos_ant == null ? "" : flechaE((p.escanos ?? 0) - p.escanos_ant)}</td><td class="num muted" colspan="3">${t("sin línea en la previsión")}</td>
-      <td class="num nc-sep"><b>${n1(p.pct, 2)}</b></td><td colspan="3"></td></tr>`;
+      <td class="num nc-sep"><b>${p.escanos ?? 0}</b></td><td class="num nc-dif">${hijo || p.escanos_ant == null ? "" : flechaE((p.escanos ?? 0) - p.escanos_ant)}</td>${res ? "" : `<td class="num muted" colspan="3">${t("sin línea en la previsión")}</td>`}
+      <td class="num nc-sep"><b>${n1(p.pct, 2)}</b></td>${V3}</tr>`;
   const flechaE = (d) => (d > 0 ? `<span class="nc-sube">▲ +${d}</span>` : d < 0 ? `<span class="nc-baja">▼ −${-d}</span>` : `<span class="muted">=</span>`);
   let cuerpo = fams.map(fila).join("") + sueltas.map((p) => filaLista(p, false)).join("");
   if (contando) {
@@ -263,18 +267,18 @@ export async function renderNoche(app, args = [], opt = {}) {
     const gVant = ANTV.sumar + d3.sum(aa, (p) => p.votos_ant ?? 0), gEant = ANT.sumar + d3.sum(aa, (p) => p.escanos_ant ?? 0);
     const grupo = `<tr class="nc-grupo-fila"><td>${t("A la izquierda del PSOE")}</td>
       <td class="num"><b>${miles(gV)}</b></td><td class="num nc-dif">${flecha(gV - gVant)}</td>
-      <td class="num nc-sep"><b>${gE}</b></td><td class="num nc-dif">${flechaE(gE - gEant)}</td><td colspan="3"></td>
-      <td class="num nc-sep"><b>${n1(gPc, 2)}</b></td><td colspan="3"></td></tr>`;
+      <td class="num nc-sep"><b>${gE}</b></td><td class="num nc-dif">${flechaE(gE - gEant)}</td>${V3}
+      <td class="num nc-sep"><b>${n1(gPc, 2)}</b></td>${V3}</tr>`;
     // the group sits where its seats put it; its lists follow, indented: Frente Amplio, Adelante Andalucía, Podemos
     const resto = fams.filter((f) => !ESPACIO.includes(f));
     const antes = resto.filter((f) => (nac.s[f] ?? 0) > gE), despues = resto.filter((f) => (nac.s[f] ?? 0) <= gE);
     const dentro = [...hijos.map((f) => ({ k: nac.s[f] ?? 0, h: fila(f) })), ...aa.map((p) => ({ k: p.escanos ?? 0, h: filaLista(p, true) }))].sort((x, y) => y.k - x.k).map((x) => x.h).join("");
     cuerpo = antes.map(fila).join("") + grupo + dentro + despues.map(fila).join("") + sueltas.map((p) => filaLista(p, false)).join("");
   }
-  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="2" class="nc-grupo">${t("Votos")}</th><th colspan="5" class="nc-grupo nc-sep">${t("Escaños")}</th><th colspan="4" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
-    <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num nc-sep">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>
-    <th class="num nc-sep">${t("Recuento")}</th><th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th></tr>${cuerpo}${filaOtras}</table></div>
-    ${contando ? (() => {
+  const tabla = `<div class="scrollx"><table class="nosort nc-tabla"><tr><th rowspan="2">${t("Candidatura")}</th><th colspan="2" class="nc-grupo">${t("Votos")}</th><th colspan="${res ? 2 : 5}" class="nc-grupo nc-sep">${t("Escaños")}</th><th colspan="${res ? 1 : 4}" class="nc-grupo nc-sep">${t("Voto %")}</th></tr>
+    <tr><th class="num">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th><th class="num nc-sep">${t("Recuento")}</th><th class="num">${t("Dif. 2023")}</th>${res ? "" : `<th class="num" colspan="2">${t("Previstos")}</th><th class="num">${t("Error")}</th>`}
+    <th class="num nc-sep">${t("Recuento")}</th>${res ? "" : `<th class="num" colspan="2">${t("Previsto")}</th><th class="num">${t("Error")}</th>`}</tr>${cuerpo}${filaOtras}</table></div>
+    ${contando && !res ? (() => {
       // one line of summary under the table (Víctor, 29 Nov): mean absolute vote error, seats given to the wrong list
       // (half the sum of absolute seat errors) and how many results fall inside the 9-in-10 range
       let nv = 0, sv = 0, cv = 0, ne = 0, se = 0, ce = 0, sa = 0, sn = 0;
@@ -289,13 +293,13 @@ export async function renderNoche(app, args = [], opt = {}) {
       return nv && ne ? `<p class="nc-resumen">${t("Votos mal asignados: {v} de cada 100 · Escaños mal asignados: {e} de 350 · Dentro de la horquilla: {cv} de {nv} en voto y {ce} de {ne} en escaños",
         { v: n1((sa + Math.abs(sn)) / 2, 1), nv, e: n1(se / 2, 0), cv, ce, ne })}</p>` : "";
     })() : ""}
-    <p class="note">${t("Votos mal asignados: de cada 100 votantes, cuántos puso la previsión en una candidatura que no era (PP, PSOE, Vox, Frente Amplio y el resto juntas). Escaños mal asignados: lo mismo con los 350 escaños.")}</p>
+    ${res ? "" : `<p class="note">${t("Votos mal asignados: de cada 100 votantes, cuántos puso la previsión en una candidatura que no era (PP, PSOE, Vox, Frente Amplio y el resto juntas). Escaños mal asignados: lo mismo con los 350 escaños.")}</p>`}
     <p class="note">${t("Votos: los del recuento provisional, sin el voto exterior, frente a los definitivos de julio de 2023; «nueva» es una candidatura sin lista equivalente entonces. «A la izquierda del PSOE» suma Frente Amplio y sus coaliciones, Adelante Andalucía y Podemos, y se compara con Sumar (que en 2023 llevaba dentro a Podemos) más la lista de Adelante Andalucía de entonces: por separado esas candidaturas no tienen un 2023 comparable. Pulsa en «Otras candidaturas» para ver las que no lograron escaño.")}</p>
-    <p class="note">${t("«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN). Con el escrutinio a medias es solo orientativo.")}</p>`;
+    ${res ? "" : `<p class="note">${t("«Error» es el recuento menos la mediana de nuestra previsión, congelada el 23 de noviembre; en negrita cuando el recuento cae fuera del intervalo entre paréntesis, donde caía en 9 de cada 10 simulaciones. La flecha compara los escaños con los de julio de 2023 (el PP con el escaño de UPN). Con el escrutinio a medias es solo orientativo.")}</p>`}`;
 
   // ---- the 350 forecast seats one by one
   let unoAUno = "";
-  if (contando && E3?.escanos) {
+  if (contando && E3?.escanos && !res) {
     const tot = { seguro: [0, 0, 0], probable: [0, 0, 0], juego: [0, 0, 0] }, fallos = [];
     for (const e of E3.escanos) {
       const pr = P[e.prov];
@@ -326,27 +330,58 @@ export async function renderNoche(app, args = [], opt = {}) {
       const s = porLinea(pr.partidos).s, pv = prevProv[c] ?? {};
       const esc = pr.escanos ?? Object.values(s).reduce((a, b) => a + b, 0);
       const ok = Object.keys({ ...s, ...pv }).reduce((a, f) => a + Math.min(s[f] ?? 0, pv[f] ?? 0), 0);
-      return `<tr><td>${pr.nombre ?? c}</td><td class="num">${n1(pr.mesas_pct ?? pr.censo_pct, 0)}</td><td>${pr.estado === "escrutinio" ? rep(s) : "·"}</td><td class="muted">${rep(pv)}</td>
-        <td class="num">${pr.estado === "escrutinio" ? `${ok}/${esc}` : "·"}</td></tr>`;
+      return `<tr><td>${pr.nombre ?? c}</td><td class="num">${n1(pr.mesas_pct ?? pr.censo_pct, 0)}</td><td>${pr.estado === "escrutinio" ? rep(s) : "·"}</td>${res ? `<td class="num">${esc}</td><td class="num">${n1(pr.participacion, 1)}</td><td class="num">${pr.anterior?.participacion != null && pr.participacion != null ? (pr.participacion - pr.anterior.participacion > 0 ? "+" : "−") + n1(Math.abs(pr.participacion - pr.anterior.participacion), 1) : "·"}</td>` : `<td class="muted">${rep(pv)}</td>
+        <td class="num">${pr.estado === "escrutinio" ? `${ok}/${esc}` : "·"}</td>`}</tr>`;
     }).join("");
     porProv = `<section class="card" id="s-provincias"><h2>${t("Provincia a provincia")}</h2>
-      <div class="scrollx"><table class="nosort nc-prov"><tr><th>${t("Provincia")}</th><th class="num">${t("Escrutado %")}</th><th>${t("Reparto del recuento")}</th><th>${t("Reparto previsto")}</th><th class="num">${t("Coinciden")}</th></tr>${rows}</table></div></section>`;
+      <div class="scrollx"><table class="${res ? "" : "nosort "}nc-prov"><tr><th>${t("Provincia")}</th><th class="num">${t("Escrutado %")}</th><th>${t("Reparto del recuento")}</th>${res ? `<th class="num">${t("Escaños")}</th><th class="num">${t("Participación %")}</th><th class="num">${t("Dif. 2023")}</th>` : `<th>${t("Reparto previsto")}</th><th class="num">${t("Coinciden")}</th>`}</tr>${rows}</table></div></section>`;
+  }
+
+  // ---- the closest seats (results page): in each province, the last seat D'Hondt gave and the list that came nearest to
+  // taking it, with the votes it lacked. From the count alone: lists over 3% of the valid vote, quotients votes / 1, 2, 3...
+  let ajustados = "";
+  if (contando && res) {
+    const filasA = [];
+    for (const pr of Object.values(P)) {
+      if (pr.estado !== "escrutinio" || !pr.escanos || !pr.validos) continue;
+      const ls = (pr.partidos ?? []).filter((q) => (q.votos ?? 0) >= 0.03 * pr.validos);
+      const cs = ls.flatMap((q) => d3.range(1, pr.escanos + 1).map((d) => ({ q, d, c: q.votos / d }))).sort((a, b) => b.c - a.c);
+      const ult = cs[pr.escanos - 1];
+      if (!ult) continue;
+      const gan = new Map(); cs.slice(0, pr.escanos).forEach((x) => gan.set(x.q, (gan.get(x.q) ?? 0) + 1));
+      if (ls.some((q) => (gan.get(q) ?? 0) !== (q.escanos ?? 0))) continue;   // the count's own allocation differs (ties, a late correction): leave the province out
+      let mejor = null;
+      for (const q of ls) { if (q === ult.q) continue; const falta = Math.floor(ult.c * ((gan.get(q) ?? 0) + 1) - q.votos) + 1; if (!mejor || falta < mejor.falta) mejor = { q, falta }; }
+      if (mejor) filasA.push({ n: pr.nombre, ult, mejor, pct: 100 * mejor.falta / pr.validos });
+    }
+    filasA.sort((a, b) => a.mejor.falta - b.mejor.falta);
+    const sig = (q) => `${dot(q.f29 && !["otros", "reg"].includes(q.f29) ? q.f29 : "otros")}${(q.siglas ?? q.nombre ?? "").trim()}`;
+    ajustados = filasA.length ? `<section class="card" id="s-ajustados"><h2>${t("Los escaños más ajustados")}</h2>
+      <p class="sub">${t("En cada provincia, el último escaño que se repartió y la candidatura que más cerca estuvo de quitárselo. Ordenadas por los votos que le faltaron.")}</p>
+      <div class="scrollx"><table class="nc-prov"><tr><th>${t("Provincia")}</th><th>${t("Último escaño")}</th><th>${t("Se quedó a las puertas")}</th><th class="num">${t("Votos que le faltaron")}</th><th class="num">${t("% del voto válido")}</th></tr>
+      ${filasA.slice(0, 15).map((r) => `<tr><td>${r.n}</td><td>${sig(r.ult.q)} <span class="muted">(${t("su n.º {k}", { k: r.ult.d })})</span></td><td>${sig(r.mejor.q)}</td><td class="num"><b>${miles(r.mejor.falta)}</b></td><td class="num">${n1(r.pct, 2)}</td></tr>`).join("")}</table></div>
+      <p class="note">${t("Con el recuento provisional y sin el voto exterior, que puede mover los más ajustados. Solo cuentan las candidaturas con al menos el 3% del voto válido de la provincia.")}</p></section>` : "";
   }
 
   app.innerHTML = `<div class="noche-pag">
     <section class="card live">${cab}</section>
-    <section class="card" id="s-recuento"><div class="nc-tres"><div><h2>${t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
+    <section class="card" id="s-recuento"><div class="nc-tres"><div><h2>${res ? t("Votos y escaños") : t("El recuento frente a nuestra previsión")}</h2>${tabla}</div><div id="nc-hemis"></div></div><div id="nc-seats"></div></section>
     ${contando ? `<section class="card" id="s-mapas"><h2>${t("Quién gana en cada sitio")}</h2>
       <p class="sub">${t("El color es la candidatura con más votos. En el mapa de municipios, más intenso cuanto mayor es su porcentaje; en el de provincias, más pálido cuanto menos escrutado.")}</p>
       <div class="nc-dosg">
         <figure><figcaption>${t("Municipio a municipio")}</figcaption><svg class="nc-muni-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de municipios")}"></svg></figure>
         <figure><figcaption>${t("Provincia a provincia")}</figcaption><svg class="nc-mini-mapa" viewBox="0 0 960 720" role="img" aria-label="${t("Mapa de provincias")}"></svg></figure>
       </div></section>` : ""}
-    <div id="nc-comp"></div>
-    ${unoAUno}${porProv}
+    ${res ? "" : '<div id="nc-comp"></div>'}
+    ${ajustados}${unoAUno}${porProv}
+    ${contando && res ? `<section class="card" id="s-renta" hidden><h2>${t("Dónde cambió el voto")}</h2>
+      <p class="sub">${t("Cada punto es un municipio: a la derecha, los de más renta por persona; arriba, donde más subió respecto a julio de 2023. El tamaño es el número de votos.")}</p>
+      <div class="seg" id="nc-renta-sel" role="group" aria-label="${t("Qué se compara")}"></div><div id="nc-renta"></div>
+      <p class="note" id="nc-renta-nota"></p></section>` : ""}
     ${contando && EV?.puntos?.length > 1 ? `<section class="card" id="s-evolucion"><h2>${t("Cómo evolucionó la noche")}</h2>
       <p class="sub">${t("El voto y los escaños de cada bloque según avanzaba el escrutinio, un punto por cada envío del Ministerio.")}</p><div id="nc-evo"></div>
       <p class="note">${t("Derecha: PP y Vox (con UPN). Izquierda: PSOE, Frente Amplio y Podemos; en 2023, PSOE y Sumar. Sin los partidos nacionalistas, a diferencia del hemiciclo por bloques de arriba. Nuestro registro de 2026 empieza en el 9% escrutado; la serie de 2023 está leída del gráfico de El País.")}</p></section>` : ""}
+    ${res ? `<p class="note">${t("Cómo le fue a las encuestas y a nuestra previsión:")} <a href="#evaluacion">${t("Evaluación")}</a>. ${t("Qué decía la previsión antes de votar:")} <a href="#modelo">${t("Nuestro modelo")}</a>.</p>` : ""}
     <p class="note">${t("Fuente: Ministerio del Interior, resultados provisionales. Los escaños definitivos los proclaman las juntas electorales tras el escrutinio general.")}</p></div>`;
 
   const rows = [];
@@ -379,6 +414,7 @@ export async function renderNoche(app, args = [], opt = {}) {
     }
     hemiciclos(app.querySelector("#nc-hemis"), sH, extra);
   }
+  if (app.querySelector("#nc-renta")) load("noche/renta_voto.json").then((RV) => rentaVoto(app.querySelector("#s-renta"), RV)).catch(() => {});
   if (app.querySelector("#nc-evo")) evolucion(app.querySelector("#nc-evo"), EV.puntos.filter((p) => p.mesas_pct != null && p.nucleo), EV23?.puntos ?? []);
   if (app.querySelector(".nc-mini-mapa")) mapa(app.querySelector(".nc-mini-mapa"), P);
   if (contando) {
@@ -412,6 +448,47 @@ export async function renderNoche(app, args = [], opt = {}) {
   clearTimeout(window.__nochePagTimer);
   // embedded in the front page (inicio.js): refresh while that container is still in the document
   window.__nochePagTimer = setTimeout(() => { if (opt.embed ? app.isConnected : location.hash.replace("#", "").split(/[/?]/)[0] === "noche") renderNoche(app, args, opt); }, 60000);
+}
+
+// "Dónde cambió el voto" (Víctor, 1 Dec 2026, on a scatterplot of income against the change in Vox's vote: "anota a hacer
+// cosas así"): one dot per municipality, income per person (INE) against the change in a list's share of the valid vote since
+// July 2023, or in turnout; the zero line and the least-squares line weighted by votes. Data: noche/renta_voto.json
+// (pipeline/analysis_renta_voto.py). The line describes municipalities, not people.
+function rentaVoto(sec, RV) {
+  const KS = RV.listas, el = sec.querySelector("#nc-renta"), sel = sec.querySelector("#nc-renta-sel"), nota = sec.querySelector("#nc-renta-nota");
+  const tit = (k) => (k === "participacion" ? t("Participación") : nom(k));
+  let k = KS.includes("vox") ? "vox" : KS[0];
+  sel.innerHTML = KS.map((x) => `<button type="button" data-k="${x}">${tit(x)}</button>`).join("");
+  const W = 760, H = 400, m = { t: 10, r: 16, b: 40, l: 46 };
+  const xs = RV.m.map((r) => r[3]).sort((a, b) => a - b);
+  const x = d3.scaleLinear().domain([xs[Math.floor(xs.length * 0.002)], xs[Math.floor(xs.length * 0.998)]]).nice().range([m.l, W - m.r]).clamp(true);
+  const rr = d3.scaleSqrt().domain([0, d3.max(RV.m, (r) => r[2])]).range([1.1, 16]);
+  const dibuja = () => {
+    const i = 4 + KS.indexOf(k), pts = RV.m.filter((r) => r[i] != null), R = RV.rectas[k];
+    const ys = pts.map((r) => r[i]).sort((a, b) => a - b), lo = ys[Math.floor(ys.length * 0.005)], hi = ys[Math.floor(ys.length * 0.995)];
+    const y = d3.scaleLinear().domain([Math.min(lo, 0), Math.max(hi, 0)]).nice().range([H - m.b, m.t]).clamp(true);
+    const col = k === "participacion" ? "var(--ink-2)" : fam(k).color;
+    const svg = d3.select(el).html("").append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("class", "nc-renta-svg").attr("role", "img")
+      .attr("aria-label", t("Cambio de {k} frente a renta por persona, por municipio", { k: tit(k) }));
+    svg.append("g").selectAll("line").data(y.ticks(6)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y).attr("class", (d) => (d === 0 ? "nc-r-cero" : "nc-r-grid"));
+    svg.append("g").selectAll("text").data(y.ticks(6)).join("text").attr("x", m.l - 6).attr("y", (d) => y(d) + 4).attr("text-anchor", "end").attr("class", "nc-r-eje").text((d) => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d));
+    svg.append("g").selectAll("text").data(x.ticks(6)).join("text").attr("x", x).attr("y", H - m.b + 16).attr("text-anchor", "middle").attr("class", "nc-r-eje").text((d) => d.toLocaleString(loc()));
+    svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").attr("class", "nc-r-eje").text(t("renta neta media por persona, euros ({a})", { a: RV.anyo_renta }));
+    svg.append("text").attr("x", m.l + 6).attr("y", m.t + 10).attr("class", "nc-r-eje").text(k === "participacion" ? t("cambio de la participación, puntos") : t("cambio del voto, puntos"));
+    svg.append("g").selectAll("circle").data([...pts].sort((a, b) => b[2] - a[2])).join("circle").attr("cx", (r) => x(r[3])).attr("cy", (r) => y(r[i])).attr("r", (r) => rr(r[2]))
+      .attr("class", "nc-r-p").attr("fill", col)
+      .on("mousemove", (ev, r) => showTip(`<b>${r[1]}</b><br>${t("Renta:")} ${r[3].toLocaleString(loc())} €<br>${tit(k)}: ${r[i] > 0 ? "+" : r[i] < 0 ? "−" : ""}${n1(Math.abs(r[i]), 1)} ${t("puntos")}<br>${r[2].toLocaleString(loc())} ${t("votos válidos")}`, ev))
+      .on("mouseleave", hideTip);
+    const [x0, x1] = x.domain(), f = (v) => R.a + R.b * v / 1000;
+    svg.append("line").attr("x1", x(x0)).attr("x2", x(x1)).attr("y1", y(f(x0))).attr("y2", y(f(x1))).attr("class", "nc-r-recta");
+    const p10 = R.b * 10;
+    nota.textContent = t("Recta ajustada con el peso de los votos de cada municipio: por cada 10.000 euros más de renta, {s}{v} puntos (correlación {r}). {n} municipios con al menos {m} votos válidos en las dos elecciones y dato de renta. La recta describe municipios, no personas. Renta: INE, Atlas de Distribución de Renta de los Hogares.",
+      { s: p10 > 0 ? "+" : "−", v: n1(Math.abs(p10), 1), r: n1(R.r, 2), n: pts.length.toLocaleString(loc(), { useGrouping: "always" }), m: RV.min_validos });
+    sel.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-pressed", b.dataset.k === k); });
+  };
+  sel.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && b.dataset.k !== k) { k = b.dataset.k; dibuja(); } });
+  sec.hidden = false;
+  dibuja();
 }
 
 // The map (Víctor, 29 Nov: a municipal map like the papers'): by municipality, the colour is the leading list and its strength

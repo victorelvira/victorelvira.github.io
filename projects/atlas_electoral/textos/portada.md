@@ -270,3 +270,12 @@ Al pasar por una casilla de "Provincia a provincia" (src/mosaico.js). Cifras: {p
 -->
 **{provincia}**, {escanos} escaños: {seguros} opciones casi seguras, {probables} probables y {juego} en juego.
 
+=== archivo_titulo ===
+Qué decía nuestro modelo
+
+=== archivo_indice ===
+Qué decía el modelo
+
+=== archivo_leyenda ===
+<!-- Solo en la pestaña Nuestro modelo, después de las elecciones: explica el rombo que marca el resultado (añadido por Claude el 3-12-2026). -->
+[nota] El rombo negro (◆) y la cifra que lo acompaña son el resultado del recuento provisional; en negrita cuando cayó fuera del rango previsto.
