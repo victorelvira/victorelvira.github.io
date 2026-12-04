@@ -1,4 +1,4 @@
-// Copied from opera_seasons/_chassis/web/app.js (chassis 2.9.0) by _chassis/build_site.py. Do not edit here.
+// Copied from opera_seasons/_chassis/web/app.js (chassis 2.10.0) by _chassis/build_site.py. Do not edit here.
 // opera_seasons/_chassis · the page of every opera house, season by season. The page's only script.
 // Everything particular to a house comes from data/house.json (its name, links and the sentences that say
 // where a fact comes from); everything particular to its archive was decided in its scripts/to_model.py.
@@ -17,8 +17,8 @@
 // ?ro=, ?rn= (Works order and size), ?fk=, ?d= (Milestones), ?cmp= (Compare). Choosing is a move (a history step).
 "use strict";
 
-const DATA_V = "0.6.5";
-const BUILD_AT = "2026-12-04 21:54";
+const DATA_V = "0.6.6";
+const BUILD_AT = "2026-12-04 23:46";
 
 const $ = id => document.getElementById(id);
 // the house's app folder: the folder this script was loaded from ("staatsoper/app.js?v=..." -> "staatsoper")
@@ -92,7 +92,7 @@ const S = {
   view: "all", season: null, filters: [], kindF: "all", from: null, to: null, open: null,
   mode: "works", kind: null, ro: "total", rn: 40, fkind: "world", day: null, cmp: [],
   fset: null, fdays: null, allRoles: false, allDebuts: false,
-  live: "", cal: "days", lit: null, run: null, ws: "n",
+  live: "", cal: "days", lit: null, run: null, ws: "n", wd: null,
 };
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -534,7 +534,8 @@ const RV_NOTE = {
 // the historical table: every work on a line, every column sortable (?ts= the column, ?td=a|d the direction)
 const RT_COLS = [["w", N("Work"), "a"], ["c", N("Composer"), "a"], ["n", N("Performances"), "d"], ["s", N("Seasons"), "d"], ["r", N("Per season"), "d"],
   ["f", N("First|night"), "a"], ["l", N("Last|night"), "d"], ["pk", N("Most in a season"), "d"], ["gap", N("Longest absence"), "d"], ["ago", N("Seasons since last"), "a"]];
-const RV_SORTS = [["n", N("most nights")], ["y", N("first given")], ["c", N("composer|order")]];
+// Works sorts by its column names too (?ws= the column, ?wd=a|d the direction); composers: those with most nights first, or A to Z
+const RV_SORTS = [["w", N("Work"), "a"], ["c", N("Composer"), "d"], ["n", N("Nights"), "d"], ["y", N("First|night"), "a"]];
 const RV_HUE = [["#f6d5cf", "#c4574a"], ["#cfe0f5", "#3f78b8"], ["#f6e3b4", "#bf8717"], ["#d2ead7", "#3f9463"],
                 ["#e0d4f1", "#7b55b5"], ["#c5e7e6", "#2a8a8e"], ["#f6d3e3", "#bd4a80"], ["#e6e3c3", "#877f2f"], ["#e6eaf0", "#7a8698"]];
 const RV_DECADE = ["#fcf2ea", "#ecf3fb", "#edf6ef", "#f3effa"];
@@ -542,7 +543,7 @@ const RV_M = Array.from({ length: 15 }, (_, m) => Math.round((Date.UTC(2001, 6 +
 let RUNS = null, rvScroll = false, rvWorksShown = 150;
 const rvMore = new Set();
 const rvSparse = () => { const v = S.seasons.seasons.map(s => s.performances).sort((a, b) => a - b); return v[v.length >> 1] <= 60; };
-const rvSurname = c => c.split(" ").slice(-1)[0];
+const rvSurname = c => c.replace(/(.)\s*\([^)]*\)\s*$/, "$1").split(" ").slice(-1)[0];      // "Johann Strauß (Sohn)" is a Strauß
 function runData() {
   if (RUNS) return RUNS;
   const seen = new Set();
@@ -600,14 +601,22 @@ function drawCalendar() {
   $("rv-views").style.display = $("rv-order").style.display = line ? "" : "none";
   $("rv-views").innerHTML = RV_VIEWS.filter(v => v[0] !== "table" && v[0] !== "works").map(([k, l]) => seg(`cal:${k}`, l, k === cal)).join("");
   $("rv-order").innerHTML = seg("so:d", N("Newest first"), !S.oldest) + seg("so:a", N("Oldest first"), S.oldest);
-  $("rv-sorts").innerHTML = cal === "works" ? `${t("Order")} <span class="segs">${RV_SORTS.map(([k, l]) => `<button type="button" class="seg${k === S.ws ? " on" : ""}" data-rv="ws:${k}">${t(l)}</button>`).join("")}</span>` : "";
+  $("rv-sorts").innerHTML = cal === "works" && S.ws === "c" ? `<span class="segs">${[["d", N("Composers with most nights first")], ["a", N("Composers A to Z")]].map(([k, l]) => `<button type="button" class="seg${k === (S.wd || "d") ? " on" : ""}" data-rv="wd:${k}">${t(l)}</button>`).join("")}</span>` : "";
   $("rv-lit").innerHTML = cal === "table" ? "" : rvLitHTML(D);
   if (cal === "days") return drawMega();
   const box = $("rv");
+  // a click redraws the view: what is inside a scrolled box stays where it was, unless the order changed
+  const was = box.querySelector(".rv-scroll"), mark = `${cal}:${S.ws}:${S.wd}:${S.ts}:${S.td}`, at = was && box.dataset.mark === mark ? [was.scrollTop, was.scrollLeft] : null;
+  box.dataset.mark = mark;
   box.className = `rv rv-${cal}${S.lit ? " dim" : ""}${D.dense ? " dense" : ""}`;
-  box.innerHTML = cal === "table" ? rvTable() : `<p class="hint">${t(RV_NOTE[cal])} ${t("Click a work: it lights up in every season and opens in place.")}${S.fset ? " " + t("What the filters leave out is faint.") : ""}</p>` +
+  box.innerHTML = cal === "table" ? rvTable() : `<p class="hint">${t(RV_NOTE[cal])} ${t("Click a work: it lights up in every season and opens in place.")}${cal === "works" ? " " + t("Click a column's name to sort by it.") : ""}${S.fset ? " " + t("What the filters leave out is faint.") : ""}</p>` +
     ({ titles: rvTitles, timeline: rvTimeline, cards: rvCards, works: rvWorks })[cal](D, box);
   wireLinks(box);
+  if (cal === "works" && innerWidth >= 640) {           // the seasons take exactly the width the names leave
+    const tb = box.querySelector("table"), left = tb.querySelector("th.d").offsetLeft, px = Math.max(5, Math.min(18, Math.floor((box.clientWidth - left - 28) / D.seasons.length * 20) / 20));
+    tb.style.setProperty("--cw", `${px}px`); tb.classList.toggle("thin", px < 10);
+  }
+  if (at) { const now = box.querySelector(".rv-scroll"); now.scrollTop = at[0]; now.scrollLeft = at[1]; }
   if (cal === "table") return;
   if (cal === "timeline" && D.dense) rvPaint(D, box);
   if (S.run) rvDetail(D, box, cal);
@@ -674,22 +683,45 @@ function rvCards(D) {
       its.map(r => `<li class="${rvCls(r).trim()}" ${rvAt(r)} style="${rvCol(r.w)}"><i></i><span>${esc(titleOf(r.w))}</span><em>${esc(rvSurname(composerOfWork(r.w)))}</em><small>${r.n}</small></li>`).join("") + `</ul>` +
       (se.items.length > 14 ? `<button type="button" class="rv-btn" data-rv="more:${se.si}">${all ? t("Only the most given") : t("{n} more", { n: se.items.length - 12 })}</button>` : "") + `</div>`; }).join("") + `</div>`;
 }
-function rvWorks(D) {
+function rvWorks(D, box) {
   const tot = S.idx.titles.map(() => ({ n: 0, y: 1e9 })), cw = {};
   for (const se of D.seasons) for (const r of se.items) { tot[r.w].n += r.n; tot[r.w].y = Math.min(tot[r.w].y, se.si); }
   S.idx.titles.forEach((_, w) => { const c = composerOfWork(w); cw[c] = (cw[c] || 0) + tot[w].n; });
-  const cn = composerOfWork, all = S.idx.titles.map((_, w) => w).filter(w => tot[w].n).sort((a, b) =>
-    S.ws === "y" ? tot[a].y - tot[b].y || tot[b].n - tot[a].n : S.ws === "c" ? cw[cn(b)] - cw[cn(a)] || cn(a).localeCompare(cn(b)) || tot[b].n - tot[a].n : tot[b].n - tot[a].n);
+  const cn = composerOfWork, dir = (S.wd || RV_SORTS.find(v => v[0] === S.ws)[2]) === "a" ? 1 : -1;
+  const name = S.idx.titles.map(x => norm(x)), by = S.idx.composers.reduce((m, c) => (m[c] = norm(`${rvSurname(c)} ${c}`), m), { "": "\uffff" });
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  const key = { w: (a, b) => dir * cmp(name[a], name[b]), n: (a, b) => dir * (tot[a].n - tot[b].n), y: (a, b) => dir * (tot[a].y - tot[b].y),
+    c: (a, b) => !cn(a) - !cn(b) || (dir > 0 ? 0 : cw[cn(b)] - cw[cn(a)]) || cmp(by[cn(a)], by[cn(b)]) }[S.ws];
+  const all = S.idx.titles.map((_, w) => w).filter(w => tot[w].n).sort((a, b) => key(a, b) || tot[b].n - tot[a].n || cmp(name[a], name[b]));
   let order = all.slice(0, rvWorksShown);
   if (S.run) { const w = D.seasons[S.run.si].items[S.run.i].w; if (!order.includes(w)) order.push(w); }
   const full = D.dense ? 14 : 5;
   const cell = (se, w) => { const r = se.byW.get(w); if (!r) return `<td class="c" style="--dec:${rvDec(se)}"></td>`;
     return `<td class="c f${r.first ? " first" : ""}${rvOpen(r) ? " open" : ""}${rvOff(r) ? " off" : ""}" ${rvAt(r)} style="--a:${(.3 + .7 * Math.min(1, r.n / full)).toFixed(2)}"></td>`; };
+  // the whole history fits the width when it can; the decades are one band each over their seasons
+  const px = innerWidth < 640 ? 12 : Math.max(5, Math.min(18, Math.floor((box.clientWidth - 566) / D.seasons.length * 10) / 10));
+  const decs = [];
+  for (const se of D.seasons) { const d = decs[decs.length - 1]; if (d && d.dec === se.dec) d.n++; else decs.push({ dec: se.dec, n: 1, se }); }
+  const heads = RV_SORTS.map(([k, l]) => `<th class="h ${k}${k === S.ws ? " on" : ""}"><button type="button" data-rv="ws:${k}">${t(l)}${k === S.ws ? `<i>${dir > 0 ? "▲" : "▼"}</i>` : ""}</button></th>`).join("");
   let last = null;
-  return `<div class="rv-sheet rv-scroll"><table><tr><th></th><th></th><th></th>${D.seasons.map(se => `<th style="--dec:${rvDec(se)}"><div>${se.y % 5 ? "" : esc(se.s.season)}</div></th>`).join("")}</tr>` +
-    order.map(w => { const c = cn(w), head = S.ws === "c" && c !== last ? `<tr class="grp"><td colspan="${D.seasons.length + 3}"><button type="button" class="lnk" data-rv="lit:c:${esc(c)}">${esc(last = c) || t("no composer")}</button> · ${plural(cw[c], "night", "nights")}</td></tr>` : "";
-      return head + `<tr class="w${rvLit(w) ? " on" : ""}" data-row="${w}" style="${rvCol(w)}"><td class="t" data-w="${w}">${esc(titleOf(w))}</td><td class="k">${S.ws === "c" ? "" : esc(rvSurname(c))}</td><td class="n">${tot[w].n}</td>${D.seasons.map(se => cell(se, w)).join("")}</tr>`; }).join("") + `</table></div>` +
+  return `<div class="rv-sheet rv-scroll"><table class="${px < 10 ? "thin" : ""}" style="--cw:${px}px"><thead><tr>${heads}${decs.map(d => `<th class="d" colspan="${d.n}" style="--dec:${rvDec(d.se)}">${d.n * px < 35 ? "" : `<span>${d.n * px < 74 ? d.dec : t("{y}s", { y: d.dec })}</span>`}</th>`).join("")}</tr></thead><tbody>` +
+    order.map(w => { const c = cn(w), head = S.ws === "c" && c !== last ? `<tr class="grp"><td colspan="${D.seasons.length + 4}"><button type="button" class="lnk" data-rv="lit:c:${esc(c)}">${esc(last = c) || t("no composer")}</button> · ${plural(cw[c], "night", "nights")}</td></tr>` : "";
+      return head + `<tr class="w${rvLit(w) ? " on" : ""}" data-row="${w}" style="${rvCol(w)}"><td class="t" data-w="${w}">${esc(titleOf(w))}</td><td class="k">${S.ws === "c" ? "" : esc(rvSurname(c))}</td><td class="n">${num(tot[w].n)}</td><td class="n">${D.seasons[tot[w].y].y}</td>${D.seasons.map(se => cell(se, w)).join("")}</tr>`; }).join("") + `</tbody></table></div>` +
     (all.length > rvWorksShown ? `<p><button type="button" class="rv-btn" data-rv="rows">${t("{n} more works ({all} in all)", { n: Math.min(300, all.length - rvWorksShown), all: num(all.length) })}</button></p>` : "");
+}
+// what a square of Works says under the mouse: the season, its nights, from when to when, who conducted
+function rvCellTip(td) {
+  const tr = td.closest("tr[data-row]"), se = runData().seasons[td.cellIndex - 4];
+  if (!tr || !se) return "";
+  const w = Number(tr.dataset.row), r = se.byW.get(w), head = `<b>${esc(titleOf(w))}</b><br>${esc(se.s.season)}`;
+  if (!r) return `${head} · ${t("not given")}`;
+  const day = i => new Date(S.epoch + S.idx.performances[i][0] * DAY_MS).toLocaleDateString(LANG === "en" ? "en-GB" : LOCALE[LANG], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const a = day(r.rows[0]), b = day(r.rows[r.n - 1]), who = new Map();
+  for (const i of r.rows) { const c = S.idx.performances[i][3]; if (c) who.set(c, (who.get(c) || 0) + 1); }
+  const top = [...who].sort((x, y) => y[1] - x[1]);
+  return `${head} · ${plural(r.n, "night", "nights")}<br>${a === b ? a : t("{a} to {b}", { a, b })}` +
+    (top.length ? `<br>${t("Conductor")}: ${top.slice(0, 3).map(([c, n]) => esc(nameOf(c)) + (top.length > 1 ? ` (${n})` : "")).join(", ")}${top.length > 3 ? "…" : ""}` : "") +
+    (r.first ? `<br>${t("first time here")}` : "") + (r.ann ? `<br>${t("announced")}` : "");
 }
 function rvTable() {
   // over the nights the filters leave: one line per work, with what the other views make you count by eye
@@ -725,7 +757,7 @@ function rvDetail(D, box, cal) {
   panel.className = "rv-detail"; panel.textContent = "…"; panel.style.cssText = rvCol(r.w);
   const anchor = cal === "works" ? box.querySelector(`tr[data-row="${r.w}"]`) : box.querySelector(`[data-si="${se.si}"]`);
   if (!anchor) return;
-  if (cal === "works") { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = D.seasons.length + 3; td.append(panel); tr.append(td); anchor.after(tr); }
+  if (cal === "works") { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = D.seasons.length + 4; panel.style.width = `${box.clientWidth - 70}px`; td.append(panel); tr.append(td); anchor.after(tr); }
   else anchor.after(panel);
   if (rvScroll) { rvScroll = false; requestAnimationFrame(() => panel.scrollIntoView({ block: "center" })); }
   const token = renderToken;
@@ -772,6 +804,11 @@ function rvDetail(D, box, cal) {
   });
 }
 function wireRuns() {
+  if (matchMedia("(hover: hover)").matches) {
+    $("rv").addEventListener("mouseover", e => { const td = e.target.closest(".rv-works td.c"), html = td && rvCellTip(td); if (html) showTip(td, html); else if (S.cal === "works") hideTip(); });
+    $("rv").addEventListener("mouseleave", hideTip);
+    $("rv").addEventListener("scroll", hideTip, true);
+  }
   $("view-all").addEventListener("click", e => {
     const a = e.target.closest("[data-rv]");
     if (a) {
@@ -782,7 +819,8 @@ function wireRuns() {
       else if (v.startsWith("more:")) { const si = Number(arg); if (rvMore.has(si)) rvMore.delete(si); else rvMore.add(si); render(); }
       else if (v.startsWith("cal:")) go({ cal: arg });
       else if (v.startsWith("so:")) go({ so: arg === "a" ? "a" : null });
-      else if (v.startsWith("ws:")) go({ ws: arg });
+      else if (v.startsWith("ws:")) { const c = RV_SORTS.find(x => x[0] === arg), cur = S.ws === arg ? (S.wd || c[2]) : null; go({ ws: arg, wd: cur ? (cur === "a" ? "d" : "a") : null }); }
+      else if (v.startsWith("wd:")) go({ wd: arg });
       else if (v.startsWith("ts:")) { const c = RT_COLS.find(x => x[0] === arg), cur = S.ts === arg ? (S.td || c[2]) : null; go({ ts: arg, td: cur ? (cur === "a" ? "d" : "a") : null }); }
       else if (v.startsWith("lit:")) go({ lit: S.lit && `${S.lit.t}:${S.lit.t === "c" ? S.idx.composers[S.lit.id] : ""}` === arg ? null : arg });
       else if (v.startsWith("run:")) { rvScroll = true; go({ run: arg }); }
@@ -1577,7 +1615,7 @@ function readURL() {
   // the Calendar's views by run (houses with few nights a season): the view, what is lit, the run open in place
   S.cal = RV_VIEWS.some(v => v[0] === u.get("cal")) ? u.get("cal") : rvSparse() ? "titles" : "days";
   S.oldest = u.get("so") === "a";          // the order of the seasons in every timeline
-  S.ws = RV_SORTS.some(v => v[0] === u.get("ws")) ? u.get("ws") : "n";
+  S.ws = RV_SORTS.some(v => v[0] === u.get("ws")) ? u.get("ws") : "n"; S.wd = ["a", "d"].includes(u.get("wd")) ? u.get("wd") : null;
   S.ts = RT_COLS.some(v => v[0] === u.get("ts")) ? u.get("ts") : "n"; S.td = ["a", "d"].includes(u.get("td")) ? u.get("td") : null;
   const lit = u.get("lit") || "", li = lit.slice(0, 1) === "w" ? S.idx.titles.indexOf(lit.slice(2)) : lit.slice(0, 1) === "c" ? S.idx.composers.indexOf(lit.slice(2)) : -1;
   S.lit = li >= 0 ? { t: lit.slice(0, 1), id: li } : null;

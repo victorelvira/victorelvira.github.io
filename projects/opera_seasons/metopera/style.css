@@ -1,4 +1,4 @@
-/* Copied from opera_seasons/_chassis/web/style.css (chassis 2.9.0). Do not edit here. */
+/* Copied from opera_seasons/_chassis/web/style.css (chassis 2.10.0). Do not edit here. */
 /* opera_seasons/_chassis · the stylesheet of every opera house page (chassis 2, 2026-10-19).
    Light only (Víctor's rule for the family), one typeface. A neutral, cool ground (not the warm ivory of the New
    Year's Concert: Víctor found the yellowish ground distracting here), a slate blue accent and pastel tones for
@@ -366,19 +366,37 @@ details.team summary { cursor: pointer; color: var(--accent); }
 .rv-card .rv-btn { margin-top: 8px; font-size: var(--fs-xs); padding: 2px 10px; }
 /* works */
 .rv-scroll { overflow-x: auto; padding: 4px 12px 12px; }
-.rv-works table { border-collapse: collapse; font-size: 12.5px; }
-.rv-works th { font-weight: 400; color: var(--muted); font-size: 10.5px; padding: 0; height: 36px; vertical-align: bottom; text-align: left; background: var(--dec); }
-.rv-works th div { width: 13px; transform: rotate(-60deg); transform-origin: left bottom; white-space: nowrap; margin-left: 8px; }
-.rv-works td.t { padding: 0 8px 0 0; white-space: nowrap; text-align: right; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-.rv-works td.k { color: var(--k); font-size: 11.5px; padding-right: 8px; white-space: nowrap; }
-.rv-works td.n { color: var(--muted); padding-right: 8px; text-align: right; }
-.rv-works td.c { width: 13px; min-width: 13px; height: 17px; padding: 0; border: 1px solid var(--paper); background: var(--dec); }
+.rv-works .rv-scroll { overflow: auto; padding: 0 12px 12px 0; max-height: calc(100vh - var(--stick-h, 150px) - var(--rvbar-h, 80px) - 20px); }
+.rv-works table { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.rv-works th { position: sticky; top: 0; z-index: 3; height: 34px; padding: 0; background: var(--paper); border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.rv-works th.h.w { left: 0; z-index: 4; }
+.rv-works th button { all: unset; cursor: pointer; display: block; box-sizing: border-box; width: 100%; padding: 9px 10px 9px 0; font: 600 12px/1.2 var(--font-text); color: var(--muted); }
+.rv-works th.w button { padding-left: 14px; }
+.rv-works th.n button, .rv-works th.y button { text-align: right; }
+.rv-works th button:hover, .rv-works th.on button { color: var(--accent); }
+.rv-works th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.rv-works th i { font-style: normal; font-size: 9px; margin-left: 4px; }
+.rv-works th.d { background: var(--dec); box-shadow: inset 1px 0 0 rgba(0,0,0,.12); }
+.rv-works th.d span { font: 600 14px/1 var(--font-title); color: var(--ink); padding-left: 7px; }
+.rv-works td.t { position: sticky; left: 0; z-index: 2; background: var(--paper); padding: 0 10px 0 14px; white-space: nowrap; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
+.rv-works td.k { color: var(--k); font-size: 11.5px; padding-right: 10px; white-space: nowrap; }
+.rv-works td.n { color: var(--muted); padding-right: 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.rv-works td.c { box-sizing: border-box; width: var(--cw); min-width: var(--cw); max-width: var(--cw); height: 19px; padding: 0; border: solid var(--paper); border-width: 0 1px 1px 0; background: var(--dec); }
+.rv-works .thin td.f { border-radius: 2px; }
+.rv-works .thin th.d span { font-size: 13px; padding-left: 3px; }
+@media (max-width: 640px) {
+  .rv-works .rv-scroll { max-height: none; }
+  .rv-works td.t { max-width: 130px; padding: 0 8px 0 10px; } .rv-works th.w button { padding-left: 10px; }
+}
+.rv-works td.c:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .rv-works td.f { background: color-mix(in srgb, var(--k) calc(var(--a) * 100%), white); border-radius: 4px; }
 .rv-works td.f.first { box-shadow: inset 0 0 0 2px var(--ink); }
+.rv-works .thin td.f.first { box-shadow: inset 2px 0 0 var(--ink); }
 .rv-works td.c.open { outline: 2px solid var(--ink); outline-offset: 0; }
 .rv-works tr.on td.t, .rv-works tr.w:hover td.t { color: var(--k); }
 .rv-works tr.on td.t { font-weight: 600; }
-.rv-works tr.grp td { padding: 12px 0 3px; font: 600 15px/1.2 var(--font-title); }
+.rv-works .rv-detail { position: sticky; left: 12px; box-sizing: border-box; }
+.rv-works tr.grp td { padding: 12px 0 3px 14px; font: 600 15px/1.2 var(--font-title); }
 .rv-works tr.grp td .lnk { color: var(--ink); }
 /* the open work of a season */
 .rv-detail { background: var(--paper); border-radius: var(--radius); border-top: 4px solid var(--k); box-shadow: var(--shadow), 0 0 0 1px var(--line); padding: 14px 18px 16px; margin: 8px 12px 12px; font-size: var(--fs-s); white-space: normal; text-align: left; }
