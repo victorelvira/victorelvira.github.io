@@ -1,4 +1,4 @@
-// Copied from opera_seasons/_chassis/web/app.js (chassis 2.8.2) by _chassis/build_site.py. Do not edit here.
+// Copied from opera_seasons/_chassis/web/app.js (chassis 2.8.3) by _chassis/build_site.py. Do not edit here.
 // opera_seasons/_chassis · the page of every opera house, season by season. The page's only script.
 // Everything particular to a house comes from data/house.json (its name, links and the sentences that say
 // where a fact comes from); everything particular to its archive was decided in its scripts/to_model.py.
@@ -17,8 +17,8 @@
 // ?ro=, ?rn= (Works order and size), ?fk=, ?d= (Milestones), ?cmp= (Compare). Choosing is a move (a history step).
 "use strict";
 
-const DATA_V = "0.6.2";
-const BUILD_AT = "2026-12-04 18:00";
+const DATA_V = "0.21.3";
+const BUILD_AT = "2026-12-04 21:00";
 
 const $ = id => document.getElementById(id);
 // the house's app folder: the folder this script was loaded from ("staatsoper/app.js?v=..." -> "staatsoper")
@@ -409,11 +409,13 @@ function setZoom(dx, dy) {
   try { localStorage.setItem("opera-zoom", JSON.stringify({ x: MEGA.zx, y: MEGA.zy })); } catch (e) { /* ignore */ }
   drawMega();
 }
+// the month a row of days starts in: July, or January for a festival, whose season is one year ("1962")
+const megaM0 = () => S.seasons.seasons[0].season.length === 4 ? 0 : 6;
 function megaLayout() {
   // each season starts its row on 1 July of the year it is named after; a season longer than that goes on in a second row
   const rows = [], where = new Map();
   for (const s of S.seasons.seasons) {
-    const anchor = dayOfIso(`${s.season.slice(0, 4)}-07-01`);
+    const anchor = dayOfIso(`${s.season.slice(0, 4)}-${megaM0() ? "07" : "01"}-01`);
     const n = Math.max(1, Math.floor((dayOfIso(s.end) - anchor) / MEGA.cols) + 1);
     where.set(s.key, rows.length);
     for (let k = 0; k < n; k++) rows.push({ season: s, anchor: anchor + k * MEGA.cols, cont: k > 0 });
@@ -448,9 +450,9 @@ function drawMega() {
   g.clearRect(0, 0, W, H);
   const months = [`<span class="corner"></span>`];
   for (let m = 0; m < 13; m++) {
-    const d = Math.round((Date.UTC(2001, 6 + m, 1) - Date.UTC(2001, 6, 1)) / DAY_MS);
+    const d = Math.round((Date.UTC(2001, megaM0() + m, 1) - Date.UTC(2001, megaM0(), 1)) / DAY_MS);
     g.fillStyle = "#eceef2"; g.fillRect(d * MEGA.cw, 0, 1, H);
-    months.push(`<span style="left:${(LABEL_W + d * MEGA.cw + 2).toFixed(1)}px">${MONTHS[(6 + m) % 12]}</span>`);
+    months.push(`<span style="left:${(LABEL_W + d * MEGA.cw + 2).toFixed(1)}px">${MONTHS[(megaM0() + m) % 12]}</span>`);
   }
   $("mega-months").innerHTML = months.join("");
   $("mega-months").style.width = `${LABEL_W + W}px`;
