@@ -1,10 +1,10 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.7.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
-import { marks, toggleMark } from './marks.js?v=0.7.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.8.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
+import { marks, toggleMark } from './marks.js?v=0.8.0';
 
-const DATA_V = '0.7.1', BUILD_AT = '2026-12-04 13:23';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-04 16:20';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -53,7 +53,7 @@ const loc = (it, key) => it[`${key}_${lang}`] ?? it[key];
 const show = value => Array.isArray(value) ? value.join(', ') : value;
 const span = (a, b) => a === b ? `${a}` : a < 0 || b < 0 ? `${a} – ${b}` : `${a}–${b}`;      // 1800–1899, and -200 – -1
 
-const state = { ...blank(), marks: MARKS ? marks : new Map(), view: VIEWS[0], shown: 120, rows: CONFIG.rows, sel: null, sort: 'date', asc: false, cal: 'weeks', psort: 'n', pasc: false, prows: 300 };
+const state = { ...blank(), marks: MARKS ? marks : new Map(), view: VIEWS[0], shown: 120, rows: CONFIG.rows, sel: null, sort: 'date', asc: false, cal: 'weeks', hue: 'group', psort: 'n', pasc: false, prows: 300 };
 let items = [], meta = {}, byId = new Map(), names = {}, up = {};
 // The hierarchy, when the data has one (meta.tree names the field): who is above and below whom.
 let TREE = null;
@@ -215,6 +215,28 @@ function renderTable(list) {
 // not the same as a day with no programme. The square opens the record; the card lists the rest.
 const MONTHS = () => Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2001, (i + 8) % 12, 1)).toLocaleDateString(lang, { month: 'short', timeZone: 'UTC' }));
 const longDate = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// What the colour of a day says. 'group' is where the record was found (one colour, as always);
+// the others can give a day several colours, and the square or the bar is then split.
+const HUES = [['group', 'Source'], ['topics', 'Topic'], ['people', 'Regular voices'], ['date_check', 'How sure the date is']];
+const VOICE_HUES = ['#37666a', '#b0503c', '#a1782b', '#8a4b6e', '#4f6f3a', '#3d5a8c', '#c0793a', '#6b5b95', '#2f8f83', '#b5476b'];
+const SURE_HUES = { 'Two or more sources agree': '#37666a', 'One source': '#8fb0a0', 'Sources differ': '#b0503c', 'Last update only': '#a1782b', '': '#867d70' };
+const OTHER = '#a9a195';
+let voices = null;   // the ten people named most, over everything: name -> colour
+const voiceHues = () => voices || (voices = (() => {
+  const n = new Map();
+  for (const it of items) for (const name of it.people || []) if (!it.people_role?.[name]) n.set(name, (n.get(name) || 0) + 1);
+  return new Map([...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, VOICE_HUES.length).map(([name], i) => [name, VOICE_HUES[i]]));
+})());
+// The colours of one day, most four: [[colour, what it stands for], ...]
+function dayHues(here, lead_) {
+  if (markOf(lead_) === 'cross') return [[GREY, '']];
+  const uniq = pairs => { const seen = new Set(); return pairs.filter(([, k]) => !seen.has(k) && seen.add(k)).slice(0, 4); };
+  if (state.hue === 'topics') { const got = uniq(here.flatMap(it => (it.topics || []).map(a => [(AREAS[a] || [])[1] || OTHER, a]))); return got.length ? got : [[OTHER, '']]; }
+  if (state.hue === 'people') { const v = voiceHues(), got = uniq(here.flatMap(it => (it.people || []).filter(n => v.has(n)).map(n => [v.get(n), n]))); return got.length ? got : [[OTHER, '']]; }
+  if (state.hue === 'date_check') return uniq(here.map(it => [SURE_HUES[it.date_check ?? ''] || OTHER, it.date_check ?? '']));
+  return [[colorOf(lead_), lead_.group ?? '']];
+}
+
 function renderCalendar(list) {
   const dated = list.filter(it => it.date), box = $('#view-calendar');
   if (!dated.length) { box.innerHTML = `<p class="empty">${t('Nothing dated in this selection.')} <button type="button" id="clear">${t('Show everything')}</button></p>`; return ''; }
@@ -231,8 +253,16 @@ function renderCalendar(list) {
   // The key: what each colour is, drawn with the same squares as the calendar.
   const sq = (inner) => `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">${inner}</svg>`;
   const present = [...new Set(dated.map(it => it.group ?? ''))].sort((a, b) => [...colors.keys()].indexOf(a) - [...colors.keys()].indexOf(b));
-  const key = line => `<ul class="cal-key" aria-label="${t('Key')}">${present.map(g => `<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="${colors.get(g) || '#867d70'}"/>`)}${esc(groupName(g))}</li>`).join('')}${
+  const entries = () => {
+    if (state.hue === 'topics') { const seen = new Set(dated.flatMap(it => it.topics || [])); return [...Object.entries(AREAS).filter(([a]) => seen.has(a)).map(([a, [sign, hue]]) => [hue, `${sign} ${esc(a)}`]), [OTHER, t('no topic')]]; }
+    if (state.hue === 'people') return [...[...voiceHues()].map(([name, hue]) => [hue, esc(name)]), [OTHER, t('none of these ten')]];
+    if (state.hue === 'date_check') { const f = FACETS.find(x => x.field === 'date_check'), seen = new Set(dated.map(it => it.date_check ?? '')); return Object.entries(SURE_HUES).filter(([k]) => seen.has(k)).map(([k, hue]) => [hue, esc(nameOf(f, k))]); }
+    return present.map(g => [colors.get(g) || '#867d70', esc(groupName(g))]);
+  };
+  const key = line => `<ul class="cal-key" aria-label="${t('Key')}">${entries().map(([hue, label]) => `<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="${hue}"/>`)}${label}</li>`).join('')}${state.hue === 'group' ? '' : `<li>${sq(`<rect x="1" y="1" width="5" height="10" fill="#37666a"/><rect x="6" y="1" width="5" height="10" fill="#b0503c"/>`)}${t('several that day: the mark is split')}</li>`}${
     line ? '' : `<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="#867d70"/><circle cx="9" cy="3" r="1.8" fill="#fff" stroke="#241a12" stroke-width=".6"/>`)}${t('more than one record that day')}</li>`}${filtered ? `<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="#cdc6b8"/>`)}${t('a record outside your selection')}</li>` : ''}<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="#ece7dd" stroke="#d8d1c4" stroke-width=".5"/>`)}${t('nothing found that day')}</li></ul>`;
+  const hueSwitch = `<div class="hue-pick"><span>${t('Colour by')}</span><div class="segs" role="group" aria-label="${t('Colour by')}">${HUES.map(([k, label]) =>
+    `<button type="button" data-hue="${k}" aria-pressed="${state.hue === k}">${t(label)}</button>`).join('')}</div></div>`;
   const tip = (iso, here) => `<title>${esc(longDate(iso))}\n${here.map(it => `${esc(loc(it, 'name'))} · ${esc(t(it.group))}`).join('\n')}</title>`;
   const undatedNote = () => { const n = list.length - dated.length; return n ? ` ${n} ${t('have no date and are only in the table.')}` : ''; };
   if (state.cal === 'line') {
@@ -253,14 +283,16 @@ function renderCalendar(list) {
         const col = Math.round((Date.UTC(d.getUTCMonth() >= 8 ? 2001 : 2002, d.getUTCMonth(), Math.min(d.getUTCDate(), d.getUTCMonth() === 1 ? 28 : 31)) - Date.UTC(2001, 8, 1)) / DAY);
         const lead_ = here.find(it => it.id === state.sel) || here[0];
         n += here.length;
-        cells += `<rect x="${L + col * W}" y="${top}" width="${W - 0.4}" height="${ROW - 4}" fill="${colorOf(lead_)}" class="on ${markOf(lead_)}${here.some(it => it.id === state.sel) ? ' sel' : ''}" data-id="${esc(lead_.id)}">${tip(iso, here)}</rect>`;
+        const hues = dayHues(here, lead_), hh = (ROW - 4) / hues.length;
+        cells += (hues.length > 1 ? hues : []).map(([hue], k) => `<rect x="${L + col * W}" y="${(top + k * hh).toFixed(2)}" width="${W - 0.4}" height="${hh.toFixed(2)}" fill="${hue}" class="part"/>`).join('');
+        cells += `<rect x="${L + col * W}" y="${top}" width="${W - 0.4}" height="${ROW - 4}" fill="${hues.length > 1 ? 'transparent' : hues[0][0]}" class="on ${markOf(lead_)}${here.some(it => it.id === state.sel) ? ' sel' : ''}" data-id="${esc(lead_.id)}">${tip(iso, here)}</rect>`;
       }
       if (!n && !dimmed) continue;
       rows += `<rect x="${L}" y="${top}" width="${365 * W}" height="${ROW - 4}" class="off"/><text x="0" y="${top + 10}" class="lane">${y}-${String(y + 1).slice(2)}</text>${cells}<text x="${L + 365 * W + 6}" y="${top + 10}" class="month">${n}</text>`;
       drawn++;
     }
     const H = T + drawn * ROW + 4;
-    box.innerHTML = `${modes}${key(true)}<p class="legend">${t('One row per season, one mark per day, September on the left and August on the right. A coloured mark is a day with a record, by where it was found; the number is the records in that row. A gap is a day with nothing found, which does not mean there was no programme.')}</p>
+    box.innerHTML = `${modes}${hueSwitch}${key(true)}<p class="legend">${t('One row per season, one mark per day, September on the left and August on the right. A coloured mark is a day with a record, by where it was found; the number is the records in that row. A gap is a day with nothing found, which does not mean there was no programme.')}</p>
       <div class="line-scroll"><svg class="yearline" viewBox="0 0 ${L + 365 * W + 40} ${H}" role="img" aria-label="${t('Year in a line')}">${heads.replaceAll('100%', String(H))}${rows}</svg></div>`;
     return undatedNote();
   }
@@ -276,14 +308,16 @@ function renderCalendar(list) {
       if (!here) { const out = anyDay.has(iso); dim += out; cells += `<rect x="${x}" y="${yy}" width="10" height="10" rx="2" class="${out ? 'out' : row > 4 ? 'off we' : 'off'}"/>`; continue; }
       found += here.length; days++;
       const lead_ = here.find(it => it.id === state.sel) || here[0];
-      cells += `<rect x="${x}" y="${yy}" width="10" height="10" rx="2" fill="${colorOf(lead_)}" class="on ${markOf(lead_)}${here.some(it => it.id === state.sel) ? ' sel' : ''}" data-id="${esc(lead_.id)}" tabindex="0">${tip(iso, here)}</rect>`
+      const hues = dayHues(here, lead_);
+      cells += `<rect x="${x}" y="${yy}" width="10" height="10" rx="2" fill="${hues[0][0]}" class="on ${markOf(lead_)}${here.some(it => it.id === state.sel) ? ' sel' : ''}" data-id="${esc(lead_.id)}" tabindex="0">${tip(iso, here)}</rect>`
+        + hues.slice(1).map(([hue], k) => `<rect x="${(x + (k + 1) * 10 / hues.length).toFixed(2)}" y="${yy}" width="${(10 / hues.length).toFixed(2)}" height="10" fill="${hue}" class="part"/>`).join('')
         + (here.length > 1 ? `<circle cx="${x + 8}" cy="${yy + 2}" r="1.6" class="many"/>` : '');
     }
     if (!days && !dim) { skipped++; continue; }
     html += `<section class="season"><h3>${y}-${y + 1} <small>${found} ${t('records')} · ${days} ${t('days')}</small></h3>
       <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}</svg></section>`;
   }
-  box.innerHTML = `${modes}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
+  box.innerHTML = `${modes}${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
   return (skipped ? ` ${skipped} ${t('seasons have nothing in this selection and are not drawn.')}` : '') + undatedNote();
 }
 
@@ -475,6 +509,7 @@ function writeURL(push = false) {
   if (state.view !== VIEWS[0]) p.set('view', state.view);
   if (state.q) p.set('q', state.q);
   if (state.cal !== 'weeks') p.set('cal', state.cal);
+  if (state.hue !== 'group') p.set('col', state.hue);
   writeFacets(state, p);
   if (state.sel) p.set('w', state.sel);
   if (chosen()) p.set('lang', lang);        // a language the reader picked travels with the link
@@ -486,6 +521,7 @@ function readURL() {
   state.view = VIEWS.includes(p.get('view')) ? p.get('view') : VIEWS[0];
   state.q = p.get('q') || '';
   state.cal = p.get('cal') === 'line' ? 'line' : 'weeks';
+  state.hue = HUES.some(([k]) => k === p.get('col')) ? p.get('col') : 'group';
   readFacets(state, p);
   syncInputs();
   select(p.get('w'), false);
@@ -543,6 +579,8 @@ document.addEventListener('click', e => {
   if (picked) { e.preventDefault(); return pick(picked.dataset.pick); }
   if (unpick) { state.people.delete(unpick.dataset.unpick); render(); writeURL(true); return; }
   if (cal) { state.cal = cal.dataset.cal; render(); writeURL(true); return; }
+  const hue = e.target.closest('[data-hue]');
+  if (hue) { state.hue = hue.dataset.hue; render(); writeURL(true); return; }
   const psort = e.target.closest('[data-psort]');
   if (psort) { state.pasc = state.psort === psort.dataset.psort ? !state.pasc : psort.dataset.psort === 'name' || psort.dataset.psort === 'first'; state.psort = psort.dataset.psort; render(); return; }
   if (e.target.id === 'more-people') { state.prows += 300; render(); return; }
@@ -631,7 +669,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.1'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.0'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.
