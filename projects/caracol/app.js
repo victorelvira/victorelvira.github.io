@@ -1,10 +1,10 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.8.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
-import { marks, toggleMark } from './marks.js?v=0.8.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.8.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.1';
+import { marks, toggleMark } from './marks.js?v=0.8.1';
 
-const DATA_V = '0.8.0', BUILD_AT = '2026-12-04 16:20';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.1', BUILD_AT = '2026-12-04 16:47';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -68,7 +68,12 @@ const WORDS = new Set(['group', 'slot', 'date_check', 'date_from']);
 const display = (it, key) => LINKED.has(key) || key === TREE ? [].concat(it[key] ?? []).map(thingName).join(', ') || undefined
   : WORDS.has(key) && it[key] != null ? t(it[key]) : show(loc(it, key));
 const roleLabel = role => t((CONFIG.links.find(([key]) => key === role) || [])[1] || 'Part of');
-const MAIN = FACETS.find(f => f.field === 'group'), OTHERS = FACETS.filter(f => f !== MAIN);
+const MAIN = FACETS.find(f => f.field === 'group');
+// The facet in sight under the search is the topics: what a reader looks for. Where a record was
+// found still gives the colours, but its chips sit with the other filters, after the season.
+const TOP = FACETS.find(f => f.field === 'topics') || MAIN;
+const OTHERS = FACETS.filter(f => f !== TOP && f !== MAIN);
+if (MAIN && MAIN !== TOP) OTHERS.splice(Math.min(2, OTHERS.length), 0, MAIN);
 const facetOf = field => FACETS.find(f => f.field === field);
 const LABELS = new Map([...CONFIG.columns, ...CONFIG.details, ...CONFIG.extra]);
 const GREY = '#b9b3a8';
@@ -148,17 +153,23 @@ function syncInputs() {
   }
 }
 
-function chipsOf(f, main) {
+function chipsOf(f, top) {
+  const main = f === MAIN;
   const c = counts(items, state, f, state.view), picked = state.f[f.field], all = universe.get(f.field) || [];
   // The order never changes while you filter (biggest first, the unknown last): only the counts do.
-  const shown = main ? all : all.filter((v, i) => i < CONFIG.chips || picked.has(v));
+  const shown = top ? all : all.filter((v, i) => i < CONFIG.chips || picked.has(v));
   return shown.map(v => f.field === 'topics' && v ? `<button type="button" class="chip area" data-facet="${f.field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}" ${areaChip(v)} <small>${c.get(v) || 0}</small></button>`
-    : `<button type="button" class="chip${main ? '' : ' sm'}" data-facet="${f.field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}">
+    : `<button type="button" class="chip${top ? '' : ' sm'}" data-facet="${f.field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}">
     ${main ? `<i style="background:${colors.get(v)}"></i>` : ''}${esc(nameOf(f, v))} <small>${c.get(v) || 0}</small></button>`).join('')
     + (all.length > shown.length ? `<span class="left-out">+${all.length - shown.length} ${t('more')}</span>` : '');
 }
 function renderFacets() {
-  if (MAIN) $('#chips').innerHTML = chipsOf(MAIN, true);
+  if (TOP) {
+    $('#chips').innerHTML = chipsOf(TOP, true);
+    const n = state.f[TOP.field].size, open = $('#chips').classList.contains('open');
+    $('#chips-more').textContent = open ? t('Show fewer') : t('Show all topics') + (n ? ` · ${t('picked')}: ${n}` : '');
+    $('#chips-more').setAttribute('aria-expanded', String(open));
+  }
   const summary = [];
   for (const f of OTHERS) {
     const picked = state.f[f.field];
@@ -217,9 +228,8 @@ const MONTHS = () => Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2001
 const longDate = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // What the colour of a day says. 'group' is where the record was found (one colour, as always);
 // the others can give a day several colours, and the square or the bar is then split.
-const HUES = [['group', 'Source'], ['topics', 'Topic'], ['people', 'Regular voices'], ['date_check', 'How sure the date is']];
+const HUES = [['group', 'Source'], ['topics', 'Topic'], ['people', 'Regular voices']];
 const VOICE_HUES = ['#37666a', '#b0503c', '#a1782b', '#8a4b6e', '#4f6f3a', '#3d5a8c', '#c0793a', '#6b5b95', '#2f8f83', '#b5476b'];
-const SURE_HUES = { 'Two or more sources agree': '#37666a', 'One source': '#8fb0a0', 'Sources differ': '#b0503c', 'Last update only': '#a1782b', '': '#867d70' };
 const OTHER = '#a9a195';
 let voices = null;   // the ten people named most, over everything: name -> colour
 const voiceHues = () => voices || (voices = (() => {
@@ -233,7 +243,6 @@ function dayHues(here, lead_) {
   const uniq = pairs => { const seen = new Set(); return pairs.filter(([, k]) => !seen.has(k) && seen.add(k)).slice(0, 4); };
   if (state.hue === 'topics') { const got = uniq(here.flatMap(it => (it.topics || []).map(a => [(AREAS[a] || [])[1] || OTHER, a]))); return got.length ? got : [[OTHER, '']]; }
   if (state.hue === 'people') { const v = voiceHues(), got = uniq(here.flatMap(it => (it.people || []).filter(n => v.has(n)).map(n => [v.get(n), n]))); return got.length ? got : [[OTHER, '']]; }
-  if (state.hue === 'date_check') return uniq(here.map(it => [SURE_HUES[it.date_check ?? ''] || OTHER, it.date_check ?? '']));
   return [[colorOf(lead_), lead_.group ?? '']];
 }
 
@@ -256,7 +265,6 @@ function renderCalendar(list) {
   const entries = () => {
     if (state.hue === 'topics') { const seen = new Set(dated.flatMap(it => it.topics || [])); return [...Object.entries(AREAS).filter(([a]) => seen.has(a)).map(([a, [sign, hue]]) => [hue, `${sign} ${esc(a)}`]), [OTHER, t('no topic')]]; }
     if (state.hue === 'people') return [...[...voiceHues()].map(([name, hue]) => [hue, esc(name)]), [OTHER, t('none of these ten')]];
-    if (state.hue === 'date_check') { const f = FACETS.find(x => x.field === 'date_check'), seen = new Set(dated.map(it => it.date_check ?? '')); return Object.entries(SURE_HUES).filter(([k]) => seen.has(k)).map(([k, hue]) => [hue, esc(nameOf(f, k))]); }
     return present.map(g => [colors.get(g) || '#867d70', esc(groupName(g))]);
   };
   const key = line => `<ul class="cal-key" aria-label="${t('Key')}">${entries().map(([hue, label]) => `<li>${sq(`<rect x="1" y="1" width="10" height="10" rx="2" fill="${hue}"/>`)}${label}</li>`).join('')}${state.hue === 'group' ? '' : `<li>${sq(`<rect x="1" y="1" width="5" height="10" fill="#37666a"/><rect x="6" y="1" width="5" height="10" fill="#b0503c"/>`)}${t('several that day: the mark is split')}</li>`}${
@@ -574,6 +582,7 @@ $('#filters').addEventListener('change', e => {
   refine();
 });
 document.addEventListener('click', e => {
+  if (e.target.closest('#chips-more')) { $('#chips').classList.toggle('open'); renderFacets(); return; }
   if (!e.target.closest('.search-box')) $('#suggest').hidden = true;
   const picked = e.target.closest('[data-pick]'), unpick = e.target.closest('[data-unpick]'), cal = e.target.closest('[data-cal]');
   if (picked) { e.preventDefault(); return pick(picked.dataset.pick); }
@@ -669,7 +678,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.0'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.1'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.
