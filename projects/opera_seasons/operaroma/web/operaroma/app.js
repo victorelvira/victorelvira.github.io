@@ -1,4 +1,4 @@
-// Copied from opera_seasons/_chassis/web/app.js (chassis 2.8.1) by _chassis/build_site.py. Do not edit here.
+// Copied from opera_seasons/_chassis/web/app.js (chassis 2.8.2) by _chassis/build_site.py. Do not edit here.
 // opera_seasons/_chassis · the page of every opera house, season by season. The page's only script.
 // Everything particular to a house comes from data/house.json (its name, links and the sentences that say
 // where a fact comes from); everything particular to its archive was decided in its scripts/to_model.py.
@@ -17,8 +17,8 @@
 // ?ro=, ?rn= (Works order and size), ?fk=, ?d= (Milestones), ?cmp= (Compare). Choosing is a move (a history step).
 "use strict";
 
-const DATA_V = "0.6.1";
-const BUILD_AT = "2026-12-04 10:00";
+const DATA_V = "0.6.2";
+const BUILD_AT = "2026-12-04 18:00";
 
 const $ = id => document.getElementById(id);
 // the house's app folder: the folder this script was loaded from ("staatsoper/app.js?v=..." -> "staatsoper")
@@ -1180,12 +1180,14 @@ function sheetActions(spec, label) {
   return `<div class="actions">${filterable ? `<button type="button" class="act${on ? " on" : ""}" data-filter="${esc(spec)}">${on ? t("✓ Filtering by this · remove") : t(label)}</button>` : ""}
     ${filterable ? `<button type="button" class="act" data-cmp="${esc(spec)}">${t("Compare…")}</button>` : ""}</div>${elsewhereHTML(spec)}`;
 }
+// under the name of a person, work or composer: the figures of the sheet are this house's alone
+const hereLine = () => `<p class="here">${t("At {house}", { house: esc(HOUSE.brand) })}</p>`;
 function elsewhereHTML(spec) {
   // the same person, work or composer in another house's archive, one click to its page there
   const i = spec.indexOf(":"), k = spec.slice(0, i), key = spec.slice(i + 1);
   const list = S.elsewhere && S.elsewhere[k] && S.elsewhere[k][key];
   if (!list) return "";
-  return `<div class="elsewhere">${list.map(([h, there, label, n, first, last, how, tier]) => {
+  return `<div class="elsewhere"><h3>${t("In other houses")}</h3>${list.map(([h, there, label, n, first, last, how, tier]) => {
     const H = S.elsewhere.houses[h], sp = `${k}:${there}`;
     const url = `${H.url}?f=${encodeURIComponent(sp)}&open=${encodeURIComponent(sp)}`;
     const span = first.slice(0, 4) === last.slice(0, 4) ? first.slice(0, 4) : `${first.slice(0, 4)}–${last.slice(0, 4)}`;
@@ -1311,7 +1313,7 @@ async function sheetWork(w) {
   const stagings = pd.productions.filter(p => p.title === w).sort((a, b) => a.first.localeCompare(b.first));
   const roles = rd.rows.filter(r => r.title === w).sort((a, b) => a.order - b.order || b.nights - a.nights).slice(0, 14);
   const rowSet = new Set(rows), marks = fd.marks.filter(m => rowSet.has(m[0]));
-  return `<h2>${esc(w)}</h2>
+  return `<h2>${esc(w)}</h2>${hereLine()}
     <p class="facts">${comp ? `${t("by {c}", { c: L.c(comp) })} · ` : `<span class="what">${t("composer not named by the archive")}</span> · `}${t("{a} in {b}", { a: plural(s0.total, "performance", "performances"), b: plural(s0.seasons, "season", "seasons") })} · ${t("first {a}, last {b}", { a: L.n(isoOfDay(perf[s0.first][0])), b: L.n(isoOfDay(perf[s0.last][0])) })} · ${t("most in {s} ({n})", { s: L.s(ss[s0.peak].key, ss[s0.peak].season), n: s0.peakN })}<br>
       ${s0.gap ? t("longest absence: {n}, between {a} and {b}", { n: plural(s0.gap, "season", "seasons"), a: esc(ss[s0.gapFrom[0]].season), b: esc(ss[s0.gapFrom[1]].season) }) : t("never absent for a whole season between its first and last")}${s0.revivals ? ` · ${t(s0.revivals === 1 ? N("came back once after three or more seasons away") : N("came back {n} times after three or more seasons away"), { n: s0.revivals })}` : ""}</p>
     ${sheetActions(`w:${w}`, N("Filter by this work"))}
@@ -1330,7 +1332,7 @@ function sheetComposer(c) {
   const cond = new Map(); for (const i of rows) { const q = perf[i][3]; if (q) cond.set(q, (cond.get(q) || 0) + 1); }
   const topCond = [...cond.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   const span = t => { const x = workStats(D.rowsOf[t]); return `${esc(ss[S.rowSeason[x.first]].season)}${x.seasons > 1 ? `–${esc(ss[S.rowSeason[x.last]].season)}` : ""}`; };
-  return `<h2>${esc(c)}</h2>
+  return `<h2>${esc(c)}</h2>${hereLine()}
     <p class="facts">${t("{a} of {b}, {pct}% of every performance in the data", { a: plural(rows.length, "performance", "performances"), b: plural(works.length, "work", "works"), pct: num((100 * rows.length / total).toFixed(1)) })} · ${t("most in {s} ({n})", { s: L.s(ss[s0.peak].key, ss[s0.peak].season), n: s0.peakN })}</p>
     ${sheetActions(`c:${c}`, N("Filter by this composer"))}
     <h3>${t("Performances per season")}</h3>${careerSVG(rows)}
@@ -1362,7 +1364,7 @@ async function sheetPerson(pid) {
   const isConductor = (row.funcs.conductor || 0) >= (row.funcs.stage || 0) && row.funcs.conductor;
   const show = S.allRoles ? roleRows : roleRows.slice(0, 30);
   const table = (title, rows, cell) => rows.length ? `<h3>${title}</h3><table class="ptable"><tbody>${rows.map(cell).join("")}</tbody></table>` : "";
-  return `<h2>${esc(row.name)}</h2>
+  return `<h2>${esc(row.name)}</h2>${hereLine()}
     <p class="facts">${t("{a} in {b}", { a: plural(nights.length, "performance", "performances"), b: plural(seasonsOn.size, "season", "seasons") })} · ${t("first {a}, last {b}", { a: L.n(isoOfDay(row.first)), b: L.n(isoOfDay(row.last)) })}<br>${esc(funcLine(me.functions))}</p>
     ${sheetActions(`p:${pid}`, N("Filter by this person"))}
     ${HOUSE.archive.person_url ? `<p class="src"><a href="${esc(HOUSE.archive.person_url.replace("{id}", pid))}" rel="noopener">${t("In the archive")}</a></p>` : ""}

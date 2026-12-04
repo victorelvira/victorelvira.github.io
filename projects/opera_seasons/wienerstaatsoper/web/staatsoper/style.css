@@ -1,4 +1,4 @@
-/* Copied from opera_seasons/_chassis/web/style.css (chassis 2.8.1). Do not edit here. */
+/* Copied from opera_seasons/_chassis/web/style.css (chassis 2.8.2). Do not edit here. */
 /* opera_seasons/_chassis · the stylesheet of every opera house page (chassis 2, 2026-10-19).
    Light only (Víctor's rule for the family), one typeface. A neutral, cool ground (not the warm ivory of the New
    Year's Concert: Víctor found the yellowish ground distracting here), a slate blue accent and pastel tones for
@@ -186,6 +186,12 @@ ul.plain.cols li { break-inside: avoid; }
 .sheet .facts { color: var(--muted); font-size: var(--fs-s); margin: var(--sp-1) 0 var(--sp-2); }
 .sheet .facts .lnk { color: var(--ink); border-bottom-color: var(--line); }
 .elsewhere { margin: var(--sp-2) 0 var(--sp-3); }
+.elsewhere h3 { margin-top: 0; }
+.sheet .here { margin: 2px 0 0; font-weight: 600; color: var(--accent); font-size: var(--fs-s); }
+/* the other houses go after everything this house says, in the drawer as in the People cards */
+.drawer-body { display: flex; flex-direction: column; }
+.drawer-body > * { flex: none; }
+.drawer-body .elsewhere { order: 99; margin-top: var(--sp-4); }
 .else-link { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: 8px 12px; border: 1px solid var(--accent-line); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); text-decoration: none; }
 .else-link:hover, .else-link:focus-visible { background: var(--accent-soft); }
 .else-h { font-weight: 600; }
