@@ -1,11 +1,11 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
-import { marks, toggleMark } from './marks.js?v=0.10.0';
-import './tips.js?v=0.10.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.1';
+import { marks, toggleMark } from './marks.js?v=0.10.1';
+import './tips.js?v=0.10.1';
 
-const DATA_V = '0.10.0', BUILD_AT = '2026-12-04 19:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.1', BUILD_AT = '2026-12-04 19:43';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -118,6 +118,7 @@ function render({ fit = false } = {}) {
   const pin = $('#pin');
   pin.hidden = !state.pin;
   if (state.pin) pin.textContent = `${roleLabel(state.pin.role)}: ${thingName(state.pin.id)} ✕`;
+  $('#layout').hidden = state.view !== 'calendar';
   if (state.view === 'calendar') note += renderCalendar(list);
   if (state.view === 'table') renderTable(list);
   if (state.view === 'people') renderPeople(list);
@@ -262,6 +263,7 @@ function renderCalendar(list) {
   const undated = list.length - dated.length;
   const modes = `<div class="cal-top"><div class="segs" role="group" aria-label="${t('Layout')}">${[['weeks', 'Weeks'], ['line', 'Year in a line']].map(([k, label]) =>
     `<button type="button" data-cal="${k}" aria-pressed="${state.cal === k}">${t(label)}</button>`).join('')}</div>${undated ? `<small>${undated} ${t('have no date and are in the table')}</small>` : ''}</div>`;
+  $('#layout').innerHTML = modes;      // in the header, under the views: it belongs to the calendar, not to the data
   // The key: what each colour is, drawn with the same squares as the calendar.
   const sq = (inner) => `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">${inner}</svg>`;
   const present = [...new Set(dated.map(it => it.group ?? ''))].sort((a, b) => [...colors.keys()].indexOf(a) - [...colors.keys()].indexOf(b));
@@ -302,7 +304,7 @@ function renderCalendar(list) {
       drawn++;
     }
     const H = T + drawn * ROW + 4;
-    box.innerHTML = `${modes}${hueSwitch}${key(true)}<p class="legend">${t('One row per season, one mark per day, September on the left and August on the right. A coloured mark is a day with a record, by where it was found; the number is the records in that row. A gap is a day with nothing found, which does not mean there was no programme.')}</p>
+    box.innerHTML = `${hueSwitch}${key(true)}<p class="legend">${t('One row per season, one mark per day, September on the left and August on the right. A coloured mark is a day with a record, by where it was found; the number is the records in that row. A gap is a day with nothing found, which does not mean there was no programme.')}</p>
       <div class="line-scroll"><svg class="yearline" viewBox="0 0 ${L + 365 * W + 40} ${H}" role="img" aria-label="${t('Year in a line')}">${heads.replaceAll('100%', String(H))}${rows}</svg></div>`;
     return '';
   }
@@ -327,7 +329,7 @@ function renderCalendar(list) {
     html += `<section class="season"><h3>${y}-${y + 1} <small>${days} ${t('days with a programme')} · ${found} ${t('records')}</small></h3>
       <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}</svg></section>`;
   }
-  box.innerHTML = `${modes}${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
+  box.innerHTML = `${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
   return (skipped ? ` ${skipped} ${t('seasons have nothing in this selection and are not drawn.')}` : '');
 }
 
@@ -683,7 +685,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.0'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.1'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // The extra filters start folded, to leave the room to the data, unless one of them is in use.

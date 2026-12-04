@@ -312,7 +312,8 @@ rect.part { pointer-events: none; }
 .tally b { font-size: inherit; font-weight: inherit; color: inherit; }
 #note { min-height: 0; }
 #note:empty { display: none; }
-.cal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.switches { flex-wrap: wrap; justify-content: flex-start; gap: 6px 14px; }
+.cal-top { display: flex; align-items: center; gap: 10px; }
 .cal-top .segs { margin-bottom: 0; flex: none; }
 .cal-top small { font-size: 11px; line-height: 1.25; color: var(--muted); }
 @media (max-width: 640px) {
@@ -330,7 +331,8 @@ rect.part { pointer-events: none; }
   #more[open] { flex: 1 1 100%; order: 5; }
   .tally { order: 4; margin-left: auto; font-size: 12px; }
   #note { order: 6; }
-  .cal-top, .hue-pick, .cal-key { margin-bottom: 5px; }
+  .switches { justify-content: flex-start; }
+  .hue-pick, .cal-key { margin-bottom: 5px; }
   .cal-key { gap: 1px 10px; font-size: 11.5px; }
   .segs button { padding: 3px 10px; min-height: 28px; font-size: 12.5px; }
 }
