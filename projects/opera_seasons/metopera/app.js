@@ -1,4 +1,4 @@
-// Copied from opera_seasons/_chassis/web/app.js (chassis 2.8.3) by _chassis/build_site.py. Do not edit here.
+// Copied from opera_seasons/_chassis/web/app.js (chassis 2.9.0) by _chassis/build_site.py. Do not edit here.
 // opera_seasons/_chassis · the page of every opera house, season by season. The page's only script.
 // Everything particular to a house comes from data/house.json (its name, links and the sentences that say
 // where a fact comes from); everything particular to its archive was decided in its scripts/to_model.py.
@@ -17,8 +17,8 @@
 // ?ro=, ?rn= (Works order and size), ?fk=, ?d= (Milestones), ?cmp= (Compare). Choosing is a move (a history step).
 "use strict";
 
-const DATA_V = "0.13.3";
-const BUILD_AT = "2026-12-04 21:00";
+const DATA_V = "0.13.5";
+const BUILD_AT = "2026-12-04 21:54";
 
 const $ = id => document.getElementById(id);
 // the house's app folder: the folder this script was loaded from ("staatsoper/app.js?v=..." -> "staatsoper")
@@ -126,6 +126,7 @@ function wireLinks(box) {
   for (const el of box.querySelectorAll("[data-open]")) el.addEventListener("click", e => { e.stopPropagation(); openSheet(el.dataset.open); });
   for (const el of box.querySelectorAll("[data-season]")) el.addEventListener("click", () => go({ view: "season", s: el.dataset.season }));
   for (const el of box.querySelectorAll("[data-filter]")) el.addEventListener("click", () => toggleFilter(el.dataset.filter));
+  for (const el of box.querySelectorAll("[data-by]")) el.addEventListener("click", () => setColourBy(el.dataset.by));
   for (const el of box.querySelectorAll("[data-cmp]")) el.addEventListener("click", () => cmpAdd(el.dataset.cmp));
 }
 
@@ -414,7 +415,7 @@ const megaM0 = () => S.seasons.seasons[0].season.length === 4 ? 0 : 6;
 function megaLayout() {
   // each season starts its row on 1 July of the year it is named after; a season longer than that goes on in a second row
   const rows = [], where = new Map();
-  for (const s of S.seasons.seasons) {
+  for (const s of S.oldest ? S.seasons.seasons : [...S.seasons.seasons].reverse()) {
     const anchor = dayOfIso(`${s.season.slice(0, 4)}-${megaM0() ? "07" : "01"}-01`);
     const n = Math.max(1, Math.floor((dayOfIso(s.end) - anchor) / MEGA.cols) + 1);
     where.set(s.key, rows.length);
@@ -433,6 +434,7 @@ const KCOL = { o: "#b9d0ea", b: "#c8e2d3", t: "#e8dfc0", x: "#e3e3e6" };
 const KFUT = { o: "#dce6f1", b: "#e2eee7", t: "#f1ece0", x: "#ececee" };
 const HIT = "#3b6ea8", HIT_FUT = "#a9c2de", DIM = "#ebedf1";
 function drawMega() {
+  megaLayout();          // the seasons go up or down with the order of every timeline
   const cv = $("mega"), wrap = $("mega-scroll");
   const inner = wrap.clientWidth - 12 - LABEL_W;
   const avail = Math.max(inner, 1.2 * MEGA.cols);
@@ -482,7 +484,7 @@ function drawMega() {
     g.fillRect(col * MEGA.cw, MEGA.head + row * (MEGA.rowH + MEGA.gap), Math.max(MEGA.cw - (MEGA.cw > 2.5 ? 0.5 : 0), 1), MEGA.rowH);
   }
   const ss = S.seasons.seasons, cont = MEGA.rows.length - ss.length;
-  $("mega-legend").innerHTML = t("Each row a season ({a} to {b}), 1 July to the end of the next July.", { a: esc(ss[0].season), b: esc(ss[ss.length - 1].season) }) +
+  $("mega-legend").innerHTML = t(megaM0() ? N("Each row a season ({a} to {b}), 1 July to the end of the next July.") : N("Each row a season ({a} to {b}), January to the end of the next January."), { a: esc(ss[0].season), b: esc(ss[ss.length - 1].season) }) +
     (cont ? " " + t(cont === 1 ? N("{n} season runs past a year and goes on in a second row.") : N("{n} seasons run past a year and go on in a second row."), { n: cont }) : "") +
     " " + t(lit || S.lit ? N("Each night in its composer's colour; the nights left out are faint; grey: closed.") : N("Each night in its composer's colour; grey: closed.")) +
     " " + t(S.announced.size ? N("The lighter tones are what lies ahead, from the house's announced programme.") : N("The lighter tones are what lies ahead.")) +
@@ -518,15 +520,15 @@ function wireMega() {
 
 // ---- Calendar, by work: titles, timeline, cards, works (chassis 2.3) ----------------------------------
 // The unit is a work in a season (its nights there). Colour is the composer: the eight with most nights have a
-// hue each, the rest a grey. Seasons run on without breaks, newest first; a soft tint marks each decade.
+// hue each, the rest a grey. Seasons run on without breaks, newest first unless ?so=a; a soft tint marks each decade.
 // A house with few nights a season (median 60 or fewer) opens on Titles, the others on Days as before.
 // ?cal= the view, ?lit=w:<work>|c:<composer> what is lit in every season, ?run=<season key>:<n> the work of a season open in place.
 const RV_VIEWS = [["titles", N("Titles")], ["timeline", N("Months")], ["cards", N("Cards")], ["works", N("Works")], ["table", N("Table")], ["days", N("Days")]];
 let rvLastTimeline = null;
 const RV_NOTE = {
-  titles: N("Each season on a line, newest first: its works in the order they came, with their nights."),
+  titles: N("Each season on a line: its works in the order they came, with their nights."),
   timeline: N("Each season on a line, July to June: a mark for every night, in its composer's colour."),
-  cards: N("A card for each season, newest first."),
+  cards: N("A card for each season."),
   works: N("Each work on a line, each season a column: stronger with more nights."),
 };
 // the historical table: every work on a line, every column sortable (?ts= the column, ?td=a|d the direction)
@@ -568,7 +570,7 @@ function runData() {
   let m0 = 0, m1 = RV_M.length - 1;
   while (m0 + 1 < RV_M.length && RV_M[m0 + 1] <= lo) m0++;
   while (m1 - 1 > m0 && RV_M[m1 - 1] > hi) m1--;
-  return RUNS = { seasons, shown: [...seasons].reverse(), hue, top: order, m0, m1, dense: !rvSparse() };
+  return RUNS = { seasons, newest: [...seasons].reverse(), hue, top: order, m0, m1, dense: !rvSparse() };
 }
 const rvHue = w => RV_HUE[S.idx.work_composer[w] >= 0 ? runData().hue[S.idx.work_composer[w]] : RV_HUE.length - 1];
 const hueOfComposer = c => RV_HUE[c >= 0 ? runData().hue[c] : RV_HUE.length - 1];
@@ -586,16 +588,18 @@ const rvSpec = r => `${S.seasons.seasons[r.si].key}:${r.i}`;
 const rvGutter = (se, prev) => `<span class="rv-dec">${!prev || prev.dec !== se.dec ? t("{y}s", { y: se.dec }) : ""}</span>${L.s(se.s.key, se.s.season)}`;
 
 function drawCalendar() {
-  const D = runData(), cal = S.cal;
+  const D = runData(), cal = S.cal, line = cal !== "table" && cal !== "works";
+  D.shown = S.oldest ? D.seasons : D.newest;
   $("rv-bar").classList.toggle("static", cal === "days");
   document.querySelector(".mega-wrap").style.display = cal === "days" ? "" : "none";
   $("rv").style.display = cal === "days" ? "none" : "";
-  // two levels: Timelines (every view with time on an axis) or Table; the last timeline is kept for the way back
-  if (cal !== "table") rvLastTimeline = cal;
-  $("rv-groups").innerHTML = [[rvLastTimeline || (rvSparse() ? "titles" : "days"), N("Timelines"), cal !== "table"], ["table", N("Table"), cal === "table"]]
-    .map(([k, l, on]) => `<button type="button" class="seg${on ? " on" : ""}" data-rv="cal:${k}">${t(l)}</button>`).join("");
-  $("rv-views").style.display = cal === "table" ? "none" : "";
-  $("rv-views").innerHTML = RV_VIEWS.filter(v => v[0] !== "table").map(([k, l]) => `<button type="button" class="seg${k === cal ? " on" : ""}" data-rv="cal:${k}">${t(l)}</button>`).join("");
+  // two levels: Timelines (the seasons one after another), Works or Table; the last timeline is kept for the way back
+  if (line) rvLastTimeline = cal;
+  const seg = (v, l, on) => `<button type="button" class="seg${on ? " on" : ""}" aria-pressed="${on}" data-rv="${v}">${t(l)}</button>`;
+  $("rv-groups").innerHTML = seg(`cal:${rvLastTimeline || (rvSparse() ? "titles" : "days")}`, N("Timelines"), line) + seg("cal:works", N("Works"), cal === "works") + seg("cal:table", N("Table"), cal === "table");
+  $("rv-views").style.display = $("rv-order").style.display = line ? "" : "none";
+  $("rv-views").innerHTML = RV_VIEWS.filter(v => v[0] !== "table" && v[0] !== "works").map(([k, l]) => seg(`cal:${k}`, l, k === cal)).join("");
+  $("rv-order").innerHTML = seg("so:d", N("Newest first"), !S.oldest) + seg("so:a", N("Oldest first"), S.oldest);
   $("rv-sorts").innerHTML = cal === "works" ? `${t("Order")} <span class="segs">${RV_SORTS.map(([k, l]) => `<button type="button" class="seg${k === S.ws ? " on" : ""}" data-rv="ws:${k}">${t(l)}</button>`).join("")}</span>` : "";
   $("rv-lit").innerHTML = cal === "table" ? "" : rvLitHTML(D);
   if (cal === "days") return drawMega();
@@ -777,6 +781,7 @@ function wireRuns() {
       else if (v === "rows") { rvWorksShown += 300; render(); }
       else if (v.startsWith("more:")) { const si = Number(arg); if (rvMore.has(si)) rvMore.delete(si); else rvMore.add(si); render(); }
       else if (v.startsWith("cal:")) go({ cal: arg });
+      else if (v.startsWith("so:")) go({ so: arg === "a" ? "a" : null });
       else if (v.startsWith("ws:")) go({ ws: arg });
       else if (v.startsWith("ts:")) { const c = RT_COLS.find(x => x[0] === arg), cur = S.ts === arg ? (S.td || c[2]) : null; go({ ts: arg, td: cur ? (cur === "a" ? "d" : "a") : null }); }
       else if (v.startsWith("lit:")) go({ lit: S.lit && `${S.lit.t}:${S.lit.t === "c" ? S.idx.composers[S.lit.id] : ""}` === arg ? null : arg });
@@ -1220,20 +1225,77 @@ async function drawDrawer() {
   for (const el of body.querySelectorAll("[data-more]")) el.addEventListener("click", () => { S[el.dataset.more] = !S[el.dataset.more]; drawDrawer(); });
 }
 
-function careerSVG(perfRows) {
-  // one column per season from the first to the last, the bar's height = nights in it. The whole column answers
-  // the pointer (a thin bar is hard to hit) and opens that season. In HTML, so the labels are never stretched.
-  const ss = S.seasons.seasons, per = new Map();
-  for (const i of perfRows) per.set(S.rowSeason[i], (per.get(S.rowSeason[i]) || 0) + 1);
-  if (!per.size) return "";
-  const ix = [...per.keys()], a = Math.max(0, Math.min(...ix) - 1), b = Math.min(ss.length - 1, Math.max(...ix) + 1);
-  const span = ss.slice(a, b + 1), max = Math.max(...per.values());
-  const cols = span.map((s, j) => { const n = per.get(a + j) || 0;
-    return `<span class="col"${n ? ` data-season="${s.key}"` : ""} data-tip="${esc(s.season)} · ${esc(plural(n, "night", "nights"))}"><i style="height:${n ? Math.max(4, 100 * n / max).toFixed(1) : 0}%"></i></span>`; }).join("");
-  const mid = span.length >= 12 ? span[span.length >> 1].season : "";
-  return `<div class="career" role="img" aria-label="${t("Nights per season")}"><div class="career-top">${num(max)}</div><div class="career-bars">${cols}</div>
-    <div class="career-x"><span>${esc(span[0].season)}</span><span>${esc(mid)}</span><span>${span.length > 1 ? esc(span[span.length - 1].season) : ""}</span></div></div>`;
+// A career, season by season: a tile for every night (a solid stretch where they would be too thin), in the colour of
+// what the reader chooses: composer, work, conductor or house. The choice is kept for every sheet of the same kind of
+// thing. By house, the nights in the other archives come from elsewhere.json. (chassis 2.9)
+const CH_MORE = ["#8a5a44", "#343c6e", "#86a62f", "#58aed4"], CH_REST = "#b3bcc8";
+const CH_PAL = [...RV_HUE.slice(0, -1).map(h => h[1]), ...CH_MORE];
+const CH_MODES = { composer: N("Composer"), work: N("Work"), conductor: N("Conductor"), house: N("House") };
+const CH_OF = { p: ["composer", "work", "house"], w: ["conductor", "house"], c: ["work", "conductor", "house"], r: ["conductor"] };
+let chBy = {};
+try { chBy = JSON.parse(localStorage.getItem("opera-colour-by") || "{}") || {}; } catch (e) { /* private window */ }
+const chTint = hex => `rgba(${rgbOf(hex)},.17)`;
+function careerChart(rows, spec) {
+  const perf = S.idx.performances, ss = S.seasons.seasons, k = spec.slice(0, spec.indexOf(":")), key = spec.slice(k.length + 1);
+  const others = (S.elsewhere && S.elsewhere[k] && S.elsewhere[k][key] || []).filter(x => x[8]);
+  const modes = CH_OF[k].filter(m => m !== "house" || others.length), by = modes.includes(chBy[k]) ? chBy[k] : modes[0];
+  const none = { by, work: () => CH_REST, html: "" };
+  if (!rows.length) return none;
+  const catOf = { composer: i => S.idx.work_composer[perf[i][1]], work: i => perf[i][1], conductor: i => perf[i][3] || -1, house: () => HOUSE.id }[by];
+  // year of the season -> what -> its nights
+  const years = new Map(), total = new Map();
+  const add = (y, c, n) => { if (!years.has(y)) years.set(y, new Map()); const m = years.get(y); m.set(c, (m.get(c) || 0) + n); total.set(c, (total.get(c) || 0) + n); };
+  for (const i of rows) add(Number(ss[S.rowSeason[i]].season.slice(0, 4)), catOf(i), 1);
+  if (by === "house") for (const x of others) for (const q of x[8].split(" ")) { const [y, n] = q.split(":").map(Number); add(y, x[0], n); }
+  const cats = [...total.keys()].sort((a, b) => (a === -1) - (b === -1) || total.get(b) - total.get(a));
+  const name = c => by === "house" ? (c === HOUSE.id ? HOUSE.brand : S.elsewhere.houses[c].brand) : c === -1 ? t(by === "composer" ? "no composer" : "not named") : by === "composer" ? S.idx.composers[c] : by === "work" ? titleOf(c) : nameOf(c);
+  // a composer keeps the colour it has in the calendar; the ones without it there take colours nobody has
+  const col = new Map();
+  let extra = 0;
+  const brands = [HOUSE.brand, ...Object.values(S.elsewhere && S.elsewhere.houses || {}).map(h => h.brand)].sort();   // a house has one colour on every page
+  cats.forEach((c, j) => {
+    if (c === -1) return col.set(c, CH_REST);
+    const h = by === "composer" ? runData().hue[c] : -1;
+    col.set(c, by === "composer" ? (h < RV_HUE.length - 1 ? RV_HUE[h][1] : CH_MORE[extra++] || CH_REST) : by === "house" ? CH_PAL[brands.indexOf(name(c)) % CH_PAL.length] : CH_PAL[j] || CH_REST);
+  });
+  // the axis: from the first season to the last, never so short that the tiles turn into slabs
+  const ys = [...years.keys()], now = Number(ss[ss.length - 1].season.slice(0, 4));
+  let a = Math.min(...ys), b = Math.max(...ys);
+  while (b - a < 23) { if (b < now) b++; a--; }
+  const keyOf = new Map(ss.map(s => [Number(s.season.slice(0, 4)), s]));
+  const max = Math.max(...[...years.values()].map(m => [...m.values()].reduce((x, y) => x + y, 0)));
+  const u = Math.min(11, 132 / max), tiles = u >= 4, step = [5, 10, 20, 25, 50].find(q => (b - a) / q <= 8) || 50;
+  let cols = "";
+  for (let y = a; y <= b; y++) {
+    const m = years.get(y), s = keyOf.get(y), list = m ? cats.filter(c => m.has(c)) : [], n = list.reduce((x, c) => x + m.get(c), 0);
+    const tip = m ? `${s ? s.season : y} · ${plural(n, "night", "nights")}: ${list.slice(0, 6).map(c => `${name(c)} ${m.get(c)}`).join(", ")}${list.length > 6 ? "…" : ""}` : "";
+    cols += `<span class="col${y % step ? "" : " tick"}"${m && s && (by !== "house" || m.has(HOUSE.id)) ? ` data-season="${s.key}"` : ""}${m ? ` data-tip="${esc(tip)}"` : ""}>` +
+      list.map(c => tiles ? `<i style="background:${col.get(c)}"></i>`.repeat(m.get(c)) : `<i style="background:${col.get(c)};height:${(m.get(c) * u).toFixed(2)}px"></i>`).join("") +
+      (y % step ? "" : `<em>${y}</em>`) + `</span>`;
+  }
+  const open = c => by === "composer" ? `c:${S.idx.composers[c]}` : by === "work" ? `w:${titleOf(c)}` : by === "conductor" ? `p:${c}` : "";
+  const top = cats.filter(c => col.get(c) !== CH_REST), rest = cats.filter(c => col.get(c) === CH_REST).reduce((x, c) => x + total.get(c), 0);
+  const chip = c => { const st = ` style="--c:${chTint(col.get(c))};--k:${col.get(c)}"`, tx = `${esc(name(c))}<small>${num(total.get(c))}</small>`;
+    return open(c) ? `<button type="button" class="rv-key" data-open="${esc(open(c))}"${st}>${tx}</button>` : `<span class="rv-key still"${st}>${tx}</span>`; };
+  return { by, lead: col.get(cats[0]),
+    work: w => by === "work" ? col.get(w) || CH_REST : by === "composer" ? col.get(S.idx.work_composer[w]) || CH_REST : rvHue(w)[1],
+    composer: c => by === "composer" ? col.get(c) || CH_REST : hueOfComposer(c)[1],
+    html: `<div class="career${tiles ? " nightly" : ""}" style="--u:${u.toFixed(2)}px">
+      ${modes.length > 1 ? `<div class="career-by">${t("Colour by")} <span class="segs">${modes.map(m => `<button type="button" class="seg${m === by ? " on" : ""}" aria-pressed="${m === by}" data-by="${k}:${m}">${t(CH_MODES[m])}</button>`).join("")}</span></div>` : ""}
+      <div class="career-bars" role="img" aria-label="${t("Nights per season")}" style="height:${Math.ceil(max * u) + 6}px">${cols}</div>
+      <div class="career-keys">${top.map(chip).join("")}${rest ? `<span class="rv-key still" style="--c:#eef1f5;--k:${CH_REST}">${t("others")}<small>${num(rest)}</small></span>` : ""}</div>
+      ${by === "house" ? `<p class="hint">${t("The nights in every house of this site; the rest of the sheet is {house} alone.", { house: esc(HOUSE.brand) })}</p>` : ""}</div>` };
 }
+// the colour is chosen again: the sheets are drawn anew where they are, without moving the page
+async function setColourBy(v) {
+  const [k, m] = v.split(":"), body = $("drawer-body"), y = body.scrollTop;
+  chBy[k] = m;
+  try { localStorage.setItem("opera-colour-by", JSON.stringify(chBy)); } catch (e) { /* private window */ }
+  if (S.view === "people") drawPeople();
+  if (S.open) { await drawDrawer(); body.scrollTop = y; }
+}
+const cbar = (colour, n, max) => `style="background:linear-gradient(90deg,${chTint(colour)} ${(100 * n / max).toFixed(1)}%,transparent 0)"`;
+const dot = colour => `<i class="cdot" style="background:${colour}"></i>`;
 function rolesTable(entries, people, markConductor) {
   // cast rows are [role, person, extra, note, function], team rows [credit, person, note, function]
   const rows = [];
@@ -1319,7 +1381,7 @@ async function sheetWork(w) {
     <p class="facts">${comp ? `${t("by {c}", { c: L.c(comp) })} · ` : `<span class="what">${t("composer not named by the archive")}</span> · `}${t("{a} in {b}", { a: plural(s0.total, "performance", "performances"), b: plural(s0.seasons, "season", "seasons") })} · ${t("first {a}, last {b}", { a: L.n(isoOfDay(perf[s0.first][0])), b: L.n(isoOfDay(perf[s0.last][0])) })} · ${t("most in {s} ({n})", { s: L.s(ss[s0.peak].key, ss[s0.peak].season), n: s0.peakN })}<br>
       ${s0.gap ? t("longest absence: {n}, between {a} and {b}", { n: plural(s0.gap, "season", "seasons"), a: esc(ss[s0.gapFrom[0]].season), b: esc(ss[s0.gapFrom[1]].season) }) : t("never absent for a whole season between its first and last")}${s0.revivals ? ` · ${t(s0.revivals === 1 ? N("came back once after three or more seasons away") : N("came back {n} times after three or more seasons away"), { n: s0.revivals })}` : ""}</p>
     ${sheetActions(`w:${w}`, N("Filter by this work"))}
-    <h3>${t("Performances per season")}</h3>${careerSVG(rows)}
+    <h3>${t("Performances per season")}</h3>${careerChart(rows, `w:${w}`).html}
     ${marks.length ? `<h3>${t("Milestones the archive marks")}</h3><p>${marks.map(([i, k, line]) => `${L.n(isoOfDay(perf[i][0]))} ${esc(t(k))} <span class="what">(${esc(line)})</span>`).join(" · ")}</p>` : ""}
     ${stagings.length ? `<h3>${t("Productions")}</h3><table class="ptable"><tbody>${stagings.map(p => `<tr><td>${L.r(p.key, years(p))}</td><td class="n">${p.nights}</td><td>${esc(p.direction || "")}</td></tr>`).join("")}</tbody></table>` : ""}
     ${topCond.length ? `<h3>${t("Conductors most often")}</h3><table class="ptable"><tbody>${topCond.map(([q, n]) => `<tr><td>${L.p(q)}</td><td class="n">${n}</td></tr>`).join("")}</tbody></table>` : ""}
@@ -1333,12 +1395,13 @@ function sheetComposer(c) {
   const total = perf.filter(r => r[2] !== "x").length, s0 = workStats(rows);
   const cond = new Map(); for (const i of rows) { const q = perf[i][3]; if (q) cond.set(q, (cond.get(q) || 0) + 1); }
   const topCond = [...cond.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const chart = careerChart(rows, `c:${c}`), maxW = D.rowsOf[works[0]].length;
   const span = t => { const x = workStats(D.rowsOf[t]); return `${esc(ss[S.rowSeason[x.first]].season)}${x.seasons > 1 ? `–${esc(ss[S.rowSeason[x.last]].season)}` : ""}`; };
   return `<h2>${esc(c)}</h2>${hereLine()}
     <p class="facts">${t("{a} of {b}, {pct}% of every performance in the data", { a: plural(rows.length, "performance", "performances"), b: plural(works.length, "work", "works"), pct: num((100 * rows.length / total).toFixed(1)) })} · ${t("most in {s} ({n})", { s: L.s(ss[s0.peak].key, ss[s0.peak].season), n: s0.peakN })}</p>
     ${sheetActions(`c:${c}`, N("Filter by this composer"))}
-    <h3>${t("Performances per season")}</h3>${careerSVG(rows)}
-    <h3>${t("Works")}</h3><table class="ptable"><tbody>${works.slice(0, 40).map(t => `<tr><td>${L.w(titleOf(t))}</td><td class="n">${D.rowsOf[t].length}</td><td class="d">${span(t)}</td></tr>`).join("")}</tbody></table>${works.length > 40 ? `<p class="hint">${t("and {n} more.", { n: works.length - 40 })}</p>` : ""}
+    <h3>${t("Performances per season")}</h3>${chart.html}
+    <h3>${t("Works")}</h3><table class="ptable"><tbody>${works.slice(0, 40).map(t => `<tr><td ${cbar(chart.by === "work" ? chart.work(t) : rvHue(t)[1], D.rowsOf[t].length, maxW)}>${L.w(titleOf(t))}</td><td class="n">${D.rowsOf[t].length}</td><td class="d">${span(t)}</td></tr>`).join("")}</tbody></table>${works.length > 40 ? `<p class="hint">${t("and {n} more.", { n: works.length - 40 })}</p>` : ""}
     ${topCond.length ? `<h3>${t("Conductors most often")}</h3><table class="ptable"><tbody>${topCond.map(([q, n]) => `<tr><td>${L.p(q)}</td><td class="n">${n}</td></tr>`).join("")}</tbody></table>` : ""}
     <p class="hint">${esc(hn("composers"))}</p>`;
 }
@@ -1352,7 +1415,7 @@ async function sheetPerson(pid) {
   const roles = new Map();
   for (const [i, r, isCast] of me.performances) {
     const key = `${r}|${perf[i][1]}`;
-    const e = roles.get(key) || { role: S.idx.roles[r], title: titleOf(perf[i][1]), n: 0, first: perf[i][0], last: perf[i][0], cast: isCast };
+    const e = roles.get(key) || { role: S.idx.roles[r], w: perf[i][1], title: titleOf(perf[i][1]), n: 0, first: perf[i][0], last: perf[i][0], cast: isCast };
     e.n++; e.first = Math.min(e.first, perf[i][0]); e.last = Math.max(e.last, perf[i][0]);
     roles.set(key, e);
   }
@@ -1364,20 +1427,21 @@ async function sheetPerson(pid) {
   const prods = new Map(); for (const i of nights) { const k = pd.prodOfRow.get(i); if (k !== undefined) prods.set(k, (prods.get(k) || 0) + 1); }
   const prodRows = [...prods.entries()].sort((a, b) => b[1] - a[1]);
   const isConductor = (row.funcs.conductor || 0) >= (row.funcs.stage || 0) && row.funcs.conductor;
+  const chart = careerChart(nights, `p:${pid}`);
   const show = S.allRoles ? roleRows : roleRows.slice(0, 30);
   const table = (title, rows, cell) => rows.length ? `<h3>${title}</h3><table class="ptable"><tbody>${rows.map(cell).join("")}</tbody></table>` : "";
   return `<h2>${esc(row.name)}</h2>${hereLine()}
     <p class="facts">${t("{a} in {b}", { a: plural(nights.length, "performance", "performances"), b: plural(seasonsOn.size, "season", "seasons") })} · ${t("first {a}, last {b}", { a: L.n(isoOfDay(row.first)), b: L.n(isoOfDay(row.last)) })}<br>${esc(funcLine(me.functions))}</p>
     ${sheetActions(`p:${pid}`, N("Filter by this person"))}
     ${HOUSE.archive.person_url ? `<p class="src"><a href="${esc(HOUSE.archive.person_url.replace("{id}", pid))}" rel="noopener">${t("In the archive")}</a></p>` : ""}
-    <h3>${t("Nights per season")}</h3>${careerSVG(nights)}
+    <h3>${t("Nights per season")}</h3>${chart.html}
     <h3>${t("Roles and credits, in the order they first had them")}</h3>
     <table class="ptable"><thead><tr><th>${t("Role or credit")}</th><th>${t("Work")}</th><th>${t("Nights")}</th><th>${t("First|night")}</th></tr></thead><tbody>
-      ${show.map(e => `<tr><td>${e.cast ? L.rl(e.role, e.title) : esc(e.role)}</td><td>${L.w(e.title)}</td><td class="n">${e.n}</td><td class="d">${L.n(isoOfDay(e.first))}</td></tr>`).join("")}
+      ${show.map(e => `<tr><td>${e.cast ? L.rl(e.role, e.title) : esc(e.role)}</td><td>${dot(chart.work(e.w))}${L.w(e.title)}</td><td class="n">${e.n}</td><td class="d">${L.n(isoOfDay(e.first))}</td></tr>`).join("")}
     </tbody></table>
     ${roleRows.length > 30 ? `<button type="button" class="showall" data-more="allRoles">${S.allRoles ? t("Show the first 30") : t("Show all {n}", { n: roleRows.length })}</button>` : ""}
-    ${table(t("Works"), workRows.slice(0, 15), ([t, n]) => `<tr><td>${L.w(titleOf(t))}</td><td class="n">${n}</td></tr>`)}
-    ${table(t("Composers"), compRows.slice(0, 10), ([c, n]) => `<tr><td>${L.c(S.idx.composers[c])}</td><td class="n">${n}</td></tr>`)}
+    ${table(t("Works"), workRows.slice(0, 15), ([t, n]) => `<tr><td ${cbar(chart.work(t), n, workRows[0][1])}>${L.w(titleOf(t))}</td><td class="n">${n}</td></tr>`)}
+    ${table(t("Composers"), compRows.slice(0, 10), ([c, n]) => `<tr><td ${cbar(chart.composer(c), n, compRows[0][1])}>${L.c(S.idx.composers[c])}</td><td class="n">${n}</td></tr>`)}
     ${table(t("Productions"), prodRows.slice(0, 12), ([k, n]) => `<tr><td>${L.r(pd.productions[k].key, `${pd.productions[k].title} · ${years(pd.productions[k])}`)}</td><td class="n">${n}</td></tr>`)}
     ${table(t("On stage with them most often"), me.partners.slice(0, 12), ([q, n]) => `<tr><td>${L.p(q)}</td><td class="n">${n}</td></tr>`)}
     ${table(isConductor ? t("On stage under them most often") : t("Their conductors most often"), me.with_conductor.slice(0, 12), ([q, n]) => `<tr><td>${L.p(q)}</td><td class="n">${n}</td></tr>`)}
@@ -1394,7 +1458,7 @@ async function sheetProduction(key) {
     <p class="facts">${comp ? `${t("by {c}", { c: L.c(comp) })} · ` : ""}${facts}</p>
     ${p.direction || p.design ? `<p class="facts">${p.direction ? `${t("Stage direction")}: ${esc(p.direction)}` : ""}${p.direction && p.design ? " · " : ""}${p.design ? `${t("Design")}: ${esc(p.design)}` : ""}</p>` : ""}
     ${sheetActions(`r:${key}`, N("Filter by this production"))}
-    <h3>${t("Nights per season")}</h3>${careerSVG(d.rowsOf[k])}
+    <h3>${t("Nights per season")}</h3>${careerChart(d.rowsOf[k], `r:${key}`).html}
     ${p.conductors.length ? `<h3>${t("Conductors")}</h3><p>${p.conductors.map(([q, n]) => `${L.p(q)} (${n})`).join(", ")}</p>` : ""}
     <h3>${t("Cast, role by role")}</h3>
     <table class="ptable"><tbody>${p.cast.map(([role, who]) => `<tr><td>${L.rl(role, p.title)}</td><td>${who.map(([q, n]) => `${L.p(q)} (${n})`).join(", ")}</td></tr>`).join("")}</tbody></table>
@@ -1512,6 +1576,7 @@ function readURL() {
   S.cmp = cmpParse(u.get("cmp"));
   // the Calendar's views by run (houses with few nights a season): the view, what is lit, the run open in place
   S.cal = RV_VIEWS.some(v => v[0] === u.get("cal")) ? u.get("cal") : rvSparse() ? "titles" : "days";
+  S.oldest = u.get("so") === "a";          // the order of the seasons in every timeline
   S.ws = RV_SORTS.some(v => v[0] === u.get("ws")) ? u.get("ws") : "n";
   S.ts = RT_COLS.some(v => v[0] === u.get("ts")) ? u.get("ts") : "n"; S.td = ["a", "d"].includes(u.get("td")) ? u.get("td") : null;
   const lit = u.get("lit") || "", li = lit.slice(0, 1) === "w" ? S.idx.titles.indexOf(lit.slice(2)) : lit.slice(0, 1) === "c" ? S.idx.composers.indexOf(lit.slice(2)) : -1;
@@ -1635,9 +1700,8 @@ Promise.all([loadJSON(`${APP}/data/index.json`), loadJSON(`${APP}/data/seasons.j
   idx.work_composer.forEach((c, t) => { if (c >= 0) { S.composerCount[c] += S.titleCount[t]; S.composerWorks[c]++; } });
   S.peopleIds = Object.keys(idx.people);
   S.peopleNorm = S.peopleIds.map(p => norm(idx.people[p][0]));
-  megaLayout();
   applyStatic();
   render();
-  if ((HOUSE.features.elsewhere || []).length) loadJSON(`${APP}/data/elsewhere.json`).then(d => { S.elsewhere = d; if (S.open) drawDrawer(); }).catch(() => {});
+  if ((HOUSE.features.elsewhere || []).length) loadJSON(`${APP}/data/elsewhere.json`).then(d => { S.elsewhere = d; if (S.open) drawDrawer(); if (S.view === "people") drawPeople(); }).catch(() => {});
   if (HOUSE.features.productions) loadProductions().then(d => { S.prodList = d.productions.map(p => ({ ...p, nn: norm(`${p.title} ${p.direction} ${p.design}`) })); }).catch(() => {});
 }).catch(err => { console.error(err); $("mega-legend").textContent = t("The data could not be loaded. Reload the page to try again."); });
