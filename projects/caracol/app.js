@@ -1,10 +1,11 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.9.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
-import { marks, toggleMark } from './marks.js?v=0.9.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
+import { marks, toggleMark } from './marks.js?v=0.10.0';
+import './tips.js?v=0.10.0';
 
-const DATA_V = '0.9.0', BUILD_AT = '2026-12-04 17:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.0', BUILD_AT = '2026-12-04 19:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -97,6 +98,7 @@ function render({ fit = false } = {}) {
   const list = visible();
   $('#count').textContent = list.length;
   $('#total').textContent = items.length;
+  $('#reset').hidden = list.length === items.length;
   renderFacets();
   let note = '';
   for (const f of FACETS.filter(f => f.kind === 'range')) {
@@ -257,8 +259,9 @@ function renderCalendar(list) {
   const all = items.filter(it => it.date).map(it => startOf(it.date));
   const first = Math.min(...all), last = Math.max(...all), months = MONTHS();
   const C = 12, LEFT = 14, TOP = 16, DAY = 86400000;
-  const modes = `<div class="segs" role="group" aria-label="${t('Layout')}">${[['weeks', 'Weeks'], ['line', 'Year in a line']].map(([k, label]) =>
-    `<button type="button" data-cal="${k}" aria-pressed="${state.cal === k}">${t(label)}</button>`).join('')}</div>`;
+  const undated = list.length - dated.length;
+  const modes = `<div class="cal-top"><div class="segs" role="group" aria-label="${t('Layout')}">${[['weeks', 'Weeks'], ['line', 'Year in a line']].map(([k, label]) =>
+    `<button type="button" data-cal="${k}" aria-pressed="${state.cal === k}">${t(label)}</button>`).join('')}</div>${undated ? `<small>${undated} ${t('have no date and are in the table')}</small>` : ''}</div>`;
   // The key: what each colour is, drawn with the same squares as the calendar.
   const sq = (inner) => `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">${inner}</svg>`;
   const present = [...new Set(dated.map(it => it.group ?? ''))].sort((a, b) => [...colors.keys()].indexOf(a) - [...colors.keys()].indexOf(b));
@@ -272,7 +275,6 @@ function renderCalendar(list) {
   const hueSwitch = `<div class="hue-pick"><span>${t('Colour by')}</span><div class="segs" role="group" aria-label="${t('Colour by')}">${HUES.map(([k, label]) =>
     `<button type="button" data-hue="${k}" aria-pressed="${state.hue === k}">${t(label)}</button>`).join('')}</div></div>`;
   const tip = (iso, here) => `<title>${esc(longDate(iso))}\n${here.map(it => `${esc(loc(it, 'name'))} · ${esc(t(it.group))}`).join('\n')}</title>`;
-  const undatedNote = () => { const n = list.length - dated.length; return n ? ` ${n} ${t('have no date and are only in the table.')}` : ''; };
   if (state.cal === 'line') {
     // Every day of the season from left to right, one row per season: September on the left, August on the right.
     const W = 3, ROW = 16, L = 64, T = 18;
@@ -302,7 +304,7 @@ function renderCalendar(list) {
     const H = T + drawn * ROW + 4;
     box.innerHTML = `${modes}${hueSwitch}${key(true)}<p class="legend">${t('One row per season, one mark per day, September on the left and August on the right. A coloured mark is a day with a record, by where it was found; the number is the records in that row. A gap is a day with nothing found, which does not mean there was no programme.')}</p>
       <div class="line-scroll"><svg class="yearline" viewBox="0 0 ${L + 365 * W + 40} ${H}" role="img" aria-label="${t('Year in a line')}">${heads.replaceAll('100%', String(H))}${rows}</svg></div>`;
-    return undatedNote();
+    return '';
   }
   const initials = [1, 2, 3, 4, 5, 6, 7].map((n, i) => `<text x="0" y="${TOP + i * C + 8.5}" class="dow">${({ es: 'LMXJVSD' }[lang] || 'MTWTFSS')[i]}</text>`).join('');
   let html = '', skipped = 0;
@@ -326,7 +328,7 @@ function renderCalendar(list) {
       <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}</svg></section>`;
   }
   box.innerHTML = `${modes}${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
-  return (skipped ? ` ${skipped} ${t('seasons have nothing in this selection and are not drawn.')}` : '') + undatedNote();
+  return (skipped ? ` ${skipped} ${t('seasons have nothing in this selection and are not drawn.')}` : '');
 }
 
 // The people named in the current selection: how many records name each, and the first and the
@@ -502,6 +504,7 @@ function select(id, push = true) {
       ${links ? `<dl class="rel">${links}</dl>` : ''}
       ${notes.map(n => `<p class="prov">${n}</p>`).join('')}
       ${from.length ? `<p class="prov">${from.join(' ')}</p>` : ''}
+      <p class="prov"><button type="button" class="link" data-suggest="${esc(`${it.id} · ${it.name}${it.date ? ` (${it.date})` : ''}`)}">${t('Suggest a correction')}</button></p>
       ${at < 0 ? '' : `<p class="walk"><button type="button" data-go="${esc(order[at - 1] ?? '')}"${at ? '' : ' disabled'} aria-label="${t('Previous')}">◀</button>
         <span>${at + 1} / ${order.length}</span><button type="button" data-go="${esc(order[at + 1] ?? '')}"${at < order.length - 1 ? '' : ' disabled'} aria-label="${t('Next')}">▶</button></p>`}`;
     if (state.view === 'calendar') { document.querySelectorAll('#view-calendar rect.sel').forEach(r => r.classList.remove('sel')); document.querySelector(`#view-calendar rect[data-id="${CSS.escape(it.id)}"]`)?.classList.add('sel'); }
@@ -680,11 +683,11 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.9.0'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.0'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
-  // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.
-  $('#more').open = innerWidth > 900 || OTHERS.some(f => f.kind === 'range' ? Object.values(state.f[f.field]).some(v => v != null && v !== false) : state.f[f.field].size);
+  // The extra filters start folded, to leave the room to the data, unless one of them is in use.
+  $('#more').open = OTHERS.some(f => f.kind === 'range' ? Object.values(state.f[f.field]).some(v => v != null && v !== false) : state.f[f.field].size);
   render({ fit: true });
 } catch (err) {
   console.error(err);

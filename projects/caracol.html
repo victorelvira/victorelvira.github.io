@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://victorelvira.github.io/projects/caracol.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="caracol/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="caracol/style.css?v=0.9.0">
+<link rel="stylesheet" href="caracol/style.css?v=0.10.0">
 </head>
 <body>
 <nav id="navbar">
@@ -31,7 +31,7 @@
     <img src="caracol/favicon.svg" alt="" width="26" height="26">
     <span><strong data-i18n>La mecánica del caracol: an archive</strong><small data-i18n>The data of every located episode of Eva Caballero&#x27;s daily science programme on Radio Euskadi. Unofficial. With the links to every audio found.</small></span>
   </a>
-  <button type="button" id="about-open" aria-haspopup="dialog" title="What this is, and what it is not" data-i18n-title><b>?</b> <span data-i18n>About</span></button>
+  <button type="button" id="about-open" aria-haspopup="dialog" title="What this is" data-i18n-title><b>?</b> <span data-i18n>About</span></button>
   <div class="switches">
     <div class="views" role="group" aria-label="View" data-i18n-label>
       <button type="button" data-view="calendar" aria-pressed="false" data-i18n>Calendar</button>
@@ -47,7 +47,8 @@
     <input id="q" type="search" placeholder="Search a topic or a person: volcanoes, Raúl Ibáñez…" name="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search" data-i18n-ph data-i18n-label>
     <div id="suggest" role="listbox" hidden></div>
   </div>
-  <!-- Hearts and crosses, kept in the reader's browser. Delete this span to remove them everywhere. -->
+  <!-- Hearts and crosses, switched off on 2026-12-04 (they confused and took room on a phone).
+       Uncomment this span and they are back everywhere, with what each reader had marked.
   <span id="marks">
     <span class="trial">
       <span class="trial-tag" data-i18n>Experimental</span>
@@ -59,6 +60,7 @@
       </span>
     </span>
   </span>
+  -->
   <span class="tally"><b id="count">0</b> <span data-i18n>of</span> <span id="total">0</span> <button type="button" id="reset" data-i18n>show everything</button></span>
   <!-- The facet in sight (topics). Every other facet declared in filters.mjs is drawn inside #facets. -->
   <!-- The pin: "only what points to this thing". Set from a link in a card or a branch of the tree. -->
@@ -83,16 +85,17 @@
 
 <dialog id="about" aria-labelledby="about-title">
   <button type="button" id="about-close" aria-label="Close" data-i18n-label>×</button>
-  <h2 id="about-title" data-i18n>What this is, and what it is not</h2>
+  <h2 id="about-title" data-i18n>What this is</h2>
   <p data-i18n>An unofficial catalogue of La mecánica del caracol, the science programme Eva Caballero has presented on Radio Euskadi since 6 September 2010. It is not made by EITB and has no agreement with it.</p>
   <p data-i18n>No audio is stored here. Every record links to the page where its owner publishes it: EITB Artxiboa, GUAU, eitb.eus or iVoox. Some of those players ask you to register.</p>
   <p data-i18n>The count is what has been located, not how many programmes were broadcast. The first season, 2010-2011, is mostly missing, and so is part of 2024. A record that is not here has not been found yet: that does not mean it is lost.</p>
   <p data-i18n>Each record says which source gave its title, its date and its summary. When sources disagree on a date, all of them are shown. Records are joined only by an identifier or an identical title; a pairing made from the date and a similar title is marked as an inference.</p>
+  <p><button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button></p>
   <h3 data-i18n>Sources and dates of retrieval</h3>
   <p class="about-sources" id="sources"></p>
   <p class="about-sources"><a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
 </dialog>
 
-<script type="module" src="caracol/app.js?v=0.9.0"></script>
+<script type="module" src="caracol/app.js?v=0.10.0"></script>
 </body>
 </html>
