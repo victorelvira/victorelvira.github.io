@@ -1,10 +1,10 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.8.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.1';
-import { marks, toggleMark } from './marks.js?v=0.8.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.9.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
+import { marks, toggleMark } from './marks.js?v=0.9.0';
 
-const DATA_V = '0.8.1', BUILD_AT = '2026-12-04 16:47';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.0', BUILD_AT = '2026-12-04 17:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -322,7 +322,7 @@ function renderCalendar(list) {
         + (here.length > 1 ? `<circle cx="${x + 8}" cy="${yy + 2}" r="1.6" class="many"/>` : '');
     }
     if (!days && !dim) { skipped++; continue; }
-    html += `<section class="season"><h3>${y}-${y + 1} <small>${found} ${t('records')} · ${days} ${t('days')}</small></h3>
+    html += `<section class="season"><h3>${y}-${y + 1} <small>${days} ${t('days with a programme')} · ${found} ${t('records')}</small></h3>
       <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}</svg></section>`;
   }
   box.innerHTML = `${modes}${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
@@ -482,7 +482,7 @@ function select(id, push = true) {
       <small>${[/artxiboa|guau\.eus/.test(url) && t('may ask you to register'), retrieved && `${t('retrieved')} ${retrieved}`].filter(Boolean).join(' · ')}</small></li>`).join('');
     const dates = (it.dates || []).map(([source, date]) => `<dt>${esc(t(source))}</dt><dd>${date}</dd>`).join('');
     const notes = [it.season_from === 'date' && t('The season is worked out from the date, no source states it.'),
-      it.inferred && t('Joined to its iVoox entry by the date and a similar title: an inference of this catalogue, not a statement of either source.'),
+      it.inferred && `${t('Joined by the date and a similar title, an inference of this catalogue and not a statement of either source')}: ${it.inferred.map(esc).join(', ')}.`,
       it.date_from === 'eitb.eus last update' && t('The only date is the last update of the page, which can be later than the broadcast.')].filter(Boolean);
     $('#detail-body').innerHTML = `
       ${markButtons(it)}
@@ -582,6 +582,8 @@ $('#filters').addEventListener('change', e => {
   refine();
 });
 document.addEventListener('click', e => {
+  if (e.target.closest('#about-open')) { $('#about').showModal(); return; }
+  if (e.target.closest('#about-close') || e.target === $('#about')) { $('#about').close(); return; }
   if (e.target.closest('#chips-more')) { $('#chips').classList.toggle('open'); renderFacets(); return; }
   if (!e.target.closest('.search-box')) $('#suggest').hidden = true;
   const picked = e.target.closest('[data-pick]'), unpick = e.target.closest('[data-unpick]'), cal = e.target.closest('[data-cal]');
@@ -636,7 +638,7 @@ $('.brand').addEventListener('click', e => { e.preventDefault(); history.replace
 
 // --- start ----------------------------------------------------------------------
 const showSources = () => { $('#sources').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`,
-  ...(meta.sources || []).map(s => `${s.name}, ${t('retrieved')} ${s.retrieved}`)].filter(Boolean).join(' · '); };
+  ...(meta.sources || []).map(s => `${s.name}, ${t('retrieved')} ${s.retrieved}`)].filter(Boolean).join('\n'); };
 applyStatic();
 try {
   const response = await fetch(new URL(`./data/items.json?v=${DATA_V}`, import.meta.url));
@@ -678,7 +680,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.1'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.9.0'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.

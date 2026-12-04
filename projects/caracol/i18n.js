@@ -7,7 +7,9 @@
 
 const ES = {
   ["La mecánica del caracol: an archive"]: "La mecánica del caracol: el archivo",
-  ["Every located episode of Radio Euskadi's daily science programme, with its sources. Unofficial."]: "Todos los episodios localizados del programa diario de ciencia de Radio Euskadi, con sus fuentes. No oficial.",
+  ["The data of every located episode of Eva Caballero's daily science programme on Radio Euskadi. Unofficial. With the links to every audio found."]: "Los datos de todos los episodios localizados del programa diario de ciencia de Eva Caballero en Radio Euskadi. No oficial. Con los links a todos los audios encontrados.",
+  'About': 'Acerca de',
+  'Sources and dates of retrieval': 'Fuentes y fechas de consulta',
   'other interactive projects': 'otros proyectos interactivos',
   'Version and last update': 'Versión y última actualización',
   'Reload to the default view': 'Volver a la vista inicial',
@@ -110,7 +112,8 @@ const ES = {
   'no.': "n.º",
   'may ask you to register': "puede pedir registro",
   'The season is worked out from the date, no source states it.': "La temporada se deduce de la fecha, ninguna fuente la indica.",
-  'Joined to its iVoox entry by the date and a similar title: an inference of this catalogue, not a statement of either source.': "Unido a su entrada de iVoox por la fecha y un título parecido: es una deducción de este catálogo, no algo que afirme ninguna de las dos fuentes.",
+  'Joined by the date and a similar title, an inference of this catalogue and not a statement of either source': "Unido por la fecha y un título parecido, una inferencia de este catálogo y no una afirmación de ninguna de las fuentes",
+  'days with a programme': "días con programa localizado",
   'The only date is the last update of the page, which can be later than the broadcast.': "La única fecha es la última actualización de la página, que puede ser posterior a la emisión.",
   'Summary as published by': "Resumen tal como lo publica",
   'No summary in any source.': "Sin resumen en ninguna fuente.",
