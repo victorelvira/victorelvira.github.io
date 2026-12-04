@@ -1,10 +1,10 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.7.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
-import { marks, toggleMark } from './marks.js?v=0.7.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.7.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
+import { marks, toggleMark } from './marks.js?v=0.7.1';
 
-const DATA_V = '0.7.0', BUILD_AT = '2026-12-04 12:55';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.1', BUILD_AT = '2026-12-04 13:23';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -631,7 +631,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.0'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.1'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.

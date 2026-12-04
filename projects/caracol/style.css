@@ -264,9 +264,17 @@ footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 
 /* a phone: the filters never take the whole screen, the footer is one line that scrolls sideways,
    the key stands in for the paragraph, and a season is wide enough for a finger */
 @media (max-width: 640px) {
-  #filters { max-height: 42dvh; overflow-y: auto; }
+  #facets { max-height: 34dvh; overflow-y: auto; }
   footer { white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
   #view-calendar .legend { display: none; }
   .season { overflow-x: auto; }
   .season svg { min-width: 600px; }
+}
+
+/* a phone with the keyboard up: while the reader types, everything that is not the search and its
+   results steps aside, so the keyboard does not leave the page with nothing to show */
+@media (max-width: 640px) {
+  body:has(#q:focus) :is(footer, #about, #navbar, .trial, #chips, #more, .switches) { display: none; }
+  body:has(#q:focus) #bar { padding-top: 6px; padding-bottom: 6px; }
+  #suggest { max-height: 38dvh; overflow-y: auto; }
 }
