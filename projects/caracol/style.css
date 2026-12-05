@@ -67,6 +67,7 @@ table.people tr.on td { background: #e6f0f0; font-weight: 600; }
 .yearline .lane { font-size: 11px; fill: var(--ink); }
 .yearline .mline { stroke: var(--line); stroke-width: 1; }
 .yearline rect.off { fill: #f1ede5; }
+.yearline rect.off.alt { fill: #e4ddd0; }   /* every other month a shade darker: the months read apart */
 .yearline rect.on { cursor: pointer; }
 .yearline rect.on:hover { stroke: var(--ink); stroke-width: 1; }
 .yearline rect.sel { stroke: var(--ink); stroke-width: 1.5; }
@@ -199,6 +200,7 @@ button.bar:hover { background: #faf4e9; }
 .season .month { font-size: 9px; fill: var(--muted); }
 .season rect.off { fill: #ece7dd; }
 .season rect.off.we { fill: #f5f2ec; }
+.season .mbound { fill: none; stroke: #9a8f7f; stroke-width: 1; pointer-events: none; }   /* the border between months */
 .season rect.on { cursor: pointer; }
 .season rect.on:hover, .season rect.on:focus-visible { stroke: var(--ink); stroke-width: 1.5; outline: none; }
 .season rect.sel { stroke: var(--ink); stroke-width: 2.5; }

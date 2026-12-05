@@ -1,11 +1,11 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.1';
-import { marks, toggleMark } from './marks.js?v=0.10.1';
-import './tips.js?v=0.10.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.2';
+import { marks, toggleMark } from './marks.js?v=0.10.2';
+import './tips.js?v=0.10.2';
 
-const DATA_V = '0.10.1', BUILD_AT = '2026-12-04 19:43';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.2', BUILD_AT = '2026-12-05 18:54';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -281,9 +281,12 @@ function renderCalendar(list) {
     // Every day of the season from left to right, one row per season: September on the left, August on the right.
     const W = 3, ROW = 16, L = 64, T = 18;
     let rows = '', drawn = 0, heads = '';
+    const spans = [];   // where each month starts and how many days it has, to shade every other one
     for (let m = 0, x = 0; m < 12; m++) {
+      const len = new Date(Date.UTC(2001, (m + 8) % 12 + 1, 0)).getUTCDate();
+      spans.push([x, len]);
       heads += `<line x1="${L + x * W}" x2="${L + x * W}" y1="${T - 4}" y2="100%" class="mline"/><text x="${L + x * W + 2}" y="11" class="month">${esc(months[m])}</text>`;
-      x += new Date(Date.UTC(2001, (m + 8) % 12 + 1, 0)).getUTCDate();
+      x += len;
     }
     for (let y = last; y >= first; y--) {
       const from = Date.UTC(y, 8, 1), to = Date.UTC(y + 1, 7, 31), top = T + drawn * ROW;
@@ -300,7 +303,7 @@ function renderCalendar(list) {
         cells += `<rect x="${L + col * W}" y="${top}" width="${W - 0.4}" height="${ROW - 4}" fill="${hues.length > 1 ? 'transparent' : hues[0][0]}" class="on ${markOf(lead_)}${here.some(it => it.id === state.sel) ? ' sel' : ''}" data-id="${esc(lead_.id)}">${tip(iso, here)}</rect>`;
       }
       if (!n && !dimmed) continue;
-      rows += `<rect x="${L}" y="${top}" width="${365 * W}" height="${ROW - 4}" class="off"/><text x="0" y="${top + 10}" class="lane">${y}-${String(y + 1).slice(2)}</text>${cells}<text x="${L + 365 * W + 6}" y="${top + 10}" class="month">${n}</text>`;
+      rows += `${spans.map(([x0, len], m) => `<rect x="${L + x0 * W}" y="${top}" width="${len * W}" height="${ROW - 4}" class="off${m % 2 ? ' alt' : ''}"/>`).join('')}<text x="0" y="${top + 10}" class="lane">${y}-${String(y + 1).slice(2)}</text>${cells}<text x="${L + 365 * W + 6}" y="${top + 10}" class="month">${n}</text>`;
       drawn++;
     }
     const H = T + drawn * ROW + 4;
@@ -312,11 +315,17 @@ function renderCalendar(list) {
   let html = '', skipped = 0;
   for (let y = last; y >= first; y--) {
     const from = Date.UTC(y, 8, 1), to = Date.UTC(y + 1, 7, 31), lead = (new Date(from).getUTCDay() + 6) % 7;   // Monday on top
-    let cells = '', labels = '', found = 0, days = 0, dim = 0;
+    let cells = '', labels = '', bounds = '', found = 0, days = 0, dim = 0;
     for (let ms = from, i = 0; ms <= to; ms += DAY, i++) {
       const d = new Date(ms), iso = d.toISOString().slice(0, 10), col = Math.floor((i + lead) / 7), row = (i + lead) % 7;
       const here = byDay.get(iso), x = LEFT + col * C, yy = TOP + row * C;
-      if (d.getUTCDate() === 1) labels += `<text x="${x}" y="11" class="month">${esc(months[(d.getUTCMonth() + 4) % 12])}</text>`;
+      if (d.getUTCDate() === 1) {
+        labels += `<text x="${x}" y="11" class="month">${esc(months[(d.getUTCMonth() + 4) % 12])}</text>`;
+        // The border between this month and the one before, along the gaps between squares: down the
+        // left of this week from the 1st, and a step up along the top of the 1st when it is not a Monday.
+        const gx = x - 1, gy = yy - 1, bottom = TOP + 7 * C - 1;
+        if (i) bounds += row ? `M${gx + C} ${TOP - 1}V${gy}H${gx}V${bottom}` : `M${gx} ${TOP - 1}V${bottom}`;
+      }
       if (!here) { const out = anyDay.has(iso); dim += out; cells += `<rect x="${x}" y="${yy}" width="10" height="10" rx="2" class="${out ? 'out' : row > 4 ? 'off we' : 'off'}"/>`; continue; }
       found += here.length; days++;
       const lead_ = here.find(it => it.id === state.sel) || here[0];
@@ -327,7 +336,7 @@ function renderCalendar(list) {
     }
     if (!days && !dim) { skipped++; continue; }
     html += `<section class="season"><h3>${y}-${y + 1} <small>${days} ${t('days with a programme')} · ${found} ${t('records')}</small></h3>
-      <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}</svg></section>`;
+      <svg viewBox="0 0 ${LEFT + 54 * C} ${TOP + 7 * C}" role="img" aria-label="${y}-${y + 1}">${initials}${labels}${cells}${bounds ? `<path d="${bounds}" class="mbound"/>` : ''}</svg></section>`;
   }
   box.innerHTML = `${hueSwitch}${key(false)}<p class="legend">${t('One square per day, Monday on top, each season from September to August. A coloured square is a day with a record, by where it was found; a dot marks more than one. A grey square is a day with nothing found, which does not mean there was no programme.')}</p><div class="seasons">${html}</div>`;
   return (skipped ? ` ${skipped} ${t('seasons have nothing in this selection and are not drawn.')}` : '');
@@ -685,7 +694,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.1'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.2'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // The extra filters start folded, to leave the room to the data, unless one of them is in use.
