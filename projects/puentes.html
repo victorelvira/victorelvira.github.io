@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Language Bridges</title>
+<meta name="description" content="What to learn next, given the languages you already know">
+<meta name="author" content="Víctor Elvira">
+<meta name="theme-color" content="#241a12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Language Bridges">
+<meta property="og:description" content="What to learn next, given the languages you already know">
+<meta property="og:image" content="https://victorelvira.github.io/projects/puentes/og.jpg">
+<meta property="og:url" content="https://victorelvira.github.io/projects/puentes.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="puentes/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="puentes/style.css?v=0.2.0">
+</head>
+<body>
+<nav id="navbar">
+  <a class="wordmark" href="https://victorelvira.github.io">Víctor&nbsp;Elvira</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-i18n>other interactive projects</a>
+  <div class="langs" role="group" aria-label="Language" data-i18n-label>
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+  <span id="build" class="build" title="Version and last update" data-i18n-title></span>
+</nav>
+
+<header id="bar">
+  <a class="brand" href="puentes.html" title="Reload to the default view" data-i18n-title>
+    <img src="puentes/favicon.svg" alt="" width="26" height="26">
+    <span><strong data-i18n>Language Bridges</strong><small data-i18n>What to learn next, given the languages you already know</small></span>
+  </a>
+  <div class="switches">
+    <div class="views" role="group" aria-label="View" data-i18n-label>
+      <button type="button" data-view="route" aria-pressed="true" data-i18n>Study guide</button>
+      <button type="button" data-view="words" aria-pressed="false" data-i18n>Histograms</button>
+      <button type="button" data-view="bridges" aria-pressed="false" data-i18n>Transport</button>
+      <button type="button" data-view="tuples" aria-pressed="false" data-i18n>Tuples</button>
+      <button type="button" data-view="course" aria-pressed="false" data-i18n>Course</button>
+    </div>
+  </div>
+</header>
+
+<section id="setup" aria-label="What you know" data-i18n-label>
+  <span id="levels" style="display:contents"></span>
+  <label><b data-i18n>Several languages</b>
+    <select id="how"><option value="sum" data-i18n>add up</option><option value="best" data-i18n>only the closest counts</option></select></label>
+  <div id="score" aria-live="polite"></div>
+</section>
+
+<main>
+  <section id="view" class="view"></section>
+  <aside id="detail" hidden>
+    <button type="button" id="detail-close" aria-label="Close" data-i18n-label>×</button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<footer><a href="https://victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
+
+<script type="module" src="puentes/app.js?v=0.2.0"></script>
+</body>
+</html>
