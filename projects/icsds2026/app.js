@@ -1,0 +1,403 @@
+// ICSDS 2026 programme · the app: state, views, detail card and the address bar.
+// What passes a filter is decided in filters.mjs and nowhere else.
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.1.1';
+import { marks, toggleMark } from './marks.js?v=0.1.1';
+import './tips.js?v=0.1.1';
+
+const DATA_V = '0.1.1', BUILD_AT = '2026-12-06 12:11';
+{ const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const FAMILY_COLOR = { bayes: '#8a4b6e', causal: '#b0503c', infer: '#2e7d7a', theory: '#3d5a8c', ai: '#b07d1f', nonpar: '#6b5b95', proc: '#4f7a3a', app: '#9c6b3f' };
+const KINDS = ['Plenary', 'Special focus lecture', 'Panel', 'Invited', 'Contributed', 'Student award', 'Poster'];
+const KIND_COLOR = { Plenary: '#1b2a33', 'Special focus lecture': '#3d5a8c', Panel: '#8a4b6e', Invited: '#1f6f8b', Contributed: '#7d7266', 'Student award': '#b07d1f', Poster: '#4f7a3a' };
+const KIND_NOTE = { Invited: 'a session with a named organiser', Contributed: 'a session organised by ICSDS' };
+const DAY_LONG = { 'Tue 15': 'Tuesday 15 December', 'Wed 16': 'Wednesday 16 December', 'Thu 17': 'Thursday 17 December', 'Fri 18': 'Friday 18 December' };
+const FACET = Object.fromEntries(FACETS.map(f => [f.field, f]));
+const VIEWS = ['schedule', 'table', 'people', 'numbers'];
+
+const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true };
+let D, items = [], byId = new Map(), sess = new Map(), ppl = new Map(), topic = new Map(), universe = new Map();
+
+// --- load -----------------------------------------------------------------------
+const res = await fetch(`icsds2026/data.json?v=${DATA_V}`);
+D = await res.json();
+for (const s of D.sessions) sess.set(s.id, s);
+for (const p of D.people) ppl.set(p.id, p);
+for (const t of D.topics) topic.set(t.id, { ...t, color: FAMILY_COLOR[t.family] });
+const mscName = code => D.msc_classes[code.slice(0, 3)] || '';
+for (const t of D.talks) {
+  const s = sess.get(t.session);
+  const it = {
+    ...t, day: s.day, date: s.date, start: s.start, end: s.end, slot: `${s.start}–${s.end}`, kind: s.kind, room: s.room,
+    mscClass: [...new Set(t.msc.map(c => c.slice(0, 3)))],
+    people: [t.speaker, ...s.chairs, ...s.organizers],
+  };
+  it.hay = fold([ppl.get(t.speaker).name, t.affiliation, t.institution, t.title, s.title, s.room, s.kind,
+    ...s.chairs.map(id => ppl.get(id).name), ...s.organizers.map(id => ppl.get(id).name),
+    ...t.topics.map(id => topic.get(id).label), ...t.msc].join(' · '));
+  items.push(it);
+  byId.set(it.id, it);
+}
+const order = it => `${it.date} ${it.start} ${String(KINDS.indexOf(it.kind)).padStart(2, '0')} ${it.session} ${String(it.n).padStart(3, '0')}`;
+items.sort((a, b) => order(a) < order(b) ? -1 : 1);
+// The values of every facet, in a fixed order that never changes while filtering.
+for (const f of FACETS) {
+  const c = new Map();
+  for (const it of items) for (const v of valuesOf(it, f)) c.set(v, (c.get(v) || 0) + 1);
+  let vals = [...c.keys()];
+  if (f.field === 'day') vals.sort((a, b) => a.slice(4) - b.slice(4));   // 'Tue 15': by the day of the month
+  else if (f.field === 'kind') vals.sort((a, b) => KINDS.indexOf(a) - KINDS.indexOf(b));
+  else if (f.field === 'topics') vals = D.topics.map(t => t.id).filter(id => c.has(id)).concat(c.has('') ? [''] : []);
+  else if (f.field === 'slot') vals.sort();
+  else if (f.field === 'mscClass') vals.sort((a, b) => a === '' ? 1 : b === '' ? -1 : a < b ? -1 : 1);
+  else vals.sort((a, b) => a === '' ? 1 : b === '' ? -1 : (c.get(b) - c.get(a)) || a.localeCompare(b));
+  universe.set(f.field, { vals, all: c });
+}
+$('#total').textContent = items.length;
+
+const visible = () => items.filter(it => passes(it, state));
+const nameOf = (field, v) => {
+  if (v === '') return field === 'institution' ? 'No institution given' : field === 'topics' ? 'No topic found' : 'Unknown';
+  if (field === 'topics') return topic.get(v).label;
+  if (field === 'mscClass') return `${v} · ${D.msc_classes[v] || ''}`;
+  return v;
+};
+const person = (id, cls = '') => {
+  const p = ppl.get(id);
+  return `<button type="button" class="who ${cls} ${state.pin === id ? 'on' : ''}" data-person="${esc(id)}" title="Everything with ${esc(p.name)}${p.institution ? ` (${esc(p.institution)})` : ''}">${esc(p.name)}</button>`;
+};
+const tag = id => { const t = topic.get(id); return `<button type="button" class="tag" data-topic="${id}" style="--c:${t.color}" aria-pressed="${state.f.topics.has(id)}" title="${esc(t.label)} · MSC2020 ${t.msc}">${esc(t.label)}</button>`; };
+const kindBadge = k => `<span class="kind" style="--c:${KIND_COLOR[k]}" title="${esc(KIND_NOTE[k] || k)}">${esc(k)}</span>`;
+const heart = id => `<button type="button" class="mark" data-heart="${esc(id)}" aria-pressed="${marks.get(id) === 'heart'}" title="Add to my schedule">♥</button>`;
+
+// --- render ---------------------------------------------------------------------
+function render(push = false) {
+  const list = visible();
+  $('#count').textContent = list.length;
+  $('#reset').hidden = !isFiltered();
+  renderFilters();
+  for (const v of VIEWS) {
+    $(`#view-${v}`).hidden = state.view !== v;
+    $(`[data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
+  }
+  const pin = $('#pin');
+  pin.hidden = !state.pin;
+  if (state.pin) pin.innerHTML = `Only <b>${esc(ppl.get(state.pin).name)}</b>: their talks and the sessions they chair or organise ✕`;
+  if (state.view === 'schedule') renderSchedule(list);
+  if (state.view === 'table') renderTable(list);
+  if (state.view === 'people') renderPeople(list);
+  if (state.view === 'numbers') renderNumbers(list);
+  renderNote(list);
+  renderCard();
+  writeUrl(push);
+}
+const isFiltered = () => state.q || state.pin || state.onlyHearts || FACETS.some(f => state.f[f.field].size);
+
+function renderNote(list) {
+  const hearts = items.filter(it => marks.get(it.id) === 'heart');
+  $('#only-hearts small').textContent = hearts.length || '';
+  $('#only-hearts').setAttribute('aria-pressed', String(state.onlyHearts));
+  let note = '';
+  if (state.view === 'schedule' || state.view === 'table') {
+    const sessions = new Set(list.map(it => it.session)).size;
+    note = `${list.length} talks in ${sessions} sessions. `;
+  }
+  if (state.onlyHearts) {
+    const c = clashes(hearts);
+    if (c.length) note += `${c.length === 1 ? 'Two of your talks overlap' : `${c.length} pairs of your talks overlap`}: ${c.slice(0, 3).map(([a, b]) => `${ppl.get(a.speaker).name} and ${ppl.get(b.speaker).name} (${a.day}, ${a.start})`).join('; ')}${c.length > 3 ? '…' : ''}. `;
+    if (hearts.length) note += ' <button type="button" class="link" id="ics">Download my schedule (.ics)</button> · <button type="button" class="link" id="ics-copy">copy it</button> <span id="ics-said"></span>';
+    else note += 'Mark talks with ♥ to build your schedule here.';
+  }
+  $('#note').innerHTML = note;
+}
+
+// --- the filters ----------------------------------------------------------------
+function chip(f, v, n, extra = '') {
+  const picked = state.f[f.field].has(v);
+  return `<button type="button" class="chip" data-facet="${f.field}" data-value="${esc(v)}" aria-pressed="${picked}" ${!n && !picked ? 'disabled' : ''} ${extra}>${esc(nameOf(f.field, v))} <small>${n || 0}</small></button>`;
+}
+function renderFilters() {
+  // days: a segmented switch
+  const fd = FACET.day, cd = counts(items, state, fd);
+  $('#days').innerHTML = universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
+  // topics: every topic, grouped by family, coloured by family
+  const ft = FACET.topics, ct = counts(items, state, ft);
+  $('#topics').innerHTML = D.families.map(fam => {
+    const ts = D.topics.filter(t => t.family === fam.id);
+    return `<span class="fam" style="--c:${FAMILY_COLOR[fam.id]}"><span class="fam-label">${esc(fam.label)}</span>${ts.map(t => chip(ft, t.id, ct.get(t.id), `style="--c:${FAMILY_COLOR[fam.id]}" title="MSC2020 ${t.msc}"`)).join('')}</span>`;
+  }).join('') + (ct.get('') ? chip(ft, '', ct.get('')) : '');
+  const pickedT = [...state.f.topics].map(v => nameOf('topics', v));
+  $('#topics-summary').textContent = pickedT.length ? `· ${pickedT.join(', ')}` : `· ${D.topics.length} topics in ${D.families.length} families, each with its MSC2020 code`;
+  // the rest, folded
+  const rest = FACETS.filter(f => !['day', 'topics'].includes(f.field));
+  $('#facets').innerHTML = rest.map(f => {
+    const c = counts(items, state, f), { vals } = universe.get(f.field);
+    if (f.kind === 'select') {
+      const cur = [...state.f[f.field]][0] ?? null;
+      return `<label class="facet"><span class="facet-label">${f.label}</span><select data-select="${f.field}"><option value="">All</option>${vals.map(v => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''} ${!c.get(v) && cur !== v ? 'disabled' : ''}>${esc(nameOf(f.field, v))} (${c.get(v) || 0})</option>`).join('')}</select></label>`;
+    }
+    return `<div class="facet"><span class="facet-label">${f.label}</span><span class="facet-body">${vals.map(v => chip(f, v, c.get(v), f.field === 'kind' ? `style="--c:${KIND_COLOR[v]}" title="${esc(KIND_NOTE[v] || '')}"` : '')).join('')}</span></div>`;
+  }).join('') + `<p class="explain">Session types follow the PDF: <b>Invited</b> sessions have a named organiser, <b>Contributed</b> ones are organised by ICSDS. Topics come from words in each title (or, failing that, the session title), and each topic carries one MSC2020 code; the class is its first three characters.</p>`;
+  const active = rest.filter(f => state.f[f.field].size).map(f => `${f.label}: ${[...state.f[f.field]].map(v => nameOf(f.field, v)).join(', ')}`);
+  $('#more-summary').textContent = active.length ? `· ${active.join(' · ')}` : '';
+}
+
+// --- schedule -------------------------------------------------------------------
+function renderSchedule(list) {
+  if (!list.length) { $('#view-schedule').innerHTML = `<p class="empty">No talk matches. <button type="button" class="link" data-reset>Show everything</button></p>`; return; }
+  const bySession = new Map();
+  for (const it of list) { if (!bySession.has(it.session)) bySession.set(it.session, []); bySession.get(it.session).push(it); }
+  const sessions = [...bySession.keys()].map(id => sess.get(id));
+  let html = '', day = '', slot = '', tint = 0, open = false;
+  const now = nowSlot();
+  for (const s of sessions) {
+    if (s.day !== day) {
+      if (open) html += '</div></div>';
+      open = false;
+      html += `${day ? '</div>' : ''}<div class="day"><h2 class="dayhead">${DAY_LONG[s.day]}</h2>`;
+      day = s.day; slot = '';
+    }
+    const key = `${s.date} ${s.start}`;
+    if (key !== slot) {
+      if (open) html += '</div></div>';
+      tint = 1 - tint;
+      const isNow = now && now.date === s.date && now.start === s.start;
+      html += `<div class="slot ${tint ? 'tint' : ''} ${isNow ? 'now' : ''}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${isNow ? '<em>now</em>' : ''}</div><div class="sessions">`;
+      slot = key; open = true;
+    }
+    html += sessionCard(s, bySession.get(s.id));
+  }
+  if (open) html += '</div></div>';
+  html += '</div>';
+  $('#view-schedule').innerHTML = html;
+}
+function sessionCard(s, shown) {
+  const hidden = s.talks.length - shown.length;
+  const meta = [`<span class="room">${esc(s.room)}</span>`];
+  if (s.chairs.length) meta.push(`chair ${s.chairs.map(id => person(id)).join(', ')}`);
+  if (s.organizers.length) meta.push(`organiser ${s.organizers.map(id => person(id)).join(', ')}`);
+  const sel = state.card?.type === 'talk' ? state.card.id : null;
+  return `<article class="session" style="--c:${KIND_COLOR[s.kind]}">
+    <header>${kindBadge(s.kind)}<button type="button" class="stitle" data-session="${s.id}" title="Open this session">${esc(s.title)}</button></header>
+    <p class="meta">${meta.join(' · ')}</p>
+    <ol class="talks">${shown.map(it => `<li class="talk ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0">
+      ${heart(it.id)}<div><p class="ttitle">${esc(it.title) || '<i>Panellist</i>'}</p>
+      <p class="tby">${person(it.speaker)}${it.institution ? ` <small>${esc(it.institution)}</small>` : ''}</p>
+      ${it.topics.length ? `<p class="tags">${it.topics.map(tag).join('')}</p>` : ''}</div></li>`).join('')}</ol>
+    ${hidden ? `<p class="hidden-talks">${hidden} more talk${hidden > 1 ? 's' : ''} in this session hidden by the filters</p>` : ''}
+  </article>`;
+}
+// During the conference, the slot running now (or the next one today).
+function nowSlot() {
+  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const today = D.sessions.filter(s => s.date === date);
+  return today.find(s => s.start <= hm && hm < s.end) || today.find(s => s.start > hm) || null;
+}
+
+// --- table ----------------------------------------------------------------------
+const COLS = [['when', 'When'], ['room', 'Room'], ['speaker', 'Speaker'], ['institution', 'Institution'], ['title', 'Title'], ['session', 'Session'], ['topics', 'Topics']];
+const sortKey = (it, k) => k === 'when' ? order(it) : k === 'speaker' ? fold(ppl.get(it.speaker).name.split(' ').at(-1)) : k === 'session' ? fold(sess.get(it.session).title) : k === 'topics' ? (it.topics[0] ? topic.get(it.topics[0]).label : '~') : fold(it[k] || '~');
+function renderTable(list) {
+  const rows = [...list].sort((a, b) => { const x = sortKey(a, state.sort), y = sortKey(b, state.sort); return (x < y ? -1 : x > y ? 1 : 0) * (state.asc ? 1 : -1); });
+  const sel = state.card?.type === 'talk' ? state.card.id : null;
+  $('#view-table').innerHTML = `<table><thead><tr>${COLS.map(([k, l]) => `<th><button type="button" data-sort="${k}">${l}${state.sort === k ? (state.asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}<th class="mk"></th></tr></thead><tbody>${rows.map(it => `<tr data-talk="${esc(it.id)}" tabindex="0" class="${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}">
+    <td class="nowrap">${it.day} · ${it.start}</td><td class="nowrap">${esc(it.room)}</td><td class="nowrap">${person(it.speaker)}</td><td>${esc(it.institution)}</td><td>${esc(it.title)}</td>
+    <td class="muted">${esc(sess.get(it.session).title)}</td><td>${it.topics.map(tag).join('')}</td><td class="mk">${heart(it.id)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+// --- people ---------------------------------------------------------------------
+function renderPeople(list) {
+  const role = new Map();
+  const add = (id, k, it) => { if (!role.has(id)) role.set(id, { talks: [], chair: new Set(), org: new Set() }); const r = role.get(id); if (k === 'talks') r.talks.push(it); else r[k].add(it.session); };
+  for (const it of list) {
+    add(it.speaker, 'talks', it);
+    const s = sess.get(it.session);
+    for (const c of s.chairs) add(c, 'chair', it);
+    for (const o of s.organizers) add(o, 'org', it);
+  }
+  let ids = [...role.keys()];
+  if (state.q) { const words = fold(state.q).split(/\s+/).filter(Boolean); const only = ids.filter(id => words.every(w => fold(`${ppl.get(id).name} ${ppl.get(id).institution || ''}`).includes(w))); if (only.length) ids = only; }
+  ids.sort((a, b) => fold(ppl.get(a).name.split(' ').at(-1) + ppl.get(a).name).localeCompare(fold(ppl.get(b).name.split(' ').at(-1) + ppl.get(b).name)));
+  let letter = '', tint = 0;
+  $('#view-people').innerHTML = `<p class="aside">${ids.length} people in what is shown, by surname. Click a name to see only what involves that person.</p><div class="people">${ids.map(id => {
+    const p = ppl.get(id), r = role.get(id), L = fold(p.name.split(' ').at(-1))[0]?.toUpperCase() || '';
+    if (L !== letter) { letter = L; tint = 1 - tint; }
+    const bits = [];
+    if (r.talks.length) bits.push(`${r.talks.length} talk${r.talks.length > 1 ? 's' : ''}`);
+    if (r.chair.size) bits.push(`chairs ${r.chair.size}`);
+    if (r.org.size) bits.push(`organises ${r.org.size}`);
+    return `<div class="pp ${tint ? 'tint' : ''}" title="${esc(r.talks.map(it => it.title).join('\n'))}">${person(id)} <small>${esc(p.institution || '')}</small> <span class="roles">${bits.join(' · ')}</span></div>`;
+  }).join('')}</div>`;
+}
+
+// --- numbers --------------------------------------------------------------------
+function renderNumbers(list) {
+  const blocks = [['topics', 'Topic'], ['mscClass', 'MSC2020 class'], ['kind', 'Session type'], ['day', 'Day'], ['institution', 'Institution (first 30)'], ['room', 'Room']];
+  $('#view-numbers').innerHTML = `<p class="aside">Number of talks in what is shown. A bar is a filter: click it. A talk can have several topics, so topic bars add up to more than the talks.</p><div class="nums">${blocks.map(([field, label]) => {
+    const f = FACET[field], c = new Map();
+    for (const it of list) for (const v of valuesOf(it, f)) c.set(v, (c.get(v) || 0) + 1);
+    let vals = universe.get(field).vals.filter(v => c.get(v));
+    if (['institution', 'topics', 'mscClass', 'room'].includes(field)) vals.sort((a, b) => c.get(b) - c.get(a));
+    if (field === 'institution') vals = vals.filter(v => v).slice(0, 30);
+    const max = Math.max(1, ...vals.map(v => c.get(v)));
+    return `<div class="num"><h3>${label}</h3>${vals.map(v => {
+      const color = field === 'topics' && v ? topic.get(v).color : field === 'kind' ? KIND_COLOR[v] : '#1f6f8b';
+      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${state.f[field].has(v)}"><span title="${esc(nameOf(field, v))}">${esc(nameOf(field, v))}</span><i><b style="width:${(100 * c.get(v) / max).toFixed(1)}%;background:${color}"></b></i><small>${c.get(v)}</small></button>`;
+    }).join('') || '<p class="aside">Nothing here.</p>'}</div>`;
+  }).join('')}</div>`;
+}
+
+// --- the detail card ------------------------------------------------------------
+function renderCard() {
+  const box = $('#detail'), body = $('#detail-body'), c = state.card;
+  box.hidden = !c; $('#drag').hidden = !c;
+  if (!c) return;
+  if (c.type === 'talk' && byId.has(c.id)) body.innerHTML = talkCard(byId.get(c.id));
+  else if (c.type === 'person' && ppl.has(c.id)) body.innerHTML = personCard(ppl.get(c.id));
+  else if (c.type === 'session' && sess.has(c.id)) body.innerHTML = sessionDetail(sess.get(c.id));
+  else { state.card = null; box.hidden = true; $('#drag').hidden = true; }
+}
+function talkCard(it) {
+  const s = sess.get(it.session), p = ppl.get(it.speaker);
+  return `<p class="kicker">${kindBadge(s.kind)} ${it.day} · ${s.start}–${s.end} · ${esc(s.room)}</p>
+    <div class="cardhead">${heart(it.id)}<h2>${esc(it.title) || 'Panellist'}</h2></div>
+    <p class="by">${person(it.speaker)}${it.affiliation ? `<br><small>${esc(it.affiliation)}</small>` : ''}</p>
+    <dl>
+      <dt>Session</dt><dd><button type="button" class="link" data-session="${s.id}">${esc(s.title)}</button>${it.n ? ` <small>talk ${it.n} of ${s.talks.length}</small>` : ''}</dd>
+      ${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}
+      ${s.organizers.length ? `<dt>Organiser</dt><dd>${s.organizers.map(id => person(id)).join(', ')}</dd>` : s.organizer_icsds ? '<dt>Organiser</dt><dd>ICSDS</dd>' : ''}
+      ${it.topics.length ? `<dt>Topics</dt><dd class="tags">${it.topics.map(tag).join('')}</dd>
+      <dt>MSC2020</dt><dd>${it.topics.map(id => topic.get(id)).map(t => `<span class="msc" title="${esc(mscName(t.msc))}">${t.msc}</span>`).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</dd>` : ''}
+    </dl>
+    ${it.topics.length ? `<p class="prov">Topics found automatically in ${it.topics_from_session ? 'the <b>session</b> title (this talk’s own title matched none)' : 'the title'}. MSC2020 codes follow from the topics.</p>` : ''}
+    <h3>In the same session</h3>
+    <ol class="mini-list">${s.talks.map(id => byId.get(id)).map(o => `<li class="${o.id === it.id ? 'here' : ''}"><button type="button" class="link" data-open-talk="${esc(o.id)}">${esc(o.title) || ppl.get(o.speaker).name}</button> <small>${esc(ppl.get(o.speaker).name)}</small></li>`).join('')}</ol>
+    <p class="walk"><button type="button" data-step="-1" title="Previous talk in the current list">←</button><button type="button" data-step="1" title="Next talk in the current list">→</button> <button type="button" class="link" data-suggest="${esc(it.id)} · ${esc(p.name)}: ${esc(it.title)}">Report an error in this talk</button></p>`;
+}
+function personCard(p) {
+  const talks = items.filter(it => it.speaker === p.id);
+  const chairs = D.sessions.filter(s => s.chairs.includes(p.id)), orgs = D.sessions.filter(s => s.organizers.includes(p.id));
+  const sline = s => `<li><button type="button" class="link" data-session="${s.id}">${esc(s.title)}</button> <small>${s.day} · ${s.start} · ${esc(s.room)}</small></li>`;
+  return `<p class="kicker">Person</p><h2>${esc(p.name)}</h2>${p.institution ? `<p class="by">${esc(p.institution)}</p>` : ''}
+    <p><button type="button" class="pinbtn" data-person="${esc(p.id)}" aria-pressed="${state.pin === p.id}">${state.pin === p.id ? 'Showing only this person ✕' : 'Show only this person in every view'}</button></p>
+    ${talks.length ? `<h3>Gives ${talks.length > 1 ? `${talks.length} talks` : 'a talk'}</h3><ol class="mini-list">${talks.map(it => `<li>${heart(it.id)} <button type="button" class="link" data-open-talk="${esc(it.id)}">${esc(it.title) || 'Panellist: ' + esc(sess.get(it.session).title)}</button> <small>${it.day} · ${it.start} · ${esc(it.room)}</small></li>`).join('')}</ol>` : ''}
+    ${chairs.length ? `<h3>Chairs</h3><ul class="mini-list">${chairs.map(sline).join('')}</ul>` : ''}
+    ${orgs.length ? `<h3>Organises</h3><ul class="mini-list">${orgs.map(sline).join('')}</ul>` : ''}`;
+}
+function sessionDetail(s) {
+  return `<p class="kicker">${kindBadge(s.kind)} ${s.day} · ${s.start}–${s.end} · ${esc(s.room)}</p><h2>${esc(s.title)}</h2>
+    <dl>${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}
+    ${s.organizers.length ? `<dt>Organiser</dt><dd>${s.organizers.map(id => person(id)).join(', ')}</dd>` : s.organizer_icsds ? '<dt>Organiser</dt><dd>ICSDS</dd>' : ''}
+    <dt>Talks</dt><dd>${s.talks.length}</dd><dt>PDF</dt><dd>page ${s.page}</dd></dl>
+    <ol class="mini-list">${s.talks.map(id => byId.get(id)).map(o => `<li>${heart(o.id)} <button type="button" class="link" data-open-talk="${esc(o.id)}">${esc(o.title) || 'Panellist'}</button> <small>${esc(ppl.get(o.speaker).name)}${o.institution ? ', ' + esc(o.institution) : ''}</small></li>`).join('')}</ol>`;
+}
+
+// --- .ics of the hearted talks: local times as printed, no time zone invented --------
+function downloadIcs(copy = false) {
+  const hearts = items.filter(it => marks.get(it.id) === 'heart');
+  const t = (date, hm) => `${date.replace(/-/g, '')}T${hm.replace(':', '')}00`;
+  const e = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const bySession = new Map();
+  for (const it of hearts) { if (!bySession.has(it.session)) bySession.set(it.session, []); bySession.get(it.session).push(it); }
+  const ev = [...bySession].map(([sid, ts]) => { const s = sess.get(sid); return ['BEGIN:VEVENT', `UID:${sid}@icsds2026-programme`, `DTSTART:${t(s.date, s.start)}`, `DTEND:${t(s.date, s.end)}`,
+    `SUMMARY:${e(ts.length === 1 ? `${ppl.get(ts[0].speaker).name}: ${ts[0].title}` : s.title)}`, `LOCATION:${e(s.room)}`,
+    `DESCRIPTION:${e(`${s.title}\n` + ts.map(it => `${it.n}. ${ppl.get(it.speaker).name}: ${it.title}`).join('\n'))}`, 'END:VEVENT'].join('\r\n'); });
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//icsds2026 programme//EN', ...ev, 'END:VCALENDAR'].join('\r\n');
+  // Where downloads are refused (an embedded viewer), the calendar text goes to the clipboard instead:
+  // paste it into a file named something.ics.
+  if (copy) { navigator.clipboard.writeText(ics).then(() => { $('#ics-said').textContent = 'Copied: paste it into a file ending in .ics and open it.'; }, () => { $('#ics-said').textContent = 'The browser refused to copy.'; }); return; }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'icsds2026-my-schedule.ics' });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// --- the address bar ------------------------------------------------------------
+function writeUrl(push = false) {
+  const p = new URLSearchParams();
+  if (state.view !== 'schedule') p.set('view', state.view);
+  if (state.q) p.set('q', state.q);
+  if (state.onlyHearts) p.set('mine', '1');
+  writeFacets(state, p);
+  if (state.card) p.set('c', `${state.card.type}:${state.card.id}`);
+  const url = `${location.pathname}${p.toString() ? '?' + p.toString().replace(/%7C/g, '|').replace(/%3A/g, ':') : ''}`;
+  // Some hosts (a sandboxed viewer) refuse a changed address: the page then works without it.
+  try { if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url); } catch {}
+}
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  state.view = VIEWS.includes(p.get('view')) ? p.get('view') : 'schedule';
+  state.q = p.get('q') || '';
+  state.onlyHearts = p.get('mine') === '1';
+  readFacets(state, p);
+  if (state.pin && !ppl.has(state.pin)) state.pin = null;
+  const [type, ...rest] = (p.get('c') || '').split(':');
+  state.card = type && rest.length ? { type, id: rest.join(':') } : null;
+  $('#q').value = state.q;
+}
+const go = (push = false) => render(push);
+
+// --- events ---------------------------------------------------------------------
+let typing;
+$('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, [data-talk], a.brand');
+  if (!el) return;
+  if (el.matches('a.brand')) { e.preventDefault(); try { history.replaceState(null, '', location.pathname); } catch {} location.reload(); return; }
+  if (el.dataset.view) { state.view = el.dataset.view; go(true); return; }
+  if (el.dataset.heart) { e.stopPropagation(); toggleMark(el.dataset.heart); render(); return; }
+  if (el.dataset.person) {
+    e.stopPropagation();
+    const id = el.dataset.person;
+    if (el.classList.contains('pinbtn')) state.pin = state.pin === id ? null : id;
+    else { state.pin = id; state.card = { type: 'person', id }; }
+    go(true); return;
+  }
+  if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
+  if (el.dataset.facet) { const s = state.f[el.dataset.facet], v = el.dataset.value; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
+  if (el.dataset.session) { e.stopPropagation(); state.card = { type: 'session', id: el.dataset.session }; go(true); return; }
+  if (el.dataset.openTalk) { state.card = { type: 'talk', id: el.dataset.openTalk }; go(true); return; }
+  if (el.dataset.sort) { state.asc = state.sort === el.dataset.sort ? !state.asc : true; state.sort = el.dataset.sort; render(); return; }
+  if (el.dataset.step) { const list = visible(), i = list.findIndex(it => it.id === state.card?.id), n = list[(i + Number(el.dataset.step) + list.length) % list.length]; if (n) { state.card = { type: 'talk', id: n.id }; render(); scrollToTalk(n.id); } return; }
+  if (el.dataset.reset !== undefined || el.id === 'reset') { Object.assign(state, blank(), { marks, view: state.view, card: null }); $('#q').value = ''; go(true); return; }
+  if (el.id === 'pin') { state.pin = null; if (state.card?.type === 'person') state.card = null; go(true); return; }
+  if (el.id === 'only-hearts') { state.onlyHearts = !state.onlyHearts; render(); return; }
+  if (el.id === 'ics') { downloadIcs(); return; }
+  if (el.id === 'ics-copy') { downloadIcs(true); return; }
+  if (el.id === 'detail-close') { state.card = null; go(true); return; }
+  if (el.dataset.talk && !e.target.closest('button')) { state.card = { type: 'talk', id: el.dataset.talk }; go(true); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.card) { state.card = null; go(true); }
+  if (e.key === 'Enter' && e.target.dataset?.talk) { state.card = { type: 'talk', id: e.target.dataset.talk }; go(true); }
+});
+document.addEventListener('change', e => {
+  const f = e.target.dataset.select;
+  if (f) { state.f[f] = new Set(e.target.value ? [e.target.value] : []); render(); }
+});
+window.addEventListener('popstate', () => { readUrl(); render(); });
+function scrollToTalk(id) { document.querySelector(`.view:not([hidden]) [data-talk="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }); }
+
+// The card's edge can be dragged on a desktop, and the width is remembered.
+{
+  const KEY = 'icsds2026.panel', drag = $('#drag'), box = $('#detail');
+  const w = Number(localStorage.getItem(KEY));
+  if (w) box.style.flexBasis = `${w}px`;
+  drag.addEventListener('pointerdown', e => {
+    drag.setPointerCapture(e.pointerId);
+    const move = ev => { const px = Math.min(Math.max(window.innerWidth - ev.clientX, 280), window.innerWidth * 0.7); box.style.flexBasis = `${px}px`; };
+    const up = () => { drag.removeEventListener('pointermove', move); localStorage.setItem(KEY, parseInt(box.style.flexBasis)); };
+    drag.addEventListener('pointermove', move);
+    drag.addEventListener('pointerup', up, { once: true });
+  });
+}
+
+readUrl();
+// The topics stay open where there is room for them, or when one is picked.
+$('#topics-box').open = (innerWidth > 900 && innerHeight > 820) || state.f.topics.size > 0;
+render();
+// During the conference, open on the slot running now.
+{ const n = nowSlot(); if (n && state.view === 'schedule' && !isFiltered()) document.getElementById(`slot-${n.date}-${n.start.replace(':', '')}`)?.scrollIntoView(); }
+if (state.card?.type === 'talk') scrollToTalk(state.card.id);

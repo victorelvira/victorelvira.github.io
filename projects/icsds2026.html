@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>ICSDS 2026 · Interactive programme</title>
+<meta name="description" content="The programme of the 2026 IMS International Conference on Statistics and Data Science, searchable by person, topic, MSC2020 class, institution, day and room.">
+<meta name="author" content="Víctor Elvira">
+<meta name="theme-color" content="#1b2a33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ICSDS 2026 · Interactive programme">
+<meta property="og:description" content="Every session and talk of ICSDS 2026, filtered by person, topic, MSC2020 class, institution, day and room.">
+<meta property="og:url" content="https://victorelvira.github.io/projects/icsds2026.html">
+<link rel="icon" href="icsds2026/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="icsds2026/style.css?v=0.1.1">
+</head>
+<body>
+<nav id="navbar">
+  <a class="wordmark" href="https://victorelvira.github.io">Víctor&nbsp;Elvira</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html">other interactive projects</a>
+  <span id="build" class="build" title="Version and last update"></span>
+</nav>
+
+<header id="bar">
+  <a class="brand" href="icsds2026.html" title="Reload to the default view">
+    <img src="icsds2026/favicon.svg" alt="" width="28" height="28">
+    <span><strong>ICSDS 2026 · Programme</strong><small>IMS International Conference on Statistics and Data Science · 15–18 December 2026</small></span>
+  </a>
+  <div class="views" role="group" aria-label="View">
+    <button type="button" data-view="schedule" aria-pressed="true">Schedule</button>
+    <button type="button" data-view="table" aria-pressed="false">Talks</button>
+    <button type="button" data-view="people" aria-pressed="false">People</button>
+    <button type="button" data-view="numbers" aria-pressed="false">Topics</button>
+  </div>
+</header>
+
+<section id="filters" aria-label="Filters">
+  <div class="row">
+    <input id="q" name="q" type="search" placeholder="Search a name, a word of a title, an institution…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search">
+    <span id="days" class="seg" role="group" aria-label="Day"></span>
+    <span id="marks">
+      <button type="button" id="only-hearts" aria-pressed="false" title="Show only the talks you marked with a heart: your own schedule"><span class="heart">♥</span> my schedule <small></small></button>
+    </span>
+    <span class="tally"><b id="count">0</b> of <span id="total">0</span> talks <button type="button" id="reset">show everything</button></span>
+  </div>
+  <button type="button" id="pin" hidden title="Remove this filter"></button>
+  <details id="topics-box"><summary>Topics <span id="topics-summary"></span></summary><div id="topics" class="chips" aria-label="Topics"></div></details>
+  <details id="more"><summary>More filters <span id="more-summary"></span></summary><div id="facets"></div></details>
+  <p id="note" aria-live="polite"></p>
+</section>
+
+<main>
+  <section id="view-schedule" class="view"></section>
+  <section id="view-table" class="view" hidden></section>
+  <section id="view-people" class="view" hidden></section>
+  <section id="view-numbers" class="view" hidden></section>
+  <div id="drag" hidden title="Drag to resize"></div>
+  <aside id="detail" hidden>
+    <button type="button" id="detail-close" aria-label="Close">×</button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<footer>Source: the official programme (PDF of 4 December 2026). Topics and MSC2020 classes are assigned automatically from titles, so they can miss. · <button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></footer>
+
+<script type="module" src="icsds2026/app.js?v=0.1.1"></script>
+</body>
+</html>
