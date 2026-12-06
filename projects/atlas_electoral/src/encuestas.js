@@ -1,8 +1,8 @@
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
-import { load, FAM, showTip, hideTip } from "./data.js?v=0.4.0";
-import { lines, indexHtml, sectionIndex, declutter, leaders, cull, LABEL_GAP } from "./charts.js?v=0.4.0";
-import { textos, md, INDICE } from "./textos.js?v=0.4.0";
-import { t as tr, loc, fix } from "./i18n.js?v=0.4.0";
+import { load, FAM, showTip, hideTip } from "./data.js?v=0.4.1";
+import { lines, indexHtml, sectionIndex, declutter, leaders, cull, LABEL_GAP } from "./charts.js?v=0.4.1";
+import { textos, md, INDICE } from "./textos.js?v=0.4.1";
+import { t as tr, loc, fix } from "./i18n.js?v=0.4.1";
 
 export const POLL_PARTY = {
   pp: { n: "PP", c: () => FAM.pp.color },

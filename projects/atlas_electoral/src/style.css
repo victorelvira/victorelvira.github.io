@@ -1163,3 +1163,11 @@ path.pl-x { stroke: var(--ink); stroke-width: 0.007; stroke-linecap: round; fill
 .nc-r-p { fill-opacity: .32; stroke: var(--surface); stroke-width: .4; }
 .nc-r-p:hover { fill-opacity: .9; stroke: var(--ink); stroke-width: 1; }
 .nc-r-recta { stroke: var(--ink); stroke-width: 2; }
+
+/* results by census section (#secciones, src/secciones.js) */
+.secc-controles { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.secc-wrap { position: relative; }
+.secc-wrap svg { width: 100%; height: auto; display: block; touch-action: none; }
+path.secc-s { stroke: var(--surface, #fff); stroke-width: 0.3; vector-effect: non-scaling-stroke; }
+path.secc-s:hover { stroke: var(--ink, #111); stroke-width: 1.2; }
+path.secc-muni { fill: none; stroke: var(--ink-2, #555); stroke-width: 0.7; vector-effect: non-scaling-stroke; pointer-events: none; }

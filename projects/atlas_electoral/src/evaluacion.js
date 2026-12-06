@@ -4,10 +4,10 @@
 // noche/comparativa.json (pipeline/noche_comparativa.py). English: textos/en/evaluacion.md and t(); labels that come in Spanish from the data file go through dato(). Probabilities in [0, 1] on this page.
 // The province-by-province comparison with El País stays PRIVATE: it is drawn only with opt.privado (route #balance, registered
 // on localhost alone), from noche/_balance.json and textos/_balance.md, files that desplegar.command leaves out ("_*").
-import { load, showTip, hideTip } from "./data.js?v=0.4.0";
-import { indexHtml, sectionIndex, fam } from "./charts.js?v=0.4.0";
-import { textos, md, INDICE } from "./textos.js?v=0.4.0";
-import { fix, t, lang, loc, ordinal } from "./i18n.js?v=0.4.0";
+import { load, showTip, hideTip } from "./data.js?v=0.4.1";
+import { indexHtml, sectionIndex, fam } from "./charts.js?v=0.4.1";
+import { textos, md, INDICE } from "./textos.js?v=0.4.1";
+import { fix, t, lang, loc, ordinal } from "./i18n.js?v=0.4.1";
 
 const d3 = window.d3; // vendored UMD build, loaded by the entry page
 const BIG = ["pp", "psoe", "vox", "sumar"];

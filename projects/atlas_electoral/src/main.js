@@ -1,24 +1,25 @@
-import { init, loadFresh } from "./data.js?v=0.4.0";
-import { renderMapa } from "./mapa.js?v=0.4.0";
-import { renderPueblo } from "./pueblo.js?v=0.4.0";
-import { renderMiniatura } from "./miniatura.js?v=0.4.0";
-import { renderSimulador } from "./simulador.js?v=0.4.0";
-import { renderEncuestas } from "./encuestas.js?v=0.4.0";
-import { renderHistorico } from "./historico.js?v=0.4.0";
-import { renderModelo } from "./modelo.js?v=0.4.0";
-import { renderInicio } from "./inicio.js?v=0.4.0";
-import { renderNoche } from "./noche.js?v=0.4.0";
-import { renderHistoria } from "./historia.js?v=0.4.0";
-import { renderComunidad } from "./comunidad.js?v=0.4.0";
-import { renderExplora } from "./explora.js?v=0.4.0";
-import { renderDhondt } from "./dhondt.js?v=0.4.0";
-import { renderProvincia } from "./provincia.js?v=0.4.0";
-import { renderSenado } from "./senado.js?v=0.4.0";
-import { renderVoto } from "./voto.js?v=0.4.0";
-import { renderEvaluacion } from "./evaluacion.js?v=0.4.0";
-import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.4.0";
-import { LANG, setView, chrome, t } from "./i18n.js?v=0.4.0";
-import { textos, md, VEDA } from "./textos.js?v=0.4.0";
+import { init, loadFresh } from "./data.js?v=0.4.1";
+import { renderMapa } from "./mapa.js?v=0.4.1";
+import { renderPueblo } from "./pueblo.js?v=0.4.1";
+import { renderSecciones } from "./secciones.js?v=0.4.1";
+import { renderMiniatura } from "./miniatura.js?v=0.4.1";
+import { renderSimulador } from "./simulador.js?v=0.4.1";
+import { renderEncuestas } from "./encuestas.js?v=0.4.1";
+import { renderHistorico } from "./historico.js?v=0.4.1";
+import { renderModelo } from "./modelo.js?v=0.4.1";
+import { renderInicio } from "./inicio.js?v=0.4.1";
+import { renderNoche } from "./noche.js?v=0.4.1";
+import { renderHistoria } from "./historia.js?v=0.4.1";
+import { renderComunidad } from "./comunidad.js?v=0.4.1";
+import { renderExplora } from "./explora.js?v=0.4.1";
+import { renderDhondt } from "./dhondt.js?v=0.4.1";
+import { renderProvincia } from "./provincia.js?v=0.4.1";
+import { renderSenado } from "./senado.js?v=0.4.1";
+import { renderVoto } from "./voto.js?v=0.4.1";
+import { renderEvaluacion } from "./evaluacion.js?v=0.4.1";
+import { hideTip, showTip, DATA_V, BUILD_AT } from "./data.js?v=0.4.1";
+import { LANG, setView, chrome, t } from "./i18n.js?v=0.4.1";
+import { textos, md, VEDA } from "./textos.js?v=0.4.1";
 
 // d3's number and date formats follow the language of each view (i18n.js, setView, called by the router)
 
@@ -49,16 +50,18 @@ const routes = {
   explora: renderExplora,
   comunidad: renderComunidad,
   pueblo: renderPueblo,
+  secciones: renderSecciones,   // results by census section, 2023 (5 Dec 2026)
   miniatura: renderMiniatura,
   noche: renderNoche,   // election night: the provisional count next to the forecast
 };
 // views without a tab of their own (reached from the maps and the footer) light up Generales
-const TAB = { historia: "generales", mapa: "generales", explora: "generales", pueblo: "generales", comunidad: "generales", miniatura: "generales",
+const TAB = { historia: "generales", mapa: "generales", secciones: "generales", explora: "generales", pueblo: "generales", comunidad: "generales", miniatura: "generales",
   encuestas: "evaluacion", noche: "evaluacion", balance: "evaluacion", provincia: "modelo", senado: "modelo", voto: "modelo" };
 // the pages under each main tab: a second row of links at the top of every page of the group
 const GRUPOS = {
   evaluacion: [["evaluacion", "Evaluación"], ["encuestas", "Encuestas 29N"], ["noche", "La noche frente a la previsión"]],
   modelo: [["modelo", "Previsión del 23N"], ["provincia", "Provincias"], ["senado", "Senado"], ["voto", "Tu voto"]],
+  generales: [["generales", "Generales, 1977-2023"], ["secciones", "Sección a sección, 2023"]],   // 6 Dec 2026
 };
 // pages written before the vote and kept as they were: one line above each says so and links to how that part did
 // (the section of Evaluación with the same subject). Nuestro modelo has its own line (routes.modelo).

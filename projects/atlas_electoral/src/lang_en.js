@@ -805,5 +805,7 @@ export default {
   "PP + PNV + CC + Junts": "PP, PNV, CC and Junts",
   "PSOE + Sumar y Podemos": "PSOE, Sumar and Podemos",
   "Izquierda + nacionalistas sin Junts": "Left and nationalists without Junts",
-  "Bloque de la investidura de 2023 (con Junts)": "The 2023 investiture bloc (with Junts)"
+  "Bloque de la investidura de 2023 (con Junts)": "The 2023 investiture bloc (with Junts)",
+  "Generales, 1977-2023": "General elections, 1977-2023",
+  "Sección a sección, 2023": "Section by section, 2023"
 };

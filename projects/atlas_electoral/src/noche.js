@@ -5,12 +5,12 @@
 // #noche/demo reads data/noche_demo/ (a test sample), never the live files.
 const d3 = window.d3;
 const topojson = window.topojson;
-import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.4.0";
-import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.4.0";
-import { asientos } from "./resultados.js?v=0.4.0";
-import { CLASES } from "./parlamento.js?v=0.4.0";
-import { rewind } from "./mapa.js?v=0.4.0";
-import { t, loc, fix } from "./i18n.js?v=0.4.0";
+import { load, loadFresh, showTip, hideTip } from "./data.js?v=0.4.1";
+import { seatRows, fam, IDEO, BLOQUE_INICIAL } from "./charts.js?v=0.4.1";
+import { asientos } from "./resultados.js?v=0.4.1";
+import { CLASES } from "./parlamento.js?v=0.4.1";
+import { rewind } from "./mapa.js?v=0.4.1";
+import { t, loc, fix } from "./i18n.js?v=0.4.1";
 
 const LIVE_ELECTION = "generales_2026-11";
 const NOMBRE = { sumar: "Frente Amplio", podemos: "Podemos", salf: "SALF", pp: "PP", psoe: "PSOE", vox: "Vox", junts: "Junts", bildu: "EH Bildu",
