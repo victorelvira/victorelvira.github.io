@@ -1,4 +1,4 @@
-// Copied from opera_seasons/_chassis/web/app.js (chassis 2.10.0) by _chassis/build_site.py. Do not edit here.
+// Copied from opera_seasons/_chassis/web/app.js (chassis 2.11.0) by _chassis/build_site.py. Do not edit here.
 // opera_seasons/_chassis · the page of every opera house, season by season. The page's only script.
 // Everything particular to a house comes from data/house.json (its name, links and the sentences that say
 // where a fact comes from); everything particular to its archive was decided in its scripts/to_model.py.
@@ -18,7 +18,7 @@
 "use strict";
 
 const DATA_V = "0.13.6";
-const BUILD_AT = "2026-12-04 23:46";
+const BUILD_AT = "2026-12-06 14:11";
 
 const $ = id => document.getElementById(id);
 // the house's app folder: the folder this script was loaded from ("staatsoper/app.js?v=..." -> "staatsoper")
