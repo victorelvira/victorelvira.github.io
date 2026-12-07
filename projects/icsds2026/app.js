@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.1.1';
-import { marks, toggleMark } from './marks.js?v=0.1.1';
-import './tips.js?v=0.1.1';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.2.0';
+import { marks, toggleMark } from './marks.js?v=0.2.0';
+import './tips.js?v=0.2.0';
 
-const DATA_V = '0.1.1', BUILD_AT = '2026-12-06 12:11';
+const DATA_V = '0.2.0', BUILD_AT = '2026-12-07 17:37';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -16,9 +16,9 @@ const KIND_COLOR = { Plenary: '#1b2a33', 'Special focus lecture': '#3d5a8c', Pan
 const KIND_NOTE = { Invited: 'a session with a named organiser', Contributed: 'a session organised by ICSDS' };
 const DAY_LONG = { 'Tue 15': 'Tuesday 15 December', 'Wed 16': 'Wednesday 16 December', 'Thu 17': 'Thursday 17 December', 'Fri 18': 'Friday 18 December' };
 const FACET = Object.fromEntries(FACETS.map(f => [f.field, f]));
-const VIEWS = ['schedule', 'table', 'people', 'numbers'];
+const VIEWS = ['schedule', 'calendar', 'table', 'people', 'numbers'];
 
-const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true };
+const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true, detailed: false };
 let D, items = [], byId = new Map(), sess = new Map(), ppl = new Map(), topic = new Map(), universe = new Map();
 
 // --- load -----------------------------------------------------------------------
@@ -87,6 +87,7 @@ function render(push = false) {
   pin.hidden = !state.pin;
   if (state.pin) pin.innerHTML = `Only <b>${esc(ppl.get(state.pin).name)}</b>: their talks and the sessions they chair or organise ✕`;
   if (state.view === 'schedule') renderSchedule(list);
+  if (state.view === 'calendar') renderCalendar(list);
   if (state.view === 'table') renderTable(list);
   if (state.view === 'people') renderPeople(list);
   if (state.view === 'numbers') renderNumbers(list);
@@ -122,7 +123,8 @@ function chip(f, v, n, extra = '') {
 function renderFilters() {
   // days: a segmented switch
   const fd = FACET.day, cd = counts(items, state, fd);
-  $('#days').innerHTML = universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
+  // one day or all of them: a switch, never two days at once
+  $('#days').innerHTML = `<button type="button" data-day-all aria-pressed="${!state.f.day.size}" title="All four days">All days</button>` + universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
   // topics: every topic, grouped by family, coloured by family
   const ft = FACET.topics, ct = counts(items, state, ft);
   $('#topics').innerHTML = D.families.map(fam => {
@@ -149,9 +151,11 @@ function renderFilters() {
 function renderSchedule(list) {
   if (!list.length) { $('#view-schedule').innerHTML = `<p class="empty">No talk matches. <button type="button" class="link" data-reset>Show everything</button></p>`; return; }
   const bySession = new Map();
+  const bar = `<div class="sched-bar"><span class="seg" role="group" aria-label="Detail"><button type="button" data-detailed="0" aria-pressed="${!state.detailed}" title="One line per talk">Compact</button><button type="button" data-detailed="1" aria-pressed="${state.detailed}" title="Institutions and topics on every talk">Detailed</button></span>
+    <span class="legend">${KINDS.map(k => `<span><i style="background:${KIND_COLOR[k]}"></i>${k}</span>`).join('')}</span></div>`;
   for (const it of list) { if (!bySession.has(it.session)) bySession.set(it.session, []); bySession.get(it.session).push(it); }
   const sessions = [...bySession.keys()].map(id => sess.get(id));
-  let html = '', day = '', slot = '', tint = 0, open = false;
+  let html = bar, day = '', slot = '', tint = 0, open = false;
   const now = nowSlot();
   for (const s of sessions) {
     if (s.day !== day) {
@@ -165,10 +169,10 @@ function renderSchedule(list) {
       if (open) html += '</div></div>';
       tint = 1 - tint;
       const isNow = now && now.date === s.date && now.start === s.start;
-      html += `<div class="slot ${tint ? 'tint' : ''} ${isNow ? 'now' : ''}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${isNow ? '<em>now</em>' : ''}</div><div class="sessions">`;
+      html += `<div class="slot ${tint ? 'tint' : ''} ${isNow ? 'now' : ''} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${isNow ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
-    html += sessionCard(s, bySession.get(s.id));
+    html += state.detailed ? sessionCard(s, bySession.get(s.id)) : sessionLine(s, bySession.get(s.id));
   }
   if (open) html += '</div></div>';
   html += '</div>';
@@ -190,6 +194,74 @@ function sessionCard(s, shown) {
     ${hidden ? `<p class="hidden-talks">${hidden} more talk${hidden > 1 ? 's' : ''} in this session hidden by the filters</p>` : ''}
   </article>`;
 }
+// The compact card: the session in two lines, then one line per talk (speaker, then title).
+// Everything else is one click away, in the card on the right.
+function sessionLine(s, shown) {
+  const hidden = s.talks.length - shown.length;
+  const sel = state.card?.type === 'talk' ? state.card.id : null;
+  const who = s.chairs.length ? ` · ${s.chairs.map(id => person(id)).join(', ')}` : '';
+  return `<article class="session compact" style="--c:${KIND_COLOR[s.kind]}">
+    <header><button type="button" class="stitle" data-session="${s.id}" title="${esc(s.kind)} · open this session">${esc(s.title)}</button></header>
+    <p class="meta"><span class="room">${esc(s.room)}</span>${who}${s.talks.length > 6 ? ` · ${s.talks.length} talks` : ''}</p>
+    <ol class="talks">${shown.map(it => `<li class="talk mini ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0" title="${esc(ppl.get(it.speaker).name)}${it.institution ? ` (${esc(it.institution)})` : ''}: ${esc(it.title)}">
+      ${heart(it.id)}${person(it.speaker)}<span class="tt">${esc(it.title) || 'panellist'}</span></li>`).join('')}</ol>
+    ${hidden ? `<p class="hidden-talks">+${hidden} hidden by the filters</p>` : ''}
+  </article>`;
+}
+
+// --- calendar: the whole conference on one screen ----------------------------------
+// One column per day, time running down at the same scale in every column. A block per time
+// slot; a parallel slot lists its sessions one line each. Filters do not move anything: a
+// session with no talk passing them fades, so the shape of the week stays put.
+const toMin = hm => +hm.slice(0, 2) * 60 + +hm.slice(3);
+function renderCalendar(list) {
+  const view = $('#view-calendar');
+  const days = state.f.day.size ? [...state.f.day] : universe.get('day').vals;
+  const dateOf = Object.fromEntries(D.sessions.map(s => [s.day, s.date]));
+  const all = [...D.sessions, ...D.breaks.map(b => ({ ...b, brk: true }))];
+  const t0 = Math.min(...all.map(x => toMin(x.start))), t1 = Math.max(...all.map(x => toMin(x.end)));
+  // A 90-minute slot must hold ten lines; otherwise fill the height there is.
+  const room = view.clientHeight - 44;
+  const px = Math.max(1.75, room / (t1 - t0));
+  const y = hm => ((toMin(hm) - t0) * px).toFixed(1);
+  const hit = new Map();
+  for (const it of list) hit.set(it.session, (hit.get(it.session) || 0) + 1);
+  const filtered = isFiltered();
+  const hearted = new Set(items.filter(it => marks.get(it.id) === 'heart').map(it => it.session));
+  const hours = [];
+  for (let m = Math.ceil(t0 / 60) * 60; m <= t1; m += 60) hours.push(m);
+  const hourLines = hours.map(m => `<div class="hr" style="top:${((m - t0) * px).toFixed(1)}px"></div>`).join('');
+  const col = day => {
+    const date = dateOf[day];
+    const blocks = new Map();
+    for (const x of all.filter(x => x.date === date)) {
+      const k = `${x.start}-${x.end}`;
+      if (!blocks.has(k)) blocks.set(k, []);
+      blocks.get(k).push(x);
+    }
+    return `<div class="cal-day"><h3>${DAY_LONG[day]}</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hourLines}${[...blocks.values()].map(xs => {
+      const top = y(xs[0].start), h = (toMin(xs[0].end) - toMin(xs[0].start)) * px;
+      if (xs[0].brk) return `<div class="cal-brk" style="top:${top}px;height:${h.toFixed(1)}px"><span>${xs[0].title}</span></div>`;
+      xs.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.room.localeCompare(b.room));
+      const line = s => {
+        const n = hit.get(s.id) || 0, single = xs.length === 1;
+        // A lone session (a plenary, a lecture) says who and what; a panel, who.
+        const ts = s.talks.map(id => byId.get(id));
+        const speakers = !single ? '' : ts.length <= 2 && ts.every(t => t.title)
+          ? ts.map(t => `<small><b>${esc(ppl.get(t.speaker).name)}</b>: ${esc(t.title)}</small>`).join('')
+          : ts.length <= 6 ? `<small>${ts.map(t => esc(ppl.get(t.speaker).name)).join(', ')}</small>` : `<small>${ts.length} ${s.kind === 'Poster' ? 'posters' : 'talks'}</small>`;
+        const roomShort = s.room.replace('Grand Dalmatia ', 'GD ');
+        return `<button type="button" class="cal-s ${n ? '' : 'off'} ${single ? 'single' : ''}" data-session="${s.id}" style="--c:${KIND_COLOR[s.kind]}" title="${esc(s.title)} · ${esc(s.room)} · ${s.talks.length} talks${filtered ? ` · ${n} match the filters` : ''}">
+          <span class="t">${hearted.has(s.id) ? '<span class="heart">♥</span> ' : ''}${esc(s.title)}</span><span class="r">${esc(roomShort)}${filtered && n ? ` · <b>${n}</b>` : ''}</span>${speakers}</button>`;
+      };
+      return `<div class="cal-blk ${xs.length > 1 ? 'par' : ''}" style="top:${top}px;height:${h.toFixed(1)}px"><p class="cal-time">${xs[0].start}–${xs[0].end}${xs.length > 1 ? ` · ${xs.length} parallel sessions` : ''}</p>${xs.map(line).join('')}</div>`;
+    }).join('')}</div></div>`;
+  };
+  const axis = `<div class="cal-axis"><h3>&nbsp;</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hours.map(m => `<span style="top:${((m - t0) * px).toFixed(1)}px">${String(m / 60).padStart(2, '0')}:00</span>`).join('')}</div></div>`;
+  view.innerHTML = `<div class="cal" style="--days:${days.length}">${axis}${days.map(col).join('')}</div>`;
+}
+addEventListener('resize', () => { if (state.view === 'calendar') render(); });
+
 // During the conference, the slot running now (or the next one today).
 function nowSlot() {
   const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -318,6 +390,7 @@ function downloadIcs(copy = false) {
 function writeUrl(push = false) {
   const p = new URLSearchParams();
   if (state.view !== 'schedule') p.set('view', state.view);
+  if (state.detailed) p.set('full', '1');
   if (state.q) p.set('q', state.q);
   if (state.onlyHearts) p.set('mine', '1');
   writeFacets(state, p);
@@ -329,6 +402,7 @@ function writeUrl(push = false) {
 function readUrl() {
   const p = new URLSearchParams(location.search);
   state.view = VIEWS.includes(p.get('view')) ? p.get('view') : 'schedule';
+  state.detailed = p.get('full') === '1';
   state.q = p.get('q') || '';
   state.onlyHearts = p.get('mine') === '1';
   readFacets(state, p);
@@ -356,7 +430,14 @@ document.addEventListener('click', e => {
     go(true); return;
   }
   if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
-  if (el.dataset.facet) { const s = state.f[el.dataset.facet], v = el.dataset.value; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
+  if (el.dataset.dayAll !== undefined) { state.f.day.clear(); render(); return; }
+  if (el.dataset.detailed) { state.detailed = el.dataset.detailed === '1'; render(); return; }
+  if (el.dataset.facet) {
+    const s = state.f[el.dataset.facet], v = el.dataset.value, had = s.has(v);
+    if (FACET[el.dataset.facet].kind === 'select') s.clear();      // a select holds one value: picking another replaces it
+    had ? s.delete(v) : s.add(v);
+    render(); return;
+  }
   if (el.dataset.session) { e.stopPropagation(); state.card = { type: 'session', id: el.dataset.session }; go(true); return; }
   if (el.dataset.openTalk) { state.card = { type: 'talk', id: el.dataset.openTalk }; go(true); return; }
   if (el.dataset.sort) { state.asc = state.sort === el.dataset.sort ? !state.asc : true; state.sort = el.dataset.sort; render(); return; }
@@ -395,8 +476,8 @@ function scrollToTalk(id) { document.querySelector(`.view:not([hidden]) [data-ta
 }
 
 readUrl();
-// The topics stay open where there is room for them, or when one is picked.
-$('#topics-box').open = (innerWidth > 900 && innerHeight > 820) || state.f.topics.size > 0;
+// The topics start folded: the summary line names the ones picked, and a click opens them.
+$('#topics-box').open = false;
 render();
 // During the conference, open on the slot running now.
 { const n = nowSlot(); if (n && state.view === 'schedule' && !isFiltered()) document.getElementById(`slot-${n.date}-${n.start.replace(':', '')}`)?.scrollIntoView(); }

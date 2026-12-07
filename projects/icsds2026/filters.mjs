@@ -5,7 +5,7 @@
 //   kind 'select'  pick one value from a drop-down.
 // `param` is the facet's name in the address bar: short, unique, never q, view, sel or pin.
 export const FACETS = [
-  { field: 'day', kind: 'chips', label: 'Day', param: 'd' },
+  { field: 'day', kind: 'select', label: 'Day', param: 'd' },   // one day or all: drawn as a switch
   { field: 'topics', kind: 'chips', label: 'Topic', param: 't', many: true },
   { field: 'kind', kind: 'chips', label: 'Session type', param: 'k' },
   { field: 'mscClass', kind: 'chips', label: 'MSC2020 class', param: 'm', many: true },

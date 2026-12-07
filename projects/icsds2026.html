@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every session and talk of ICSDS 2026, filtered by person, topic, MSC2020 class, institution, day and room.">
 <meta property="og:url" content="https://victorelvira.github.io/projects/icsds2026.html">
 <link rel="icon" href="icsds2026/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="icsds2026/style.css?v=0.1.1">
+<link rel="stylesheet" href="icsds2026/style.css?v=0.2.0">
 </head>
 <body>
 <nav id="navbar">
@@ -29,6 +29,7 @@
   </a>
   <div class="views" role="group" aria-label="View">
     <button type="button" data-view="schedule" aria-pressed="true">Schedule</button>
+    <button type="button" data-view="calendar" aria-pressed="false">Calendar</button>
     <button type="button" data-view="table" aria-pressed="false">Talks</button>
     <button type="button" data-view="people" aria-pressed="false">People</button>
     <button type="button" data-view="numbers" aria-pressed="false">Topics</button>
@@ -52,6 +53,7 @@
 
 <main>
   <section id="view-schedule" class="view"></section>
+  <section id="view-calendar" class="view" hidden></section>
   <section id="view-table" class="view" hidden></section>
   <section id="view-people" class="view" hidden></section>
   <section id="view-numbers" class="view" hidden></section>
@@ -64,6 +66,6 @@
 
 <footer>Source: the official programme (PDF of 4 December 2026). Topics and MSC2020 classes are assigned automatically from titles, so they can miss. · <button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></footer>
 
-<script type="module" src="icsds2026/app.js?v=0.1.1"></script>
+<script type="module" src="icsds2026/app.js?v=0.2.0"></script>
 </body>
 </html>
