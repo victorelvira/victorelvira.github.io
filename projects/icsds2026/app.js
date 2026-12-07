@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.2.0';
-import { marks, toggleMark } from './marks.js?v=0.2.0';
-import './tips.js?v=0.2.0';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.3.0';
+import { marks, toggleMark } from './marks.js?v=0.3.0';
+import './tips.js?v=0.3.0';
 
-const DATA_V = '0.2.0', BUILD_AT = '2026-12-07 17:37';
+const DATA_V = '0.3.0', BUILD_AT = '2026-12-07 21:30';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -77,6 +77,8 @@ const heart = id => `<button type="button" class="mark" data-heart="${esc(id)}" 
 function render(push = false) {
   const list = visible();
   $('#count').textContent = list.length;
+  // on a phone the tally is folded away, so the search box says it
+  $('#q').placeholder = matchMedia('(max-width: 640px)').matches ? `Search ${list.length} talks` : 'Search a name, a word of a title, an institution…';
   $('#reset').hidden = !isFiltered();
   renderFilters();
   for (const v of VIEWS) {
@@ -125,6 +127,8 @@ function renderFilters() {
   const fd = FACET.day, cd = counts(items, state, fd);
   // one day or all of them: a switch, never two days at once
   $('#days').innerHTML = `<button type="button" data-day-all aria-pressed="${!state.f.day.size}" title="All four days">All days</button>` + universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
+  // the same choice as a drop-down, for a phone, where the switch would not fit on one row
+  $('#day-sel').innerHTML = `<option value="">All days</option>` + universe.get('day').vals.map(v => `<option value="${v}" ${state.f.day.has(v) ? 'selected' : ''}>${v}</option>`).join('');
   // topics: every topic, grouped by family, coloured by family
   const ft = FACET.topics, ct = counts(items, state, ft);
   $('#topics').innerHTML = D.families.map(fam => {
@@ -145,6 +149,9 @@ function renderFilters() {
   }).join('') + `<p class="explain">Session types follow the PDF: <b>Invited</b> sessions have a named organiser, <b>Contributed</b> ones are organised by ICSDS. Topics come from words in each title (or, failing that, the session title), and each topic carries one MSC2020 code; the class is its first three characters.</p>`;
   const active = rest.filter(f => state.f[f.field].size).map(f => `${f.label}: ${[...state.f[f.field]].map(v => nameOf(f.field, v)).join(', ')}`);
   $('#more-summary').textContent = active.length ? `· ${active.join(' · ')}` : '';
+  // the phone's Filters button: how many filters are on behind it
+  const behind = state.f.topics.size + rest.reduce((n, f) => n + state.f[f.field].size, 0);
+  $('#filters-btn b').textContent = behind || '';
 }
 
 // --- schedule -------------------------------------------------------------------
@@ -328,10 +335,19 @@ function renderCard() {
   const box = $('#detail'), body = $('#detail-body'), c = state.card;
   box.hidden = !c; $('#drag').hidden = !c;
   if (!c) return;
-  if (c.type === 'talk' && byId.has(c.id)) body.innerHTML = talkCard(byId.get(c.id));
+  if (c.type === 'about') body.innerHTML = aboutCard();
+  else if (c.type === 'talk' && byId.has(c.id)) body.innerHTML = talkCard(byId.get(c.id));
   else if (c.type === 'person' && ppl.has(c.id)) body.innerHTML = personCard(ppl.get(c.id));
   else if (c.type === 'session' && sess.has(c.id)) body.innerHTML = sessionDetail(sess.get(c.id));
   else { state.card = null; box.hidden = true; $('#drag').hidden = true; }
+}
+function aboutCard() {
+  return `<h2>About this page</h2>
+    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal reading aid, made by Víctor Elvira from the organisers' PDF programme of 4 December 2026.</p>
+    <p><b>Later changes are most likely missing</b>: rooms, times, speakers and cancellations announced after that date. Check the official programme before you move rooms.</p>
+    <p>Topics and MSC2020 classes are guessed from words in the titles, so they can miss. Hearts stay on this device only.</p>
+    <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
+    <p class="prov">Version ${DATA_V} · ${BUILD_AT}</p>`;
 }
 function talkCard(it) {
   const s = sess.get(it.session), p = ppl.get(it.speaker);
@@ -444,6 +460,8 @@ document.addEventListener('click', e => {
   if (el.dataset.step) { const list = visible(), i = list.findIndex(it => it.id === state.card?.id), n = list[(i + Number(el.dataset.step) + list.length) % list.length]; if (n) { state.card = { type: 'talk', id: n.id }; render(); scrollToTalk(n.id); } return; }
   if (el.dataset.reset !== undefined || el.id === 'reset') { Object.assign(state, blank(), { marks, view: state.view, card: null }); $('#q').value = ''; go(true); return; }
   if (el.id === 'pin') { state.pin = null; if (state.card?.type === 'person') state.card = null; go(true); return; }
+  if (el.id === 'about-btn') { state.card = state.card?.type === 'about' ? null : { type: 'about', id: '-' }; go(true); return; }
+  if (el.id === 'filters-btn') { const open = !document.body.classList.contains('filters-open'); document.body.classList.toggle('filters-open', open); el.setAttribute('aria-expanded', String(open)); if (open) $('#topics-box').open = true; return; }
   if (el.id === 'only-hearts') { state.onlyHearts = !state.onlyHearts; render(); return; }
   if (el.id === 'ics') { downloadIcs(); return; }
   if (el.id === 'ics-copy') { downloadIcs(true); return; }
