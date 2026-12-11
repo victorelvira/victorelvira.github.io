@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.3.1';
-import { marks, toggleMark } from './marks.js?v=0.3.1';
-import './tips.js?v=0.3.1';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.3.2';
+import { marks, toggleMark } from './marks.js?v=0.3.2';
+import './tips.js?v=0.3.2';
 
-const DATA_V = '0.3.1', BUILD_AT = '2026-12-11 17:07';
+const DATA_V = '0.3.2', BUILD_AT = '2026-12-11 18:24';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -343,7 +343,7 @@ function renderCard() {
 }
 function aboutCard() {
   return `<h2>About this page</h2>
-    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal reading aid, made by Víctor Elvira from the organisers' PDF programme of 8 December 2026.</p>
+    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal reading aid, made by Víctor Elvira from the organisers' PDF programme of 9 December 2026.</p>
     <p><b>Later changes are most likely missing</b>: rooms, times, speakers and cancellations announced after that date. Check the official programme before you move rooms.</p>
     <p>Topics and MSC2020 classes are guessed from words in the titles, so they can miss. Hearts stay on this device only.</p>
     <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
