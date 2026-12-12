@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.3';
-import { marks, toggleMark } from './marks.js?v=0.5.3';
-import './tips.js?v=0.5.3';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.4';
+import { marks, toggleMark } from './marks.js?v=0.5.4';
+import './tips.js?v=0.5.4';
 
-const DATA_V = '0.5.3', BUILD_AT = '2026-12-12 13:04';
+const DATA_V = '0.5.4', BUILD_AT = '2026-12-12 13:13';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -86,9 +86,8 @@ function render(push = false) {
     $(`#view-${v}`).hidden = state.view !== v;
     $(`[data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
   }
-  const pin = $('#pin');
-  pin.hidden = !state.pin;
-  if (state.pin) pin.innerHTML = `Only <b>${esc(ppl.get(state.pin).name)}</b>: their talks and the sessions they chair or organise ✕`;
+  $('#pin').hidden = true;   // the person filter is one of the chips in #active now
+  renderActive();
   if (state.view === 'schedule') renderSchedule(list);
   if (state.view === 'calendar') renderCalendar(list);
   if (state.view === 'table') renderTable(list);
@@ -119,6 +118,23 @@ function renderNote(list) {
 }
 
 // --- the filters ----------------------------------------------------------------
+// Every filter that is on, as a chip with ✕, right under the search: one tap undoes it, and
+// "Clear all" is always next to them. The day stays in its own switch.
+function renderActive() {
+  const chips = [];
+  if (state.q) chips.push(`<button type="button" class="on" data-unset-q>“${esc(state.q)}” <span aria-hidden="true">✕</span></button>`);
+  if (state.pin) chips.push(`<button type="button" class="on" data-unset-pin title="Their talks and the sessions they chair or organise">Only ${esc(ppl.get(state.pin).name)} <span aria-hidden="true">✕</span></button>`);
+  for (const f of FACETS) {
+    if (f.field === 'day') continue;
+    for (const v of state.f[f.field]) {
+      const c = f.field === 'topics' && v ? FAMILY_COLOR[topic.get(v).family] : f.field === 'kind' ? KIND_COLOR[v] : '';
+      chips.push(`<button type="button" class="on" data-unset="${f.field}|${esc(v)}" ${c ? `style="--c:${c}"` : ''} title="${esc(f.label)}: remove"><small>${esc(f.label)}</small> ${esc(nameOf(f.field, v))} <span aria-hidden="true">✕</span></button>`);
+    }
+  }
+  const el = $('#active');
+  el.hidden = !chips.length;
+  el.innerHTML = chips.length ? `${chips.join('')}<button type="button" class="clear" data-reset>Clear all</button>` : '';
+}
 function chip(f, v, n, extra = '') {
   const picked = state.f[f.field].has(v);
   return `<button type="button" class="chip" data-facet="${f.field}" data-value="${esc(v)}" aria-pressed="${picked}" ${!n && !picked ? 'disabled' : ''} ${extra}>${esc(nameOf(f.field, v))} <small>${n || 0}</small></button>`;
@@ -137,7 +153,7 @@ function renderFilters() {
     return `<span class="fam" style="--c:${FAMILY_COLOR[fam.id]}"><span class="fam-label">${esc(fam.label)}</span>${ts.map(t => chip(ft, t.id, ct.get(t.id), `style="--c:${FAMILY_COLOR[fam.id]}" title="MSC2020 ${t.msc}"`)).join('')}</span>`;
   }).join('') + (ct.get('') ? chip(ft, '', ct.get('')) : '');
   const pickedT = [...state.f.topics].map(v => nameOf('topics', v));
-  $('#topics-summary').textContent = pickedT.length ? `· ${pickedT.join(', ')}` : `· ${D.topics.length} topics in ${D.families.length} families, each with its MSC2020 code`;
+  $('#topics-summary').textContent = `· ${D.topics.length} topics in ${D.families.length} families, each with its MSC2020 code`;
   // the rest, folded
   const rest = FACETS.filter(f => !['day', 'topics'].includes(f.field));
   $('#facets').innerHTML = rest.map(f => {
@@ -149,7 +165,7 @@ function renderFilters() {
     return `<div class="facet"><span class="facet-label">${f.label}</span><span class="facet-body">${vals.map(v => chip(f, v, c.get(v), f.field === 'kind' ? `style="--c:${KIND_COLOR[v]}" title="${esc(KIND_NOTE[v] || '')}"` : '')).join('')}</span></div>`;
   }).join('') + `<p class="explain">Session types follow the PDF: <b>Invited</b> sessions have a named organiser, <b>Contributed</b> ones are organised by ICSDS. Topics come from words in each title (or, failing that, the session title), and each topic carries one MSC2020 code; the class is its first three characters.</p>`;
   const active = rest.filter(f => state.f[f.field].size).map(f => `${f.label}: ${[...state.f[f.field]].map(v => nameOf(f.field, v)).join(', ')}`);
-  $('#more-summary').textContent = active.length ? `· ${active.join(' · ')}` : '';
+  $('#more-summary').textContent = '';   // what is on is shown as chips in #active
   // the phone's Filters button: how many filters are on behind it
   const behind = state.f.topics.size + rest.reduce((n, f) => n + state.f[f.field].size, 0);
   $('#filters-btn b').textContent = behind || '';
@@ -657,6 +673,9 @@ document.addEventListener('click', e => {
   if (el.dataset.sort) { state.asc = state.sort === el.dataset.sort ? !state.asc : true; state.sort = el.dataset.sort; render(); return; }
   if (el.dataset.step) { const list = visible(), i = list.findIndex(it => it.id === state.card?.id), n = list[(i + Number(el.dataset.step) + list.length) % list.length]; if (n) { state.card = { type: 'talk', id: n.id }; render(); scrollToTalk(n.id); } return; }
   if (el.dataset.reset !== undefined || el.id === 'reset') { Object.assign(state, blank(), { marks, view: state.view, card: null }); $('#q').value = ''; go(true); return; }
+  if (el.dataset.unset) { const [f, ...v] = el.dataset.unset.split('|'); state.f[f].delete(v.join('|')); go(true); return; }
+  if (el.dataset.unsetQ !== undefined) { state.q = ''; $('#q').value = ''; go(true); return; }
+  if (el.dataset.unsetPin !== undefined) { state.pin = null; if (state.card?.type === 'person') state.card = null; go(true); return; }
   if (el.id === 'pin') { state.pin = null; if (state.card?.type === 'person') state.card = null; go(true); return; }
   if (el.id === 'about-btn') { state.card = state.card?.type === 'about' ? null : { type: 'about', id: '-' }; go(true); return; }
   if (el.id === 'filters-btn') { const open = !document.body.classList.contains('filters-open'); document.body.classList.toggle('filters-open', open); el.setAttribute('aria-expanded', String(open)); if (open) $('#topics-box').open = true; return; }
