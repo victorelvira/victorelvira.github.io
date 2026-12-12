@@ -304,7 +304,8 @@ footer .link { font-size: 11.5px; }
 .slot.past .time, .session.past, .talk.past { opacity: .45; }
 .session.past .talk.past { opacity: 1; }
 .slot.live { box-shadow: inset 4px 0 #c0392b; }
-.talk.live { box-shadow: inset 3px 0 #c0392b; }
+.talk.live { background: #fbe9e6; }
+.talk.live .tt, .talk.live .ttitle { color: var(--ink); font-weight: 500; }
 .cal-blk.past, .cal-brk.past { opacity: .4; }
 .cal-blk.live { border-color: #c0392b; }
 .cal-now { position: absolute; left: -8px; right: 0; z-index: 3; height: 0; border-top: 2px solid #c0392b; pointer-events: none; }

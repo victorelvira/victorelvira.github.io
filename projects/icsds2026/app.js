@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.2';
-import { marks, toggleMark } from './marks.js?v=0.4.2';
-import './tips.js?v=0.4.2';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.4';
+import { marks, toggleMark } from './marks.js?v=0.4.4';
+import './tips.js?v=0.4.4';
 
-const DATA_V = '0.4.2', BUILD_AT = '2026-12-12 12:09';
+const DATA_V = '0.4.4', BUILD_AT = '2026-12-12 12:30';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -79,7 +79,7 @@ function render(push = false) {
   const list = visible();
   $('#count').textContent = list.length;
   // on a phone the tally is folded away, so the search box says it
-  $('#q').placeholder = matchMedia('(max-width: 640px)').matches ? `Search ${list.length} talks` : 'Search a name, a word of a title, an institution…';
+  $('#q').placeholder = `Search ${list.length} talks, speakers, chairs…`;
   $('#reset').hidden = !isFiltered();
   renderFilters();
   for (const v of VIEWS) {
@@ -178,26 +178,36 @@ function renderSchedule(list) {
       tint = 1 - tint;
       const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
       if (isNow) html += nowLine(st === 'live', s);
-      else if (!now && state.now && !html.includes('nowline')) html += nowLine(false, s);
+      else if (!now && state.now && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
       html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
     html += state.detailed ? sessionCard(s, bySession.get(s.id)) : sessionLine(s, bySession.get(s.id));
   }
   if (open) html += '</div></div>';
+  if (state.now && running() && !html.includes('nowline') && sessions.at(-1)?.date === clock().date) html += `<div class="nowline" id="nowline"><span>${clock().date === DATES.at(-1) ? 'The conference is over' : `Now ${clock().hm} in Split · today's sessions are over`}</span></div>`;
   html += '</div>';
   $('#view-schedule').innerHTML = html;
 }
 // The red line of the schedule: where "now" falls, with the time in Split.
 function nowLine(live, s) {
   const { date, hm } = clock();
-  if (date > DATES.at(-1)) return `<div class="nowline" id="nowline"><span>The conference is over</span></div>`;
-  if (!running()) {
-    const days = Math.round((new Date(DATES[0]) - new Date(date)) / 864e5);
-    return `<div class="nowline" id="nowline"><span>${days > 0 ? `Starts ${days === 1 ? 'tomorrow' : `in ${days} days`}: ` : ''}Tuesday 15 December, 9:00 Split time</span></div>`;
+  const line = t => `<div class="nowline" id="nowline"><span>${t}</span></div>`;
+  if (date > DATES.at(-1) || (date === DATES.at(-1) && toMin(hm) >= toMin(dayEnd(date)) + GRACE)) return line('The conference is over');
+  // Before the first session of the day shown (before the conference, or overnight): how long to wait.
+  if (!s || s.date !== date || !running() || (!live && s.start > hm && !D.sessions.some(x => x.date === date && x.start <= hm))) {
+    const first = s || D.sessions.find(x => x.date === DATES[0]);
+    const mins = (Date.UTC(...first.date.split('-').map((v, i) => i === 1 ? v - 1 : +v)) - Date.UTC(...date.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 6e4 + toMin(first.start) - toMin(hm);
+    return line(`Starts in ${wait(mins)}: ${DAY_LONG[first.day]}, ${first.start.replace(/^0/, '')} Split time`);
   }
-  if (s.date !== date) return `<div class="nowline" id="nowline"><span>Now ${hm} in Split · today is over, next: ${DAY_LONG[s.day].split(' ')[0]} ${s.start}</span></div>`;
-  return `<div class="nowline" id="nowline"><span>Now ${hm} in Split${live ? ' · running' : ' · next'}</span></div>`;
+  return line(`Now ${hm} in Split${live ? ' · running' : ' · next'}`);
+}
+// 50 min, 13 h 40 min, 2 days 21 h
+function wait(m) {
+  m = Math.max(0, Math.round(m));
+  const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
+  if (d) return `${d} day${d > 1 ? 's' : ''}${h ? ` ${h} h` : ''}`;
+  return h ? `${h} h${mi ? ` ${mi} min` : ''}` : `${mi} min`;
 }
 function sessionCard(s, shown) {
   const hidden = s.talks.length - shown.length;
@@ -300,12 +310,13 @@ function clock() {
 }
 const DATES = [...new Set(D.sessions.map(s => s.date))].sort();
 const DAY_OF = Object.fromEntries(D.sessions.map(s => [s.date, s.day]));
+const GRACE = 30;   // minutes after a day's last event before Now/next moves to the next day
 const dayEnd = date => D.sessions.filter(s => s.date === date).reduce((m, s) => s.end > m ? s.end : m, '00:00');
 // The day Now/next shows: before the conference its first day, during it today (or tomorrow
 // once today's last session is over), after it the last day.
 function nowDay() {
   const { date, hm } = clock();
-  let d = DATES.find(x => x > date || (x === date && hm < dayEnd(x))) || DATES.at(-1);
+  let d = DATES.find(x => x > date || (x === date && toMin(hm) < toMin(dayEnd(x)) + GRACE)) || DATES.at(-1);
   return DAY_OF[d];
 }
 // Where a session or talk stands now: 'past', 'live' or ''. Only while the conference is on:
@@ -401,9 +412,9 @@ function renderCard() {
 }
 function aboutCard() {
   return `<h2>About this page</h2>
-    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal reading aid, made by Víctor Elvira from the organisers' PDF programme of 11 December 2026.</p>
-    <p><b>Later changes are most likely missing</b>: rooms, times, speakers and cancellations announced after that date. Check the official programme before you move rooms.</p>
-    <p>Topics and MSC2020 classes are guessed from words in the titles, so they can miss.</p>
+    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal interactive programme, made by Víctor Elvira from the organisers' PDF programme (dated ${esc(D.meta.pdf_dated)}, last read ${esc(D.meta.read_at)}, Split time).</p>
+    <p><b>Later changes may be missing.</b> Check the <a href="${esc(D.meta.url)}" target="_blank" rel="noopener">official programme</a>, particularly if you are a presenter or a chair.</p>
+    <p>Topics and MSC2020 classes are guessed automatically from the titles, with word patterns written by an LLM, without any fancy topic-modelling algorithm!</p>
     <h3>Your schedule</h3>
     <p>Tap <span class="heart">♥</span> on a talk to add it to your schedule. <b>♥ my schedule</b> then shows only those talks, warns when two of them overlap, and exports them to your calendar (.ics).</p>
     <h3>Now/next</h3>
