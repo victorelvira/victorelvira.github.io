@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.1';
-import { marks, toggleMark } from './marks.js?v=0.5.1';
-import './tips.js?v=0.5.1';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.2';
+import { marks, toggleMark } from './marks.js?v=0.5.2';
+import './tips.js?v=0.5.2';
 
-const DATA_V = '0.5.1', BUILD_AT = '2026-12-12 12:56';
+const DATA_V = '0.5.2', BUILD_AT = '2026-12-12 13:00';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -406,6 +406,28 @@ const surKey = id => { const n = ppl.get(id).name, sn = surname(n); return fold(
 // Stats. Each section counts with every filter applied except its own, like the chips: picking
 // Spain keeps every country in view (Spain marked), and the other sections recount for Spain.
 const STAT_SECTIONS = [['topics', 'Topic', 0], ['mscClass', 'MSC2020 class', 0], ['country', 'Country of the speaker’s institution', 0], ['institution', 'Institution of the speaker', 25], ['kind', 'Session type', 0], ['day', 'Day', 0], ['room', 'Room', 0]];
+const baseCache = new Map();
+const baseCounts = f => {
+  if (!baseCache.has(f.field)) { const m = new Map(); for (const it of items) for (const v of valuesOf(it, f)) m.set(v, (m.get(v) || 0) + 1); baseCache.set(f.field, m); }
+  return baseCache.get(f.field);
+};
+// Topic families by country: the talks of each of the busiest countries, spread over the families
+// of their topics (a talk counts once per family it touches). A cell picks both filters.
+function crossTable(list) {
+  const fams = D.families, byC = new Map();
+  for (const it of list) {
+    if (!it.country) continue;
+    if (!byC.has(it.country)) byC.set(it.country, { n: 0, f: new Map() });
+    const r = byC.get(it.country); r.n++;
+    for (const fid of new Set(it.topics.map(t => topic.get(t).family))) r.f.set(fid, (r.f.get(fid) || 0) + 1);
+  }
+  const rows = [...byC].sort((a, b) => b[1].n - a[1].n).slice(0, 15);
+  if (!rows.length) return '<p class="aside">Nothing here.</p>';
+  return `<div class="xwrap"><table class="xt"><thead><tr><th></th>${fams.map(f => `<th title="${esc(f.label)}"><span style="color:${FAMILY_COLOR[f.id]}">${esc(f.label)}</span></th>`).join('')}<th>talks</th></tr></thead><tbody>${rows.map(([c, r]) => `<tr><th>${esc(c)}</th>${fams.map(f => {
+    const n = r.f.get(f.id) || 0, a = n / r.n;
+    return `<td>${n ? `<button type="button" data-cross="${esc(c)}|${f.id}" style="background:color-mix(in srgb, ${FAMILY_COLOR[f.id]} ${Math.round(12 + 70 * a)}%, white)" title="${esc(c)} · ${esc(f.label)}: ${n} of ${r.n} talks (${Math.round(100 * a)}%)">${n}</button>` : ''}</td>`;
+  }).join('')}<td class="n">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
+}
 const statFolded = new Set(JSON.parse(localStorage.getItem('icsds2026.folded') || '[]'));
 function renderNumbers(list) {
   const ss = new Set(list.map(it => sess.get(it.session)));
@@ -420,17 +442,21 @@ function renderNumbers(list) {
     if (['institution', 'country'].includes(field)) vals = vals.filter(v => v);
     const more = cut && vals.length > cut ? vals.length - cut : 0;
     if (cut) vals = vals.filter((v, k) => k < cut || picked.has(v));
-    const max = Math.max(1, ...vals.map(v => c.get(v) || 0));
+    // Shares: of the talks this section sees (every filter but its own), against the whole programme.
+    const denom = Math.max(1, items.filter(it => passes(it, state, field)).length), narrowed = denom < items.length;
+    const all = baseCounts(f), share = v => (c.get(v) || 0) / denom, whole = v => (all.get(v) || 0) / items.length;
+    const max = Math.max(...vals.map(v => Math.max(share(v), narrowed ? whole(v) : 0)), 1e-9);
     return `<details class="num" id="st-${field}" ${statFolded.has(field) ? '' : 'open'}><summary><h3>${label}</h3>${picked.size ? `<small>${[...picked].map(v => esc(nameOf(field, v))).join(', ')}</small>` : ''}</summary>${vals.map(v => {
       const color = field === 'topics' && v ? topic.get(v).color : field === 'kind' ? KIND_COLOR[v] : '#1f6f8b';
-      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}"><span title="${esc(nameOf(field, v))}">${esc(nameOf(field, v))}</span><i><b style="width:${(100 * (c.get(v) || 0) / max).toFixed(1)}%;background:${color}"></b></i><small>${c.get(v) || 0}</small></button>`;
+      const pc = Math.round(100 * share(v)), pw = Math.round(100 * whole(v));
+      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}" title="${esc(nameOf(field, v))}: ${c.get(v) || 0} talks, ${pc}% of these${narrowed ? `; ${pw}% of the whole programme` : ''}"><span>${esc(nameOf(field, v))}</span><i><b style="width:${(100 * share(v) / max).toFixed(1)}%;background:${color}"></b>${narrowed ? `<em style="left:${(100 * whole(v) / max).toFixed(1)}%"></em>` : ''}</i><small>${c.get(v) || 0}<span>${pc}%</span></small></button>`;
     }).join('') || '<p class="aside">Nothing here.</p>'}${more ? `<p class="aside">and ${more} more</p>` : ''}</details>`;
   };
   const filtered = isFiltered();
-  $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to filter.</p>
-    <nav class="jump">${STAT_SECTIONS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}</nav>
+  $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to filter. Once filtered, a thin mark shows the share in the whole programme.</p>
+    <nav class="jump">${STAT_SECTIONS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}<a href="#st-cross" data-jump="st-cross">Families × country</a></nav>
     <div class="tiles">${tiles.map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('')}</div>
-    <div class="nums">${STAT_SECTIONS.map(section).join('')}</div>
+    <div class="nums">${STAT_SECTIONS.map(section).join('')}<details class="num wide" id="st-cross" ${statFolded.has('cross') ? '' : 'open'}><summary><h3>Topic families by country</h3><small class="muted">darker: a larger share of that country's talks</small></summary>${crossTable(list)}</details></div>
     <p class="aside stat-foot">Topics are guessed from the words of each title (or of its session), so a talk can have two and the topic bars add up to more than the talks.</p>
     ${filtered ? `<div class="see"><span>${list.length} talk${list.length === 1 ? '' : 's'} in ${ss.size} session${ss.size === 1 ? '' : 's'}, see them in</span><button type="button" data-view="schedule">Schedule</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-reset>Clear</button></div>` : ''}`;
 }
@@ -580,6 +606,12 @@ document.addEventListener('click', e => {
   if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
   if (el.dataset.dayAll !== undefined) { state.now = false; state.f.day.clear(); render(); return; }
   if (el.dataset.now !== undefined) { state.now = true; render(); toNow(); return; }
+  if (el.dataset.cross) {
+    const [c, fam] = el.dataset.cross.split('|');
+    state.f.country = new Set([c]);
+    state.f.topics = new Set(D.topics.filter(t => t.family === fam).map(t => t.id));
+    render(); return;
+  }
   if (el.dataset.psort) { state.psort = el.dataset.psort; render(); return; }
   if (el.dataset.detailed) { state.detailed = el.dataset.detailed === '1'; render(); return; }
   if (el.dataset.facet) {
