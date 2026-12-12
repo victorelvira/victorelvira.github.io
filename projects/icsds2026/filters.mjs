@@ -12,6 +12,7 @@ export const FACETS = [
   { field: 'slot', kind: 'chips', label: 'Time', param: 's' },
   { field: 'room', kind: 'select', label: 'Room', param: 'r' },
   { field: 'institution', kind: 'select', label: 'Institution', param: 'i' },
+  { field: 'country', kind: 'select', label: 'Country', param: 'co' },
 ];
 
 export const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
