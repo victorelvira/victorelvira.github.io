@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.4';
-import { marks, toggleMark } from './marks.js?v=0.5.4';
-import './tips.js?v=0.5.4';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.5';
+import { marks, toggleMark } from './marks.js?v=0.5.5';
+import './tips.js?v=0.5.5';
 
-const DATA_V = '0.5.4', BUILD_AT = '2026-12-12 13:13';
+const DATA_V = '0.5.5', BUILD_AT = '2026-12-12 13:17';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -194,7 +194,7 @@ function renderSchedule(list) {
       tint = 1 - tint;
       const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
       if (isNow) html += nowLine(st === 'live', s);
-      else if (!now && state.now && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
+      else if (!now && (state.now || clock().date < DATES[0]) && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
       html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
@@ -621,6 +621,8 @@ function readUrl() {
   state.at = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p.get('at') || '') ? p.get('at') : null;
   state.now = p.get('now') === '1';
   if (state.pin && !ppl.has(state.pin)) state.pin = null;
+  // a value the programme does not have (an old or mistyped link) is dropped, not drawn
+  for (const f of FACETS) { const ok = new Set(universe.get(f.field).vals); for (const v of state.f[f.field]) if (!ok.has(v)) state.f[f.field].delete(v); }
   const [type, ...rest] = (p.get('c') || '').split(':');
   state.card = type && rest.length ? { type, id: rest.join(':') } : null;
   $('#q').value = state.q;
