@@ -197,6 +197,11 @@ td.mk { position: sticky; right: 0; background: inherit; }
 .num summary small { color: var(--accent); font-size: 12px; }
 .num { scroll-margin-top: 8px; }
 .stat-foot { padding: 14px 0 0 !important; }
+.sc { margin: 10px 0; }
+.sc summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.sc summary small { color: var(--muted); font-weight: 400; }
+.sc .mini-list { margin-top: 6px; }
+.sc .mini-list li { margin: 5px 0; line-height: 1.35; }
 .bar i { position: relative; }
 .bar i em { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; }
 .bar small span { margin-left: 5px; color: #a39a8d; font-size: 10.5px; }

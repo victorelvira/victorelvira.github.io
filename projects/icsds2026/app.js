@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.2';
-import { marks, toggleMark } from './marks.js?v=0.5.2';
-import './tips.js?v=0.5.2';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.3';
+import { marks, toggleMark } from './marks.js?v=0.5.3';
+import './tips.js?v=0.5.3';
 
-const DATA_V = '0.5.2', BUILD_AT = '2026-12-12 13:00';
+const DATA_V = '0.5.3', BUILD_AT = '2026-12-12 13:04';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -449,11 +449,11 @@ function renderNumbers(list) {
     return `<details class="num" id="st-${field}" ${statFolded.has(field) ? '' : 'open'}><summary><h3>${label}</h3>${picked.size ? `<small>${[...picked].map(v => esc(nameOf(field, v))).join(', ')}</small>` : ''}</summary>${vals.map(v => {
       const color = field === 'topics' && v ? topic.get(v).color : field === 'kind' ? KIND_COLOR[v] : '#1f6f8b';
       const pc = Math.round(100 * share(v)), pw = Math.round(100 * whole(v));
-      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}" title="${esc(nameOf(field, v))}: ${c.get(v) || 0} talks, ${pc}% of these${narrowed ? `; ${pw}% of the whole programme` : ''}"><span>${esc(nameOf(field, v))}</span><i><b style="width:${(100 * share(v) / max).toFixed(1)}%;background:${color}"></b>${narrowed ? `<em style="left:${(100 * whole(v) / max).toFixed(1)}%"></em>` : ''}</i><small>${c.get(v) || 0}<span>${pc}%</span></small></button>`;
+      return `<button type="button" class="bar" data-stat="${field}|${esc(v)}" aria-pressed="${picked.has(v)}" title="${esc(nameOf(field, v))}: ${c.get(v) || 0} talks, ${pc}% of these${narrowed ? `; ${pw}% of the whole programme` : ''}"><span>${esc(nameOf(field, v))}</span><i><b style="width:${(100 * share(v) / max).toFixed(1)}%;background:${color}"></b>${narrowed ? `<em style="left:${(100 * whole(v) / max).toFixed(1)}%"></em>` : ''}</i><small>${c.get(v) || 0}<span>${pc}%</span></small></button>`;
     }).join('') || '<p class="aside">Nothing here.</p>'}${more ? `<p class="aside">and ${more} more</p>` : ''}</details>`;
   };
   const filtered = isFiltered();
-  $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to filter. Once filtered, a thin mark shows the share in the whole programme.</p>
+  $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to see its speakers and talks, and to filter by it. Once filtered, a thin mark shows the share in the whole programme.</p>
     <nav class="jump">${STAT_SECTIONS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}<a href="#st-cross" data-jump="st-cross">Families × country</a></nav>
     <div class="tiles">${tiles.map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('')}</div>
     <div class="nums">${STAT_SECTIONS.map(section).join('')}<details class="num wide" id="st-cross" ${statFolded.has('cross') ? '' : 'open'}><summary><h3>Topic families by country</h3><small class="muted">darker: a larger share of that country's talks</small></summary>${crossTable(list)}</details></div>
@@ -476,12 +476,36 @@ document.addEventListener('click', e => {
   if (el) { el.open = true; el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 });
 
+// What a Stats bar holds: every talk with that value in the whole programme (filters aside),
+// its speakers, and where they come from. A button filters the page by it.
+function statCard(id) {
+  const [field, ...rest] = id.split('|'), v = rest.join('|'), f = FACET[field];
+  if (!f) return '';
+  const ts = items.filter(it => valuesOf(it, f).includes(v)).sort((a, b) => order(a).localeCompare(order(b)));
+  const speakers = [...new Set(ts.map(it => it.speaker))].sort((a, b) => surKey(a).localeCompare(surKey(b)));
+  const sessions = new Set(ts.map(it => it.session));
+  const tally = key => { const m = new Map(); for (const it of ts) for (const x of [].concat(key(it))) if (x) m.set(x, (m.get(x) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+  const list = (title, rows, open, fmt) => rows.length ? `<details class="sc" ${open ? 'open' : ''}><summary>${title} <small>${rows.length}</small></summary><ul class="mini-list">${rows.map(fmt).join('')}</ul></details>` : '';
+  const on = state.f[field].has(v);
+  const label = { topics: 'Topic', mscClass: 'MSC2020 class', country: 'Country of the speaker\u2019s institution', institution: 'Institution', kind: 'Session type', day: 'Day', room: 'Room' }[field] || f.label;
+  const talksBySpeaker = new Map(); ts.forEach(it => { if (!talksBySpeaker.has(it.speaker)) talksBySpeaker.set(it.speaker, []); talksBySpeaker.get(it.speaker).push(it); });
+  return `<p class="kicker">${esc(label)} · whole programme</p>
+    <h2>${esc(nameOf(field, v))}</h2>
+    <p class="by">${ts.length} talk${ts.length === 1 ? '' : 's'} · ${speakers.length} speaker${speakers.length === 1 ? '' : 's'} · ${sessions.size} session${sessions.size === 1 ? '' : 's'}</p>
+    <p class="walk"><button type="button" class="pinbtn" data-stat-filter="${field}|${esc(v)}" aria-pressed="${on}">${on ? 'Filtered by this ✕' : 'Filter the page by this'}</button>${on ? ' <button type="button" class="link" data-view="schedule">see them in the schedule</button>' : ''}</p>
+    ${list('Speakers and their talks', speakers, speakers.length <= 40, sp => `<li>${person(sp)}${ppl.get(sp).institution && field !== 'institution' ? ` <small>· ${esc(ppl.get(sp).institution)}</small>` : ''}${talksBySpeaker.get(sp).map(it => `<br><button type="button" class="link" data-open-talk="${esc(it.id)}">${esc(it.title) || 'panellist'}</button> <small>${it.day} ${sess.get(it.session).start}</small>`).join('')}</li>`)}
+    ${field !== 'institution' ? list('Institutions', tally(it => it.institution), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}
+    ${!['country', 'institution'].includes(field) ? list('Countries', tally(it => it.country), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}
+    ${field !== 'topics' ? list('Topics', tally(it => it.topics.map(t => topic.get(t).label)), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}`;
+}
+
 // --- the detail card ------------------------------------------------------------
 function renderCard() {
   const box = $('#detail'), body = $('#detail-body'), c = state.card;
   box.hidden = !c; $('#drag').hidden = !c;
   if (!c) return;
   if (c.type === 'about') body.innerHTML = aboutCard();
+  else if (c.type === 'stat') body.innerHTML = statCard(c.id);
   else if (c.type === 'talk' && byId.has(c.id)) body.innerHTML = talkCard(byId.get(c.id));
   else if (c.type === 'person' && ppl.has(c.id)) body.innerHTML = personCard(ppl.get(c.id));
   else if (c.type === 'session' && sess.has(c.id)) body.innerHTML = sessionDetail(sess.get(c.id));
@@ -606,6 +630,13 @@ document.addEventListener('click', e => {
   if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
   if (el.dataset.dayAll !== undefined) { state.now = false; state.f.day.clear(); render(); return; }
   if (el.dataset.now !== undefined) { state.now = true; render(); toNow(); return; }
+  if (el.dataset.stat) { state.card = { type: 'stat', id: el.dataset.stat }; go(true); return; }
+  if (el.dataset.statFilter) {
+    const [f, ...v] = el.dataset.statFilter.split('|'), val = v.join('|'), set = state.f[f];
+    if (FACET[f].kind === 'select') { const had = set.has(val); set.clear(); if (!had) set.add(val); } else set.has(val) ? set.delete(val) : set.add(val);
+    if (f === 'day') state.now = false;
+    render(); return;
+  }
   if (el.dataset.cross) {
     const [c, fam] = el.dataset.cross.split('|');
     state.f.country = new Set([c]);
