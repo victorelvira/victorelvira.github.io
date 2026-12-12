@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.0';
-import { marks, toggleMark } from './marks.js?v=0.5.0';
-import './tips.js?v=0.5.0';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.1';
+import { marks, toggleMark } from './marks.js?v=0.5.1';
+import './tips.js?v=0.5.1';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-12 12:51';
+const DATA_V = '0.5.1', BUILD_AT = '2026-12-12 12:56';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -403,41 +403,52 @@ function surname(name) {
 const surKey = id => { const n = ppl.get(id).name, sn = surname(n); return fold(sn.split(' ').filter((x, k, all) => k === all.length - 1 || !PARTICLES.has(x.toLowerCase())).join(' ') + ' ' + n); };
 
 // --- numbers --------------------------------------------------------------------
+// Stats. Each section counts with every filter applied except its own, like the chips: picking
+// Spain keeps every country in view (Spain marked), and the other sections recount for Spain.
+const STAT_SECTIONS = [['topics', 'Topic', 0], ['mscClass', 'MSC2020 class', 0], ['country', 'Country of the speaker’s institution', 0], ['institution', 'Institution of the speaker', 25], ['kind', 'Session type', 0], ['day', 'Day', 0], ['room', 'Room', 0]];
+const statFolded = new Set(JSON.parse(localStorage.getItem('icsds2026.folded') || '[]'));
 function renderNumbers(list) {
-  // The headline: what is shown, counted.
   const ss = new Set(list.map(it => sess.get(it.session)));
   const speakers = new Set(list.map(it => it.speaker)), chairs = new Set(), orgs = new Set();
   for (const s of ss) { s.chairs.forEach(x => chairs.add(x)); s.organizers.forEach(x => orgs.add(x)); }
-  const people = new Set([...speakers, ...chairs, ...orgs]);
   const insts = new Set(list.map(it => it.institution).filter(Boolean)), countries = new Set(list.map(it => it.country).filter(Boolean));
-  const tiles = [[list.length, 'talks'], [ss.size, 'sessions'], [people.size, 'people'], [speakers.size, 'speakers'], [chairs.size, 'chairs'], [orgs.size, 'organisers'], [insts.size, 'institutions'], [countries.size, 'countries']];
-  // Most involved: talks, sessions chaired and sessions organised, in what is shown.
-  const inv = new Map(), bump = id => inv.set(id, (inv.get(id) || 0) + 1);
-  list.forEach(it => bump(it.speaker));
-  for (const s of ss) { s.chairs.forEach(bump); s.organizers.forEach(bump); }
-  const top = [...inv].sort((a, b) => b[1] - a[1] || surKey(a[0]).localeCompare(surKey(b[0]))).slice(0, 15);
-  const tmax = Math.max(1, ...top.map(x => x[1]));
-  const blocks = [['topics', 'Topic', 0], ['mscClass', 'MSC2020 class', 0], ['country', 'Country of the speaker', 0], ['institution', 'Institution of the speaker (first 25)', 25], ['kind', 'Session type', 0], ['day', 'Day', 0], ['room', 'Room', 0]];
-  const bars = ([field, label, cut]) => {
-    const f = FACET[field], c = new Map();
-    for (const it of list) for (const v of valuesOf(it, f)) c.set(v, (c.get(v) || 0) + 1);
-    let vals = universe.get(field).vals.filter(v => c.get(v));
-    if (['institution', 'topics', 'mscClass', 'room', 'country'].includes(field)) vals.sort((a, b) => c.get(b) - c.get(a));
+  const tiles = [[list.length, 'talks'], [ss.size, 'sessions'], [speakers.size, 'speakers'], [chairs.size, 'chairs'], [orgs.size, 'organisers'], [insts.size, 'institutions'], [countries.size, 'countries']];
+  const section = ([field, label, cut]) => {
+    const f = FACET[field], c = counts(items, state, f), picked = state.f[field];
+    let vals = universe.get(field).vals.filter(v => c.get(v) || picked.has(v));
+    if (['institution', 'topics', 'mscClass', 'room', 'country'].includes(field)) vals.sort((a, b) => (c.get(b) || 0) - (c.get(a) || 0));
     if (['institution', 'country'].includes(field)) vals = vals.filter(v => v);
-    if (cut) vals = vals.slice(0, cut);
-    const max = Math.max(1, ...vals.map(v => c.get(v)));
-    return `<div class="num"><h3>${label}</h3>${vals.map(v => {
+    const more = cut && vals.length > cut ? vals.length - cut : 0;
+    if (cut) vals = vals.filter((v, k) => k < cut || picked.has(v));
+    const max = Math.max(1, ...vals.map(v => c.get(v) || 0));
+    return `<details class="num" id="st-${field}" ${statFolded.has(field) ? '' : 'open'}><summary><h3>${label}</h3>${picked.size ? `<small>${[...picked].map(v => esc(nameOf(field, v))).join(', ')}</small>` : ''}</summary>${vals.map(v => {
       const color = field === 'topics' && v ? topic.get(v).color : field === 'kind' ? KIND_COLOR[v] : '#1f6f8b';
-      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${state.f[field].has(v)}"><span title="${esc(nameOf(field, v))}">${esc(nameOf(field, v))}</span><i><b style="width:${(100 * c.get(v) / max).toFixed(1)}%;background:${color}"></b></i><small>${c.get(v)}</small></button>`;
-    }).join('') || '<p class="aside">Nothing here.</p>'}</div>`;
+      return `<button type="button" class="bar" data-facet="${field}" data-value="${esc(v)}" aria-pressed="${picked.has(v)}"><span title="${esc(nameOf(field, v))}">${esc(nameOf(field, v))}</span><i><b style="width:${(100 * (c.get(v) || 0) / max).toFixed(1)}%;background:${color}"></b></i><small>${c.get(v) || 0}</small></button>`;
+    }).join('') || '<p class="aside">Nothing here.</p>'}${more ? `<p class="aside">and ${more} more</p>` : ''}</details>`;
   };
-  const who = `<div class="num"><h3>Most involved (talks + sessions chaired + organised)</h3>${top.map(([id, n]) => `<button type="button" class="bar" data-person="${esc(id)}" title="Only what involves ${esc(ppl.get(id).name)}"><span>${esc(ppl.get(id).name)}</span><i><b style="width:${(100 * n / tmax).toFixed(1)}%;background:#8a6d3b"></b></i><small>${n}</small></button>`).join('')}</div>`;
   const filtered = isFiltered();
-  $('#view-numbers').innerHTML = `<div class="tiles">${tiles.map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('')}</div>
-    <p class="aside">Bars count talks; click one to filter, and everything here recounts. Topics are read from the words of each title (or of its session, if the title says nothing), so a talk can have two and the topic bars add up to more than the talks. Countries follow the speaker's institution.</p>
-    <div class="nums">${blocks.slice(0, 2).map(bars).join('')}${who}${blocks.slice(2).map(bars).join('')}</div>
+  $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to filter.</p>
+    <nav class="jump">${STAT_SECTIONS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}</nav>
+    <div class="tiles">${tiles.map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('')}</div>
+    <div class="nums">${STAT_SECTIONS.map(section).join('')}</div>
+    <p class="aside stat-foot">Topics are guessed from the words of each title (or of its session), so a talk can have two and the topic bars add up to more than the talks.</p>
     ${filtered ? `<div class="see"><span>${list.length} talk${list.length === 1 ? '' : 's'} in ${ss.size} session${ss.size === 1 ? '' : 's'}, see them in</span><button type="button" data-view="schedule">Schedule</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-reset>Clear</button></div>` : ''}`;
 }
+// Folding a section is remembered on this device; jumping scrolls the Stats view, not the page.
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches?.('#view-numbers details.num')) return;
+  const f = d.id.slice(3);
+  d.open ? statFolded.delete(f) : statFolded.add(f);
+  try { localStorage.setItem('icsds2026.folded', JSON.stringify([...statFolded])); } catch {}
+}, true);
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-jump]');
+  if (!a) return;
+  e.preventDefault();
+  const el = document.getElementById(a.dataset.jump);
+  if (el) { el.open = true; el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+});
 
 // --- the detail card ------------------------------------------------------------
 function renderCard() {
