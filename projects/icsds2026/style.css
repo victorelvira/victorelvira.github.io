@@ -48,7 +48,7 @@ h1, h2, h3 { font-family: var(--font-title); font-weight: 600; }
 #marks button[aria-pressed=true] { background: #fbeceb; border-color: #c0392b; color: var(--ink); }
 .heart { color: #c0392b; }
 .tally { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
-.tally b { color: var(--ink); font-size: 15px; }
+.tally b { font-weight: inherit; color: inherit; }
 #reset, .link { border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; padding: 0; font-size: inherit; text-align: left; }
 #reset { padding-left: 6px; font-size: 13px; }
 #pin { align-self: flex-start; min-height: 32px; padding: 4px 12px; border: 1px solid var(--accent); border-radius: 16px; background: #e4f0f3; color: var(--ink); font-size: 13px; max-width: 100%; text-align: left; }
