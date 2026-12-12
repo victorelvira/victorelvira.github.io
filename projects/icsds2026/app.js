@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.3.3';
-import { marks, toggleMark } from './marks.js?v=0.3.3';
-import './tips.js?v=0.3.3';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.0';
+import { marks, toggleMark } from './marks.js?v=0.4.0';
+import './tips.js?v=0.4.0';
 
-const DATA_V = '0.3.3', BUILD_AT = '2026-12-12 11:59';
+const DATA_V = '0.4.0', BUILD_AT = '2026-12-12 12:07';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -18,7 +18,7 @@ const DAY_LONG = { 'Tue 15': 'Tuesday 15 December', 'Wed 16': 'Wednesday 16 Dece
 const FACET = Object.fromEntries(FACETS.map(f => [f.field, f]));
 const VIEWS = ['schedule', 'calendar', 'table', 'people', 'numbers'];
 
-const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true, detailed: false };
+const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true, detailed: false, now: false, at: null };
 let D, items = [], byId = new Map(), sess = new Map(), ppl = new Map(), topic = new Map(), universe = new Map();
 
 // --- load -----------------------------------------------------------------------
@@ -75,6 +75,7 @@ const heart = id => `<button type="button" class="mark" data-heart="${esc(id)}" 
 
 // --- render ---------------------------------------------------------------------
 function render(push = false) {
+  if (state.now) state.f.day = new Set([nowDay()]);
   const list = visible();
   $('#count').textContent = list.length;
   // on a phone the tally is folded away, so the search box says it
@@ -126,9 +127,9 @@ function renderFilters() {
   // days: a segmented switch
   const fd = FACET.day, cd = counts(items, state, fd);
   // one day or all of them: a switch, never two days at once
-  $('#days').innerHTML = `<button type="button" data-day-all aria-pressed="${!state.f.day.size}" title="All four days">All days</button>` + universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
+  $('#days').innerHTML = `<button type="button" data-now aria-pressed="${state.now}" title="Today in Split time, scrolled to the session running now or the next one. Before the conference: Tuesday"><span class="dot"></span>Now/next</button><button type="button" data-day-all aria-pressed="${!state.f.day.size}" title="All four days">All days</button>` + universe.get('day').vals.map(v => `<button type="button" data-facet="day" data-value="${v}" aria-pressed="${state.f.day.has(v)}" title="${DAY_LONG[v]} · ${cd.get(v) || 0} talks">${v}</button>`).join('');
   // the same choice as a drop-down, for a phone, where the switch would not fit on one row
-  $('#day-sel').innerHTML = `<option value="">All days</option>` + universe.get('day').vals.map(v => `<option value="${v}" ${state.f.day.has(v) ? 'selected' : ''}>${v}</option>`).join('');
+  $('#day-sel').innerHTML = `<option value="@now" ${state.now ? 'selected' : ''}>Now/next</option><option value="" ${!state.now && !state.f.day.size ? 'selected' : ''}>All days</option>` + universe.get('day').vals.map(v => `<option value="${v}" ${!state.now && state.f.day.has(v) ? 'selected' : ''}>${v}</option>`).join('');
   // topics: every topic, grouped by family, coloured by family
   const ft = FACET.topics, ct = counts(items, state, ft);
   $('#topics').innerHTML = D.families.map(fam => {
@@ -175,8 +176,10 @@ function renderSchedule(list) {
     if (key !== slot) {
       if (open) html += '</div></div>';
       tint = 1 - tint;
-      const isNow = now && now.date === s.date && now.start === s.start;
-      html += `<div class="slot ${tint ? 'tint' : ''} ${isNow ? 'now' : ''} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${isNow ? '<em>now</em>' : ''}</div><div class="sessions">`;
+      const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
+      if (isNow) html += nowLine(st === 'live', s);
+      else if (!now && state.now && !html.includes('nowline')) html += nowLine(false, s);
+      html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
     html += state.detailed ? sessionCard(s, bySession.get(s.id)) : sessionLine(s, bySession.get(s.id));
@@ -185,16 +188,27 @@ function renderSchedule(list) {
   html += '</div>';
   $('#view-schedule').innerHTML = html;
 }
+// The red line of the schedule: where "now" falls, with the time in Split.
+function nowLine(live, s) {
+  const { date, hm } = clock();
+  if (date > DATES.at(-1)) return `<div class="nowline" id="nowline"><span>The conference is over</span></div>`;
+  if (!running()) {
+    const days = Math.round((new Date(DATES[0]) - new Date(date)) / 864e5);
+    return `<div class="nowline" id="nowline"><span>${days > 0 ? `Starts ${days === 1 ? 'tomorrow' : `in ${days} days`}: ` : ''}Tuesday 15 December, 9:00 Split time</span></div>`;
+  }
+  if (s.date !== date) return `<div class="nowline" id="nowline"><span>Now ${hm} in Split · today is over, next: ${DAY_LONG[s.day].split(' ')[0]} ${s.start}</span></div>`;
+  return `<div class="nowline" id="nowline"><span>Now ${hm} in Split${live ? ' · running' : ' · next'}</span></div>`;
+}
 function sessionCard(s, shown) {
   const hidden = s.talks.length - shown.length;
   const meta = [`<span class="room">${esc(s.room)}</span>`];
   if (s.chairs.length) meta.push(`chair ${s.chairs.map(id => person(id)).join(', ')}`);
   if (s.organizers.length) meta.push(`organiser ${s.organizers.map(id => person(id)).join(', ')}`);
   const sel = state.card?.type === 'talk' ? state.card.id : null;
-  return `<article class="session" style="--c:${KIND_COLOR[s.kind]}">
+  return `<article class="session ${stateOf(s.date, s.start, s.end)}" style="--c:${KIND_COLOR[s.kind]}">
     <header>${kindBadge(s.kind)}<button type="button" class="stitle" data-session="${s.id}" title="Open this session">${esc(s.title)}</button></header>
     <p class="meta">${meta.join(' · ')}</p>
-    <ol class="talks">${shown.map(it => `<li class="talk ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0">
+    <ol class="talks">${shown.map(it => `<li class="talk ${talkState(it)} ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0">
       ${heart(it.id)}<div><p class="ttitle">${esc(it.title) || '<i>Panellist</i>'}</p>
       <p class="tby">${person(it.speaker)}${it.institution ? ` <small>${esc(it.institution)}</small>` : ''}</p>
       ${it.topics.length ? `<p class="tags">${it.topics.map(tag).join('')}</p>` : ''}</div></li>`).join('')}</ol>
@@ -207,10 +221,10 @@ function sessionLine(s, shown) {
   const hidden = s.talks.length - shown.length;
   const sel = state.card?.type === 'talk' ? state.card.id : null;
   const who = s.chairs.length ? ` · ${s.chairs.map(id => person(id)).join(', ')}` : '';
-  return `<article class="session compact" style="--c:${KIND_COLOR[s.kind]}">
+  return `<article class="session compact ${stateOf(s.date, s.start, s.end)}" style="--c:${KIND_COLOR[s.kind]}">
     <header><button type="button" class="stitle" data-session="${s.id}" title="${esc(s.kind)} · open this session">${esc(s.title)}</button></header>
     <p class="meta"><span class="room">${esc(s.room)}</span>${who}${s.talks.length > 6 ? ` · ${s.talks.length} talks` : ''}</p>
-    <ol class="talks">${shown.map(it => `<li class="talk mini ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0" title="${esc(ppl.get(it.speaker).name)}${it.institution ? ` (${esc(it.institution)})` : ''}: ${esc(it.title)}">
+    <ol class="talks">${shown.map(it => `<li class="talk mini ${talkState(it)} ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0" title="${esc(ppl.get(it.speaker).name)}${it.institution ? ` (${esc(it.institution)})` : ''}: ${esc(it.title)}${sess.get(it.session).kind !== 'Poster' && stateOf(sess.get(it.session).date, sess.get(it.session).start, sess.get(it.session).end) === 'live' ? `\n${NOW_TIP}` : ''}">
       ${heart(it.id)}${person(it.speaker)}<span class="tt">${esc(it.title) || 'panellist'}</span></li>`).join('')}</ol>
     ${hidden ? `<p class="hidden-talks">+${hidden} hidden by the filters</p>` : ''}
   </article>`;
@@ -248,7 +262,8 @@ function renderCalendar(list) {
     }
     return `<div class="cal-day"><h3>${DAY_LONG[day]}</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hourLines}${[...blocks.values()].map(xs => {
       const top = y(xs[0].start), h = (toMin(xs[0].end) - toMin(xs[0].start)) * px;
-      if (xs[0].brk) return `<div class="cal-brk" style="top:${top}px;height:${h.toFixed(1)}px"><span>${xs[0].title}</span></div>`;
+      const st = stateOf(date, xs[0].start, xs[0].end);
+      if (xs[0].brk) return `<div class="cal-brk ${st}" style="top:${top}px;height:${h.toFixed(1)}px"><span>${xs[0].title}</span></div>`;
       xs.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.room.localeCompare(b.room));
       const line = s => {
         const n = hit.get(s.id) || 0, single = xs.length === 1;
@@ -261,18 +276,61 @@ function renderCalendar(list) {
         return `<button type="button" class="cal-s ${n ? '' : 'off'} ${single ? 'single' : ''}" data-session="${s.id}" style="--c:${KIND_COLOR[s.kind]}" title="${esc(s.title)} · ${esc(s.room)} · ${s.talks.length} talks${filtered ? ` · ${n} match the filters` : ''}">
           <span class="t">${hearted.has(s.id) ? '<span class="heart">♥</span> ' : ''}${esc(s.title)}</span><span class="r">${esc(roomShort)}${filtered && n ? ` · <b>${n}</b>` : ''}</span>${speakers}</button>`;
       };
-      return `<div class="cal-blk ${xs.length > 1 ? 'par' : ''}" style="top:${top}px;height:${h.toFixed(1)}px"><p class="cal-time">${xs[0].start}–${xs[0].end}${xs.length > 1 ? ` · ${xs.length} parallel sessions` : ''}</p>${xs.map(line).join('')}</div>`;
-    }).join('')}</div></div>`;
+      return `<div class="cal-blk ${st} ${xs.length > 1 ? 'par' : ''}" style="top:${top}px;height:${h.toFixed(1)}px"><p class="cal-time">${xs[0].start}–${xs[0].end}${xs.length > 1 ? ` · ${xs.length} parallel sessions` : ''}</p>${xs.map(line).join('')}</div>`;
+    }).join('')}${calNow(date)}</div></div>`;
+  };
+  const calNow = date => {
+    const { date: d, hm } = clock(), m = toMin(hm);
+    if (!running() || date !== d || m < t0 || m > t1) return '';
+    return `<div class="cal-now" id="nowline" style="top:${((m - t0) * px).toFixed(1)}px"><span>${hm}</span></div>`;
   };
   const axis = `<div class="cal-axis"><h3>&nbsp;</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hours.map(m => `<span style="top:${((m - t0) * px).toFixed(1)}px">${String(m / 60).padStart(2, '0')}:00</span>`).join('')}</div></div>`;
   view.innerHTML = `<div class="cal" style="--days:${days.length}">${axis}${days.map(col).join('')}</div>`;
 }
 addEventListener('resize', () => { if (state.view === 'calendar') render(); });
 
-// During the conference, the slot running now (or the next one today).
+// --- the clock: Split time, whatever the visitor's own zone ----------------------------
+// ?at=2026-12-16T10:47 shows the page as it will look at that moment in Split (to plan, and to test).
+const TZ = 'Europe/Zagreb';
+function clock() {
+  if (state.at) return { date: state.at.slice(0, 10), hm: state.at.slice(11, 16) };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
+}
+const DATES = [...new Set(D.sessions.map(s => s.date))].sort();
+const DAY_OF = Object.fromEntries(D.sessions.map(s => [s.date, s.day]));
+const dayEnd = date => D.sessions.filter(s => s.date === date).reduce((m, s) => s.end > m ? s.end : m, '00:00');
+// The day Now/next shows: before the conference its first day, during it today (or tomorrow
+// once today's last session is over), after it the last day.
+function nowDay() {
+  const { date, hm } = clock();
+  let d = DATES.find(x => x > date || (x === date && hm < dayEnd(x))) || DATES.at(-1);
+  return DAY_OF[d];
+}
+// Where a session or talk stands now: 'past', 'live' or ''. Only while the conference is on:
+// before it nothing is over, and after it the programme reads as an archive, not as a grey wall.
+const running = () => { const { date } = clock(); return date >= DATES[0] && date <= DATES.at(-1); };
+function stateOf(date, start, end) {
+  if (!running()) return '';
+  const { date: d, hm } = clock();
+  if (date < d || (date === d && end <= hm)) return 'past';
+  if (date === d && start <= hm && hm < end) return 'live';
+  return '';
+}
+// The PDF gives a session's time, not its talks'. Within a running session the talks are taken
+// to share it equally, in their printed order: an estimate, and the card says so.
+function talkState(it) {
+  const s = sess.get(it.session), st = stateOf(s.date, s.start, s.end);
+  if (st !== 'live' || s.kind === 'Poster' || s.talks.length < 2) return st;
+  const a = toMin(s.start), len = (toMin(s.end) - a) / s.talks.length, i = s.talks.indexOf(it.id), now = toMin(clock().hm);
+  return now >= a + (i + 1) * len ? 'past' : now >= a + i * len ? 'live' : '';
+}
+const NOW_TIP = 'Talk times are estimated: the programme gives only the time of the session, so its talks are taken to share it equally';
+// The slot running now (or the next one today), for the schedule's red line.
 function nowSlot() {
-  const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (!running()) return null;
+  const { date, hm } = clock();
   const today = D.sessions.filter(s => s.date === date);
   return today.find(s => s.start <= hm && hm < s.end) || today.find(s => s.start > hm) || null;
 }
@@ -345,7 +403,13 @@ function aboutCard() {
   return `<h2>About this page</h2>
     <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal reading aid, made by Víctor Elvira from the organisers' PDF programme of 11 December 2026.</p>
     <p><b>Later changes are most likely missing</b>: rooms, times, speakers and cancellations announced after that date. Check the official programme before you move rooms.</p>
-    <p>Topics and MSC2020 classes are guessed from words in the titles, so they can miss. Hearts stay on this device only.</p>
+    <p>Topics and MSC2020 classes are guessed from words in the titles, so they can miss.</p>
+    <h3>Your schedule</h3>
+    <p>Tap <span class="heart">♥</span> on a talk to add it to your schedule. <b>♥ my schedule</b> then shows only those talks, warns when two of them overlap, and exports them to your calendar (.ics).</p>
+    <h3>Now/next</h3>
+    <p>All times are Split time (CET), whatever your phone's zone. <b>Now/next</b> opens today at the session running now, or at the next one; before the conference, at Tuesday. What is over fades. Inside a running session, the talks are taken to share its time equally, in their printed order, so which talk is on is an estimate: the programme gives only the session's time.</p>
+    <h3>Privacy</h3>
+    <p>Your hearts are saved in this browser, on this device, and are never sent anywhere. There are no accounts, no cookies, no analytics and no third-party services. Hearts do not sync between your phone and your laptop, and clearing the browser's data deletes them. The page is hosted on GitHub Pages, which, like any web server, sees your IP address when it sends you the page.</p>
     <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
     <p class="prov">Version ${DATA_V} · ${BUILD_AT}</p>`;
 }
@@ -409,7 +473,9 @@ function writeUrl(push = false) {
   if (state.detailed) p.set('full', '1');
   if (state.q) p.set('q', state.q);
   if (state.onlyHearts) p.set('mine', '1');
+  if (state.at) p.set('at', state.at);
   writeFacets(state, p);
+  if (state.now) { p.delete('d'); p.set('now', '1'); }
   if (state.card) p.set('c', `${state.card.type}:${state.card.id}`);
   const url = `${location.pathname}${p.toString() ? '?' + p.toString().replace(/%7C/g, '|').replace(/%3A/g, ':') : ''}`;
   // Some hosts (a sandboxed viewer) refuse a changed address: the page then works without it.
@@ -422,6 +488,8 @@ function readUrl() {
   state.q = p.get('q') || '';
   state.onlyHearts = p.get('mine') === '1';
   readFacets(state, p);
+  state.at = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p.get('at') || '') ? p.get('at') : null;
+  state.now = p.get('now') === '1';
   if (state.pin && !ppl.has(state.pin)) state.pin = null;
   const [type, ...rest] = (p.get('c') || '').split(':');
   state.card = type && rest.length ? { type, id: rest.join(':') } : null;
@@ -446,9 +514,11 @@ document.addEventListener('click', e => {
     go(true); return;
   }
   if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
-  if (el.dataset.dayAll !== undefined) { state.f.day.clear(); render(); return; }
+  if (el.dataset.dayAll !== undefined) { state.now = false; state.f.day.clear(); render(); return; }
+  if (el.dataset.now !== undefined) { state.now = true; render(); toNow(); return; }
   if (el.dataset.detailed) { state.detailed = el.dataset.detailed === '1'; render(); return; }
   if (el.dataset.facet) {
+    if (el.dataset.facet === 'day') state.now = false;
     const s = state.f[el.dataset.facet], v = el.dataset.value, had = s.has(v);
     if (FACET[el.dataset.facet].kind === 'select') s.clear();      // a select holds one value: picking another replaces it
     had ? s.delete(v) : s.add(v);
@@ -474,9 +544,20 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('change', e => {
   const f = e.target.dataset.select;
+  if (f === 'day') {
+    state.now = e.target.value === '@now';
+    state.f.day = new Set(e.target.value && !state.now ? [e.target.value] : []);
+    render(); if (state.now) toNow(); return;
+  }
   if (f) { state.f[f] = new Set(e.target.value ? [e.target.value] : []); render(); }
 });
 window.addEventListener('popstate', () => { readUrl(); render(); });
+// Bring the red line into view, a little below the top so the slot before it shows too.
+function toNow() {
+  const line = document.querySelector('.view:not([hidden]) #nowline'), view = document.querySelector('.view:not([hidden])');
+  if (!line || !view) return;
+  view.scrollTop += line.getBoundingClientRect().top - view.getBoundingClientRect().top - (state.view === 'calendar' ? 160 : 110);
+}
 function scrollToTalk(id) { document.querySelector(`.view:not([hidden]) [data-talk="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' }); }
 
 // The card's edge can be dragged on a desktop, and the width is remembered.
@@ -498,5 +579,8 @@ readUrl();
 $('#topics-box').open = false;
 render();
 // During the conference, open on the slot running now.
-{ const n = nowSlot(); if (n && state.view === 'schedule' && !isFiltered()) document.getElementById(`slot-${n.date}-${n.start.replace(':', '')}`)?.scrollIntoView(); }
+// During the conference, a visit with nothing chosen opens on Now/next; and the clock moves.
+if (running() && !location.search) { state.now = true; render(); }
+if (state.now || (running() && !isFiltered())) toNow();
+setInterval(() => { if (running() && ['schedule', 'calendar'].includes(state.view)) render(); }, 60_000);
 if (state.card?.type === 'talk') scrollToTalk(state.card.id);
