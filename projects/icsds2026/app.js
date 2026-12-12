@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.0';
-import { marks, toggleMark } from './marks.js?v=0.4.0';
-import './tips.js?v=0.4.0';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.1';
+import { marks, toggleMark } from './marks.js?v=0.4.1';
+import './tips.js?v=0.4.1';
 
-const DATA_V = '0.4.0', BUILD_AT = '2026-12-12 12:07';
+const DATA_V = '0.4.1', BUILD_AT = '2026-12-12 12:08';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -179,7 +179,7 @@ function renderSchedule(list) {
       const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
       if (isNow) html += nowLine(st === 'live', s);
       else if (!now && state.now && !html.includes('nowline')) html += nowLine(false, s);
-      html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><span>${s.end}</span>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
+      html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
     html += state.detailed ? sessionCard(s, bySession.get(s.id)) : sessionLine(s, bySession.get(s.id));
@@ -367,14 +367,14 @@ function renderPeople(list) {
     if (r.talks.length) bits.push(`${r.talks.length} talk${r.talks.length > 1 ? 's' : ''}`);
     if (r.chair.size) bits.push(`chairs ${r.chair.size}`);
     if (r.org.size) bits.push(`organises ${r.org.size}`);
-    return `<div class="pp ${tint ? 'tint' : ''}" title="${esc(r.talks.map(it => it.title).join('\n'))}">${person(id)} <small>${esc(p.institution || '')}</small> <span class="roles">${bits.join(' · ')}</span></div>`;
+    return `<div class="pp ${tint ? 'tint' : ''}" title="${esc(r.talks.map(it => it.title).join('\n'))}">${person(id)}${p.institution ? ` <small>· ${esc(p.institution)}</small>` : ''}${bits.length ? ` <span class="roles">· ${bits.join(' · ')}</span>` : ''}</div>`;
   }).join('')}</div>`;
 }
 
 // --- numbers --------------------------------------------------------------------
 function renderNumbers(list) {
   const blocks = [['topics', 'Topic'], ['mscClass', 'MSC2020 class'], ['kind', 'Session type'], ['day', 'Day'], ['institution', 'Institution (first 30)'], ['room', 'Room']];
-  $('#view-numbers').innerHTML = `<p class="aside">Number of talks in what is shown. A bar is a filter: click it. A talk can have several topics, so topic bars add up to more than the talks.</p><div class="nums">${blocks.map(([field, label]) => {
+  $('#view-numbers').innerHTML = `<p class="aside">Each bar counts the talks on screen; click it to filter. Topics are read from the words of each title (or of its session, if the title says nothing), so a talk can have two and the topic bars add up to more than the talks.</p><div class="nums">${blocks.map(([field, label]) => {
     const f = FACET[field], c = new Map();
     for (const it of list) for (const v of valuesOf(it, f)) c.set(v, (c.get(v) || 0) + 1);
     let vals = universe.get(field).vals.filter(v => c.get(v));

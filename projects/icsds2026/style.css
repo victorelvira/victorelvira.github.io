@@ -292,6 +292,9 @@ footer .link { font-size: 11.5px; }
   body:has(#q:focus) #bar { padding-top: 6px; padding-bottom: 6px; }
 }
 
+/* a phone shows the slot's times in a row: 12:30–14:00 */
+@media (max-width: 640px) { .time .end::before { content: '–'; } .slot .time { gap: 0; } .time em { margin: 0 0 0 8px; } }
+
 /* now: what is over fades, a red line marks the moment (Split time) */
 .seg button .dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #c0392b; vertical-align: 1px; }
 .seg button[aria-pressed=true] .dot { background: #fff; }
