@@ -173,6 +173,9 @@ tbody tr.sel { background: #e4f0f3; }
 td.mk { position: sticky; right: 0; background: inherit; }
 
 /* people: a continuous list, a soft tint per initial */
+.people-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 14px 6px; }
+.people-bar .seg button { padding: 3px 10px; font-size: 12.5px; }
+.people-bar .aside { padding: 0; font-size: 12px; }
 .people { columns: 3 300px; column-gap: 20px; padding: 0 14px 16px; }
 .pp { break-inside: avoid; padding: 4px 8px; font-size: 13px; border-radius: 4px; }
 .pp.tint { background: var(--tint); }

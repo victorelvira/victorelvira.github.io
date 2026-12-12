@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.4';
-import { marks, toggleMark } from './marks.js?v=0.4.4';
-import './tips.js?v=0.4.4';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.4.5';
+import { marks, toggleMark } from './marks.js?v=0.4.5';
+import './tips.js?v=0.4.5';
 
-const DATA_V = '0.4.4', BUILD_AT = '2026-12-12 12:30';
+const DATA_V = '0.4.5', BUILD_AT = '2026-12-12 12:42';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -18,7 +18,7 @@ const DAY_LONG = { 'Tue 15': 'Tuesday 15 December', 'Wed 16': 'Wednesday 16 Dece
 const FACET = Object.fromEntries(FACETS.map(f => [f.field, f]));
 const VIEWS = ['schedule', 'calendar', 'table', 'people', 'numbers'];
 
-const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true, detailed: false, now: false, at: null };
+const state = { ...blank(), marks, view: 'schedule', card: null, sort: 'when', asc: true, detailed: false, now: false, at: null, psort: 'az' };
 let D, items = [], byId = new Map(), sess = new Map(), ppl = new Map(), topic = new Map(), universe = new Map();
 
 // --- load -----------------------------------------------------------------------
@@ -348,7 +348,7 @@ function nowSlot() {
 
 // --- table ----------------------------------------------------------------------
 const COLS = [['when', 'When'], ['room', 'Room'], ['speaker', 'Speaker'], ['institution', 'Institution'], ['title', 'Title'], ['session', 'Session'], ['topics', 'Topics']];
-const sortKey = (it, k) => k === 'when' ? order(it) : k === 'speaker' ? fold(ppl.get(it.speaker).name.split(' ').at(-1)) : k === 'session' ? fold(sess.get(it.session).title) : k === 'topics' ? (it.topics[0] ? topic.get(it.topics[0]).label : '~') : fold(it[k] || '~');
+const sortKey = (it, k) => k === 'when' ? order(it) : k === 'speaker' ? surKey(it.speaker) : k === 'session' ? fold(sess.get(it.session).title) : k === 'topics' ? (it.topics[0] ? topic.get(it.topics[0]).label : '~') : fold(it[k] || '~');
 function renderTable(list) {
   const rows = [...list].sort((a, b) => { const x = sortKey(a, state.sort), y = sortKey(b, state.sort); return (x < y ? -1 : x > y ? 1 : 0) * (state.asc ? 1 : -1); });
   const sel = state.card?.type === 'talk' ? state.card.id : null;
@@ -369,11 +369,20 @@ function renderPeople(list) {
   }
   let ids = [...role.keys()];
   if (state.q) { const words = fold(state.q).split(/\s+/).filter(Boolean); const only = ids.filter(id => words.every(w => fold(`${ppl.get(id).name} ${ppl.get(id).institution || ''}`).includes(w))); if (only.length) ids = only; }
-  ids.sort((a, b) => fold(ppl.get(a).name.split(' ').at(-1) + ppl.get(a).name).localeCompare(fold(ppl.get(b).name.split(' ').at(-1) + ppl.get(b).name)));
-  let letter = '', tint = 0;
-  $('#view-people').innerHTML = `<p class="aside">${ids.length} people in what is shown, by surname. Click a name to see only what involves that person.</p><div class="people">${ids.map(id => {
-    const p = ppl.get(id), r = role.get(id), L = fold(p.name.split(' ').at(-1))[0]?.toUpperCase() || '';
-    if (L !== letter) { letter = L; tint = 1 - tint; }
+  // Sorting: by surname either way, by institution, or by how much a person does here.
+  const inv = id => { const r = role.get(id); return r.talks.length + r.chair.size + r.org.size; };
+  const bySur = (a, b) => surKey(a).localeCompare(surKey(b));
+  const inst = id => ppl.get(id).institution || '~';
+  const sorts = { az: bySur, za: (a, b) => bySur(b, a), inst: (a, b) => fold(inst(a)).localeCompare(fold(inst(b))) || bySur(a, b), most: (a, b) => inv(b) - inv(a) || bySur(a, b) };
+  ids.sort(sorts[state.psort] || bySur);
+  // The soft bands group what the sort groups: the letter of the surname, the institution, the count.
+  const group = id => state.psort === 'inst' ? inst(id) : state.psort === 'most' ? inv(id) : surname(ppl.get(id).name)[0]?.toUpperCase();
+  const said = { az: 'by surname, A to Z', za: 'by surname, Z to A', inst: 'by institution', most: 'most involved first (talks, sessions chaired and sessions organised, added up)' }[state.psort];
+  const seg = [['az', 'A–Z'], ['za', 'Z–A'], ['inst', 'Institution'], ['most', 'Most involved']].map(([k, l]) => `<button type="button" data-psort="${k}" aria-pressed="${state.psort === k}">${l}</button>`).join('');
+  let band = null, tint = 0;
+  $('#view-people').innerHTML = `<div class="people-bar"><span class="seg" role="group" aria-label="Sort people">${seg}</span><p class="aside">${ids.length} people in what is shown, ${said}. Click a name to see only what involves that person.</p></div><div class="people">${ids.map(id => {
+    const p = ppl.get(id), r = role.get(id), g = group(id);
+    if (g !== band) { band = g; tint = 1 - tint; }
     const bits = [];
     if (r.talks.length) bits.push(`${r.talks.length} talk${r.talks.length > 1 ? 's' : ''}`);
     if (r.chair.size) bits.push(`chairs ${r.chair.size}`);
@@ -381,6 +390,17 @@ function renderPeople(list) {
     return `<div class="pp ${tint ? 'tint' : ''}" title="${esc(r.talks.map(it => it.title).join('\n'))}">${person(id)}${p.institution ? ` <small>· ${esc(p.institution)}</small>` : ''}${bits.length ? ` <span class="roles">· ${bits.join(' · ')}</span>` : ''}</div>`;
   }).join('')}</div>`;
 }
+// The surname, guessed from the name as printed: the last word, with the particles that belong
+// to it (van der, de la, von, di...), and without a nickname in brackets. Double Spanish surnames
+// cannot be told from a middle name, so "Martínez Miranda" sorts under M of Miranda.
+const PARTICLES = new Set(['van', 'von', 'der', 'den', 'de', 'del', 'della', 'delle', 'da', 'das', 'dos', 'di', 'du', 'la', 'le', 'ten', 'ter', 'bin', 'al', 'el', 'st.', 'mac']);
+function surname(name) {
+  const w = name.replace(/\([^)]*\)/g, ' ').trim().split(/\s+/);
+  let i = w.length - 1;
+  while (i > 1 && PARTICLES.has(w[i - 1].toLowerCase())) i--;
+  return w.slice(i).join(' ');
+}
+const surKey = id => { const n = ppl.get(id).name, sn = surname(n); return fold(sn.split(' ').filter((x, k, all) => k === all.length - 1 || !PARTICLES.has(x.toLowerCase())).join(' ') + ' ' + n); };
 
 // --- numbers --------------------------------------------------------------------
 function renderNumbers(list) {
@@ -482,6 +502,7 @@ function writeUrl(push = false) {
   const p = new URLSearchParams();
   if (state.view !== 'schedule') p.set('view', state.view);
   if (state.detailed) p.set('full', '1');
+  if (state.psort !== 'az') p.set('ps', state.psort);
   if (state.q) p.set('q', state.q);
   if (state.onlyHearts) p.set('mine', '1');
   if (state.at) p.set('at', state.at);
@@ -496,6 +517,7 @@ function readUrl() {
   const p = new URLSearchParams(location.search);
   state.view = VIEWS.includes(p.get('view')) ? p.get('view') : 'schedule';
   state.detailed = p.get('full') === '1';
+  state.psort = ['az', 'za', 'inst', 'most'].includes(p.get('ps')) ? p.get('ps') : 'az';
   state.q = p.get('q') || '';
   state.onlyHearts = p.get('mine') === '1';
   readFacets(state, p);
@@ -527,6 +549,7 @@ document.addEventListener('click', e => {
   if (el.dataset.topic) { e.stopPropagation(); const s = state.f.topics, v = el.dataset.topic; s.has(v) ? s.delete(v) : s.add(v); render(); return; }
   if (el.dataset.dayAll !== undefined) { state.now = false; state.f.day.clear(); render(); return; }
   if (el.dataset.now !== undefined) { state.now = true; render(); toNow(); return; }
+  if (el.dataset.psort) { state.psort = el.dataset.psort; render(); return; }
   if (el.dataset.detailed) { state.detailed = el.dataset.detailed === '1'; render(); return; }
   if (el.dataset.facet) {
     if (el.dataset.facet === 'day') state.now = false;
