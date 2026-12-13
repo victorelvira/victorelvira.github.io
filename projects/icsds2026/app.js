@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.5.5';
-import { marks, toggleMark } from './marks.js?v=0.5.5';
-import './tips.js?v=0.5.5';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.0';
+import { marks, toggleMark } from './marks.js?v=0.6.0';
+import './tips.js?v=0.6.0';
 
-const DATA_V = '0.5.5', BUILD_AT = '2026-12-12 13:17';
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-13 09:41';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -33,10 +33,10 @@ for (const t of D.talks) {
   const it = {
     ...t, day: s.day, date: s.date, start: s.start, end: s.end, slot: `${s.start}–${s.end}`, kind: s.kind, room: s.room,
     mscClass: [...new Set(t.msc.map(c => c.slice(0, 3)))],
-    people: [t.speaker, ...s.chairs, ...s.organizers],
+    people: [t.speaker, ...s.chairs, ...s.organizers, ...(s.moderators || [])],
   };
   it.hay = fold([ppl.get(t.speaker).name, t.affiliation, t.institution, t.title, s.title, s.room, s.kind,
-    ...s.chairs.map(id => ppl.get(id).name), ...s.organizers.map(id => ppl.get(id).name),
+    ...s.chairs.map(id => ppl.get(id).name), ...s.organizers.map(id => ppl.get(id).name), ...(s.moderators || []).map(id => ppl.get(id).name),
     ...t.topics.map(id => topic.get(id).label), ...t.msc].join(' · '));
   items.push(it);
   byId.set(it.id, it);
@@ -194,7 +194,7 @@ function renderSchedule(list) {
       tint = 1 - tint;
       const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
       if (isNow) html += nowLine(st === 'live', s);
-      else if (!now && (state.now || clock().date < DATES[0]) && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
+      else if (!now && (state.now || (clock().date < DATES[0] && !isFiltered() && !state.f.day.size)) && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
       html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
     }
@@ -229,6 +229,7 @@ function sessionCard(s, shown) {
   const hidden = s.talks.length - shown.length;
   const meta = [`<span class="room">${esc(s.room)}</span>`];
   if (s.chairs.length) meta.push(`chair ${s.chairs.map(id => person(id)).join(', ')}`);
+  if (s.moderators?.length) meta.push(`moderator ${s.moderators.map(id => person(id)).join(', ')}`);
   if (s.organizers.length) meta.push(`organiser ${s.organizers.map(id => person(id)).join(', ')}`);
   const sel = state.card?.type === 'talk' ? state.card.id : null;
   return `<article class="session ${stateOf(s.date, s.start, s.end)}" style="--c:${KIND_COLOR[s.kind]}">
@@ -529,7 +530,7 @@ function renderCard() {
 }
 function aboutCard() {
   return `<h2>About this page</h2>
-    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal interactive programme, made by Víctor Elvira from the organisers' PDF programme (dated ${esc(D.meta.pdf_dated)}, last read ${esc(D.meta.read_at)}, Split time).</p>
+    <p><b>This is not an official site</b> of ICSDS or the IMS. It is a personal interactive programme, made by Víctor Elvira from the organisers' PDF programme (dated ${esc(D.meta.pdf_dated)}, last read ${esc(D.meta.read_at)}, Split time)${D.meta.organisers_update ? `, with the corrections the organisers sent on ${esc(D.meta.organisers_update)}` : ''}.</p>
     <p><b>Later changes may be missing.</b> Check the <a href="${esc(D.meta.url)}" target="_blank" rel="noopener">official programme</a>, particularly if you are a presenter or a chair.</p>
     <p>Topics and MSC2020 classes are guessed automatically from the titles, with word patterns written by an LLM, without any fancy topic-modelling algorithm!</p>
     <h3>Your schedule</h3>
@@ -548,7 +549,7 @@ function talkCard(it) {
     <p class="by">${person(it.speaker)}${it.affiliation ? `<br><small>${esc(it.affiliation)}</small>` : ''}</p>
     <dl>
       <dt>Session</dt><dd><button type="button" class="link" data-session="${s.id}">${esc(s.title)}</button>${it.n ? ` <small>talk ${it.n} of ${s.talks.length}</small>` : ''}</dd>
-      ${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}
+      ${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}${s.moderators?.length ? `<dt>Moderator</dt><dd>${s.moderators.map(id => person(id)).join(', ')}</dd>` : ''}
       ${s.organizers.length ? `<dt>Organiser</dt><dd>${s.organizers.map(id => person(id)).join(', ')}</dd>` : s.organizer_icsds ? '<dt>Organiser</dt><dd>ICSDS</dd>' : ''}
       ${it.topics.length ? `<dt>Topics</dt><dd class="tags">${it.topics.map(tag).join('')}</dd>
       <dt>MSC2020</dt><dd>${it.topics.map(id => topic.get(id)).map(t => `<span class="msc" title="${esc(mscName(t.msc))}">${t.msc}</span>`).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</dd>` : ''}
@@ -570,7 +571,7 @@ function personCard(p) {
 }
 function sessionDetail(s) {
   return `<p class="kicker">${kindBadge(s.kind)} ${s.day} · ${s.start}–${s.end} · ${esc(s.room)}</p><h2>${esc(s.title)}</h2>
-    <dl>${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}
+    <dl>${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}${s.moderators?.length ? `<dt>Moderator</dt><dd>${s.moderators.map(id => person(id)).join(', ')}</dd>` : ''}
     ${s.organizers.length ? `<dt>Organiser</dt><dd>${s.organizers.map(id => person(id)).join(', ')}</dd>` : s.organizer_icsds ? '<dt>Organiser</dt><dd>ICSDS</dd>' : ''}
     <dt>Talks</dt><dd>${s.talks.length}</dd><dt>PDF</dt><dd>page ${s.page}</dd></dl>
     <ol class="mini-list">${s.talks.map(id => byId.get(id)).map(o => `<li>${heart(o.id)} <button type="button" class="link" data-open-talk="${esc(o.id)}">${esc(o.title) || 'Panellist'}</button> <small>${esc(ppl.get(o.speaker).name)}${o.institution ? ', ' + esc(o.institution) : ''}</small></li>`).join('')}</ol>`;
