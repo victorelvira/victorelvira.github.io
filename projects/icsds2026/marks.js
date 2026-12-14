@@ -8,6 +8,13 @@ function load() {
 }
 export const marks = new Map(load());
 
+// A talk that changed room or time has a new id: its heart goes with it.
+export function moveMarks(moved = {}) {
+  let n = 0;
+  for (const [from, to] of Object.entries(moved)) if (marks.has(from)) { marks.set(to, marks.get(from)); marks.delete(from); n++; }
+  if (n) try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(marks))); } catch {}
+}
+
 export function toggleMark(id, kind = 'heart') {
   if (marks.get(id) === kind) marks.delete(id); else marks.set(id, kind);
   try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(marks))); } catch {}
