@@ -416,3 +416,15 @@ footer .link { font-size: 11.5px; }
 #view-schedule .slot.brk { background: #e2e0dc; }
 .brk-t { margin: 0; font: 600 13.5px/1.25 var(--font-title); color: var(--ink); align-self: center; }
 .slot:not(.compact) .brk-t { font-size: 16px; }
+/* 0.7.2 Stats: bigger fold arrows, tighter sections, topic switch, hearts and sort in a bar's card */
+.num summary { align-items: center; flex-wrap: wrap; }
+.num summary::before { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #ece6db; color: var(--ink); font-size: 16px; }
+.num summary h3 { margin: 0; }
+.num summary { margin-bottom: 6px; }
+.nums { gap: 6px 30px; }
+.tsw button { padding: 2px 8px; font-size: 12px; }
+.sortby { margin: 10px 0 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.sortby .seg button { padding: 2px 9px; font-size: 12px; }
+.sc .mini-list:has(.hl) { padding-left: 0; list-style: none; }
+.hl { display: flex; gap: 7px; align-items: flex-start; margin-top: 5px; }
+.hl .mark { flex: none; width: 22px; height: 22px; font-size: 12px; }

@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.1';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.1';
-import './tips.js?v=0.7.1';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.2';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.2';
+import './tips.js?v=0.7.2';
 
-const DATA_V = '0.7.1', BUILD_AT = '2026-12-15 15:41';
+const DATA_V = '0.7.2', BUILD_AT = '2026-12-15 15:49';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -505,6 +505,17 @@ function crossTable(list) {
     return `<td>${n ? `<button type="button" data-cross="${esc(c)}|${f.id}" style="background:color-mix(in srgb, ${FAMILY_COLOR[f.id]} ${Math.round(12 + 70 * a)}%, white)" title="${esc(c)} · ${esc(f.label)}: ${n} of ${r.n} talks (${Math.round(100 * a)}%)">${n}</button>` : ''}</td>`;
   }).join('')}<td class="n">${r.n}</td></tr>`).join('')}</tbody></table></div>`;
 }
+// Topic and MSC2020 class share one section; a switch picks which, remembered on this device.
+let statTopic = localStorage.getItem('icsds2026.statTopic') === 'mscClass' ? 'mscClass' : 'topics';
+let statSort = localStorage.getItem('icsds2026.statSort') === 'name' ? 'name' : 'time';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stat-topic], [data-stat-sort]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.statTopic) { statTopic = b.dataset.statTopic; try { localStorage.setItem('icsds2026.statTopic', statTopic); } catch {} }
+  else { statSort = b.dataset.statSort; try { localStorage.setItem('icsds2026.statSort', statSort); } catch {} }
+  render();
+}, true);
 const statFolded = new Set(JSON.parse(localStorage.getItem('icsds2026.folded') || '[]'));
 function renderNumbers(list) {
   const ss = new Set(list.map(it => sess.get(it.session)));
@@ -512,7 +523,9 @@ function renderNumbers(list) {
   for (const s of ss) { s.chairs.forEach(x => chairs.add(x)); s.organizers.forEach(x => orgs.add(x)); }
   const insts = new Set(list.map(it => it.institution).filter(Boolean)), countries = new Set(list.map(it => it.country).filter(Boolean));
   const tiles = [[list.length, 'talks'], [ss.size, 'sessions'], [speakers.size, 'speakers'], [chairs.size, 'chairs'], [orgs.size, 'organisers'], [insts.size, 'institutions'], [countries.size, 'countries']];
-  const section = ([field, label, cut]) => {
+  const SECS = STAT_SECTIONS.filter(([f]) => f !== 'mscClass');
+  const section = ([key, label, cut]) => {
+    const field = key === 'topics' ? statTopic : key;
     const f = FACET[field], c = counts(items, state, f), picked = state.f[field];
     let vals = universe.get(field).vals.filter(v => c.get(v) || picked.has(v));
     if (['institution', 'topics', 'mscClass', 'room', 'country'].includes(field)) vals.sort((a, b) => (c.get(b) || 0) - (c.get(a) || 0));
@@ -523,7 +536,9 @@ function renderNumbers(list) {
     const denom = Math.max(1, items.filter(it => passes(it, state, field)).length), narrowed = denom < items.length;
     const all = baseCounts(f), share = v => (c.get(v) || 0) / denom, whole = v => (all.get(v) || 0) / items.length;
     const max = Math.max(...vals.map(v => Math.max(share(v), narrowed ? whole(v) : 0)), 1e-9);
-    return `<details class="num" id="st-${field}" ${statFolded.has(field) ? '' : 'open'}><summary><h3>${label}</h3>${picked.size ? `<small>${[...picked].map(v => esc(nameOf(field, v))).join(', ')}</small>` : ''}</summary>${vals.map(v => {
+    const pickedAll = key === 'topics' ? ['topics', 'mscClass'].flatMap(g => [...state.f[g]].map(v => nameOf(g, v))) : [...picked].map(v => nameOf(field, v));
+    const sw = key === 'topics' ? `<span class="seg tsw" role="group" aria-label="Classify by">${[['topics', 'Topics'], ['mscClass', 'MSC2020 class']].map(([g, l]) => `<button type="button" data-stat-topic="${g}" aria-pressed="${statTopic === g}">${l}</button>`).join('')}</span>` : '';
+    return `<details class="num" id="st-${key}" ${statFolded.has(key) ? '' : 'open'}><summary><h3>${label}</h3>${sw}${pickedAll.length ? `<small>${pickedAll.map(esc).join(', ')}</small>` : ''}</summary>${vals.map(v => {
       const color = field === 'topics' && v ? topic.get(v).color : field === 'kind' ? KIND_COLOR[v] : '#1f6f8b';
       const pc = Math.round(100 * share(v)), pw = Math.round(100 * whole(v));
       return `<button type="button" class="bar" data-stat="${field}|${esc(v)}" aria-pressed="${picked.has(v)}" title="${esc(nameOf(field, v))}: ${c.get(v) || 0} talks, ${pc}% of these${narrowed ? `; ${pw}% of the whole programme` : ''}"><span>${esc(nameOf(field, v))}</span><i><b style="width:${(100 * share(v) / max).toFixed(1)}%;background:${color}"></b>${narrowed ? `<em style="left:${(100 * whole(v) / max).toFixed(1)}%"></em>` : ''}</i><small>${c.get(v) || 0}<span>${pc}%</span></small></button>`;
@@ -531,9 +546,9 @@ function renderNumbers(list) {
   };
   const filtered = isFiltered();
   $('#view-numbers').innerHTML = `<p class="stat-head"><span class="exp">Experimental</span> Bars count talks; click one to see its speakers and talks, and to filter by it. Once filtered, a thin mark shows the share in the whole programme.</p>
-    <nav class="jump">${STAT_SECTIONS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}<a href="#st-cross" data-jump="st-cross">Families × country</a></nav>
+    <nav class="jump">${SECS.map(([f, l]) => `<a href="#st-${f}" data-jump="st-${f}">${l.replace(/ of the .*$/, '')}</a>`).join('')}<a href="#st-cross" data-jump="st-cross">Families × country</a></nav>
     <div class="tiles">${tiles.map(([n, l]) => `<span><b>${n}</b> ${l}</span>`).join('')}</div>
-    <div class="nums">${STAT_SECTIONS.map(section).join('')}<details class="num wide" id="st-cross" ${statFolded.has('cross') ? '' : 'open'}><summary><h3>Topic families by country</h3><small class="muted">darker: a larger share of that country's talks</small></summary>${crossTable(list)}</details></div>
+    <div class="nums">${SECS.map(section).join('')}<details class="num wide" id="st-cross" ${statFolded.has('cross') ? '' : 'open'}><summary><h3>Topic families by country</h3><small class="muted">darker: a larger share of that country's talks</small></summary>${crossTable(list)}</details></div>
     <p class="aside stat-foot">Topics are guessed from the words of each title (or of its session), so a talk can have two and the topic bars add up to more than the talks.</p>
     ${filtered ? `<div class="see"><span>${list.length} talk${list.length === 1 ? '' : 's'} in ${ss.size} session${ss.size === 1 ? '' : 's'}, see them in</span><button type="button" data-view="schedule">Schedule</button><button type="button" data-view="calendar">Calendar</button><button type="button" data-reset>Clear</button></div>` : ''}`;
 }
@@ -570,7 +585,10 @@ function statCard(id) {
     <h2>${esc(nameOf(field, v))}</h2>
     <p class="by">${ts.length} talk${ts.length === 1 ? '' : 's'} · ${speakers.length} speaker${speakers.length === 1 ? '' : 's'} · ${sessions.size} session${sessions.size === 1 ? '' : 's'}</p>
     <p class="walk"><button type="button" class="pinbtn" data-stat-filter="${field}|${esc(v)}" aria-pressed="${on}">${on ? 'Filtered by this ✕' : 'Filter the page by this'}</button>${on ? ' <button type="button" class="link" data-view="schedule">see them in the schedule</button>' : ''}</p>
-    ${list('Speakers and their talks', speakers, speakers.length <= 40, sp => `<li>${person(sp)}${ppl.get(sp).institution && field !== 'institution' ? ` <small>· ${esc(ppl.get(sp).institution)}</small>` : ''}${talksBySpeaker.get(sp).map(it => `<br><button type="button" class="link" data-open-talk="${esc(it.id)}">${esc(it.title) || 'panellist'}</button> <small>${it.day} ${sess.get(it.session).start}</small>`).join('')}</li>`)}
+    <p class="sortby">Sort <span class="seg" role="group" aria-label="Sort">${[['time', 'by time'], ['name', 'by surname']].map(([k, l]) => `<button type="button" data-stat-sort="${k}" aria-pressed="${statSort === k}">${l}</button>`).join('')}</span></p>
+    ${statSort === 'time'
+      ? list('Talks', ts, ts.length <= 60, it => `<li class="hl">${heart(it.id)}<span><small>${it.day} ${sess.get(it.session).start}</small> ${person(it.speaker)}<br><button type="button" class="link" data-open-talk="${esc(it.id)}">${esc(it.title) || 'panellist'}</button></span></li>`)
+      : list('Speakers and their talks', speakers, speakers.length <= 40, sp => `<li>${person(sp)}${ppl.get(sp).institution && field !== 'institution' ? ` <small>· ${esc(ppl.get(sp).institution)}</small>` : ''}${talksBySpeaker.get(sp).map(it => `<span class="hl">${heart(it.id)}<span><button type="button" class="link" data-open-talk="${esc(it.id)}">${esc(it.title) || 'panellist'}</button> <small>${it.day} ${sess.get(it.session).start}</small></span></span>`).join('')}</li>`)}
     ${field !== 'institution' ? list('Institutions', tally(it => it.institution), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}
     ${!['country', 'institution'].includes(field) ? list('Countries', tally(it => it.country), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}
     ${field !== 'topics' ? list('Topics', tally(it => it.topics.map(t => topic.get(t).label)), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}`;
@@ -692,11 +710,11 @@ function readUrl() {
 const go = (push = false) => render(push);
 
 // --- events ---------------------------------------------------------------------
-// People lists the whole week, even while Now/next shows today; Schedule and Calendar go back
+// People and Stats list the whole week, even while Now/next shows today; Schedule and Calendar go back
 // to today. Only Now/next is undone: a day the reader picked stays picked.
 let backToNow = false;
 function dayForView() {
-  if (state.view === 'people' && state.now) { state.now = false; state.f.day.clear(); backToNow = true; }
+  if (['people', 'numbers'].includes(state.view) && state.now) { state.now = false; state.f.day.clear(); backToNow = true; }
   else if (['schedule', 'calendar'].includes(state.view) && backToNow) {
     if (!state.f.day.size) state.now = true;
     backToNow = false;
