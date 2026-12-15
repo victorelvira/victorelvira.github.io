@@ -41,6 +41,6 @@
   }, true);
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.matches && t.matches('select, input[type="checkbox"], input[type="radio"], input[type="range"]')) track(/lang/i.test(t.id + ' ' + t.name) ? 'lang' : 'filter');
+    if (t.matches && t.matches('select, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="number"], input[type="date"]')) track(/lang/i.test(t.id + ' ' + t.name) ? 'lang' : 'filter');
   }, true);
 })();
