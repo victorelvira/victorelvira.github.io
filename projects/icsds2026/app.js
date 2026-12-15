@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.5';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.5';
-import './tips.js?v=0.6.5';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.6';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.6';
+import './tips.js?v=0.6.6';
 
-const DATA_V = '0.6.5', BUILD_AT = '2026-12-15 11:37';
+const DATA_V = '0.6.6', BUILD_AT = '2026-12-15 13:38';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -184,14 +184,26 @@ function renderSchedule(list) {
   const sessions = [...bySession.keys()].map(id => sess.get(id));
   let html = bar, day = '', slot = '', tint = 0, open = false;
   const now = nowSlot();
+  // Social events (tours, banquet) sit between the slots, unless something narrower than a day is chosen.
+  const soc = (D.social || []).filter(() => !state.q && !state.pin && !state.onlyHearts && FACETS.every(f => f.field === 'day' || !state.f[f.field].size));
+  const done = new Set();
+  const flush = (date, upTo) => {
+    for (const e of soc) {
+      if (e.date !== date || done.has(e.id) || (upTo && e.start > upTo)) continue;
+      if (open) { html += '</div></div>'; open = false; slot = ''; }
+      html += socialRow(e); done.add(e.id);
+    }
+  };
   for (const s of sessions) {
     if (s.day !== day) {
       if (open) html += '</div></div>';
       open = false;
+      if (day) flush(sessions.find(x => x.day === day).date);
       html += `${day ? '</div>' : ''}<div class="day"><h2 class="dayhead">${DAY_LONG[s.day]}</h2>`;
       day = s.day; slot = '';
     }
     const key = `${s.date} ${s.start}`;
+    if (key !== slot) flush(s.date, s.start);
     if (key !== slot) {
       if (open) html += '</div></div>';
       tint = 1 - tint;
@@ -204,9 +216,15 @@ function renderSchedule(list) {
     html += state.detailed ? sessionCard(s, bySession.get(s.id)) : sessionLine(s, bySession.get(s.id));
   }
   if (open) html += '</div></div>';
+  open = false;
+  if (day) flush(sessions.at(-1).date);
   if (state.now && running() && !html.includes('nowline') && sessions.at(-1)?.date === clock().date) html += `<div class="nowline" id="nowline"><span>${clock().date === DATES.at(-1) ? 'The conference is over' : `Now ${clock().hm} in Split · today's sessions are over`}</span></div>`;
   html += '</div>';
   $('#view-schedule').innerHTML = html;
+}
+function socialRow(e) {
+  const st = stateOf(e.date, e.start, e.end);
+  return `<div class="slot social ${st} ${state.detailed ? '' : 'compact'}"><div class="time"><b>${e.start}</b><b class="end">${e.end}</b></div><div class="sessions"><p class="soc"><b>${esc(e.title)}</b> <span>${esc(e.note)}</span> <a href="${esc(e.url)}" target="_blank" rel="noopener">Details</a></p></div></div>`;
 }
 // The red line of the schedule: where "now" falls, with the time in Split.
 function nowLine(live, s) {
@@ -269,8 +287,11 @@ function renderCalendar(list) {
   const view = $('#view-calendar');
   const days = state.f.day.size ? [...state.f.day] : universe.get('day').vals;
   const dateOf = Object.fromEntries(D.sessions.map(s => [s.day, s.date]));
-  const all = [...D.sessions, ...D.breaks.map(b => ({ ...b, brk: true }))];
-  const t0 = Math.min(...all.map(x => toMin(x.start))), t1 = Math.max(...all.map(x => toMin(x.end)));
+  const all = [...D.sessions, ...D.breaks.map(b => ({ ...b, brk: true })), ...(D.social || []).map(e => ({ ...e, soc: true }))];
+  // an event past the last session (the banquet, to 23:30) shows its first half hour and says the rest
+  const last = Math.max(...all.filter(x => !x.soc).map(x => toMin(x.end)));
+  const endOf = x => x.soc ? Math.min(toMin(x.end), Math.max(last, toMin(x.start) + 30)) : toMin(x.end);
+  const t0 = Math.min(...all.map(x => toMin(x.start))), t1 = Math.max(...all.map(endOf));
   // A 90-minute slot must hold ten lines; otherwise fill the height there is.
   const room = view.clientHeight - 44;
   const px = Math.max(1.75, room / (t1 - t0));
@@ -291,8 +312,9 @@ function renderCalendar(list) {
       blocks.get(k).push(x);
     }
     return `<div class="cal-day"><h3>${DAY_LONG[day]}</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hourLines}${[...blocks.values()].map(xs => {
-      const top = y(xs[0].start), h = (toMin(xs[0].end) - toMin(xs[0].start)) * px;
+      const top = y(xs[0].start), h = (endOf(xs[0]) - toMin(xs[0].start)) * px;
       const st = stateOf(date, xs[0].start, xs[0].end);
+      if (xs[0].soc) return `<a class="cal-soc ${st}" href="${esc(xs[0].url)}" target="_blank" rel="noopener" style="top:${top}px;height:${h.toFixed(1)}px" title="${esc(xs[0].note)}"><b>${esc(xs[0].title)}</b> <span>${xs[0].start}–${xs[0].end}</span></a>`;
       if (xs[0].brk) return `<div class="cal-brk ${st}" style="top:${top}px;height:${h.toFixed(1)}px"><span>${xs[0].title}</span></div>`;
       xs.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.room.localeCompare(b.room));
       const line = s => {

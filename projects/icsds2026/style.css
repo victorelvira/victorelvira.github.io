@@ -376,3 +376,15 @@ footer .link { font-size: 11.5px; }
 .tby .est { margin-right: 6px; }
 .talk.mini .est { font-size: 10px; padding-left: 2px; }
 .kicker .est { font-size: inherit; }
+
+/* social events: tours, banquet (0.6.6) */
+.slot.social { background: #f3eefa; }
+.slot.social .time b { color: #6a4c93; }
+.soc { margin: 0; font-size: 13px; line-height: 1.4; }
+.soc b { color: #4b2f73; margin-right: 4px; }
+.soc span { color: var(--muted); }
+.soc a { margin-left: 4px; white-space: nowrap; }
+.cal-soc { position: absolute; left: 0; right: 0; overflow: hidden; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; background: #f0e9f8; border: 1px dashed #9b84bd; color: #4b2f73; font-size: 11px; text-decoration: none; text-align: center; padding: 2px; }
+.cal-soc span { color: var(--muted); font-size: 10.5px; }
+.cal-soc:hover { background: #e6dcf3; }
+.cal-soc.past { opacity: .4; }
