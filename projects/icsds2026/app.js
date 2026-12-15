@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.6';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.6';
-import './tips.js?v=0.6.6';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.7';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.7';
+import './tips.js?v=0.6.7';
 
-const DATA_V = '0.6.6', BUILD_AT = '2026-12-15 13:38';
+const DATA_V = '0.6.7', BUILD_AT = '2026-12-15 14:05';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -668,6 +668,16 @@ function readUrl() {
 const go = (push = false) => render(push);
 
 // --- events ---------------------------------------------------------------------
+// People lists the whole week, even while Now/next shows today; Schedule and Calendar go back
+// to today. Only Now/next is undone: a day the reader picked stays picked.
+let backToNow = false;
+function dayForView() {
+  if (state.view === 'people' && state.now) { state.now = false; state.f.day.clear(); backToNow = true; }
+  else if (['schedule', 'calendar'].includes(state.view) && backToNow) {
+    if (!state.f.day.size) state.now = true;
+    backToNow = false;
+  }
+}
 // Usage counts: each kind of use once per visit, never what was typed or which talk.
 const counted = new Set();
 function track(what) {
@@ -703,7 +713,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button, [data-talk], a.brand');
   if (!el) return;
   if (el.matches('a.brand')) { e.preventDefault(); try { history.replaceState(null, '', location.pathname); } catch {} location.reload(); return; }
-  if (el.dataset.view) { state.view = el.dataset.view; go(true); return; }
+  if (el.dataset.view) { state.view = el.dataset.view; dayForView(); go(true); return; }
   if (el.dataset.heart) { e.stopPropagation(); toggleMark(el.dataset.heart); render(); return; }
   if (el.dataset.person) {
     e.stopPropagation();
@@ -797,6 +807,7 @@ render();
 // During the conference, open on the slot running now.
 // During the conference, a visit with nothing chosen opens on Now/next; and the clock moves.
 if (running() && !location.search) { state.now = true; render(); }
+if (state.view === 'people' && state.now) { dayForView(); render(); }
 if (state.now || (running() && !isFiltered())) toNow();
 setInterval(() => { if (running() && ['schedule', 'calendar'].includes(state.view)) render(); }, 60_000);
 if (state.card?.type === 'talk') scrollToTalk(state.card.id);
