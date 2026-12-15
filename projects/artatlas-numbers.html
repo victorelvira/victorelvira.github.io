@@ -55,6 +55,7 @@
   @media(max-width:700px){.split{grid-template-columns:1fr}main{padding:16px 13px 40px}
     table{font-size:13.5px}th,td{padding:6px 8px}}
 </style>
+<link rel="canonical" href="https://victorelvira.github.io/projects/artatlas-numbers.html">
 </head>
 <body>
 <header>
@@ -319,5 +320,10 @@ loadNames(lang).then(render);
 fetch("artatlas/data/stats.json?v=1.23.0").then(r => r.json()).then(d => { DATA = d; render(); })
   .catch(() => { document.getElementById("body").innerHTML = "<p>stats.json is not there yet.</p>"; });
 </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
+<script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
+<script async src="https://www.statcounter.com/counter/counter.js"></script>
+<script data-goatcounter="https://victorelvira.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
