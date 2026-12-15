@@ -388,3 +388,10 @@ footer .link { font-size: 11.5px; }
 .cal-soc span { color: var(--muted); font-size: 10.5px; }
 .cal-soc:hover { background: #e6dcf3; }
 .cal-soc.past { opacity: .4; }
+
+/* colours by kind and for "now" (0.6.8) */
+.slot.live, .slot.live.tint { background: #fcebe8; }
+.session { background: color-mix(in srgb, var(--c) 7%, white); }
+.talk.live { background: color-mix(in srgb, var(--c) 20%, white); box-shadow: inset 3px 0 var(--c); }
+.cal-blk.live.par { background: #fcebe8; }
+.cal-nowtag { font-style: normal; font-weight: 600; color: #fff; background: #c0392b; border-radius: 7px; padding: 0 5px; }

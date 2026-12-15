@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.7';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.7';
-import './tips.js?v=0.6.7';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.8';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.8';
+import './tips.js?v=0.6.8';
 
-const DATA_V = '0.6.7', BUILD_AT = '2026-12-15 14:05';
+const DATA_V = '0.6.8', BUILD_AT = '2026-12-15 14:17';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -311,6 +311,8 @@ function renderCalendar(list) {
       if (!blocks.has(k)) blocks.set(k, []);
       blocks.get(k).push(x);
     }
+    // while parallel sessions run, the whole block is "now": no time line through them
+    const parNow = [...blocks.values()].some(xs => xs.length > 1 && !xs[0].brk && !xs[0].soc && stateOf(date, xs[0].start, xs[0].end) === 'live');
     return `<div class="cal-day"><h3>${DAY_LONG[day]}</h3><div class="cal-body" style="height:${((t1 - t0) * px).toFixed(0)}px">${hourLines}${[...blocks.values()].map(xs => {
       const top = y(xs[0].start), h = (endOf(xs[0]) - toMin(xs[0].start)) * px;
       const st = stateOf(date, xs[0].start, xs[0].end);
@@ -328,8 +330,8 @@ function renderCalendar(list) {
         return `<button type="button" class="cal-s ${n ? '' : 'off'} ${single ? 'single' : ''}" data-session="${s.id}" style="--c:${KIND_COLOR[s.kind]}" title="${esc(s.title)} · ${esc(s.room)} · ${s.talks.length} talks${filtered ? ` · ${n} match the filters` : ''}">
           <span class="t">${hearted.has(s.id) ? '<span class="heart">♥</span> ' : ''}${esc(s.title)}</span><span class="r">${esc(roomShort)}${filtered && n ? ` · <b>${n}</b>` : ''}</span>${speakers}</button>`;
       };
-      return `<div class="cal-blk ${st} ${xs.length > 1 ? 'par' : ''}" style="top:${top}px;height:${h.toFixed(1)}px"><p class="cal-time">${xs[0].start}–${xs[0].end}${xs.length > 1 ? ` · ${xs.length} parallel sessions` : ''}</p>${xs.map(line).join('')}</div>`;
-    }).join('')}${calNow(date)}</div></div>`;
+      return `<div class="cal-blk ${st} ${xs.length > 1 ? 'par' : ''}" style="top:${top}px;height:${h.toFixed(1)}px"><p class="cal-time">${st === 'live' && xs.length > 1 ? '<em class="cal-nowtag">now</em> ' : ''}${xs[0].start}–${xs[0].end}${xs.length > 1 ? ` · ${xs.length} parallel sessions` : ''}</p>${xs.map(line).join('')}</div>`;
+    }).join('')}${parNow ? '' : calNow(date)}</div></div>`;
   };
   const calNow = date => {
     const { date: d, hm } = clock(), m = toMin(hm);
