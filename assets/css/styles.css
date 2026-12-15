@@ -209,7 +209,7 @@ h4 { margin-top: 1.25rem; margin-bottom: .6rem; }
 }
 
 /* Enlaces dentro del contenido (no navbar, botones ni tarjetas) */
-.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset) {
+.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note) {
   color: var(--accent);
   text-underline-offset: 2px;
 }
@@ -521,6 +521,22 @@ html[data-bs-theme="dark"] #theme-toggle { color: #cdd6da; }
    PhD opportunities banner (index hero; reusable on Team).
    Compact: one hook line + clickable deadline pills.
    ============================================================ */
+/* ICSDS 2026 interactive-programme note (temporal) */
+.icsds-note {
+  display: flex; align-items: center; gap: .5rem;
+  background: var(--accent, #0e7c86);
+  color: #fff; text-decoration: none;
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  margin-bottom: 1rem;
+  font-weight: 600; font-size: .9rem;
+  transition: background .15s ease;
+}
+.icsds-note:hover { background: var(--accent-strong, #0a5f67); color: #fff; }
+.icsds-note i { font-size: 1rem; opacity: .9; }
+html[data-bs-theme="dark"] .icsds-note { background: #1c6a72; }
+html[data-bs-theme="dark"] .icsds-note:hover { background: #22808a; }
+
 .phd-box {
   background: #f4f7f8;
   border: 1px solid #d8e2e4;
