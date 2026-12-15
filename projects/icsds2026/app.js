@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.5';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.5';
-import './tips.js?v=0.7.5';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.6';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.6';
+import './tips.js?v=0.7.6';
 
-const DATA_V = '0.7.5', BUILD_AT = '2026-12-15 17:14';
+const DATA_V = '0.7.6', BUILD_AT = '2026-12-15 17:49';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -600,10 +600,15 @@ function statCard(id) {
     ${field !== 'topics' ? list('Topics', tally(it => it.topics.map(t => topic.get(t).label)), false, ([k, n]) => `<li>${esc(k)} <small>${n}</small></li>`) : ''}`;
 }
 
+let lastCard = '';
 // --- the detail card ------------------------------------------------------------
 function renderCard() {
   const box = $('#detail'), body = $('#detail-body'), c = state.card;
   box.hidden = !c; $('#drag').hidden = !c;
+  if (c) box.dataset.type = c.type;
+  // a different card opens at its top
+  const ck = c ? `${c.type}:${c.id}` : '';
+  if (ck !== lastCard) { box.scrollTop = 0; lastCard = ck; }
   if (!c) return;
   if (c.type === 'about') body.innerHTML = aboutCard();
   else if (c.type === 'stat') body.innerHTML = statCard(c.id);
