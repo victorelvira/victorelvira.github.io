@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.1';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.1';
-import './tips.js?v=0.6.1';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.2';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.2';
+import './tips.js?v=0.6.2';
 
-const DATA_V = '0.6.1', BUILD_AT = '2026-12-14 21:05';
+const DATA_V = '0.6.2', BUILD_AT = '2026-12-15 08:53';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -539,7 +539,7 @@ function aboutCard() {
     <h3>Now/next</h3>
     <p>All times are Split time (CET), whatever your phone's zone. <b>Now/next</b> opens today at the session running now, or at the next one; before the conference, at Tuesday. What is over fades. Inside a running session, the talks are taken to share its time equally, in their printed order, so which talk is on is an estimate: the programme gives only the session's time.</p>
     <h3>Privacy</h3>
-    <p>Your hearts are saved in this browser, on this device, and are never sent anywhere. There are no accounts, no cookies, no analytics and no third-party services. Hearts do not sync between your phone and your laptop, and clearing the browser's data deletes them. The page is hosted on GitHub Pages, which, like any web server, sees your IP address when it sends you the page.</p>
+    <p>Your hearts are saved in this browser, on this device, and are never sent anywhere. There are no accounts. Hearts do not sync between your phone and your laptop, and clearing the browser's data deletes them.</p>
     <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
     <p class="prov">Version ${DATA_V} · ${BUILD_AT}</p>`;
 }
@@ -632,6 +632,35 @@ function readUrl() {
 const go = (push = false) => render(push);
 
 // --- events ---------------------------------------------------------------------
+// Usage counts: each kind of use once per visit, never what was typed or which talk.
+const counted = new Set();
+function track(what) {
+  if (counted.has(what)) return;
+  counted.add(what);
+  try { window.goatcounter?.count?.({ path: `icsds2026/${what}`, title: what, event: true }); } catch {}
+  try { window.gtag?.('event', what, { event_category: 'icsds2026' }); } catch {}
+}
+function usage(el) {
+  const d = el.dataset;
+  if (d.view) return `view-${d.view}`;
+  if (d.heart) return marks.get(d.heart) === 'heart' ? '' : 'heart';
+  if (d.topic || d.facet || d.statFilter || d.cross) return 'filter';
+  if (d.person) return 'person';
+  if (d.session) return 'session';
+  if (d.talk || d.openTalk || d.step) return 'talk';
+  if (d.stat) return 'stats-card';
+  if (d.now !== undefined) return 'now';
+  if (d.suggest !== undefined) return 'suggest';
+  if (d.reset !== undefined || el.id === 'reset' || d.unset || d.unsetQ !== undefined || d.unsetPin !== undefined) return 'clear-filter';
+  return { 'about-btn': 'about', 'filters-btn': 'filters-panel', 'only-hearts': 'my-schedule', ics: 'ics', 'ics-copy': 'ics' }[el.id] || '';
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, [data-talk]');
+  const what = el && usage(el);
+  if (what) track(what);
+}, true);
+document.addEventListener('change', e => { if (e.target.dataset?.select) track('filter'); }, true);
+$('#q').addEventListener('input', e => { if (e.target.value.trim().length >= 2) track('search'); });
 let typing;
 $('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120); });
 document.addEventListener('click', e => {
