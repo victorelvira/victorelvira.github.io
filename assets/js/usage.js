@@ -35,6 +35,20 @@
     var name = slug(tabName(el));
     if (name) track('tab-' + name);
   }, true);
+  // Links: where people go. out-<site> for another site, file-<name> for a PDF or BibTeX file,
+  // go-<page> for another page of this site. Not links inside the same page.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('data-goatcounter-click')) return;
+    var u;
+    try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (!/^https?:$/.test(u.protocol)) return;
+    var file = u.pathname.split('/').pop();
+    if (/\.(pdf|bib|zip|pptx?|docx?)$/i.test(file)) return track('file-' + file.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(0, 60));
+    if (u.host !== location.host) return track('out-' + u.host.replace(/^www\./, ''));
+    var to = (file || 'index').replace(/\.html$/, '');
+    if (to !== page) track('go-' + (slug(to) || 'page'));
+  }, true);
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.matches && (t.matches('input[type="search"]') || (t.matches('input[type="text"]') && !t.closest('form, dialog'))) && t.value.trim().length >= 2) track('search');
