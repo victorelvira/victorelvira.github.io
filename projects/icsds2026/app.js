@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.9';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.9';
-import './tips.js?v=0.6.9';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.0';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.0';
+import './tips.js?v=0.7.0';
 
-const DATA_V = '0.6.9', BUILD_AT = '2026-12-15 14:29';
+const DATA_V = '0.7.0', BUILD_AT = '2026-12-15 15:36';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -175,8 +175,24 @@ function renderFilters() {
 }
 
 // --- schedule -------------------------------------------------------------------
+// A search (or filter) with one day chosen also shows what it finds on the other days, below.
+function otherDays() {
+  const narrowed = state.q || state.pin || state.onlyHearts || FACETS.some(f => f.field !== 'day' && state.f[f.field].size);
+  if (!state.f.day.size || !narrowed) return '';
+  const others = items.filter(it => !state.f.day.has(it.day) && passes(it, state, 'day'));
+  if (!others.length) return '';
+  const by = new Map();
+  for (const it of others) { if (!by.has(it.session)) by.set(it.session, []); by.get(it.session).push(it); }
+  let html = `<div class="others"><h2 class="dayhead other">Other days · ${others.length} more match${others.length === 1 ? '' : 'es'} <button type="button" data-day-all>show all days</button></h2>`, day = '', slot = '';
+  for (const s of [...by.keys()].map(id => sess.get(id))) {
+    if (s.day !== day) { if (slot) html += '</div></div>'; html += `<h3 class="otherday">${DAY_LONG[s.day]}</h3>`; day = s.day; slot = ''; }
+    if (slot !== s.start) { if (slot) html += '</div></div>'; html += `<div class="slot ${stateOf(s.date, s.start, s.end)} ${state.detailed ? '' : 'compact'}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b></div><div class="sessions">`; slot = s.start; }
+    html += state.detailed ? sessionCard(s, by.get(s.id)) : sessionLine(s, by.get(s.id));
+  }
+  return html + (slot ? '</div></div>' : '') + '</div>';
+}
 function renderSchedule(list) {
-  if (!list.length) { $('#view-schedule').innerHTML = `<p class="empty">No talk matches. <button type="button" class="link" data-reset>Show everything</button></p>`; return; }
+  if (!list.length) { $('#view-schedule').innerHTML = `<p class="empty">No talk matches${state.f.day.size ? ' on this day' : ''}. <button type="button" class="link" data-reset>Show everything</button></p>${otherDays()}`; return; }
   const bySession = new Map();
   const bar = `<div class="sched-bar"><span class="seg" role="group" aria-label="Detail"><button type="button" data-detailed="0" aria-pressed="${!state.detailed}" title="One line per talk">Compact</button><button type="button" data-detailed="1" aria-pressed="${state.detailed}" title="Institutions and topics on every talk">Detailed</button></span>
     <span class="legend">${LEGEND.map(k => `<span><i style="background:${KIND_COLOR[k]}"></i>${k}</span>`).join('')}</span></div>`;
@@ -222,11 +238,11 @@ function renderSchedule(list) {
   open = false;
   if (day) flush(sessions.at(-1).date);
   if (state.now && running() && !html.includes('nowline') && sessions.at(-1)?.date === clock().date) html += `<div class="nowline" id="nowline"><span>${clock().date === DATES.at(-1) ? 'The conference is over' : `Now ${clock().hm} in Split · today's sessions are over`}</span></div>`;
-  html += '</div>';
+  html += '</div>' + otherDays();
   $('#view-schedule').innerHTML = html;
 }
 function breakRow(b) {
-  return `<div class="slot brk ${stateOf(b.date, b.start, b.end)}"><div class="time"><b>${b.start}</b><b class="end">${b.end}</b></div><div class="sessions"><p class="brk-t">${esc(b.title)}</p></div></div>`;
+  return `<div class="slot brk ${stateOf(b.date, b.start, b.end)} ${state.detailed ? '' : 'compact'}"><div class="time"><b>${b.start}</b><b class="end">${b.end}</b></div><div class="sessions"><p class="brk-t">${esc(b.title)}</p></div></div>`;
 }
 function socialRow(e) {
   const st = stateOf(e.date, e.start, e.end);
