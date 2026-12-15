@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.2';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.2';
-import './tips.js?v=0.7.2';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.3';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.3';
+import './tips.js?v=0.7.3';
 
-const DATA_V = '0.7.2', BUILD_AT = '2026-12-15 15:49';
+const DATA_V = '0.7.3', BUILD_AT = '2026-12-15 16:08';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -77,6 +77,7 @@ const kindBadge = k => `<span class="kind" style="--c:${KIND_COLOR[k]}" title="$
 const heart = id => `<button type="button" class="mark" data-heart="${esc(id)}" aria-pressed="${marks.get(id) === 'heart'}" title="Add to my schedule">♥</button>`;
 
 // --- render ---------------------------------------------------------------------
+let lastDay;
 function render(push = false) {
   if (state.now) state.f.day = new Set([nowDay()]);
   const list = visible();
@@ -98,6 +99,9 @@ function render(push = false) {
   if (state.view === 'numbers') renderNumbers(list);
   renderNote(list);
   renderCard();
+  // A different day starts at its top (Now/next scrolls to the session running now instead).
+  const dk = state.now ? '@now' : [...state.f.day].join(',');
+  if (dk !== lastDay) { if (lastDay !== undefined && !state.now) for (const v of VIEWS) $(`#view-${v}`).scrollTop = 0; lastDay = dk; }
   writeUrl(push);
 }
 const isFiltered = () => state.q || state.pin || state.onlyHearts || FACETS.some(f => state.f[f.field].size);
