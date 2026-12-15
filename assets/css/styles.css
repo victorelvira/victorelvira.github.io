@@ -213,7 +213,7 @@ h4 { margin-top: 1.25rem; margin-bottom: .6rem; }
   color: var(--accent);
   text-underline-offset: 2px;
 }
-.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):hover {
+.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note):hover {
   color: var(--accent-strong);
 }
 
