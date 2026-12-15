@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.3';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.3';
-import './tips.js?v=0.7.3';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.4';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.4';
+import './tips.js?v=0.7.4';
 
-const DATA_V = '0.7.3', BUILD_AT = '2026-12-15 16:08';
+const DATA_V = '0.7.4', BUILD_AT = '2026-12-15 16:34';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -214,6 +214,8 @@ function renderSchedule(list) {
     for (const e of soc) {
       if (e.date !== date || done.has(e.id) || (upTo && e.start > upTo)) continue;
       if (open) { html += '</div></div>'; open = false; slot = ''; }
+      // during a break (or a tour) the now line sits on it, not on the session after it
+      if (now && !html.includes('id="nowline"') && stateOf(e.date, e.start, e.end) === 'live') html += `<div class="nowline" id="nowline"><span>Now ${clock().hm} in Split · ${esc(e.title)}</span></div>`;
       html += e.brk ? breakRow(e) : socialRow(e); done.add(e.id);
     }
   };
@@ -231,7 +233,7 @@ function renderSchedule(list) {
       if (open) html += '</div></div>';
       tint = 1 - tint;
       const isNow = now && now.date === s.date && now.start === s.start, st = stateOf(s.date, s.start, s.end);
-      if (isNow) html += nowLine(st === 'live', s);
+      if (isNow && !html.includes('id="nowline"')) html += nowLine(st === 'live', s);
       else if (!now && (state.now || (clock().date < DATES[0] && !isFiltered() && !state.f.day.size)) && !html.includes('nowline') && (!running() || s.date !== clock().date)) html += nowLine(false, s);
       html += `<div class="slot ${tint ? 'tint' : ''} ${st} ${state.detailed ? '' : 'compact'}" id="slot-${s.date}-${s.start.replace(':', '')}"><div class="time"><b>${s.start}</b><b class="end">${s.end}</b>${st === 'live' ? '<em>now</em>' : ''}</div><div class="sessions">`;
       slot = key; open = true;
