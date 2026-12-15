@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.8';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.8';
-import './tips.js?v=0.6.8';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.9';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.9';
+import './tips.js?v=0.6.9';
 
-const DATA_V = '0.6.8', BUILD_AT = '2026-12-15 14:17';
+const DATA_V = '0.6.9', BUILD_AT = '2026-12-15 14:29';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -185,13 +185,16 @@ function renderSchedule(list) {
   let html = bar, day = '', slot = '', tint = 0, open = false;
   const now = nowSlot();
   // Social events (tours, banquet) sit between the slots, unless something narrower than a day is chosen.
-  const soc = (D.social || []).filter(() => !state.q && !state.pin && !state.onlyHearts && FACETS.every(f => f.field === 'day' || !state.f[f.field].size));
+  // Coffee and lunch breaks too, as short rows.
+  const wide = !state.q && !state.pin && !state.onlyHearts && FACETS.every(f => f.field === 'day' || !state.f[f.field].size);
+  const soc = !wide ? [] : [...(D.social || []), ...D.breaks.map(b => ({ ...b, id: `brk-${b.date}-${b.start}`, brk: true }))]
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   const done = new Set();
   const flush = (date, upTo) => {
     for (const e of soc) {
       if (e.date !== date || done.has(e.id) || (upTo && e.start > upTo)) continue;
       if (open) { html += '</div></div>'; open = false; slot = ''; }
-      html += socialRow(e); done.add(e.id);
+      html += e.brk ? breakRow(e) : socialRow(e); done.add(e.id);
     }
   };
   for (const s of sessions) {
@@ -222,6 +225,9 @@ function renderSchedule(list) {
   html += '</div>';
   $('#view-schedule').innerHTML = html;
 }
+function breakRow(b) {
+  return `<div class="slot brk ${stateOf(b.date, b.start, b.end)}"><div class="time"><b>${b.start}</b><b class="end">${b.end}</b></div><div class="sessions"><p class="brk-t">${esc(b.title)}</p></div></div>`;
+}
 function socialRow(e) {
   const st = stateOf(e.date, e.start, e.end);
   return `<div class="slot social ${st} ${state.detailed ? '' : 'compact'}"><div class="time"><b>${e.start}</b><b class="end">${e.end}</b></div><div class="sessions"><p class="soc"><b>${esc(e.title)}</b> <span>${esc(e.note)}</span> <a href="${esc(e.url)}" target="_blank" rel="noopener">Details</a></p></div></div>`;
@@ -249,7 +255,7 @@ function wait(m) {
 function sessionCard(s, shown) {
   const hidden = s.talks.length - shown.length;
   const meta = [`<span class="room">${esc(s.room)}</span>`];
-  if (s.chairs.length) meta.push(`chair ${s.chairs.map(id => person(id)).join(', ')}`);
+  if (s.chairs.length) meta.push(`<span class="chair">${s.chairs.map(id => person(id)).join(', ')} (chair)</span>`);
   if (s.moderators?.length) meta.push(`moderator ${s.moderators.map(id => person(id)).join(', ')}`);
   if (s.organizers.length) meta.push(`organiser ${s.organizers.map(id => person(id)).join(', ')}`);
   const sel = state.card?.type === 'talk' ? state.card.id : null;
@@ -268,7 +274,7 @@ function sessionCard(s, shown) {
 function sessionLine(s, shown) {
   const hidden = s.talks.length - shown.length;
   const sel = state.card?.type === 'talk' ? state.card.id : null;
-  const who = s.chairs.length ? ` · ${s.chairs.map(id => person(id)).join(', ')}` : '';
+  const who = s.chairs.length ? ` · <span class="chair">${s.chairs.map(id => person(id)).join(', ')} (chair)</span>` : '';
   return `<article class="session compact ${stateOf(s.date, s.start, s.end)}" style="--c:${KIND_COLOR[s.kind]}">
     <header><button type="button" class="stitle" data-session="${s.id}" title="${esc(s.kind)} · open this session">${esc(s.title)}</button></header>
     <p class="meta"><span class="room">${esc(s.room)}</span>${who}${s.talks.length > 6 ? ` · ${s.talks.length} talks` : ''}</p>
