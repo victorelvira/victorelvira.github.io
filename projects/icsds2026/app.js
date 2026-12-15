@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.2';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.2';
-import './tips.js?v=0.6.2';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.3';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.3';
+import './tips.js?v=0.6.3';
 
-const DATA_V = '0.6.2', BUILD_AT = '2026-12-15 08:53';
+const DATA_V = '0.6.3', BUILD_AT = '2026-12-15 09:59';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -12,7 +12,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 const FAMILY_COLOR = { bayes: '#8a4b6e', causal: '#b0503c', infer: '#2e7d7a', theory: '#3d5a8c', ai: '#b07d1f', nonpar: '#6b5b95', proc: '#4f7a3a', app: '#9c6b3f' };
 const KINDS = ['Plenary', 'Special focus lecture', 'Panel', 'Invited', 'Contributed', 'Student award', 'Poster'];
-const KIND_COLOR = { Plenary: '#1b2a33', 'Special focus lecture': '#3d5a8c', Panel: '#8a4b6e', Invited: '#1f6f8b', Contributed: '#7d7266', 'Student award': '#b07d1f', Poster: '#4f7a3a' };
+const KIND_COLOR = { Plenary: '#1b2a33', 'Special focus lecture': '#6a4c93', Panel: '#8a4b6e', Invited: '#1d5fb0', Contributed: '#2e8540', 'Student award': '#b07d1f', Poster: '#7d7266' };
+// the legend shows the most frequent kinds first; KINDS keeps the order sessions are sorted by
+const LEGEND = ['Invited', 'Contributed', 'Plenary', 'Special focus lecture', 'Student award', 'Panel', 'Poster'];
 const KIND_NOTE = { Invited: 'a session with a named organiser', Contributed: 'a session organised by ICSDS' };
 const DAY_LONG = { 'Tue 15': 'Tuesday 15 December', 'Wed 16': 'Wednesday 16 December', 'Thu 17': 'Thursday 17 December', 'Fri 18': 'Friday 18 December' };
 const FACET = Object.fromEntries(FACETS.map(f => [f.field, f]));
@@ -177,7 +179,7 @@ function renderSchedule(list) {
   if (!list.length) { $('#view-schedule').innerHTML = `<p class="empty">No talk matches. <button type="button" class="link" data-reset>Show everything</button></p>`; return; }
   const bySession = new Map();
   const bar = `<div class="sched-bar"><span class="seg" role="group" aria-label="Detail"><button type="button" data-detailed="0" aria-pressed="${!state.detailed}" title="One line per talk">Compact</button><button type="button" data-detailed="1" aria-pressed="${state.detailed}" title="Institutions and topics on every talk">Detailed</button></span>
-    <span class="legend">${KINDS.map(k => `<span><i style="background:${KIND_COLOR[k]}"></i>${k}</span>`).join('')}</span></div>`;
+    <span class="legend">${LEGEND.map(k => `<span><i style="background:${KIND_COLOR[k]}"></i>${k}</span>`).join('')}</span></div>`;
   for (const it of list) { if (!bySession.has(it.session)) bySession.set(it.session, []); bySession.get(it.session).push(it); }
   const sessions = [...bySession.keys()].map(id => sess.get(id));
   let html = bar, day = '', slot = '', tint = 0, open = false;
