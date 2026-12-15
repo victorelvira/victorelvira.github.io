@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.4';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.4';
-import './tips.js?v=0.6.4';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.5';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.5';
+import './tips.js?v=0.6.5';
 
-const DATA_V = '0.6.4', BUILD_AT = '2026-12-15 11:17';
+const DATA_V = '0.6.5', BUILD_AT = '2026-12-15 11:37';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -240,7 +240,7 @@ function sessionCard(s, shown) {
     <p class="meta">${meta.join(' · ')}</p>
     <ol class="talks">${shown.map(it => `<li class="talk ${talkState(it)} ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0">
       ${heart(it.id)}<div><p class="ttitle">${esc(it.title) || '<i>Panellist</i>'}</p>
-      <p class="tby">${person(it.speaker)}${it.institution ? ` <small>${esc(it.institution)}</small>` : ''}</p>
+      <p class="tby">${estTag(it)}${person(it.speaker)}${it.institution ? ` <small>${esc(it.institution)}</small>` : ''}</p>
       ${it.topics.length ? `<p class="tags">${it.topics.map(tag).join('')}</p>` : ''}</div></li>`).join('')}</ol>
     ${hidden ? `<p class="hidden-talks">${hidden} more talk${hidden > 1 ? 's' : ''} in this session hidden by the filters</p>` : ''}
   </article>`;
@@ -255,7 +255,7 @@ function sessionLine(s, shown) {
     <header><button type="button" class="stitle" data-session="${s.id}" title="${esc(s.kind)} · open this session">${esc(s.title)}</button></header>
     <p class="meta"><span class="room">${esc(s.room)}</span>${who}${s.talks.length > 6 ? ` · ${s.talks.length} talks` : ''}</p>
     <ol class="talks">${shown.map(it => `<li class="talk mini ${talkState(it)} ${sel === it.id ? 'sel' : ''} ${marks.get(it.id) === 'heart' ? 'hearted' : ''}" data-talk="${esc(it.id)}" tabindex="0" title="${esc(ppl.get(it.speaker).name)}${it.institution ? ` (${esc(it.institution)})` : ''}: ${esc(it.title)}${sess.get(it.session).kind !== 'Poster' && stateOf(sess.get(it.session).date, sess.get(it.session).start, sess.get(it.session).end) === 'live' ? `\n${NOW_TIP}` : ''}">
-      ${heart(it.id)}${person(it.speaker)}<span class="tt">${esc(it.title) || 'panellist'}</span></li>`).join('')}</ol>
+      ${heart(it.id)}${person(it.speaker)}<span class="tt">${esc(it.title) || 'panellist'}</span>${estTag(it)}</li>`).join('')}</ol>
     ${hidden ? `<p class="hidden-talks">+${hidden} hidden by the filters</p>` : ''}
   </article>`;
 }
@@ -353,12 +353,20 @@ function stateOf(date, start, end) {
 // questions, and the talks share the rest equally, in their printed order (4 talks: 20 minutes
 // each). An estimate, and the card says so. The last talk stays on through the questions.
 const QA_MIN = 10;
+// [from, to] in minutes, or null where the session is not split (one talk, a poster, a panel).
+function estOf(it) {
+  const s = sess.get(it.session);
+  if (s.kind === 'Poster' || s.kind === 'Panel' || s.talks.length < 2) return null;   // a panel talks together
+  const a = toMin(s.start), n = s.talks.length, len = (toMin(s.end) - a - QA_MIN) / n, i = s.talks.indexOf(it.id);
+  return [a + i * len, i === n - 1 ? toMin(s.end) : a + (i + 1) * len];
+}
+const hhmm = m => { m = Math.round(m); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+const estTag = it => { const e = estOf(it); return e ? `<span class="est" title="Estimated start: the programme gives only the session's time">est. ${hhmm(e[0])}</span>` : ''; };
 function talkState(it) {
-  const s = sess.get(it.session), st = stateOf(s.date, s.start, s.end);
-  if (st !== 'live' || s.kind === 'Poster' || s.kind === 'Panel' || s.talks.length < 2) return st;   // a panel talks together
-  const a = toMin(s.start), n = s.talks.length, len = (toMin(s.end) - a - QA_MIN) / n, i = s.talks.indexOf(it.id), now = toMin(clock().hm);
-  if (i === n - 1) return now >= a + i * len ? 'live' : '';
-  return now >= a + (i + 1) * len ? 'past' : now >= a + i * len ? 'live' : '';
+  const s = sess.get(it.session), st = stateOf(s.date, s.start, s.end), e = estOf(it);
+  if (st !== 'live' || !e) return st;
+  const now = toMin(clock().hm), last = e[1] === toMin(s.end);
+  return now >= e[1] && !last ? 'past' : now >= e[0] ? 'live' : '';
 }
 const NOW_TIP = 'Talk times are estimated: the programme gives only the time of the session, so its talks are taken to share it equally, leaving the last 10 minutes for questions';
 // The slot running now (or the next one today), for the schedule's red line.
@@ -550,7 +558,8 @@ function aboutCard() {
 }
 function talkCard(it) {
   const s = sess.get(it.session), p = ppl.get(it.speaker);
-  return `<p class="kicker">${kindBadge(s.kind)} ${it.day} · ${s.start}–${s.end} · ${esc(s.room)}</p>
+  const e = estOf(it);
+  return `<p class="kicker">${kindBadge(s.kind)} ${it.day} · ${s.start}–${s.end} · ${esc(s.room)}${e ? ` · <span class="est" title="Estimated: the programme gives only the session's time">this talk est. ${hhmm(e[0])}–${hhmm(e[1])}</span>` : ''}</p>
     <div class="cardhead">${heart(it.id)}<h2>${esc(it.title) || 'Panellist'}</h2></div>
     <p class="by">${person(it.speaker)}${it.affiliation ? `<br><small>${esc(it.affiliation)}</small>` : ''}</p>
     <dl>

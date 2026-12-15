@@ -107,7 +107,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
 .talks { list-style: none; margin: 0; padding: 0; }
 .talk { display: grid; grid-template-columns: 26px 1fr; gap: 6px; padding: 6px 4px 6px 0; border-top: 1px solid #f0ebe2; cursor: pointer; border-radius: 4px; }
 .talk:hover, .talk:focus-visible { background: #f6f1e8; outline: none; }
-.talk.sel { background: #e4f0f3; }
+.talk.sel { background: #efe7d8; }
 .talk.hearted .ttitle { font-weight: 600; }
 .ttitle { margin: 0; font-size: 13.5px; line-height: 1.35; }
 .tby { margin: 2px 0 0; font-size: 12.5px; }
@@ -136,7 +136,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
 .session.compact .stitle { font: 600 13.5px/1.25 var(--font-title); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .session.compact .meta { margin: 1px 0 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .session.compact .meta .who { font-weight: 400; }
-.talk.mini { display: grid; grid-template-columns: 20px minmax(0, 118px) minmax(0, 1fr); align-items: center; gap: 6px; padding: 1px 2px 1px 0; border-top: 0; font-size: 12px; line-height: 1.3; }
+.talk.mini { display: grid; grid-template-columns: 20px minmax(0, 118px) minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 1px 2px 1px 0; border-top: 0; font-size: 12px; line-height: 1.3; }
 .talk.mini .mark { width: 18px; height: 18px; font-size: 10px; }
 .talk.mini .who { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .talk.mini .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #3d362e; }
@@ -344,6 +344,7 @@ footer .link { font-size: 11.5px; }
   .slot.compact .time b { font-size: 13px; }
   .slot.compact .sessions { grid-template-columns: 1fr; gap: 5px; }
   .talk.mini { grid-template-columns: 20px minmax(0, 104px) minmax(0, 1fr); gap: 5px; }
+  .talk.mini .est { display: none; }   /* phones: no room in one line; the card and the Detailed view have it */
 }
 /* typing on a phone: what is not the search and its results steps aside (CONVENTIONS 2c) */
 @media (max-width: 640px) {
@@ -363,9 +364,15 @@ footer .link { font-size: 11.5px; }
 .slot.past .time, .session.past, .talk.past { opacity: .45; }
 .session.past .talk.past { opacity: 1; }
 .slot.live { box-shadow: inset 4px 0 #c0392b; }
-.talk.live { background: #fbe9e6; }
+.talk.live { background: #e3effc; box-shadow: inset 3px 0 #4a90d9; }
 .talk.live .tt, .talk.live .ttitle { color: var(--ink); font-weight: 500; }
 .cal-blk.past, .cal-brk.past { opacity: .4; }
 .cal-blk.live { border-color: #c0392b; }
 .cal-now { position: absolute; left: -8px; right: 0; z-index: 3; height: 0; border-top: 2px solid #c0392b; pointer-events: none; }
 .cal-now span { position: absolute; left: 0; top: -9px; padding: 0 4px; border-radius: 8px; background: #c0392b; color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; }
+
+/* estimated start of a talk (0.6.5) */
+.est { color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 400; }
+.tby .est { margin-right: 6px; }
+.talk.mini .est { font-size: 10px; padding-left: 2px; }
+.kicker .est { font-size: inherit; }
