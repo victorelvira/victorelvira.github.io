@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.6';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.6';
-import './tips.js?v=0.7.6';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.7';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.7';
+import './tips.js?v=0.7.7';
 
-const DATA_V = '0.7.6', BUILD_AT = '2026-12-15 17:49';
+const DATA_V = '0.7.7', BUILD_AT = '2026-12-15 18:10';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -634,19 +634,19 @@ function aboutCard() {
 function talkCard(it) {
   const s = sess.get(it.session), p = ppl.get(it.speaker);
   const e = estOf(it);
-  return `<p class="kicker">${kindBadge(s.kind)} ${it.day} · ${s.start}–${s.end} · ${esc(s.room)}${e ? ` · <span class="est" title="Estimated: the programme gives only the session's time">this talk est. ${hhmm(e[0])}–${hhmm(e[1])}</span>` : ''}</p>
+  return `<p class="kicker">${kindBadge(s.kind)}<span class="kc">${it.day} Dec</span><span class="kc">${s.start}–${s.end}</span><span class="kc">${esc(s.room)}</span>${e ? `<span class="kc est" title="Estimated: the programme gives only the session's time">this talk est. ${hhmm(e[0])}–${hhmm(e[1])}</span>` : ''}</p>
     <div class="cardhead">${heart(it.id)}<h2>${esc(it.title) || 'Panellist'}</h2></div>
     <p class="by">${person(it.speaker)}${it.affiliation ? `<br><small>${esc(it.affiliation)}</small>` : ''}</p>
-    <dl>
+    <section class="cs cs-info"><dl>
       <dt>Session</dt><dd><button type="button" class="link" data-session="${s.id}">${esc(s.title)}</button>${it.n ? ` <small>talk ${it.n} of ${s.talks.length}</small>` : ''}</dd>
       ${s.chairs.length ? `<dt>Chair</dt><dd>${s.chairs.map(id => person(id)).join(', ')}</dd>` : ''}${s.moderators?.length ? `<dt>Moderator</dt><dd>${s.moderators.map(id => person(id)).join(', ')}</dd>` : ''}
       ${s.organizers.length ? `<dt>Organiser</dt><dd>${s.organizers.map(id => person(id)).join(', ')}</dd>` : s.organizer_icsds ? '<dt>Organiser</dt><dd>ICSDS</dd>' : ''}
       ${it.topics.length ? `<dt>Topics</dt><dd class="tags">${it.topics.map(tag).join('')}</dd>
       <dt>MSC2020</dt><dd>${it.topics.map(id => topic.get(id)).map(t => `<span class="msc" title="${esc(mscName(t.msc))}">${t.msc}</span>`).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</dd>` : ''}
     </dl>
-    ${it.topics.length ? `<p class="prov">Topics found automatically in ${it.topics_from_session ? 'the <b>session</b> title (this talk’s own title matched none)' : 'the title'}. MSC2020 codes follow from the topics.</p>` : ''}
-    <h3>In the same session</h3>
-    <ol class="mini-list">${s.talks.map(id => byId.get(id)).map(o => `<li class="${o.id === it.id ? 'here' : ''}"><button type="button" class="link" data-open-talk="${esc(o.id)}">${esc(o.title) || ppl.get(o.speaker).name}</button> <small>${esc(ppl.get(o.speaker).name)}</small></li>`).join('')}</ol>
+    ${it.topics.length ? `<p class="prov">Topics found automatically in ${it.topics_from_session ? 'the <b>session</b> title (this talk’s own title matched none)' : 'the title'}. MSC2020 codes follow from the topics.</p>` : ''}</section>
+    <section class="cs cs-same"><h3>In the same session</h3>
+    <ol class="mini-list">${s.talks.map(id => byId.get(id)).map(o => `<li class="${o.id === it.id ? 'here' : ''}"><button type="button" class="link" data-open-talk="${esc(o.id)}">${esc(o.title) || ppl.get(o.speaker).name}</button> <small>${esc(ppl.get(o.speaker).name)}</small></li>`).join('')}</ol></section>
     <p class="walk"><button type="button" data-step="-1" title="Previous talk in the current list">←</button><button type="button" data-step="1" title="Next talk in the current list">→</button> <button type="button" class="link" data-suggest="${esc(it.id)} · ${esc(p.name)}: ${esc(it.title)}">Report an error in this talk</button></p>`;
 }
 function personCard(p) {
