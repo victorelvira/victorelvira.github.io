@@ -3,12 +3,12 @@
 // polling stations into their section; pipeline/secciones_web.py joins them to the INE outlines, one file per province
 // (data/secciones/<eleccion>/<prov>.topo.json). Only the general election of July 2023 for now: the 2026 stations are
 // published by Infoelectoral with the definitive count. Prose: textos/secciones.md. Spanish only.
-import { load, FAM, showTip, hideTip } from "./data.js?v=0.4.1";
-import { addZoom } from "./zoom.js?v=0.4.1";
-import { rewind } from "./mapa.js?v=0.4.1";
-import { textos, md } from "./textos.js?v=0.4.1";
-import { fix } from "./i18n.js?v=0.4.1";
-import { famName } from "./charts.js?v=0.4.1";
+import { load, FAM, showTip, hideTip } from "./data.js?v=0.4.2";
+import { addZoom } from "./zoom.js?v=0.4.2";
+import { rewind } from "./mapa.js?v=0.4.2";
+import { textos, md } from "./textos.js?v=0.4.2";
+import { fix } from "./i18n.js?v=0.4.2";
+import { famName } from "./charts.js?v=0.4.2";
 
 const d3 = window.d3;
 const topojson = window.topojson;
