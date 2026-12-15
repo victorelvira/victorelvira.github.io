@@ -1,11 +1,11 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.2';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.2';
-import { marks, toggleMark } from './marks.js?v=0.10.2';
-import './tips.js?v=0.10.2';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.3';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.3';
+import { marks, toggleMark } from './marks.js?v=0.10.3';
+import './tips.js?v=0.10.3';
 
-const DATA_V = '0.10.2', BUILD_AT = '2026-12-05 18:54';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.3', BUILD_AT = '2026-12-15 22:31';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -694,7 +694,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.2'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.3'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // The extra filters start folded, to leave the room to the data, unless one of them is in use.
