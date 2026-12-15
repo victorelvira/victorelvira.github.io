@@ -82,6 +82,8 @@ const ES = {
   'Nothing dated in this selection.': 'Nada con fecha en esta selección.',
   'Show on the map': 'Ver en el mapa',
   'Show more': 'Ver más',
+  'Show all': 'Ver todas',
+  'Corrected by hand': 'Corregido a mano',
   'Nothing with an image in this selection.': 'Nada con imagen en esta selección.',
   'have no image and are only in the table.': 'no tienen imagen y solo están en la tabla.',
   'Data built': 'Datos generados el',

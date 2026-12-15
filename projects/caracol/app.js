@@ -1,11 +1,11 @@
 // La mecánica del caracol: an archive · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.3';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.3';
-import { marks, toggleMark } from './marks.js?v=0.10.3';
-import './tips.js?v=0.10.3';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets, fold } from './filters.mjs?v=0.10.6';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.6';
+import { marks, toggleMark } from './marks.js?v=0.10.6';
+import './tips.js?v=0.10.6';
 
-const DATA_V = '0.10.3', BUILD_AT = '2026-12-15 22:31';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.6', BUILD_AT = '2026-12-15 23:01';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // CHANGE ME (4 of 5): how YOUR data is named on screen. Labels are English here and get their
@@ -362,7 +362,7 @@ function renderPeople(list) {
   box.innerHTML = `<p class="legend">${who.size} ${t('people named in')} ${list.length} ${t('records')}. ${t('Names are read out of titles and summaries by a program: some are missing, and a person named is not always a guest.')} ${t('First and last are the dates of the first and the last record that names them, among those located.')}</p>
     <table class="people"><thead><tr>${head}</tr></thead><tbody>${shown.map(r => `<tr data-pick="p:${esc(r.name)}" tabindex="0" class="${state.people.has(r.name) ? 'on' : ''}" title="${t('Show only the records that name this person')}">
       <td>${esc(r.name)}</td><td class="n"><i style="width:${(r.n / top * 100).toFixed(1)}%"></i><span>${r.n}</span></td><td>${r.first || ''}</td><td>${r.last || ''}</td></tr>`).join('')}</tbody></table>`
-    + (rows.length > shown.length ? `<p class="aside"><button type="button" id="more-people">${t('Show more')}</button> ${shown.length} / ${rows.length}</p>` : '');
+    + (rows.length > shown.length ? `<p class="aside"><button type="button" id="more-people">${t('Show all')} (${rows.length})</button> ${shown.length} / ${rows.length}</p>` : '');
 }
 
 function renderTimeline(list) {
@@ -502,7 +502,7 @@ function select(id, push = true) {
       <p class="kicker"><i style="background:${colorOf(it)}"></i>${esc(groupName(it.group ?? ''))}</p>
       <h2>${esc(loc(it, 'name'))}</h2>
       <p class="where">${esc(facts.join(' · '))}</p>
-      ${it.desc ? `<p>${esc(it.desc)}</p><p class="prov">${t('Summary as published by')} ${esc(descFrom ? descFrom[0] : '')}.${it.desc_lang === 'eu' ? ` ${t('Only a Basque summary was found.')}` : ''}</p>` : `<p class="prov">${t('No summary in any source.')}</p>`}
+      ${it.desc ? `<p>${esc(it.desc)}</p><p class="prov">${t('Summary as published by')} ${esc(descFrom ? descFrom[0] : '')}.${it.fixed?.desc ? ` ${t('Corrected by hand')}: ${esc(it.fixed.desc)}.` : ''}${it.desc_lang === 'eu' ? ` ${t('Only a Basque summary was found.')}` : ''}</p>` : `<p class="prov">${t('No summary in any source.')}</p>`}
       ${it.people ? `<h3>${t('People named')}</h3><p class="linked">${it.people.map(name => `<button type="button" class="link" data-pick="p:${esc(name)}" title="${t('Show only the records that name this person')}">${esc(name)}</button>`).join('')}</p>
         <p class="prov">${t('Read out of the title and the summary by a program, not stated as a list by any source.')}${Object.entries(it.people_role || {}).map(([name, role]) => ` ${esc(name)}: ${esc(role)}; ${t('filed under every record for that role, whether or not the source names them.')}`).join('')}</p>` : ''}
       ${it.topics ? `<h3>${t('Topics')}</h3><p class="linked">${it.topics.map(a => `<button type="button" class="chip area" data-facet="topics" data-value="${esc(a)}" ${areaChip(a)}</button>`).join('')}</p>
@@ -608,7 +608,7 @@ document.addEventListener('click', e => {
   if (hue) { state.hue = hue.dataset.hue; render(); writeURL(true); return; }
   const psort = e.target.closest('[data-psort]');
   if (psort) { state.pasc = state.psort === psort.dataset.psort ? !state.pasc : psort.dataset.psort === 'name' || psort.dataset.psort === 'first'; state.psort = psort.dataset.psort; render(); return; }
-  if (e.target.id === 'more-people') { state.prows += 300; render(); return; }
+  if (e.target.id === 'more-people') { state.prows = Infinity; render(); return; }   // the first 300, then all of them
   const mark = e.target.closest('[data-mark]'), value = e.target.closest('button[data-value]'), bin = e.target.closest('[data-min]');
   const pinIt = e.target.closest('[data-pin-id]'), go = e.target.closest('[data-go]'), open = e.target.closest('button[data-id]:not(.card)');
   const view = e.target.closest('[data-view]'), sort = e.target.closest('[data-sort]');
@@ -694,7 +694,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.3'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.6'); mapApi.initMap(id => select(id)); }
   buildFacets();
   readURL();
   // The extra filters start folded, to leave the room to the data, unless one of them is in use.

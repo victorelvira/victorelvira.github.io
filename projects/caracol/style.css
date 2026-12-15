@@ -126,7 +126,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
 .cluster-marker { display: grid; place-items: center; border-radius: 50%; background: #fbfaf7; border: 2px solid #8d7656; box-shadow: 0 2px 8px #35220e38; color: #503b22; font: 600 14px/1 var(--font-text); }
 
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-th { position: sticky; top: 0; background: #fcfaf6; border-bottom: 1px solid #d9d2c6; padding: 0; text-align: left; }
+th { position: sticky; top: 0; z-index: 2; background: #fcfaf6; border-bottom: 1px solid #d9d2c6; padding: 0; text-align: left; }
 th button { width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); }
 td { padding: 7px 12px; border-bottom: 1px solid var(--line); }
 tbody tr { cursor: pointer; }
