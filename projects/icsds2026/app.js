@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.3';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.3';
-import './tips.js?v=0.6.3';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.6.4';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.6.4';
+import './tips.js?v=0.6.4';
 
-const DATA_V = '0.6.3', BUILD_AT = '2026-12-15 09:59';
+const DATA_V = '0.6.4', BUILD_AT = '2026-12-15 11:17';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -349,15 +349,18 @@ function stateOf(date, start, end) {
   if (date === d && start <= hm && hm < end) return 'live';
   return '';
 }
-// The PDF gives a session's time, not its talks'. Within a running session the talks are taken
-// to share it equally, in their printed order: an estimate, and the card says so.
+// The PDF gives a session's time, not its talks'. The organisers: the last 10 minutes are for
+// questions, and the talks share the rest equally, in their printed order (4 talks: 20 minutes
+// each). An estimate, and the card says so. The last talk stays on through the questions.
+const QA_MIN = 10;
 function talkState(it) {
   const s = sess.get(it.session), st = stateOf(s.date, s.start, s.end);
-  if (st !== 'live' || s.kind === 'Poster' || s.talks.length < 2) return st;
-  const a = toMin(s.start), len = (toMin(s.end) - a) / s.talks.length, i = s.talks.indexOf(it.id), now = toMin(clock().hm);
+  if (st !== 'live' || s.kind === 'Poster' || s.kind === 'Panel' || s.talks.length < 2) return st;   // a panel talks together
+  const a = toMin(s.start), n = s.talks.length, len = (toMin(s.end) - a - QA_MIN) / n, i = s.talks.indexOf(it.id), now = toMin(clock().hm);
+  if (i === n - 1) return now >= a + i * len ? 'live' : '';
   return now >= a + (i + 1) * len ? 'past' : now >= a + i * len ? 'live' : '';
 }
-const NOW_TIP = 'Talk times are estimated: the programme gives only the time of the session, so its talks are taken to share it equally';
+const NOW_TIP = 'Talk times are estimated: the programme gives only the time of the session, so its talks are taken to share it equally, leaving the last 10 minutes for questions';
 // The slot running now (or the next one today), for the schedule's red line.
 function nowSlot() {
   if (!running()) return null;
@@ -539,7 +542,7 @@ function aboutCard() {
     <h3>Your schedule</h3>
     <p>Tap <span class="heart">♥</span> on a talk to add it to your schedule. <b>♥ my schedule</b> then shows only those talks, warns when two of them overlap, and exports them to your calendar (.ics).</p>
     <h3>Now/next</h3>
-    <p>All times are Split time (CET), whatever your phone's zone. <b>Now/next</b> opens today at the session running now, or at the next one; before the conference, at Tuesday. What is over fades. Inside a running session, the talks are taken to share its time equally, in their printed order, so which talk is on is an estimate: the programme gives only the session's time.</p>
+    <p>All times are Split time (CET), whatever your phone's zone. <b>Now/next</b> opens today at the session running now, or at the next one; before the conference, at Tuesday. What is over fades. Inside a running session, which talk is on is an estimate: the programme gives only the session's time, so its talks are taken to share it equally, in their printed order, with the last 10 minutes left for questions, as the organisers announced (four talks: 20 minutes each).</p>
     <h3>Privacy</h3>
     <p>Your hearts are saved in this browser, on this device, and are never sent anywhere. There are no accounts. Hearts do not sync between your phone and your laptop, and clearing the browser's data deletes them.</p>
     <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
