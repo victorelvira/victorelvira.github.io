@@ -499,3 +499,11 @@ footer .link { font-size: 11.5px; }
   .views button { padding: 3px 1px; font-size: 11px; }
   #about-btn { padding: 0 5px 0 3px; font-size: 10.5px; }
 }
+/* 0.7.9: the white tabs a little wider, so the words have room at the sides */
+@media (max-width: 640px) {
+  .views { gap: 3px; }
+  .views button { padding: 3px 4px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .views button { padding: 3px 2px; font-size: 10.5px; }
+}
