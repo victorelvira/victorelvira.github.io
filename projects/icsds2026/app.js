@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.7';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.7';
-import './tips.js?v=0.7.7';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.8';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.8';
+import './tips.js?v=0.7.8';
 
-const DATA_V = '0.7.7', BUILD_AT = '2026-12-15 18:10';
+const DATA_V = '0.7.8', BUILD_AT = '2026-12-16 13:05';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
