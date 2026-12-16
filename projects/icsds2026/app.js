@@ -1,10 +1,10 @@
 // ICSDS 2026 programme · the app: state, views, detail card and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.7.9';
-import { marks, toggleMark, moveMarks } from './marks.js?v=0.7.9';
-import './tips.js?v=0.7.9';
+import { FACETS, blank, passes, counts, valuesOf, readFacets, writeFacets, fold, clashes } from './filters.mjs?v=0.8.0';
+import { marks, toggleMark, moveMarks } from './marks.js?v=0.8.0';
+import './tips.js?v=0.8.0';
 
-const DATA_V = '0.7.9', BUILD_AT = '2026-12-16 13:17';
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-16 13:37';
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -629,7 +629,7 @@ function aboutCard() {
     <h3>Privacy</h3>
     <p>Your hearts are saved in this browser, on this device, and are never sent anywhere. There are no accounts. Hearts do not sync between your phone and your laptop, and clearing the browser's data deletes them.</p>
     <p class="walk"><button type="button" class="link" data-suggest>Suggestions and corrections</button> · <a href="https://victorelvira.github.io">victorelvira.github.io</a></p>
-    <p class="prov">Version ${DATA_V} · ${BUILD_AT}</p>`;
+    <p class="prov">© 2026 Víctor Elvira. Design and code: all rights reserved. Programme data from ICSDS 2026 / IMS.<br>Version ${DATA_V} · ${BUILD_AT}</p>`;
 }
 function talkCard(it) {
   const s = sess.get(it.session), p = ppl.get(it.speaker);
