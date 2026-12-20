@@ -2,12 +2,13 @@
 // byte per 50 m cell (0 outside, 1 land with no tree species, 2 and up the main species). Cantabria
 // has one edition (the national forest map, c. 2010), the same in every picture, and is never
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
-// on the 25 m grid by scripts/build.py.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.1';
-import { track } from './counts.js?v=0.2.1';
-import './tips.js?v=0.2.1';
+// on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957 and
+// 2020 (tc.png: 1 no trees, 2 trees in 2020 only, 3 in 1957 only, 4 in both), shown on request.
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.3.0';
+import { track } from './counts.js?v=0.3.0';
+import './tips.js?v=0.3.0';
 
-const DATA_V = '0.2.1', BUILD_AT = '2026-12-20 21:30';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.3.0', BUILD_AT = '2026-12-21 00:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -30,7 +31,7 @@ const OWN = {
 const BY_KIND = { 'broadleaf native': '#b4cf9a', 'broadleaf introduced': '#b9c6d6', 'conifer native': '#a8b08a',
   'conifer introduced': '#dcbd9c', 'broadleaf mixed': '#c8cbb2', 'conifer mixed': '#d2c6b4', mixed: '#c9c4b0' };
 const NO_TREE = '#efece4', OTHER_TREE = '#d9d6cc', OUTLINE = '#241a12', SAME = '#e3e0d7';
-const KEPT = '#3d3d3d', GAINED = '#1b9e77', LOST = '#d95f02', NOT_COMPARED = '#c9ccd4';
+const KEPT = '#3d3d3d', GAINED = '#1b9e77', LOST = '#d95f02', NOT_COMPARED = '#c9ccd4', WOODED = '#a9b48f';
 const colourOf = s => OWN[s.code] || BY_KIND[`${s.kind} ${s.origin}`] || BY_KIND[s.kind] || BY_KIND.mixed;
 // a colour as one 32-bit pixel, in the byte order of ImageData on a little-endian machine
 const px = hex => { const n = parseInt(hex.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
@@ -60,6 +61,8 @@ async function places() {                    // munis.png: red + 256 * green the
   for (let i = 0; i < n; i++) { muniGrid[i] = data[i * 4] | (data[i * 4 + 1] << 8); regionGrid[i] = data[i * 4 + 2]; }
 }
 const inCantabria = k => regionGrid?.[k] === 2;
+let tcGrid = null, tcLoading = null;         // tree cover of Cantabria, 1957 and 2020
+const treeCover = () => tcLoading ??= bytes(`bosques/data/tc.png?v=${DATA_V}`).then(a => (tcGrid = a));
 const loading = new Map();
 function grid(year) {
   if (!loading.has(year)) loading.set(year, bytes(`bosques/data/y${year}.png?v=${DATA_V}`).then(a => (grids.set(year, a), a)));
@@ -67,7 +70,7 @@ function grid(year) {
 }
 
 // --- state and the address bar --------------------------------------------------------------
-const state = { year: null, sp: null, cmp: null, muni: null };
+const state = { year: null, sp: null, cmp: null, muni: null, tc: false };
 function readAddress() {
   const q = new URLSearchParams(location.search);
   const y = +q.get('y');
@@ -75,6 +78,7 @@ function readAddress() {
   const c = +q.get('c');
   state.cmp = YEARS.includes(c) && c !== state.year ? c : null;
   state.sp = BY_CODE.get(+q.get('s'))?.i ?? null;
+  state.tc = q.get('tc') === '1';
   const m = META.munis.findIndex(x => x.id === q.get('m'));
   state.muni = m >= 0 ? m + 1 : null;
 }
@@ -83,6 +87,7 @@ function writeAddress() {
   if (state.year !== YEARS.at(-1)) q.set('y', state.year);
   if (state.sp) q.set('s', SP[state.sp].code);
   if (state.cmp) q.set('c', state.cmp);
+  if (state.tc) q.set('tc', 1);
   if (state.muni) q.set('m', META.munis[state.muni - 1].id);
   if (chosen()) q.set('lang', lang);
   history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
@@ -136,7 +141,7 @@ function cellAt(latlng) {
 let drawn = 0;
 async function draw() {
   const ticket = ++drawn;
-  const [now, then] = await Promise.all([grid(state.year), state.cmp ? grid(state.cmp) : null]);
+  const [now, then, tc] = await Promise.all([grid(state.year), state.cmp ? grid(state.cmp) : null, state.tc ? treeCover() : null]);
   if (ticket !== drawn) return;
   const out = new Uint32Array(image.data.buffer), n = W * H, sel = state.sp;
   const lut = new Uint32Array(256);
@@ -157,6 +162,10 @@ async function draw() {
     }
   } else {
     for (let i = 0; i < n; i++) out[i] = lut[now[i]];
+  }
+  if (tc) {                                    // Cantabria: its tree cover in 1957 and 2020 instead
+    const by = [0, px(NO_TREE), px(GAINED), px(LOST), px(WOODED)];
+    for (let i = 0; i < n; i++) if (tc[i]) out[i] = by[tc[i]];
   }
   if (state.muni && muniGrid) {                // the chosen municipality's outline
     const m = state.muni, line = px(OUTLINE);
@@ -180,13 +189,18 @@ function legend() {
   else if (s) rows = [sw(colourOf(s), esc(spName(s))), sw(OTHER_TREE, t('other trees')), sw(NO_TREE, t('no tree species'))];
   else if (c) rows = [`<li class="say">${t('In colour, the main species of')} ${y} ${t('where it differs from')} ${c}.</li>`,
     sw(LOST, `${t('trees in')} ${c}, ${t('none in')} ${y}`), sw(SAME, t('same species'))];
+  else if (state.tc) rows = [...META.species.filter(x => OWN[x.code]).sort((a, b) => b.ha[yi(y)] - a.ha[yi(y)]).slice(0, 6).map(x => sw(colourOf(x), esc(spName(x)))),
+    `<li class="say">${t('and other species')}</li>`];
   else rows = [...META.species.filter(x => OWN[x.code]).sort((a, b) => b.ha[yi(y)] + b.can - a.ha[yi(y)] - a.can).slice(0, 14).map(x => sw(colourOf(x), esc(spName(x)))),
     sw(BY_KIND['broadleaf native'], t('other native broadleaves')), sw(BY_KIND['conifer introduced'], t('other introduced conifers')),
     sw(BY_KIND['broadleaf introduced'], t('other introduced broadleaves')), sw(NO_TREE, t('no tree species'))];
   if (c && s) rows.push(sw(colourOf(s), `${esc(spName(s))} ${t('in Cantabria')}, ${META.can.year.replace('c.', t('c.'))}`));
-  if (c) rows.push(sw(NOT_COMPARED, t('Cantabria: one edition only, not compared')));
-  $('#legend').innerHTML = `<b>${y}</b> <small>${kindLabel(y)}</small><ul>${rows.join('')}</ul>`
-    + (c ? '' : `<p class="say">${t('Cantabria: one edition only, the national forest map of')} ${META.can.year.replace('c.', t('c.'))}, ${t('the same in every year.')}</p>`)
+  if (c && !state.tc) rows.push(sw(NOT_COMPARED, t('Cantabria: one edition only, not compared')));
+  const [t0, t1] = META.tree.years;
+  const tree = state.tc ? `<p class="say"><b>${t('Cantabria, tree cover')}</b></p><ul>${[sw(WOODED, `${t('trees in')} ${t0} ${t('and in')} ${t1}`),
+    sw(GAINED, `${t('trees in')} ${t1}, ${t('none in')} ${t0}`), sw(LOST, `${t('trees in')} ${t0}, ${t('none in')} ${t1}`), sw(NO_TREE, t('no trees either year'))].join('')}</ul>` : '';
+  $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><b>${state.tc ? `${t('The Basque Country')}, ` : ''}${y}</b> <small>${kindLabel(y)}</small><ul>${rows.join('')}</ul></div>`
+    + tree + (c || state.tc ? '' : `<p class="say">${t('Cantabria: one edition only, the national forest map of')} ${META.can.year.replace('c.', t('c.'))}, ${t('the same in every year.')}</p>`)
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
 }
 
@@ -194,10 +208,13 @@ function legend() {
 function hoverAt(latlng, at) {
   const box = $('#hover'), g = grids.get(state.year), k = cellAt(latlng);
   if (!g || k < 0 || !g[k] || matchMedia('(hover: none)').matches) { box.hidden = true; return; }
-  box.textContent = g[k] > 1 ? spName(SP[g[k]]) : t('no tree species');
+  box.textContent = state.tc && tcGrid?.[k] ? tcText(tcGrid[k]) : g[k] > 1 ? spName(SP[g[k]]) : t('no tree species');
   box.style.left = `${at.x + 14}px`; box.style.top = `${at.y + 10}px`;
   box.hidden = false;
 }
+
+const tcText = v => { const [a, b] = META.tree.years;
+  return v === 4 ? `${t('trees in')} ${a} ${t('and in')} ${b}` : v === 2 ? `${t('trees in')} ${b}, ${t('none in')} ${a}` : v === 3 ? `${t('trees in')} ${a}, ${t('none in')} ${b}` : t('no trees either year'); };
 
 async function clickAt(latlng) {
   const k = cellAt(latlng);
@@ -207,10 +224,11 @@ async function clickAt(latlng) {
   const m = muniGrid?.[k] ? META.munis[muniGrid[k] - 1] : null;
   const head = m ? `<button type="button" class="link" data-muni="${muniGrid[k]}">${esc(m.name)}</button>` : '';
   if (inCantabria(k)) {
-    const v = grids.get(state.year)[k];
+    const v = grids.get(state.year)[k], c = (await treeCover())[k];
     pop.setContent(`${head}<ul class="history"><li><span>${META.can.year.replace('c.', t('c.'))}</span>${v > 1
       ? `<button type="button" class="link" data-sp="${v}"><i style="background:${colourOf(SP[v])}"></i>${esc(spName(SP[v]))}</button>` : `<em>${t('no tree species')}</em>`}</li></ul>
-      <p class="aside">${t('The main species of this 50 m square in the national forest map, the only edition for Cantabria.')}</p>`);
+      <p class="aside">${t('The main species of this 50 m square in the national forest map, the only edition for Cantabria.')}</p>
+      ${c ? `<p><b>${t('Tree cover')}:</b> ${tcText(c)}.</p>` : ''}`);
     return;
   }
   const all = await Promise.all(YEARS.map(grid));
@@ -243,6 +261,22 @@ const dot = s => `<i class="dot" style="background:${colourOf(s)}"></i>`;
 let showAll = false;
 const cut = (list, n) => [list.slice(0, showAll ? Infinity : n), list.length > n && !showAll ? `<button type="button" class="more" data-all>${t('Show all')} (${list.length})</button>` : ''];
 
+// Tree cover, a different measure from the forest map: any trees seen from the air, species or not
+function treeLine(v) {
+  if (!v) return '';
+  const [a, b] = META.tree.years;
+  return `<p><b>${t('Tree cover')}:</b> ${ha(v[0])} ha ${t('in')} ${a}, ${ha(v[1])} ha ${t('in')} ${b} (${signed(v[1] - v[0])}).
+    ${state.tc ? '' : `<button type="button" class="link" data-tc>${t('See it on the map')}</button>`}</p>
+    <p class="aside small">${t('Tree cover counts every tree seen in the air photos of each year, with or without a species: a different measure from the forest map.')}</p>`;
+}
+function treeTable() {
+  const [a, b] = META.tree.years;
+  const list = META.munis.map((x, i) => ({ x, i: i + 1 })).filter(z => z.x.tree).sort((p, q) => (q.x.tree[1] - q.x.tree[0]) - (p.x.tree[1] - p.x.tree[0]));
+  const [shown, more] = cut(list, 15);
+  return `<h3>${t('Tree cover by municipality, largest gain first')}</h3><table class="t"><thead><tr><th>${t('Municipality')}</th><th class="n">${a}</th><th class="n">${b}</th><th class="n">${t('change')}</th></tr></thead>
+    <tbody>${shown.map(z => row(esc(z.x.name), z.x.tree[0], z.x.tree[1], `data-muni="${z.i}" class="go"`)).join('')}</tbody></table>${more}`;
+}
+
 function panel() {
   const body = $('#detail-body'), y = yi(state.year), r = yi(ref());
   $('#detail-close').hidden = !(state.sp || state.muni);
@@ -256,7 +290,8 @@ function panel() {
     const [shown, more] = cut(list, 15);
     html = `<p class="kicker">${esc(m.prov)}</p><h2>${esc(m.name)}</h2>
       <p class="where">${ha(m.land)} ha ${t('mapped')}, ${ha(list.reduce((sum, x) => sum + x.v, 0))} ha ${t('with a tree species in the national forest map of')} ${canYear}.
-      ${t('Cantabria has one edition only: there is no change over time to show.')}</p>
+      ${t('The forest map of Cantabria has one edition only, so its species do not change over time. Its tree cover does:')}</p>
+      ${treeLine(m.tree)}
       ${s ? `<p>${dot(s)} ${spFull(s)}: <b>${ha(m.ha[state.sp] || 0)} ha</b></p>` : ''}
       ${one(shown.map(x => row1(`${dot(x.s)}${esc(spName(x.s))}`, x.v, `data-sp="${x.s.i}" class="go${x.s.i === state.sp ? ' on' : ''}"`)), t('Main species, ha'), more)}`;
   } else if (m) {
@@ -286,14 +321,17 @@ function panel() {
   } else {
     const list = META.species.filter(x => x.ha[y] || x.ha[r]).sort((p, q) => q.ha[y] - p.ha[y]);
     const [shown, more] = cut(list, 20);
-    html = `<h2>${t('The Basque Country')}</h2>
+    const eus = `<h2>${t('The Basque Country')}</h2>
       <p class="where">${ha(META.land[y] - META.no_tree[y])} ha ${t('with a tree species in')} ${state.year}, ${t('of')} ${ha(META.land[y])} ha ${t('mapped')}.
       ${t('Pick a species to see where it grows, or click the map to see the history of a place.')}</p>
-      ${table(shown.map(x => row(`${dot(x)}${esc(spName(x))}`, x.ha[r], x.ha[y], `data-sp="${x.i}" class="go"`)), t('Main species, ha'), more)}
-      <h2 class="next">Cantabria</h2>
+      ${table(shown.map(x => row(`${dot(x)}${esc(spName(x))}`, x.ha[r], x.ha[y], `data-sp="${x.i}" class="go"`)), t('Main species, ha'), more)}`;
+    const can = `<h2>Cantabria</h2>
       <p class="where">${ha(META.can.land - META.can.no_tree)} ha ${t('with a tree species in the national forest map of')} ${canYear}, ${t('of')} ${ha(META.can.land)} ha ${t('mapped')}.
-      ${t('Cantabria has one edition only: there is no change over time to show.')}</p>
+      ${t('The forest map of Cantabria has one edition only, so its species do not change over time. Its tree cover does:')}</p>
+      ${treeLine(META.tree.ha)}
+      ${state.tc ? treeTable() : ''}
       ${one(META.species.filter(x => x.can).sort((p, q) => q.can - p.can).slice(0, 10).map(x => row1(`${dot(x)}${esc(spName(x))}`, x.can, `data-sp="${x.i}" class="go"`)), t('Main species, ha'), '')}`;
+    html = state.tc ? can + eus.replace('<h2>', '<h2 class="next">') : eus + can.replace('<h2>', '<h2 class="next">');
   }
   body.innerHTML = html + `<p class="aside small">${t('Hectares where the species is the main one of its patch of forest. The map records up to three per patch; only the first is used here.')}</p>`;
 }
@@ -303,6 +341,7 @@ function controls() {
   $('#years').innerHTML = YEARS.map(y => `<button type="button" data-year="${y}" aria-pressed="${y === state.year}" class="${kindOf(y)}" title="${kindLabel(y)}">${y}</button>`).join('');
   const byHa = [...META.species].sort((a, b) => Math.max(...b.ha) + b.can - Math.max(...a.ha) - a.can);
   $('#sp').innerHTML = `<option value="">${t('All, by main species')}</option>` + byHa.map(s => `<option value="${s.i}"${s.i === state.sp ? ' selected' : ''}>${esc(spName(s))}</option>`).join('');
+  $('#tc').setAttribute('aria-pressed', state.tc);
   $('#cmp').innerHTML = `<option value="">${t('nothing')}</option>` + YEARS.filter(y => y !== state.year).map(y => `<option value="${y}"${y === state.cmp ? ' selected' : ''}>${y}</option>`).join('');
 }
 
@@ -322,9 +361,14 @@ function play() {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-year], [data-sp], [data-muni], [data-lang], [data-all], #detail-close, #play');
+  const el = e.target.closest('[data-year], [data-sp], [data-muni], [data-lang], [data-all], [data-tc], #detail-close, #play, #tc');
   if (!el) return;
   if (el.id === 'play') return play();
+  if (el.id === 'tc' || el.dataset.tc !== undefined) {
+    state.tc = el.id === 'tc' ? !state.tc : true; showAll = false;
+    if (state.tc) { track('tree-cover'); if (!state.muni) map.fitBounds(cantabriaBox(), { padding: [10, 10] }); }
+    return update();
+  }
   if (el.dataset.lang) { setLang(el.dataset.lang); controls(); panel(); legend(); writeAddress(); return; }
   if (el.dataset.year) state.year = +el.dataset.year;
   else if (el.dataset.sp) { state.sp = +el.dataset.sp; showAll = false; map.closePopup(); }
@@ -341,6 +385,11 @@ document.addEventListener('keydown', e => {
   if (k >= 0 && k < YEARS.length) { state.year = YEARS[k]; update(); }
 });
 
+function cantabriaBox() {
+  const b = META.munis.filter(m => m.reg === 'can').map(m => m.box);
+  return [[Math.min(...b.map(x => x[0][0])), Math.min(...b.map(x => x[0][1]))], [Math.max(...b.map(x => x[1][0])), Math.max(...b.map(x => x[1][1]))]];
+}
+
 // --- start ----------------------------------------------------------------------------------
 (async () => {
   applyStatic();
@@ -351,8 +400,9 @@ document.addEventListener('keydown', e => {
   [W, H] = META.size;
   readAddress();
   // the attribution Open Data Euskadi asks for, in its own words (CC BY 4.0)
-  $('#sources').innerHTML = `${t('Data')}: <a href="https://opendata.euskadi.eus/catalogo/-/mapa-forestal-del-pais-vasco/" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a>, ${t('forest map')} (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) · Cantabria: <a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" rel="noopener">${t('Ministry for the Ecological Transition')}</a>, ${t('national forest map')}, ${t('served by the')} Gobierno de Cantabria · ${t('municipalities')}: INE, © EuroGeographics`;
+  $('#sources').innerHTML = `${t('Data')}: <a href="https://opendata.euskadi.eus/catalogo/-/mapa-forestal-del-pais-vasco/" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a>, ${t('forest map')} (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) · Cantabria: <a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" rel="noopener">${t('Ministry for the Ecological Transition')}</a>, ${t('national forest map')}, ${t('served by the')} Gobierno de Cantabria; ${t('tree cover 1957 and 2020')}: Gobierno de Cantabria · ${t('municipalities')}: INE, © EuroGeographics`;
   await places();
   initMap();
+  if (state.tc && !state.muni) map.fitBounds(cantabriaBox(), { padding: [10, 10] });
   update({ fit: !!state.muni });
 })();
