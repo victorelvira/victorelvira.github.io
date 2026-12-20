@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.2.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.0';
-import { marks, toggleMark } from './marks.js?v=0.2.0';
-import './tips.js?v=0.2.0';
-import './counts.js?v=0.2.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.2.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.1';
+import { marks, toggleMark } from './marks.js?v=0.2.1';
+import './tips.js?v=0.2.1';
+import './counts.js?v=0.2.1';
 
-const DATA_V = '0.2.0', BUILD_AT = '2026-12-20 23:45';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.2.1', BUILD_AT = '2026-12-21 00:30';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -282,6 +282,9 @@ function renderNumbers(list) {
   blocks.push(`<section class="num"><h3>${t('How complete the data is')}</h3>${fields.map(([key, label]) =>
     bar('div', '', t(label), list.filter(it => it[key] != null && it[key] !== '').length, list.length, '#8d8474')).join('')}
     <p class="aside">${t('of')} ${list.length}</p></section>`);
+  // Not a fact of the animals but of their caves: how few squares Europe counts (map.js says it).
+  const habitat = mapApi?.habitatSentence(meta);
+  if (habitat) blocks.push(`<section class="num"><h3>${t('Caves protected by Europe')}</h3>${habitat}</section>`);
   $('#view-numbers').innerHTML = `<div class="nums">${blocks.join('')}</div>`;
 }
 
@@ -449,7 +452,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.2.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.2.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta); }
   buildFacets();
   readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

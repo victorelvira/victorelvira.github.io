@@ -4,27 +4,25 @@
 //   2. the caves with a name, in orange, named on the map once you zoom in
 //   3. an animal, only when the reader picks one (in the legend, the list, the gallery or a card):
 //      its squares of 10 km in its colour
-// The big unnamed caves and shafts of the karst map are a layer the reader can turn on, and so are
-// the squares where Spain told Europe there is habitat 8310, caves not open to the public.
+// The big unnamed caves and shafts of the karst map are a layer the reader can turn on.
 //
 // The animals are never shown at the point of a record: several live in one or two caves and
 // nowhere else, and a dot on a map is a dot for collectors too. A square of 10 km is the grid of the
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.2.0';
+import { t, lang } from './i18n.js?v=0.2.1';
 
 let map = null, squares = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
 let LAT = null, LON = null, X0 = null, Y0 = null, SPECIES = {}, SIDE = 10000, ready = null, META = {}, STATS = null;
 let picture = { sel: null, color: '#b5542b', value: null };   // what is drawn now
 let shown = new Map();                                        // id -> animal, for the popup and the picker
-const layers = {};                                            // rock, caves, karst, habitat
+const layers = {};                                            // rock, caves, karst
 const EARTH = 40075016.7;
 const CANTABRIA = L.latLngBounds([42.76, -4.85], [43.51, -3.15]);
 const ROCK_STYLE = { limestone: ['#1f6fb2', 0.55], mixed: ['#6fa8d6', 0.4], gypsum: ['#a2509f', 0.55] };
 const CAVE = { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
-const HABITAT = '#1d6b4f';                                    // the squares of habitat 8310: green, dashed, no fill
 const LABELS_FROM = 11;                                       // zoom at which cave names show
 
 export function initMap(pick, cellsUrl, layersUrl, meta = {}) {
@@ -51,8 +49,6 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}) {
   legend.addEventListener('change', e => {
     const box = e.target.closest('[data-layer]');
     if (box) map[box.checked ? 'addLayer' : 'removeLayer'](layers[box.dataset.layer]);
-    // the habitat squares share the caves' canvas and draw in the order added: keep the caves on top
-    if (box?.checked && box.dataset.layer === 'habitat' && map.hasLayer(layers.caves)) layers.caves.remove().addTo(map);
     if (e.target.id === 'pick-animal') PICK(e.target.value || null);
   });
   legend.addEventListener('click', e => {
@@ -90,21 +86,14 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const num = (x, d = 0) => x.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { maximumFractionDigits: d });
 const caveKind = c => c.unesco ? 'unesco' : c.open ? 'open' : 'other';
 const caveName = c => cap(lang === 'en' && c.name_en ? c.name_en : c.name);
-let ROCK_NAMES = {}, CAVES = [], REGIONS = {};
+let ROCK_NAMES = {}, CAVES = [];
 
-function drawLayers({ stats, rocks, rock_names, caves, karst, habitat = [], regions = {} }) {
-  ROCK_NAMES = rock_names; CAVES = caves; STATS = stats; REGIONS = regions;
+function drawLayers({ stats, rocks, rock_names, caves, karst }) {
+  ROCK_NAMES = rock_names; CAVES = caves; STATS = stats;
   const renderer = L.canvas({ pane: 'rock' });
   const flip = ring => ring.map(([x, y]) => [y, x]);
   layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
     { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false }))).addTo(map);
-  // Habitat 8310: squares of the European grid, a little tilted against the north on this map. A
-  // dashed outline and almost no fill, so the rock and the caves still show through. They live on
-  // the caves' canvas, drawn first: a canvas of its own under it would never get a click.
-  layers.habitat = L.layerGroup(habitat.map(h => L.polygon(flip(h.ring), {
-    pane: 'caves', color: HABITAT, weight: 2.5, dashArray: '6 4', fillColor: HABITAT, fillOpacity: 0.06,
-    bubblingMouseEvents: false,
-  }).bindPopup(() => habitatPopup(h), { maxWidth: 280 }))).addTo(map);
   layers.caves = L.layerGroup(caves.map(c => L.circleMarker([c.lat, c.lon], {
     pane: 'caves', radius: c.unesco || c.open ? 7 : 5.5, weight: 2, color: '#fff', fillColor: CAVE[caveKind(c)], fillOpacity: 1,
   }).bindPopup(() => cavePopup(c), { maxWidth: 260 })
@@ -114,15 +103,6 @@ function drawLayers({ stats, rocks, rock_names, caves, karst, habitat = [], regi
   layers.karst = L.layerGroup(karst.map(k => L.circleMarker([k.lat, k.lon], {
     pane: 'caves', radius: 3.5, weight: 1, color: '#5b4636', fillColor: k.kind.startsWith('surgencia') ? '#6fa8d6' : '#fff', fillOpacity: 1,
   }).bindPopup(() => karstPopup(k))));
-}
-
-function habitatPopup(h) {
-  const region = REGIONS[h.region] ? (lang === 'es' ? REGIONS[h.region][1] : REGIONS[h.region][0]) : h.region;
-  const status = { 'Unknown': 'unknown', 'Favourable': 'favourable', 'Unfavourable - Inadequate': 'unfavourable, inadequate', 'Unfavourable - Bad': 'unfavourable, bad' }[h.status];
-  return `<p class="pop-head">${t('Habitats Directive, report 2019-2024')}</p>
-    <p><b>${t('Habitat 8310: caves not open to the public')}</b></p>
-    <p>${t('Spain told Europe that this square of 10 km has caves of this kind.')} ${t('Region')}: ${esc(t(region))}. ${t('State of conservation')}: ${esc(t(status || h.status))}.</p>
-    <p class="aside">${t('A square of the European grid, the one the report uses. It says nothing of where the caves are inside it.')}</p>`;
 }
 
 function cavePopup(c) {
@@ -213,8 +193,6 @@ function drawLegend(items, sel, n) {
       <p class="keys"><span>${swatch(CAVE.unesco, 1, true)}${t('Cave art, World Heritage')}</span>
         <span>${swatch(CAVE.open, 1, true)}${t('Open to visitors')}</span><span>${swatch(CAVE.other, 1, true)}${t('Other caves')}</span></p>
       <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')} (IGME)</label>
-      <label class="layer"><input type="checkbox" data-layer="habitat"${on('habitat')}> <i class="sw" style="border:2px dashed ${HABITAT};background:transparent"></i><b>${t('Caves in the European count')}</b> (${num(STATS.habitat_cells || 0)})</label>
-      <p class="aside">${t('The squares of 10 km where Spain reports habitat 8310, caves not open to the public, to the Habitats Directive. In Cantabria there are only')} ${num(STATS.habitat_cells || 0)}, ${t('with their state unknown: the official count falls far short of the caves.')}</p>
       <div class="animal">
         <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
         <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
@@ -225,8 +203,16 @@ function drawLegend(items, sel, n) {
       </div>
       <details${open}><summary>${t('Where the records come from')}</summary>
         <p>${t('Animal records from GBIF.')} ${META.loose ? `${num(META.loose)} ${t('records placed more loosely than 5 km are left out.')}` : ''}</p>
-        <ul>${(META.datasets || []).map(d => `<li>${esc(d.title)} <small>(${num(d.records)} · ${esc(d.license)})</small></li>`).join('')}</ul></details>
+        <ul>${(META.datasets || []).map(d => `<li>${esc(d.title)} <small>(${num(d.records)} · ${esc(d.license)})</small></li>`).join('')}</ul>
+        ${habitatSentence()}</details>
     </div>`;
+}
+
+// Habitat 8310 in one sentence, here and in the Numbers view: how few squares Spain reports.
+export function habitatSentence(m = META) {
+  const h = m.habitat_8310;
+  if (!h) return '';
+  return `<p class="habitat-note">${t('Europe has only')} <b>${num(h.cells)} ${t('squares of 10 km')}</b> ${t('of protected caves (habitat 8310, caves not open to the public) recorded in Cantabria')}${h.status === 'Unknown' ? `, ${t('and their state as unknown')}` : ''}. ${t('Source: the report of Spain to the Habitats Directive, 2019-2024 (European Environment Agency).')}</p>`;
 }
 
 function fitTo(indexes) {
