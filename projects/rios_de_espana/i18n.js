@@ -96,6 +96,8 @@ const ES = {
   "over": "más de",
   "to": "a",
   "Since 1980 the mean is": "Desde 1980 la media es",
+  "On the map, in colour: the river and the land that drains into it.": "En el mapa, en color: el río y la tierra que vierte en él.",
+  "Click for its card": "Pincha para ver su ficha",
   "by big river, rivers in its colour": "por gran río, con los ríos en su color",
   "Open the card of this river": "Abrir la ficha de este río",
   "a sink (karst or a closed basin)": "un sumidero (karst o cuenca cerrada)",
