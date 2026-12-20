@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.3';
-import { track } from './counts.js?v=0.6.3';
-import './tips.js?v=0.6.3';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.4';
+import { track } from './counts.js?v=0.6.4';
+import './tips.js?v=0.6.4';
 
-const DATA_V = '0.6.3', BUILD_AT = '2026-12-20 23:41';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.4', BUILD_AT = '2026-12-21 00:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -415,7 +415,8 @@ const allRios = () => Promise.all(Object.keys(D).map(rios)).then(a => a.filter(B
 // The river is the one of an open card (focus.card) or the one under the pointer (focus.hover: a line on
 // the map, a name in the legend, the list, a card). Its land comes from the each-river tiles (ov/eachid):
 // every pixel there carries the river whose land it is, and each.json says what each river flows into.
-const focus = { card: null, hover: null, line: null, ticket: 0 };
+// From the map the pointer lights a drop's way instead (focus.pt): see pointPlan.
+const focus = { card: null, hover: null, pt: null, line: null, ticket: 0 };
 const focusRow = () => focus.hover || focus.card;
 function eachUp(doc) {                                       // for each river, the rivers that flow into it
   if (doc.up) return doc.up;
@@ -435,11 +436,104 @@ function focusColour(r) {                                    // the river keeps 
   if (doc && state.dest && (state.level === 'river' || state.level === 'riverc') && doc.g && doc.g[id - 1] >= 0) return `rgb(${pal[doc.g[id - 1]]})`;
   return '#0b4f8a';
 }
+const nearest = (line, ll) => {                             // the vertex of a line nearest a point
+  let best = 0, bd = Infinity, cs = Math.cos(ll[0] * Math.PI / 180);
+  line.forEach((q, k) => { const d = (q[0] - ll[0]) ** 2 + ((q[1] - ll[1]) * cs) ** 2; if (d < bd) { bd = d; best = k; } });
+  return best;
+};
+const rgbOf = c => (c.match(/\d+/g) || [11, 79, 138]).slice(0, 3).map(Number);
+// The way of a drop from a point on a river to the sea, and every river of the basin it ends in, by what it
+// is to that way (cls, per each-river id): 2 the water that passes the point, 3 the main river above the
+// junction and what joins it there, 4 what joins the way below the point; 0 is outside, greyed.
+const PLANS = new Map();
+async function pointPlan(pt) {
+  if (PLANS.has(pt.key)) return PLANS.get(pt.key);
+  const doc = await eachDoc(pt.dom), R = await rios(pt.dom), n = doc.col.length + 1, dn = doc.down;
+  const path = [], onPath = new Int32Array(n).fill(-1);
+  for (let i = pt.id; i && onPath[i] < 0 && path.length < 5000; i = dn[i - 1]) { onPath[i] = path.length; path.push(i); }
+  let r0 = null, k0 = 0;
+  for (let i = 0; i < path.length && !r0; i++) { r0 = R.byRid.get(path[i]) || null; k0 = i; }
+  let J = path.length;                                       // where the way leaves the pointed river
+  if (r0) { const own = new Set(r0.rids); let seen = false;
+    for (let i = k0; i < path.length; i++) { if (own.has(path[i])) seen = true; else if (seen) { J = i; break; } } }
+  const main = r0 && r0.down >= 0 ? R.rows[r0.down] : null;
+  // the lines: the pointed river above and below the point, then each river further down from where it is joined
+  const line0 = r0 ? await riverLine(r0) : null;
+  let above = [], way = [], mainAbove = [], mainLine = null, jv = -1;
+  if (line0) {
+    const k = nearest(line0, pt.ll); above = line0.slice(0, k + 1); way = line0.slice(k);
+    for (let r = r0, h = 0; r.down >= 0 && h < 40; h++) {
+      const rn = R.rows[r.down], ln = await riverLine(rn); if (!ln) break;
+      const kj = nearest(ln, way[way.length - 1]);
+      if (!mainLine) { mainLine = ln; jv = kj; mainAbove = ln.slice(0, kj + 1); }
+      way = way.concat(ln.slice(kj)); r = rn;
+    }
+  }
+  const cls = new Uint8Array(n), { head, nextK } = eachUp(doc);
+  const fill = (root, c_) => { const st = [root]; cls[root] = c_;
+    while (st.length) for (let c = head[st.pop()]; c > 0; c = nextK[c]) if (!cls[c] && onPath[c] < 0) { cls[c] = c_; st.push(c); } };
+  for (let i = 0; i < path.length; i++) {
+    const pid = path[i]; cls[pid] = i === 0 ? 2 : i === J ? 3 : 4;
+    for (let c = head[pid]; c > 0; c = nextK[c]) {
+      if (onPath[c] >= 0 || cls[c]) continue;
+      let k_ = i === 0 ? 2 : 4;
+      if (i === J) {                                         // into the main river: above the junction, or below?
+        const rc = R.byRid.get(c);
+        k_ = !rc || rc === main || !mainLine ? 3 : nearest(mainLine, rc.mouth) <= jv ? 3 : 4;
+      }
+      fill(c, k_);
+    }
+  }
+  const plan = { cls, above, way, mainAbove, r0, main, col: focusColour(r0 || { dom: pt.dom, rids: [path[path.length - 1]] }) };
+  if (PLANS.size > 30) PLANS.delete(PLANS.keys().next().value);
+  PLANS.set(pt.key, plan);
+  return plan;
+}
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+function dropAlong(pts, col, tk) {                           // a drop that runs the way down to the sea, again and again
+  if (REDUCED.matches || pts.length < 2) return null;
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], (pts[k][1] - pts[k - 1][1]) * Math.cos(pts[k][0] * Math.PI / 180)));
+  const total = cum[cum.length - 1], dur = Math.min(9000, Math.max(2500, total * 111.2 * 8)), t0 = performance.now();
+  const m = L.circleMarker(pts[0], { pane: 'focus', radius: 5, color: col, weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false });
+  let k = 1;
+  const step = now => {
+    if (tk !== focus.ticket || !map.hasLayer(m)) return;
+    const d = ((now - t0) % dur) / dur * total;
+    if (d < cum[k - 1]) k = 1;
+    while (k < cum.length - 1 && cum[k] < d) k++;
+    const f = (d - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1), a = pts[k - 1], b = pts[k];
+    m.setLatLng([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  return m;
+}
 async function setFocus() {
-  const r = focusRow(), tk = ++focus.ticket;
+  const tk = ++focus.ticket;
+  if (focus.pt) {
+    const pt = focus.pt, plan = await pointPlan(pt).catch(() => null);
+    if (tk !== focus.ticket) return;
+    focus.dom = pt.dom; focus.cls = plan?.cls || null; focus.rgb = plan ? rgbOf(plan.col) : null;
+    for (const l of maskLayers) l.repaint();
+    focus.line && focus.line.remove(); focus.line = null;
+    if (!plan || !plan.way.length) return;
+    const c = plan.col, o = { pane: 'focus', interactive: false, lineCap: 'round', lineJoin: 'round' };
+    const parts = [
+      plan.mainAbove.length > 1 && L.polyline(plan.mainAbove, { ...o, color: c, weight: 3, opacity: .55 }),
+      plan.above.length > 1 && L.polyline(plan.above, { ...o, color: c, weight: 3.5, opacity: 1 }),
+      L.polyline(plan.way, { ...o, color: '#fff', weight: 9, opacity: 1 }),
+      L.polyline(plan.way, { ...o, color: c, weight: 5, opacity: 1 }),
+      plan.mainAbove.length && L.circleMarker(plan.mainAbove[plan.mainAbove.length - 1], { pane: 'focus', radius: 4, color: c, weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }),
+      dropAlong(plan.way, c, tk),
+    ].filter(Boolean);
+    focus.line = L.layerGroup(parts).addTo(map);
+    return;
+  }
+  const r = focusRow();
   if (r) { await eachDoc(r.dom).catch(() => null); if (tk !== focus.ticket) return; }
   const doc = r ? EACH_DOCS[r.dom] : null;
-  focus.dom = r ? r.dom : null; focus.inB = doc ? basinIds(doc, r) : null;
+  focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null; focus.rgb = null;
   for (const l of maskLayers) l.repaint();
   const pts = r ? await riverLine(r) : null;
   if (tk !== focus.ticket) return;
@@ -475,7 +569,9 @@ function eachTile(dom, z, x, y) {
   }
   return EACH_TILES.get(key);
 }
-const MASK_GREY = (214 | 214 << 8 | 212 << 16 | 222 << 24) >>> 0;   // little endian: r, g, b, a
+const px32 = (r, g, b, a) => (r | g << 8 | b << 16 | a << 24) >>> 0;   // little endian
+const MASK_GREY = px32(214, 214, 212, 222);
+const WASH_BEFORE = px32(250, 250, 247, 70), WASH_AFTER = px32(250, 250, 247, 165);
 const MaskLayer = L.GridLayer.extend({
   createTile(coords, done) {
     const cv = L.DomUtil.create('canvas'); cv.width = cv.height = 256;
@@ -484,13 +580,16 @@ const MaskLayer = L.GridLayer.extend({
   },
   paint(cv) {
     const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
-    const ids = cv._ids; if (!ids || !focus.inB) return;
-    const mine = focus.dom === this.options.dom, inB = focus.inB;
+    const ids = cv._ids; if (!ids || !focus.cls) return;
+    const mine = focus.dom === this.options.dom, cls = focus.cls;
     const img = ctx.createImageData(256, 256), out = new Uint32Array(img.data.buffer);
     for (let k = 0; k < 65536; k++) {
       const v = ids[k]; if (!v) continue;
-      const id = v & (LINE_BIT - 1);
-      if (!(mine && id !== COAST_ID && inB[id])) out[k] = MASK_GREY;
+      const id = v & (LINE_BIT - 1), c = mine && id !== COAST_ID ? cls[id] : 0;
+      if (c === 2) continue;                                   // the land the drop's water comes from: as it is
+      if (c === 3) out[k] = WASH_BEFORE;                       // the main river above the junction: paler
+      else if (c === 4) out[k] = WASH_AFTER;                   // what joins the way below the point: paler still
+      else out[k] = MASK_GREY;
     }
     ctx.putImageData(img, 0, 0);
   },
@@ -510,27 +609,20 @@ const MaskLayer = L.GridLayer.extend({
   },
 });
 const maskLayers = [];
-async function riverAtPoint(ll) {                            // the listed river whose line is under the pointer
+async function riverHit(ll) {                                // the river line under the pointer, and its listed river
   for (const l of maskLayers) {
     if (!map.hasLayer(l) || !L.latLngBounds(l.options.bounds).contains(ll)) continue;
-    let id = l.lineAt(ll); if (!id) continue;
+    const id0 = l.lineAt(ll); if (!id0) continue;
     const dom = l.options.dom, R = await rios(dom), doc = await eachDoc(dom).catch(() => null);
-    for (let g = 0; id && g < 60; g++) {
-      let r = R?.byRid.get(id);
-      if (r) {
-        // the pointer takes the rivers that count at this zoom: a smaller one hands over to the river it
-        // flows into (at the whole peninsula, the Tagus and not the stream beside it); zooming in, they come
-        const min = minKm2At(map.getZoom());
-        for (let h = 0; r.km2 < min && r.down >= 0 && h < 60; h++) r = R.rows[r.down];
-        return r;
-      }
+    for (let id = id0, g = 0; id && g < 60; g++) {
+      const r = R?.byRid.get(id);
+      if (r) return { dom, id: id0, r };
       id = doc?.down?.[id - 1] || 0;
     }
   }
   return null;
 }
-// the smallest basin the pointer takes at a zoom: 150 km² at zoom 9, three times more for each step out
-const minKm2At = z => z >= 10 ? 0 : 150 * 3 ** (9 - Math.round(z));
+const riverAtPoint = async ll => (await riverHit(ll))?.r || null;
 async function riverFromUrl() {                              // a shared link names the river by its mouth
   const at = state.riverAt; state.riverAt = null;
   const dom = domainAt(...at) || 'peninsula', R = await rios(dom);
@@ -1048,15 +1140,18 @@ async function main() {
   let lineTicket = 0;
   map.on('mousemove', async e => {
     if (state.dest && state.level === 'each') return;          // there the land itself lights its river
-    const tk = ++lineTicket, r = await riverAtPoint(e.latlng);
+    const tk = ++lineTicket, hit = await riverHit(e.latlng), r = hit?.r;
     if (tk !== lineTicket) return;
     map.getContainer().classList.toggle('on-river', !!r);
-    if (r || focus.hoverFromMap) { focus.hoverFromMap = !!r; lightRiver(r); }
+    // from the map the pointer lights the drop's way from where it is to the sea
+    const key = hit ? `${hit.dom}:${hit.id}` : null;
+    if (key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
     const box = document.getElementById('hover');
-    if (r) { box.innerHTML = `<b>${esc(r.name)}</b> · ${kmText(r.km)}${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''}<br><span class="tip-hint">${esc(t('Click for its card'))}</span>`;
+    if (r) { const into = r.down >= 0 ? (await rios(hit.dom)).rows[r.down] : null;
+      box.innerHTML = `<b>${esc(r.name)}</b> · ${kmText(r.km)}${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''}${into ? `<br>→ ${esc(into.name)}` : ''}<br><span class="tip-hint">${esc(t('Click for its card'))}</span>`;
       box.style.left = (e.containerPoint.x + 14) + 'px'; box.style.top = (e.containerPoint.y + 12) + 'px'; box.hidden = false; }
   });
-  map.on('mouseout', () => { lineTicket++; if (focus.hoverFromMap) { focus.hoverFromMap = false; lightRiver(null); } map.getContainer().classList.remove('on-river'); });
+  map.on('mouseout', () => { lineTicket++; if (focus.pt) { focus.pt = null; setFocus(); } map.getContainer().classList.remove('on-river'); });
   document.getElementById('open-list').addEventListener('click', () => { state.list = true; state.river = null; state.at = null; track('list'); render(); writeUrl(); });
   // anything that names a river opens its card; a province, the list of its rivers
   document.addEventListener('click', async e => {
