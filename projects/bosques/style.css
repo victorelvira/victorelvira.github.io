@@ -33,8 +33,6 @@ a { color: var(--accent); }
 #play { width: 34px; height: 34px; border: 1px solid #dcd4c7; border-radius: 6px; background: var(--paper); font-size: 12px; }
 .pick { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .pick select { height: 34px; padding: 0 6px; border: 1px solid #dcd4c7; border-radius: 5px; background: var(--paper); max-width: 230px; color: var(--ink); }
-.toggle { height: 34px; padding: 0 10px; border: 1px solid #dcd4c7; border-radius: 5px; background: var(--paper); color: var(--muted); font-size: 13px; }
-.toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 main { flex: 1; min-height: 0; display: flex; position: relative; }
 .view { flex: 1; min-width: 0; min-height: 0; overflow: hidden; position: relative; background: var(--paper); }
