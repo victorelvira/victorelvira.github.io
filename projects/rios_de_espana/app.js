@@ -1,0 +1,793 @@
+// Where does the drop go? Click a point: the drop runs down the slope (elevation model) to the first
+// river, then follows the IGN river network to the sea, a sink, or across the border.
+// All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
+// the pieces it needs, a 1 degree tile at a time.
+
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.5';
+import { track } from './counts.js?v=0.5.5';
+import './tips.js?v=0.5.5';
+
+const DATA_V = '0.5.5', BUILD_AT = '2026-12-20 17:33';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+{ const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
+
+const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
+const N = 1200;                                   // cells per degree, and per tile side
+const DR = [-1, -1, 0, 1, 1, 1, 0, -1], DC = [0, 1, 1, 1, 0, -1, -1, -1];
+const BLANK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+let map, pathLayer, picked = null, hl = null, basinOverlay = null;
+const D = {};                                     // domain name -> { idx, ranges, grids: Map, links: Map }
+const LEVELS = ['river', 'each', 'sea', 'dest', 'change'];
+const state = { at: null, basin: false, dest: true, doubt: true, rivers: true, level: 'river' };
+const layers = { dest: [], river: [], each: [], sea: [], change: [], doubt: [] };
+let legendCtl = null, riverLayer = null;
+
+// --- numbers and words ----------------------------------------------------------
+const fmt = (x, d = 1) => x.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const loc = o => o ? (o[lang] || o.en || '') : '';
+const seaOf = (lat, lon) => lat >= 43.0 && lon >= -7.9 && lon <= -1.75 ? 'Cantabrian Sea' : (lon >= -5.61 && lat < 43.0) || lon >= 0 ? 'Mediterranean Sea' : 'Atlantic Ocean';
+const km = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180)) * 111.2;
+
+// --- where things are -----------------------------------------------------------
+function domainAt(lat, lon) {
+  return DOMAINS.find(d => { const b = D[d]?.idx.box; return b && lat >= b[0] && lat < b[2] && lon >= b[1] && lon < b[3]; });
+}
+// a cell is (domain, tile key, row, col) with rows from the north edge of its 1 degree tile
+function cellAt(lat, lon) {
+  const dom = domainAt(lat, lon);
+  if (!dom) return null;
+  const la0 = Math.floor(lat), lo0 = Math.floor(lon);
+  return { dom, key: `${la0}_${lo0}`, la0, lo0, r: Math.floor((la0 + 1 - lat) * N), c: Math.floor((lon - lo0) * N) };
+}
+const centre = q => [q.la0 + 1 - (q.r + 0.5) / N, q.lo0 + (q.c + 0.5) / N];
+function step(q, k) {
+  let { la0, lo0 } = q, r = q.r + DR[k], c = q.c + DC[k];
+  if (r < 0) { r += N; la0 += 1; } else if (r >= N) { r -= N; la0 -= 1; }
+  if (c < 0) { c += N; lo0 -= 1; } else if (c >= N) { c -= N; lo0 += 1; }
+  return { dom: q.dom, key: `${la0}_${lo0}`, la0, lo0, r, c };
+}
+
+// --- loading the pieces ---------------------------------------------------------
+const base = dom => new URL(`./data/${dom}/`, import.meta.url);
+const gunzip = r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+async function grid(dom, key) {
+  const d = D[dom];
+  if (!d.idx.tiles.includes(key)) return null;
+  if (!d.grids.has(key)) {
+    d.grids.set(key, fetch(new URL(`grid/${key}.bin.gz?v=${DATA_V}`, base(dom))).then(gunzip).then(buf => {
+      const n = N * N, dv = new DataView(buf), m = dv.getUint32(7 * n, true);
+      const g = { label: new Int32Array(buf, 0, n), dir: new Uint8Array(buf, 4 * n, n), p: new Uint8Array(buf, 5 * n, n),
+                  ctry: new Uint8Array(buf, 6 * n, n), alt: new Map() };
+      const off = 7 * n + 4, idx = new Uint32Array(buf.slice(off, off + 4 * m)), alt = new Int32Array(buf.slice(off + 4 * m, off + 8 * m)),
+            pa = new Uint8Array(buf, off + 8 * m, m);
+      for (let i = 0; i < m; i++) g.alt.set(idx[i], [alt[i], pa[i]]);
+      return g;
+    }));
+    if (d.grids.size > 24) d.grids.delete(d.grids.keys().next().value);   // keep memory bounded
+  }
+  return d.grids.get(key);
+}
+function tileOfLink(dom, id) {
+  const rs = D[dom].ranges;
+  let lo = 0, hi = rs.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (rs[mid][0] <= id) lo = mid; else hi = mid - 1; }
+  return rs[lo];
+}
+function linkDoc(dom, key) {
+  const d = D[dom];
+  if (!d.idx.link_tiles[key]) return Promise.resolve(null);
+  if (!d.links.has(key)) d.links.set(key, fetch(new URL(`links/${key}.json.gz?v=${DATA_V}`, base(dom))).then(gunzip).then(b => JSON.parse(new TextDecoder().decode(b))));
+  return d.links.get(key);
+}
+const decode = (g, scale) => { const out = []; let a = 0, b = 0; for (let k = 0; k < g.length; k += 2) { a += g[k]; b += g[k + 1]; out.push([a / scale, b / scale]); } return out; };
+async function link(dom, id) {
+  const [start, , key] = tileOfLink(dom, id);
+  const doc = await linkDoc(dom, key), i = id - start;
+  return {
+    id, doc, i, next: doc.next[i], name: doc.names[doc.name[i]] || null, final: doc.names[doc.final[i]] || null,
+    area: doc.area[i], end: doc.ends[i] || null, q: doc.q ? doc.q[i] : null, q80: doc.q80 ? doc.q80[i] : null, tc: doc.tc ? doc.tc[i] : 0,
+    coords() { return this._c ??= decode(doc.geo[i], 1e5); },
+  };
+}
+
+// --- mean natural flow (SIMPA), with the band the gauges give -----------------------
+const flowText = q => q >= 10 ? `${fmt(q, 0)} m³/s` : q >= 1 ? `${fmt(q, 1)} m³/s` : q >= 0.001 ? `${fmt(q * 1000, 0)} l/s` : q > 0 ? `< 1 l/s` : '';
+function flowBand(dom, area) {                              // measured/calculated at the gauges, for this size of catchment
+  const bands = (D[dom].idx.flow || D.peninsula.idx.flow || {}).bands || [];
+  return bands.find(b => area >= b.km2[0] && area < b.km2[1]) || bands[bands.length - 1];
+}
+function flowNote(j) {
+  if (j.q0 == null || j.q0 < 0.001) return '';                // under 1 l/s there is nothing worth a sentence
+  const b = j.tc ? null : flowBand(j.dom, j.area0), name = j.name0 ? `<b>${esc(j.name0)}</b>` : t('the stream');
+  const range = b ? ` ${t('Gauges in natural regime measure, eight times in ten, between')} ${flowText(j.q0 * b.p10)} ${t('and')} ${flowText(j.q0 * b.p90)}.` : '';
+  const pct = j.q80 != null ? Math.round((j.q80 / j.q0 - 1) * 100) : null;
+  const recent = pct == null ? '' : ` ${t('Since 1980 the mean is')} <b>${flowText(j.q80)}</b> (${pct > 0 ? '+' : ''}${pct} %).`;
+  return `<p>${t('Where the drop joins it,')} ${name} ${t('carries on average')} <b>${flowText(j.q0)}</b> ${t('in natural regime')}.${recent}${range}
+    <span class="muted">${j.tc
+      ? (j.dom === 'peninsula' ? t('Mean of 1958 to 2024, without dams or withdrawals (TerraClimate, scaled to SIMPA where Spain has both; not checked against gauges here).')
+        : t('Mean of 1958 to 2024, without dams or withdrawals (TerraClimate, a world model at 4 km; not checked against gauges here).'))
+      : t('Mean of 1940 to 2024, without dams or withdrawals (SIMPA, CEDEX).')}</span></p>`;
+}
+
+// --- the journey of one drop ----------------------------------------------------
+// two IGN names of one river ("Río Ebro" and "L'Ebre/Río Ebro") are one stretch; the first name stays
+const nameParts = n => new Set([n, ...n.split(/\/| - /).map(x => x.trim())]);
+const sameRiver = (a, b) => a === b || (!!a && !!b && [...nameParts(a)].some(x => nameParts(b).has(x)));
+async function trace(lat, lon) {
+  let q = cellAt(lat, lon);
+  if (!q) return { outside: true };
+  let g = await grid(q.dom, q.key);
+  if (!g) return { outside: true };
+  const k0 = q.r * N + q.c;
+  if (g.ctry[k0] === 0) return { sea: true };
+  if (g.ctry[k0] === 2) return { abroad: true };
+  const doubt = { p: g.p[k0] / 255, alt: g.alt.get(k0) };
+  const hill = [[lat, lon], centre(q)];
+  let hillKm = 0;
+  for (let guard = 0; guard < 200000; guard++) {
+    const k = g.dir[q.r * N + q.c];
+    if (k === 255) break;
+    const nq = step(q, k), a = centre(q), b = centre(nq);
+    hillKm += km(a, b); hill.push(b);
+    if (nq.key !== q.key) { const ng = await grid(nq.dom, nq.key); if (!ng) break; g = ng; }
+    q = nq;
+  }
+  const lb = g.label[q.r * N + q.c];
+  if (lb < 0) return { hill, hillKm, end: lb === -1 ? 'sea-direct' : 'out', doubt, dom: q.dom };
+  const stretches = [], meet = centre(q);
+  let L = await link(q.dom, lb), from = 0, best = Infinity;
+  L.coords().forEach((p, k) => { const d = km(p, meet); if (d < best) { best = d; from = k; } });
+  let end = null, total = hillKm;
+  for (let guard = 0; guard < 100000; guard++) {
+    const pts = L.coords().slice(from);
+    let len = 0; for (let k = 1; k < pts.length; k++) len += km(pts[k - 1], pts[k]);
+    const last = stretches[stretches.length - 1];
+    if (last && sameRiver(last.name, L.name) && !last.abroad && !last.underground && !last.overland) { last.km += len; last.pts.push(...pts.slice(1)); }
+    else stretches.push({ name: L.name, km: len, pts: [...pts] });
+    const cur = stretches[stretches.length - 1];
+    cur.q = L.q; cur.area = L.area;                         // the mean flow where the drop leaves this river
+    total += len;
+    if (L.end && L.end.kind === 'underground') stretches.push({ underground: L.end, km: 0, pts: [] });
+    if (L.next < 0) { end = L.end || { kind: 'sink' }; break; }
+    from = 0;
+    if (L.end && L.end.kind === 'overland') {               // the mapped channel stops; the water goes on down the land
+      stretches.push({ overland: true, km: L.end.km, pts: [pts[pts.length - 1], ...L.end.path].filter(Boolean) });
+      total += L.end.km;
+    }
+    const ov = L.end && L.end.kind === 'overland' ? L.end.path[L.end.path.length - 1] : null;
+    L = await link(q.dom, L.next);
+    if (ov) {                    // where the water reaches the next river: its nearest point (the drawn line is simplified)
+      let bd = Infinity; L.coords().forEach((p, k) => { const d = km(p, ov); if (d < bd) { bd = d; from = k; } });
+    }
+  }
+  if (end && end.via) {                                    // down the real rivers of Portugal or France
+    if (end.via.land_km > 0.05) stretches.push({ overland: true, km: end.via.land_km, pts: end.via.land });
+    for (const r of end.via.rivers) stretches.push({ name: r.name || null, abroad: true, km: r.km, pts: r.pts });
+    total += end.via.km;
+  } else if (end && end.abroad && end.abroad.length) {
+    if (end.kind === 'abroad') stretches.push({ name: end.mouth ? loc(end.mouth.river) : null, abroad: true, km: end.abroad_km, pts: end.abroad });
+    else stretches.push({ overland: true, km: end.abroad_km, pts: end.abroad });
+    total += end.abroad_km;
+  }
+  // OSM draws some rivers in pieces, with short unnamed bits between them: a bit under 1 km without a
+  // name, between two stretches of one river, is that river; then stretches of one river run together
+  const plain = s => s && !s.abroad && !s.underground && !s.overland;
+  // Where a big river (over 1 m3/s) loses its drawn channel, mostly across a reservoir, the water still
+  // runs in that river: the stretch over the terrain, and the crumbs of other names it touches on the
+  // way (under 1 km each), are that river until a drawn stretch of 1 km or more comes.
+  for (let k = 1; k < stretches.length; k++) {
+    const a = stretches[k - 1];
+    if (!plain(a) || !a.name || !(a.q >= 1)) continue;
+    let j = k, over = false;
+    while (j < stretches.length && (stretches[j].overland || (plain(stretches[j]) && stretches[j].km < 1))) { if (stretches[j].overland) over = true; j++; }
+    if (!over || (j < stretches.length && !plain(stretches[j]))) continue;
+    for (let q = k; q < j; q++) { const b = stretches[q]; a.km += b.km; a.pts.push(...b.pts.slice(1)); if (b.q != null) { a.q = b.q; a.area = b.area; } }
+    stretches.splice(k, j - k);
+  }
+  // (and a few such bits in a row, a spillway among them, under 1 km in all)
+  for (let k = 0; k < stretches.length; k++) {
+    const a = stretches[k]; if (!plain(a) || !a.name) continue;
+    let km = 0, j = k + 1;
+    while (j < stretches.length && plain(stretches[j]) && !sameRiver(stretches[j].name, a.name) && km + stretches[j].km < 1) km += stretches[j++].km;
+    if (j > k + 1 && j < stretches.length && plain(stretches[j]) && sameRiver(stretches[j].name, a.name))
+      for (let q = k + 1; q < j; q++) stretches[q].name = a.name;
+  }
+  for (let k = stretches.length - 1; k >= 1; k--) {
+    const a = stretches[k - 1], b = stretches[k];
+    if (plain(a) && plain(b) && sameRiver(a.name, b.name)) {
+      a.km += b.km; a.pts.push(...b.pts.slice(1)); a.q = b.q; a.area = b.area; stretches.splice(k, 1);
+    }
+  }
+  const lastName = [...stretches].reverse().find(s => s.name && !s.abroad)?.name;
+  const first = await link(q.dom, lb);
+  return { hill, hillKm, stretches, end, total, doubt, dom: q.dom, link: lb, lastName, q0: first.q, q80: first.q80, tc: first.tc, area0: first.area, name0: first.name };
+}
+
+async function describeAlt(dom, alt) {
+  if (alt === -1) return t('straight into the sea');
+  if (alt === -2) return t('out of the area');
+  const L = await link(dom, alt), e = L.end || {};
+  const where = e.kind === 'sea' || e.kind === 'abroad' ? t(e.sea) : e.kind === 'sink' ? t('a sink') : t('beyond the area');
+  const river = e.mouth ? loc(e.mouth.river) : L.final;
+  return river ? `${esc(river)} → ${esc(where)}` : esc(where);
+}
+
+// --- what drains here -----------------------------------------------------------
+const NEXT = {}, COARSE = {};
+async function network(dom) {
+  if (!NEXT[dom]) NEXT[dom] = fetch(new URL(`next.bin.gz?v=${DATA_V}`, base(dom))).then(gunzip).then(buf => {
+    const n = D[dom].idx.links, next = new Int32Array(buf, 0, n), own = new Float32Array(buf, 4 * n, n);
+    const head = new Int32Array(n).fill(-1), sib = new Int32Array(n).fill(-1);   // children lists, flat
+    for (let i = 0; i < n; i++) { const j = next[i]; if (j >= 0) { sib[i] = head[j]; head[j] = i; } }
+    return { next, own, head, sib };
+  });
+  return NEXT[dom];
+}
+async function coarse(dom) {
+  if (!COARSE[dom]) COARSE[dom] = fetch(new URL(`basin1km.bin.gz?v=${DATA_V}`, base(dom))).then(gunzip).then(b => new Int32Array(b));
+  return COARSE[dom];
+}
+async function basinAt(lat, lon) {
+  const q0 = cellAt(lat, lon);
+  if (!q0) return null;
+  const g = await grid(q0.dom, q0.key);
+  if (!g) return null;
+  // snap to the nearest river cell within 4 cells: a click on a slope means the river below it
+  let best = null, bd = Infinity;
+  for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
+    const r = q0.r + dr, c = q0.c + dc;
+    if (r < 0 || r >= N || c < 0 || c >= N) continue;
+    const k = r * N + c;
+    if (g.dir[k] === 255 && g.label[k] >= 0 && dr * dr + dc * dc < bd) { bd = dr * dr + dc * dc; best = { ...q0, r, c }; }
+  }
+  if (!best) return { none: true };
+  const id = g.label[best.r * N + best.c], net = await network(q0.dom);
+  const up = [], stack = [];
+  for (let ch = net.head[id]; ch >= 0; ch = net.sib[ch]) stack.push(ch);
+  while (stack.length) { const i = stack.pop(); up.push(i); for (let ch = net.head[i]; ch >= 0; ch = net.sib[ch]) stack.push(ch); }
+  let area = 0; for (const i of up) area += net.own[i];
+  // the link itself: only the land that joins it above the point (in the tile clicked)
+  const L = await link(q0.dom, id), pts = L.coords();
+  const vtx = p => { let b = Infinity, j = 0; pts.forEach((x, k) => { const d = km(x, p); if (d < b) { b = d; j = k; } }); return j; };
+  const cut = vtx(centre(best));
+  const fine = new Uint8Array(N * N);
+  let partial = 0;
+  const cellKm2 = (111.2 / N) ** 2 * Math.cos((q0.la0 + 0.5) * Math.PI / 180);
+  for (let k = 0; k < N * N; k++) {
+    if (g.label[k] !== id) continue;
+    let r = Math.floor(k / N), c = k - r * N;
+    for (let guard = 0; guard < 5000; guard++) { const d = g.dir[r * N + c]; if (d === 255) break; r += DR[d]; c += DC[d]; if (r < 0 || r >= N || c < 0 || c >= N) break; }
+    if (r >= 0 && r < N && c >= 0 && c < N && vtx(centre({ ...q0, r, c })) <= cut) { fine[k] = 1; partial++; }
+  }
+  area += partial * cellKm2;
+  return { dom: q0.dom, id, up: new Set(up), fine, key: q0.key, la0: q0.la0, lo0: q0.lo0, area, name: L.name, at: centre(best) };
+}
+async function drawBasin(b) {
+  basinOverlay && basinOverlay.remove();
+  const idx = D[b.dom].idx, cs = idx.coarse, cpd = N / cs.step, [, w, n] = idx.box;
+  const big = b.area > 400;
+  // the 1 km grid draws big basins; the 90 m tile draws the small ones
+  const cv = document.createElement('canvas');
+  let bounds;
+  if (big) {
+    const cg = await coarse(b.dom);
+    let r0 = cs.rows, r1 = -1, c0 = cs.cols, c1 = -1;
+    const inB = v => v === b.id || b.up.has(v);
+    for (let r = 0; r < cs.rows; r++) for (let c = 0; c < cs.cols; c++) if (inB(cg[r * cs.cols + c])) { if (r < r0) r0 = r; if (r > r1) r1 = r; if (c < c0) c0 = c; if (c > c1) c1 = c; }
+    if (r1 < 0) return big;
+    cv.width = c1 - c0 + 1; cv.height = r1 - r0 + 1;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(cv.width, cv.height);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (inB(cg[r * cs.cols + c])) img.data.set([11, 79, 138, 125], 4 * ((r - r0) * cv.width + (c - c0)));
+    ctx.putImageData(img, 0, 0);
+    bounds = [[n - (r1 + 1) / cpd, w + c0 / cpd], [n - r0 / cpd, w + (c1 + 1) / cpd]];
+  } else {
+    const g = await grid(b.dom, b.key);
+    cv.width = N; cv.height = N;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(N, N);
+    for (let k = 0; k < N * N; k++) if (b.fine[k] || b.up.has(g.label[k])) img.data.set([11, 79, 138, 125], 4 * k);
+    ctx.putImageData(img, 0, 0);
+    bounds = [[b.la0, b.lo0], [b.la0 + 1, b.lo0 + 1]];
+  }
+  basinOverlay = L.imageOverlay(cv.toDataURL(), bounds, { interactive: false, className: 'pixelated' }).addTo(map);
+  return big;
+}
+
+// --- the panel ------------------------------------------------------------------
+// While only part of Spain is built, the page says so wherever a reader could run into the edge.
+const preview = () => D.peninsula?.idx.preview ? `<p class="preview">${t('Preview: for now only the eastern Cantabrian basins (Biscay, Gipuzkoa, Álava, eastern Cantabria and northern Burgos) are calculated. The rest of Spain is on its way.')}</p>` : '';
+function endWords(j) {
+  const e = j.end || {};
+  if (j.end === 'sea-direct') return `${t('runs straight into the')} <b>${esc(t(seaOf(...state.at)))}</b>`;
+  if (j.end === 'out') return t('leaves the area down the slope');
+  if (e.kind === 'sea' || e.kind === 'abroad') {
+    const m = e.mouth ? ` <span class="muted">(${esc(loc(e.mouth.place))})</span>` : '';
+    return `${t('reaches the')} <b>${esc(t(e.sea))}</b>${m}`;
+  }
+  if (e.kind === 'sink') return `${t('disappears underground in a sink')} <span class="muted">(${t('karst or a closed basin')})</span>`;
+  return t('goes on beyond the area');
+}
+async function render() {
+  const body = document.getElementById('detail-body');
+  pathLayer.clearLayers(); basinOverlay && basinOverlay.remove(); basinOverlay = null;
+  if (picked) { picked.remove(); picked = null; }
+  if (!state.at) {
+    body.innerHTML = `<h2>${t('If a drop falls here…')}</h2>
+      <p>${t('Click anywhere in Spain or Portugal. The drop runs down the slope to the first stream, and then down the rivers until it reaches the sea or disappears.')}</p>
+      <p class="muted">${t('Colours show where each drop ends. Orange marks the places where that is in doubt.')}</p>${preview()}`;
+    return null;
+  }
+  const [lat, lon] = state.at, ticket = (render.ticket = (render.ticket || 0) + 1);
+  picked = L.circleMarker([lat, lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#0b4f8a', fillOpacity: 1 }).addTo(map);
+  body.innerHTML = `<h2>${t('If a drop falls here…')}</h2><p class="muted">${t('Following the drop…')}</p>`;
+  const j = await trace(lat, lon);
+  if (ticket !== render.ticket) return null;                // another click came first
+  const head = `<h2>${t('If a drop falls here…')}</h2><p class="coords muted">${fmt(lat, 4)}, ${fmt(lon, 4)}</p>`;
+  if (j.outside || j.abroad) { body.innerHTML = head + `<p>${t('This map follows the drops that fall in Spain and Portugal.')}</p>${preview()}`; return j; }
+  if (j.sea) { body.innerHTML = head + `<p>${t('This is the sea.')}</p>`; return j; }
+  L.polyline(j.hill, { color: '#7a4a2b', weight: 3, dashArray: '4 5' }).addTo(pathLayer);
+  const parts = [`<li class="hill">${t('runs down the slope for')} <b>${fmt(j.hillKm)} km</b></li>`];
+  (j.stretches || []).forEach((s, i) => {
+    if (s.underground) { parts.push(`<li class="under">${esc(loc(s.underground.text))} <span class="muted">(${esc(s.underground.source)})</span></li>`); return; }
+    if (s.overland) {
+      L.polyline(s.pts, { color: '#7a4a2b', weight: 3, dashArray: '2 6' }).addTo(pathLayer);
+      parts.push(`<li class="hill" data-step="${i}">${t('runs over the land, where no channel is mapped, for')} <b>${fmt(s.km)} km</b></li>`); return;
+    }
+    const line = L.polyline(s.pts, { color: '#0b4f8a', weight: i === 0 ? 4 : 3, opacity: .9, dashArray: s.abroad ? '6 6' : null }).addTo(pathLayer);
+    line.bindTooltip(s.name || t('unnamed stream'), { sticky: true });
+    const firstAbroad = s.abroad && !(j.stretches[i - 1] || {}).abroad;
+    const label = s.abroad && firstAbroad ? `${t('across the border')}${s.name ? ': <b>' + esc(s.name) + '</b>' : ''}` : `<b>${esc(s.name || t('unnamed stream'))}</b>`;
+    parts.push(`<li data-step="${i}">${label} <span class="muted">${fmt(s.km)} km${s.q != null && !s.abroad ? ` · ${flowText(s.q)}` : ''}</span></li>`);
+  });
+  parts.push(`<li class="end ${j.end?.kind || j.end}">${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}</li>`);
+  const d = j.doubt, runs = D[j.dom].idx.runs;
+  let doubtText = `${t('In all')} ${runs} ${t('simulations with the terrain perturbed by its own error, the drop ends in the same place.')}`;
+  if (d.p < 0.995) {
+    const alt = d.alt ? await describeAlt(j.dom, d.alt[0]) : '?';
+    const pa = d.alt ? Math.round(d.alt[1] / 255 * runs) : 0;
+    doubtText = `${t('In')} <b>${Math.round(d.p * runs)} ${t('of')} ${runs}</b> ${t('simulations with the terrain perturbed by its own error, the drop ends as shown. In')} <b>${pa}</b> ${t('it would end')}: ${alt}.`;
+  }
+  if (ticket !== render.ticket) return null;
+  const abroadNote = j.end?.via ? `<p class="muted">${t('Beyond the border the drop follows the rivers mapped in OpenStreetMap.')}</p>`
+    : j.end?.kind === 'abroad' ? `<p class="muted">${t('Beyond the border the way is drawn from the terrain alone.')}</p>` : '';
+  body.innerHTML = head + `<ol class="journey">${parts.join('')}</ol>
+    ${j.lastName ? `<p>${t('Its last river in Spain or Portugal is the')} <b>${esc(j.lastName)}</b>.</p>` : ''}${flowNote(j)}${abroadNote}
+    <p class="doubt ${d.p >= 0.995 ? 'sure' : 'unsure'}">${doubtText}</p>
+    <p><button type="button" id="basin-btn" aria-pressed="${state.basin}">${state.basin ? t('Hide the land that drains here') : t('Show the land that drains here')}</button></p>
+    <p id="basin-note" class="muted"></p>
+    <p><button type="button" class="link" data-suggest="${fmt(lat, 4)}, ${fmt(lon, 4)} · ${esc(j.lastName || '')}">${t('Something wrong here? Tell me')}</button></p>`;
+  for (const li of body.querySelectorAll('li[data-step]')) {
+    const s = j.stretches[+li.dataset.step];
+    li.addEventListener('mouseenter', () => { hl = L.polyline(s.pts, { color: '#f2b300', weight: 7, opacity: .8 }).addTo(map); });
+    li.addEventListener('mouseleave', () => { hl && hl.remove(); hl = null; });
+    li.addEventListener('click', () => map.fitBounds(L.latLngBounds(s.pts).pad(0.2)));
+  }
+  document.getElementById('basin-btn').addEventListener('click', () => { state.basin = !state.basin; track('basin'); render(); writeUrl(); });
+  if (state.basin) {
+    const note = document.getElementById('basin-note');
+    note.textContent = t('Working out the basin…');
+    const b = await basinAt(lat, lon);
+    if (ticket !== render.ticket) return null;
+    if (!b || b.none) { note.textContent = t('There is no river within 400 m of this point.'); return j; }
+    const big = await drawBasin(b);
+    L.circleMarker(b.at, { radius: 5, color: '#fff', weight: 2, fillColor: '#f2b300', fillOpacity: 1 }).addTo(pathLayer);
+    note.innerHTML = `<b>${fmt(b.area, b.area < 10 ? 1 : 0)} km²</b> ${t('drain into')} <b>${esc(b.name || t('an unnamed stream'))}</b> ${t('above the yellow point.')}${big ? ' ' + t('Drawn on a 1 km grid.') : ''}`;
+  }
+  return j;
+}
+
+// --- hover: what the cursor is on (from zoom 9, where a tile is worth loading) ----
+let hoverTicket = 0;
+async function hoverAt(e) {
+  const box = document.getElementById('hover');
+  const q = map.getZoom() >= 9 ? cellAt(e.latlng.lat, e.latlng.lng) : null;
+  if (!q) { box.hidden = true; return; }
+  const tk = ++hoverTicket, g = await grid(q.dom, q.key);
+  if (tk !== hoverTicket || !g) return;
+  const k = q.r * N + q.c, lb = g.label[k];
+  let text;
+  if (g.ctry[k] === 0) text = t('Sea');
+  else if (g.ctry[k] === 2) text = t('Outside Spain and Portugal');
+  else if (lb < 0) text = t('Runs straight into the sea');
+  else {
+    const L = await link(q.dom, lb);
+    if (tk !== hoverTicket) return;
+    const own = L.name, fin = L.final;
+    text = `${g.dir[k] === 255 ? '' : t('Slope of') + ' '}${own || t('an unnamed stream')}${fin && fin !== own ? ' → ' + fin : ''}`;
+    if (g.p[k] < 255) text += ` · ${t('in doubt')} (${Math.round(g.p[k] / 255 * 100)} %)`;
+  }
+  box.textContent = text;
+  box.style.left = (e.containerPoint.x + 14) + 'px'; box.style.top = (e.containerPoint.y + 12) + 'px';
+  box.hidden = false;
+}
+
+// --- the address bar ------------------------------------------------------------
+function readUrl() {
+  const p = new URLSearchParams(location.search);
+  const at = (p.get('at') || '').split(',').map(Number);
+  state.at = at.length === 2 && at.every(Number.isFinite) ? at : null;
+  state.basin = p.get('basin') === '1';
+  state.dest = p.get('dest') !== '0';
+  state.doubt = p.get('doubt') !== '0';
+  state.rivers = p.get('rivers') !== '0';
+  state.gauges = p.get('gauges') === '1';
+  state.level = LEVELS.includes(p.get('level')) ? p.get('level') : 'river';
+}
+function writeUrl(push = true) {
+  const p = new URLSearchParams();
+  if (state.at) p.set('at', state.at.map(x => x.toFixed(5)).join(','));
+  if (state.basin) p.set('basin', '1');
+  if (!state.dest) p.set('dest', '0');
+  if (!state.doubt) p.set('doubt', '0');
+  if (!state.rivers) p.set('rivers', '0');
+  if (state.gauges) p.set('gauges', '1');
+  if (state.level !== 'river') p.set('level', state.level);
+  if (chosen()) p.set('lang', lang);
+  const url = location.pathname + (p.toString() ? '?' + p : '');
+  if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
+}
+
+// --- the rivers, as lines whose width grows with the land they drain --------------
+const RIVERS = {};
+// a river shows from far away if it drains much land or carries much water; its width grows with its flow
+const minArea = z => z <= 5 ? 3000 : z === 6 ? 1000 : z === 7 ? 300 : z === 8 ? 100 : z === 9 ? 40 : 5;
+const minQ = z => z <= 5 ? 15 : z === 6 ? 4 : z === 7 ? 1 : z === 8 ? 0.3 : z === 9 ? 0.1 : 0;
+const shows = (a, q, z) => a >= minArea(z) || (q != null && q >= minQ(z));
+const width = (a, q, z) => Math.max(0.6, Math.min(8, (q != null ? 0.6 + 1.2 * Math.log10(1 + q * 5) : 0.5 + Math.log10(a / 10)) + 0.25 * (Math.min(z, 11) - 6)));
+async function riverLines(dom) {
+  if (!RIVERS[dom]) RIVERS[dom] = fetch(new URL(`rivers.json.gz?v=${DATA_V}`, base(dom))).then(gunzip)
+    .then(b => JSON.parse(new TextDecoder().decode(b)))
+    .then(doc => doc.area.map((a, i) => { const pts = decode(doc.geo[i], 1e4); return { a, q: doc.q?.[i], c: doc.col?.[i] ?? 0, pts, b: L.latLngBounds(pts) }; }))
+    .catch(() => []);
+  return RIVERS[dom];
+}
+let riverTicket = 0;
+async function drawRivers() {
+  const tk = ++riverTicket;
+  if (!state.rivers) { riverLayer.clearLayers(); return; }
+  const z = map.getZoom(), view = map.getBounds().pad(0.1), min = minArea(z), groups = new Map();
+  const each = state.dest && state.level === 'each';        // each river in its own colour, else all blue
+  if (each && z <= 10) { if (tk === riverTicket) riverLayer.clearLayers(); return; }   // the each-river tiles draw them
+  const add = (a, q, pts, dom, c, rid) => {
+    const tp = hoverRiver && EACH_DOCS[dom] ? eachTops(EACH_DOCS[dom], z) : null;
+    const lit = !hoverRiver ? 1 : hoverRiver[0] === dom && (tp ? tp[rid] : rid) === hoverRiver[1] ? 2 : 0;
+    const w = Math.round(width(a, q, z) * 2) / 2 + (lit === 2 ? 1.5 : 0), col = each ? `rgb(${(D[dom].idx.each_palette || [])[c] || [74, 143, 208]})` : '#4a8fd0', k = w + '|' + col + '|' + lit;
+    (groups.get(k) || groups.set(k, { w, col, lit, lines: [] }).get(k)).lines.push(pts);
+  };
+  for (const dom of Object.keys(D)) {
+    if (z < 10) {
+      for (const r of await riverLines(dom)) if (shows(r.a, r.q, z) && view.intersects(r.b)) add(r.a, r.q, r.pts, dom, r.c);
+    } else {
+      const keys = [];
+      for (let la = Math.floor(view.getSouth()); la <= Math.floor(view.getNorth()); la++)
+        for (let lo = Math.floor(view.getWest()); lo <= Math.floor(view.getEast()); lo++) keys.push(`${la}_${lo}`);
+      if (keys.length > 6) continue;
+      for (const doc of await Promise.all(keys.map(k => linkDoc(dom, k)))) {
+        if (!doc) continue;
+        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i]); } });
+      }
+    }
+  }
+  if (tk !== riverTicket) return;
+  riverLayer.clearLayers();
+  for (const { w, col, lit, lines } of [...groups.values()].sort((p, q) => p.lit - q.lit || p.w - q.w))
+    L.polyline(lines, { pane: 'rivers', color: col, weight: w, opacity: lit === 0 ? .3 : each ? .95 : .8, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(riverLayer);
+}
+
+// --- gauges: where the flow is measured, against what is calculated --------------------
+// Colour by measured / calculated: red, the river carries less than its natural flow (dams, irrigation,
+// towns); green, they agree; blue, it carries more (springs, transfers). Grey: not matched to our network.
+let gaugeLayer = null, gaugesLoaded = null;
+const GAUGE_CLASSES = [[0.5, '#b2182b', 'under half'], [0.8, '#ef8a62', 'less'], [1.25, '#4dac26', 'about the same'], [2, '#67a9cf', 'more'], [Infinity, '#2166ac', 'over double']];
+const gaugeColour = r => r == null ? '#999' : GAUGE_CLASSES.find(c => r < c[0])[1];
+const regimeText = r => ({ natural: t('natural'), alterado: t('altered'), regulado: t('regulated') })[(r || '').toLowerCase()] || t('not stated');
+function loadGauges() {
+  if (gaugesLoaded) return gaugesLoaded;
+  const rend = L.canvas({ pane: 'gauges' });
+  gaugesLoaded = fetch(new URL(`gauges.json?v=${DATA_V}`, base('peninsula'))).then(r => r.ok ? r.json() : null).then(doc => {
+    if (!doc) return;
+    const ix = Object.fromEntries(doc.cols.map((c, i) => [c, i]));
+    for (const row of doc.rows) {
+      const g = Object.fromEntries(Object.entries(ix).map(([c, i]) => [c, row[i]]));
+      const pt = g.q_obs == null;                   // Portugal: the station, without its measured flow
+      const r = g.q && !pt ? g.q_obs / g.q : null;
+      const m = L.circleMarker([g.lat, g.lon], { renderer: rend, radius: pt ? Math.max(3, 2.5 + 2 * Math.log10((g.q || 0) + 1)) : Math.max(3, 2.5 + 2 * Math.log10(g.q_obs + 1)),
+        weight: pt ? 1.5 : 1, color: pt ? '#555' : '#fff', fillColor: pt ? '#fff' : gaugeColour(r), fillOpacity: .9, bubblingMouseEvents: false });
+      m.bindTooltip(`${esc(g.name)} · ${esc(g.river)}`);
+      m.bindPopup(() => `<b>${esc(g.name)}</b> <span class="muted">(${esc(g.river)})</span><br>`
+        + (pt ? `<span class="muted">${t('Portugal: its measured flow is in SNIRH (APA), which does not open to readers from outside Portugal, so it cannot be compared here.')}</span><br>`
+              : `${t('Measured')}: <b>${flowText(g.q_obs)}</b> <span class="muted">${g.period[0]}–${g.period[1]}, ${g.years} ${t('years')}</span><br>`)
+        + (g.q ? `${t('Calculated, natural regime')}: <b>${flowText(g.q)}</b><br>${r != null ? `${t('Measured / calculated')}: <b>${fmt(r, 2)}</b><br>` : ''}`
+               : `<span class="muted">${t('Not matched to a river of the map: its catchment does not agree with ours.')}</span><br>`)
+        + `${t('Regime')}: ${regimeText(g.regime)} · ${t('Catchment')}: ${fmt(g.km2, 0)} km²`);
+      m.addTo(gaugeLayer);
+    }
+  });
+  return gaugesLoaded;
+}
+const gaugeLegend = () => !state.gauges ? '' : `<b>${t('Gauges: measured / calculated')}</b><ul>`
+  + GAUGE_CLASSES.map(([, c, k]) => `<li><span class="sw round" style="background:${c}"></span>${t(k)}</li>`).join('')
+  + `<li><span class="sw round" style="background:#999"></span>${t('not matched')}</li>`
+  + `<li><span class="sw round" style="background:#fff;border:1.5px solid #555"></span>${t('Portugal, no measured flow')}</li></ul>`;
+
+// --- each river: tiles carry river numbers, the page paints them ------------------
+// A pixel is 24 bits: the number (1 + id) of the river whose land it is, with LINE_BIT set where the
+// river itself runs. Painting here lets one river light up and the legend list the rivers in view.
+const LINE_BIT = 1 << 23, COAST_ID = LINE_BIT - 1, EACH = {};
+let hoverRiver = null;                                     // [domain, id] lit up from the legend or the map
+const EACH_DOCS = {};                                     // the each docs once loaded, for the hover
+function eachDoc(dom) {
+  if (!EACH[dom]) EACH[dom] = fetch(new URL(`each.json.gz?v=${DATA_V}`, base(dom))).then(gunzip)
+    .then(b => JSON.parse(new TextDecoder().decode(b))).then(doc => {
+      const pal = D[dom].idx.each_palette, cream = D[dom].idx.each_cream || [250, 243, 226], n = doc.col.length + 1;
+      doc.zone = new Uint32Array(n); doc.zoneLit = new Uint32Array(n); doc.line = new Uint32Array(n);
+      const rgba = (r, g, b, a) => (a << 24 | b << 16 | g << 8 | r) >>> 0;   // little endian ImageData
+      doc.col.forEach((c, i) => {
+        const [r, g, b] = pal[c], mix = (k, f) => Math.round(pal[c][k] * f + cream[k] * (1 - f));
+        doc.zone[i + 1] = rgba(mix(0, .55), mix(1, .55), mix(2, .55), 120);
+        doc.zoneLit[i + 1] = rgba(mix(0, .8), mix(1, .8), mix(2, .8), 200);
+        doc.line[i + 1] = rgba(r, g, b, 255);
+      });
+      doc.dim = rgba(250, 243, 226, 40);
+      const cr = D[dom].idx.coast_rgba || [150, 150, 150, 110]; doc.coast = rgba(...cr);
+      EACH_DOCS[dom] = doc;
+      return doc;
+    }).catch(err => { delete EACH[dom]; throw err; });    // try again next time
+  return EACH[dom];
+}
+const EachLayer = L.GridLayer.extend({
+  createTile(coords, done) {
+    const cv = L.DomUtil.create('canvas'); cv.width = cv.height = 256;
+    const url = new URL(`ov/eachid/${coords.z}/${coords.x}/${coords.y}.png?v=${DATA_V}`, base(this.options.dom));
+    Promise.all([fetch(url).then(r => r.ok ? r.blob() : null), eachDoc(this.options.dom)]).then(async ([blob]) => {
+      if (blob) {
+        const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        const c2 = new OffscreenCanvas(256, 256).getContext('2d', { willReadFrequently: true });
+        c2.drawImage(bmp, 0, 0);
+        const px = c2.getImageData(0, 0, 256, 256).data, ids = new Int32Array(65536);
+        for (let k = 0; k < 65536; k++) if (px[4 * k + 3]) ids[k] = px[4 * k] << 16 | px[4 * k + 1] << 8 | px[4 * k + 2];
+        cv._ids = ids; cv._z = coords.z; await this.paint(cv);
+      }
+      done(null, cv);
+    }).catch(() => done(null, cv));
+    return cv;
+  },
+  async paint(cv) {
+    if (!cv._ids) return;
+    const doc = await eachDoc(this.options.dom).catch(() => null), ids = cv._ids, ctx = cv.getContext('2d');
+    if (!doc) return;
+    const img = ctx.createImageData(256, 256), out = new Uint32Array(img.data.buffer);
+    const lit = hoverRiver && hoverRiver[0] === this.options.dom ? hoverRiver[1] : 0, lines = map.getZoom() <= 10;
+    const top = lit ? eachTops(doc, map.getZoom()) : null;
+    for (let k = 0; k < 65536; k++) {
+      const v = ids[k]; if (!v) continue;
+      const id = v & (LINE_BIT - 1);
+      if (id === COAST_ID) { out[k] = lit ? doc.dim : doc.coast; continue; }
+      const on = lit && top[id] === lit;
+      if (v & LINE_BIT && lines) out[k] = lit && !on ? doc.zone[id] : doc.line[id];
+      else out[k] = !lit ? doc.zone[id] : on ? doc.zoneLit[id] : doc.dim;
+    }
+    ctx.putImageData(img, 0, 0);
+  },
+  repaint() { for (const t of Object.values(this._tiles || {})) this.paint(t.el); },
+  // rivers in view, by how much of the view their land fills
+  inView() {
+    const z = map.getZoom(), pb = map.getPixelBounds(), count = new Map();
+    for (const t of Object.values(this._tiles || {})) {
+      const ids = t.el._ids; if (!ids || t.coords.z !== t.el._z) continue;
+      const f = 2 ** (z - t.coords.z), x0 = t.coords.x * 256 * f, y0 = t.coords.y * 256 * f;
+      if (t.coords.z !== Math.min(10, Math.max(5, Math.round(z)))) continue;
+      const a0 = Math.max(0, Math.floor((pb.min.x - x0) / f)), a1 = Math.min(256, Math.ceil((pb.max.x - x0) / f));
+      const b0 = Math.max(0, Math.floor((pb.min.y - y0) / f)), b1 = Math.min(256, Math.ceil((pb.max.y - y0) / f));
+      for (let y = b0; y < b1; y += 2) for (let x = a0; x < a1; x += 2) {
+        const id = ids[y * 256 + x] & (LINE_BIT - 1); if (id && id !== COAST_ID) count.set(id, (count.get(id) || 0) + 1);
+      }
+    }
+    return count;
+  },
+});
+const eachLayers = () => layers.each.filter(l => map.hasLayer(l));
+// A river too small to be seen at this zoom stands for the one it flows into: tops[id] is the first river
+// downstream (itself included) with land enough for a few hundred screen pixels. Hovering any land lights
+// that river and all the small ones that end in it.
+function eachTops(doc, z) {
+  doc.tops = doc.tops || {};
+  const zk = Math.round(z);
+  if (doc.tops[zk]) return doc.tops[zk];
+  const pxKm = 40075 * Math.cos(40 * Math.PI / 180) / (256 * 2 ** zk), minKm2 = 600 * pxKm * pxKm;
+  const n = doc.col.length + 1, top = new Int32Array(n), down = doc.down || [];
+  for (let id = 1; id < n; id++) {
+    // climb without deep recursion: walk down to the first known or big enough, then fill back
+    const path = []; let c = id;
+    while (!top[c]) {
+      path.push(c);
+      const d = down[c - 1] || 0;
+      if (doc.km2[c - 1] >= minKm2 || !d || path.includes(d)) { top[c] = c; path.pop(); break; }
+      c = d;
+    }
+    const t = top[c];
+    for (const q of path) top[q] = t;
+  }
+  return (doc.tops[zk] = top);
+}
+function eachAt(ll) {                                       // the river whose land is under a point, from the loaded tiles
+  for (const l of eachLayers()) {
+    const tz = Math.min(10, Math.max(5, Math.round(map.getZoom()))), p = map.project(ll, tz);
+    const tile = l._tiles?.[`${Math.floor(p.x / 256)}:${Math.floor(p.y / 256)}:${tz}`];
+    const ids = tile?.el._ids; if (!ids) continue;
+    const id = ids[(Math.floor(p.y) % 256) * 256 + (Math.floor(p.x) % 256)] & (LINE_BIT - 1);
+    if (id && id !== COAST_ID) return [l.options.dom, id];
+  }
+  return [null, 0];
+}
+function setHover(dom, id) {
+  if (dom && id && EACH_DOCS[dom]) id = eachTops(EACH_DOCS[dom], map.getZoom())[id] || id;
+  const key = dom && id ? dom + ':' + id : '';
+  if (key === (hoverRiver ? hoverRiver.join(':') : '')) return;
+  hoverRiver = key ? [dom, id] : null;
+  for (const l of eachLayers()) l.repaint();
+  for (const li of legendCtl.getContainer().querySelectorAll('li[data-rid]')) li.classList.toggle('lit', li.dataset.rid === key);
+  drawRivers();
+}
+let eachLegendTimer = 0;
+function eachLegendSoon() { clearTimeout(eachLegendTimer); eachLegendTimer = setTimeout(() => state.dest && state.level === 'each' && legend(), 250); }
+async function eachLegendRows() {
+  const rows = [];
+  for (const l of eachLayers()) {
+    if (!map.getBounds().intersects(l.options.bounds)) continue;
+    const dom = l.options.dom, doc = await eachDoc(dom).catch(() => null), byName = new Map();
+    if (!doc) continue;
+    for (const [id, n] of l.inView()) {
+      const name = doc.names[doc.name[id - 1]]; if (!name) continue;
+      const r = byName.get(id) || { dom, id, name, rgb: D[dom].idx.each_palette[doc.col[id - 1]], n: 0 };
+      r.n += n; byName.set(id, r);
+    }
+    rows.push(...byName.values());
+  }
+  return rows.sort((a, b) => b.n - a.n).slice(0, 14);
+}
+
+function legend() {
+  const c = map.getCenter(), dom = domainAt(c.lat, c.lng) || 'peninsula';   // the legend of the part of Spain in view
+  const el = legendCtl.getContainer(), i = (D[dom] || D.peninsula).idx, lg = i.legend || {};
+  const row = (rgb, text, alpha = .6) => `<li><span class="sw" style="background:rgba(${rgb.join(',')},${alpha})"></span>${text}</li>`;
+  const km = a => `<span class="muted">${fmt(a, 0)} km²</span>`;
+  const seaName = k => k === 'sink' ? t('Sinks (karst or closed basins)') : k === 'edge' ? t('Goes on beyond the calculated area') : t(k);
+  let html = '';
+  if (state.level === 'sea') html = `<b>${t('Where the drops end')}</b><ul>${(lg.sea || []).map(r => row(r.rgb, `${esc(seaName(r.key))} ${km(r.km2)}`)).join('')}</ul>`;
+  else if (state.level === 'river') {
+    const vb = map.getBounds(), inView = (lg.river || []).filter(r => !r.box || vb.intersects([[r.box[0], r.box[1]], [r.box[2], r.box[3]]]));
+    const shown = inView.slice(0, 16), more = inView.length - shown.length;
+    html = `<b>${inView.length ? t('Rivers in view') : t('Basins')}</b>${inView.length ? ` <span class="muted">(${t('land in Spain and Portugal')})</span>` : ''}<ul>${shown.map(r => row(r.rgb, `${esc(r.name)} ${km(r.km2)}`)).join('')}`
+      + (more > 0 ? `<li class="muted">${t('and')} ${more} ${t('more; zoom in to see them')}</li>` : '')
+      + row([150, 150, 150], t('Land that runs straight to the sea, with no river'), .45)
+      + ((lg.sea || []).some(r => r.key === 'sink') ? row([110, 92, 74], t('Sinks (karst or closed basins)')) : '') + '</ul>';
+  } else if (state.level === 'change') {
+    const ch = i.flow?.change || D.peninsula.idx.flow?.change;
+    const lbl = ([lo, hi]) => lo < -1e8 ? `${t('below')} ${hi} %` : hi > 1e8 ? `${t('over')} +${lo} %` : `${lo > 0 ? '+' : ''}${lo} ${t('to')} ${hi > 0 ? '+' : ''}${hi} %`;
+    html = `<b>${t('Water from 1980 to 2024, against 1940 to 2024')}</b><ul>${(ch?.classes || []).map(c => row(c[2], lbl(c))).join('')}</ul>`
+      + `<p class="muted">${t('Mean runoff of the land (SIMPA). All together:')} ${ch ? `${ch.total_pct > 0 ? '+' : ''}${fmt(ch.total_pct, 1)} %` : ''}</p>`;
+  } else if (state.level === 'each') {
+    html = `<b>${t('Rivers in view')}</b><ul class="each-list"></ul><ul>${row([150, 150, 150], t('Land that runs straight to the sea, with no river'), .45)}</ul><p class="muted">${t('The tint is the land that drains straight into that river. Unnamed streams count for the river they reach. Rivers that touch never share a colour.')}</p>`;
+    eachLegendRows().then(rows => {
+      const ul = el.querySelector('.each-list'); if (!ul) return;
+      const lit = hoverRiver ? hoverRiver.join(':') : '';
+      ul.innerHTML = rows.map(r => `<li data-rid="${r.dom}:${r.id}"${lit === r.dom + ':' + r.id ? ' class="lit"' : ''}><span class="sw" style="background:rgb(${r.rgb.join(',')})"></span>${esc(r.name)}</li>`).join('');
+    });
+  }
+  else html = `<b>${t('Each mouth or sink, one colour')}</b><p class="muted">${t('Neighbouring basins get different colours; sinks are brown.')}</p>`;
+  el.innerHTML = gaugeLegend() + (state.dest ? html : '');
+  el.hidden = !state.dest && !state.gauges;
+}
+
+function syncLayers() {
+  for (const lv of LEVELS) for (const l of layers[lv]) state.dest && state.level === lv ? l.addTo(map) : l.remove();
+  for (const l of layers.doubt) state.doubt ? l.addTo(map) : l.remove();
+  document.getElementById('show-dest').checked = state.dest;
+  document.getElementById('show-doubt').checked = state.doubt;
+  document.getElementById('show-rivers').checked = state.rivers;
+  document.getElementById('show-gauges').checked = state.gauges;
+  if (gaugeLayer) state.gauges ? (loadGauges(), gaugeLayer.addTo(map)) : gaugeLayer.remove();
+  document.getElementById('level').value = state.level;
+  document.getElementById('level').disabled = !state.dest;
+  legendCtl && legend();
+  riverLayer && drawRivers();
+}
+function note() {
+  const i = D.peninsula.idx, el = document.getElementById('note');
+  el.innerHTML = `<span class="sw doubt"></span> ${t('Orange: the destination changes when the terrain is perturbed by its own error')} (±${i.sigma_m} m, ${i.runs} ${t('simulations')}). ${t('Grid of 90 m.')}`;
+  el.title = el.textContent;
+}
+function showSources() {
+  document.getElementById('sources').textContent = `${t('Rivers')}: ${D.peninsula.idx.sources[0]} · ${t('Rivers of Portugal and abroad')}: © OpenStreetMap (ODbL) · ${t('Flows')}: SIMPA (CEDEX, MITECO), ROEA, TerraClimate · ${t('Terrain')}: Copernicus DEM GLO-90 · ${t('Borders')}: Natural Earth`;
+}
+
+// --- start ----------------------------------------------------------------------
+function resizablePanel() {
+  const panel = document.getElementById('detail'), grip = document.getElementById('detail-grip'), KEY = 'rios_de_espana.panel';
+  try { const w = +localStorage.getItem(KEY); if (w > 240) panel.style.width = w + 'px'; } catch {}
+  grip.addEventListener('pointerdown', e => {
+    grip.setPointerCapture(e.pointerId);
+    const move = ev => { panel.style.width = Math.max(260, Math.min(window.innerWidth - 200, window.innerWidth - ev.clientX)) + 'px'; map && map.invalidateSize(); };
+    const up = () => { grip.removeEventListener('pointermove', move); try { localStorage.setItem(KEY, parseInt(panel.style.width)); } catch {} };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up, { once: true });
+  });
+}
+const tileUrl = (dom, layer) => new URL(`ov/${layer}/`, base(dom)).href + `{z}/{x}/{y}.png?v=${DATA_V}`;
+
+async function main() {
+  applyStatic();
+  readUrl();
+  resizablePanel();
+  map = L.map('map', { zoomControl: true, minZoom: 4 }).setView([40.2, -3.6], 6);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  map.createPane('rivers').style.zIndex = 350;
+  map.createPane('gauges').style.zIndex = 450;
+  gaugeLayer = L.layerGroup();
+  riverLayer = L.layerGroup().addTo(map);
+  pathLayer = L.layerGroup().addTo(map);
+  legendCtl = new (L.Control.extend({ onAdd: () => L.DomUtil.create('div', 'legend') }))({ position: 'bottomleft' }).addTo(map);
+  L.DomEvent.disableScrollPropagation(legendCtl.getContainer());
+  document.getElementById('detail-body').innerHTML = `<p class="muted">${t('Loading the rivers…')}</p>`;
+  try {
+    for (const dom of DOMAINS) {
+      const idx = await fetch(new URL(`index.json?v=${DATA_V}`, base(dom))).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (!idx) continue;
+      D[dom] = { idx, grids: new Map(), links: new Map(), ranges: Object.entries(idx.link_tiles).map(([k, [s, c]]) => [s, c, k]).sort((a, b) => a[0] - b[0]) };
+      const [s, w, n, e] = idx.box, opt = { minNativeZoom: idx.zooms[0], maxNativeZoom: idx.zooms[1], maxZoom: 18, bounds: [[s, w], [n, e]], errorTileUrl: BLANK, className: 'pixelated' };
+      for (const lv of LEVELS) layers[lv].push(lv === 'each' ? new EachLayer({ ...opt, dom }) : L.tileLayer(tileUrl(dom, lv), opt));
+      layers.doubt.push(L.tileLayer(tileUrl(dom, 'doubt'), opt));
+    }
+    if (!D.peninsula) throw new Error('no data');
+  } catch (err) {
+    document.getElementById('detail-body').innerHTML = `<p>${t('The data could not be loaded. Check your connection and reload the page.')}</p>`;
+    throw err;
+  }
+  syncLayers(); note(); showSources();
+  if (!state.at && D.peninsula.idx.preview) { const [s, w, n, e] = D.peninsula.idx.box; map.fitBounds([[s, w], [n, e]]); }
+  await render();
+  // a shared link opens on the whole journey
+  if (state.at) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15)) : map.setView(state.at, 11); }
+  map.on('click', e => { state.at = [e.latlng.lat, e.latlng.lng]; track('drop'); render(); writeUrl(); });
+  map.on('mousemove', hoverAt);
+  map.on('mouseout', () => { hoverTicket++; document.getElementById('hover').hidden = true; });
+  document.getElementById('show-dest').addEventListener('change', e => { state.dest = e.target.checked; syncLayers(); writeUrl(false); });
+  document.getElementById('show-doubt').addEventListener('change', e => { state.doubt = e.target.checked; syncLayers(); writeUrl(false); });
+  document.getElementById('show-gauges').addEventListener('change', e => { state.gauges = e.target.checked; if (state.gauges) track('gauges'); syncLayers(); writeUrl(false); });
+  document.getElementById('show-rivers').addEventListener('change', e => { state.rivers = e.target.checked; drawRivers(); writeUrl(false); });
+  document.getElementById('level').addEventListener('change', e => { state.level = e.target.value; track('level-' + state.level); syncLayers(); writeUrl(false); });
+  map.on('moveend', () => { drawRivers(); legend(); });
+  legend();                                   // the view was set before this listener: the legend of where it opened
+  map.on('zoomend', () => { for (const l of eachLayers()) l.repaint(); });   // the tiles draw the lines up to zoom 10, the page from 11
+  for (const l of layers.each) l.on('load', eachLegendSoon);
+  // tiles of the zoom before stay under the new ones when some tiles 404 (the sea): where both show,
+  // the colour doubles. Drop them as soon as the layer has loaded.
+  const prune = l => { const z = l._tileZoom; for (const [k, tl] of Object.entries(l._tiles || {})) if (tl.coords.z !== z) l._removeTile(k); };
+  for (const lv of [...LEVELS, 'doubt']) for (const l of layers[lv]) l.on('load', () => prune(l));
+  map.on('moveend', () => setTimeout(() => { for (const lv of [...LEVELS, 'doubt']) for (const l of layers[lv]) if (map.hasLayer(l)) prune(l); }, 1500));
+  const lg = legendCtl.getContainer();
+  lg.addEventListener('mouseover', e => { const li = e.target.closest('li[data-rid]'); if (li) { const [d, id] = li.dataset.rid.split(':'); setHover(d, +id); } });
+  lg.addEventListener('mouseleave', () => setHover(null));
+  L.DomEvent.on(lg, 'mousemove', L.DomEvent.stopPropagation);   // the map under the legend must not take the hover away
+  map.on('mousemove', e => { if (state.dest && state.level === 'each') { const [d, id] = eachAt(e.latlng); setHover(d, id); } });
+  map.on('mouseout', () => setHover(null));
+  document.getElementById('locate').addEventListener('click', () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.at = [pos.coords.latitude, pos.coords.longitude]; track('locate');
+      map.setView(state.at, Math.max(map.getZoom(), 12)); render(); writeUrl();
+    });
+  });
+  for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => {
+    const v = { peninsula: [[36, -9.4], [43.8, 3.4]], baleares: [[38.6, 1.1], [40.1, 4.4]], canarias: [[27.6, -18.2], [29.5, -13.4]], azores: [[36.9, -31.3], [39.8, -25.0]], madeira: [[32.6, -17.3], [33.1, -16.2]] }[b.dataset.go];
+    map.fitBounds(v);
+  });
+  document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]');
+    if (b) { setLang(b.dataset.lang); note(); showSources(); legend(); render(); writeUrl(false); }
+  });
+  window.addEventListener('popstate', () => { readUrl(); syncLayers(); render(); });
+}
+
+main();

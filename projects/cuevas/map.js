@@ -1,0 +1,293 @@
+// The map view. What it tells, in the order a reader meets it:
+//   1. the rock that dissolves (limestone in strong blue, limestone mixed with marl in pale blue,
+//      gypsum in purple) over a grey base map, so the blue is the only colour of the ground
+//   2. the caves with a name, in orange, named on the map once you zoom in
+//   3. an animal, only when the reader picks one (in the legend, the list, the gallery or a card):
+//      its squares of 10 km in its colour
+// The big unnamed caves and shafts of the karst map are a layer the reader can turn on.
+//
+// The animals are never shown at the point of a record: several live in one or two caves and
+// nowhere else, and a dot on a map is a dot for collectors too. A square of 10 km is the grid of the
+// Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
+// squares show where biologists have searched, not where the animals live.
+
+import { t, lang } from './i18n.js?v=0.1.1';
+
+let map = null, squares = null, pendingFit = null, PICK = () => {};
+let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
+let LAT = null, LON = null, X0 = null, Y0 = null, SPECIES = {}, SIDE = 10000, ready = null, META = {}, STATS = null;
+let picture = { sel: null, color: '#b5542b', value: null };   // what is drawn now
+let shown = new Map();                                        // id -> animal, for the popup and the picker
+const layers = {};                                            // rock, caves, karst
+const EARTH = 40075016.7;
+const CANTABRIA = L.latLngBounds([42.76, -4.85], [43.51, -3.15]);
+const ROCK_STYLE = { limestone: ['#1f6fb2', 0.55], mixed: ['#6fa8d6', 0.4], gypsum: ['#a2509f', 0.55] };
+const CAVE = { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
+const LABELS_FROM = 11;                                       // zoom at which cave names show
+
+export function initMap(pick, cellsUrl, layersUrl, meta = {}) {
+  META = meta; PICK = pick;
+  // The zoom buttons go bottom right: the top left belongs to the legend.
+  map = L.map('map', { preferCanvas: true, zoomSnap: 0.5, zoomControl: false }).fitBounds(CANTABRIA);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 16, attribution: '&copy; OpenStreetMap contributors · IGME · Gobierno de Cantabria · GBIF · Wikidata',
+  }).addTo(map);
+  map.createPane('rock').style.zIndex = 350;
+  map.createPane('squares').style.zIndex = 380;
+  map.createPane('caves').style.zIndex = 620;
+  const zoomClass = () => map.getContainer().classList.toggle('names-off', map.getZoom() < LABELS_FROM);
+  map.on('zoomend', zoomClass); zoomClass();
+  // The card opens beside the map after the fit, and narrows it: fit again, unless the reader has
+  // moved the map since.
+  new ResizeObserver(() => { map.invalidateSize(); if (!pendingFit && lastFit) pendingFit = lastFit; applyFit(); }).observe(document.getElementById('map'));
+  map.on('dragstart zoomstart', () => { if (!fitting) lastFit = null; });
+  map.on('dragstart', () => { if (meWatch != null && meFollow) { meFollow = false; meState(); } });
+  map.on('click', e => whatLivesHere(e.latlng));
+  document.getElementById('locate').addEventListener('click', toggleMe);
+  const legend = document.getElementById('legend');
+  legend.addEventListener('change', e => {
+    const box = e.target.closest('[data-layer]');
+    if (box) map[box.checked ? 'addLayer' : 'removeLayer'](layers[box.dataset.layer]);
+    if (e.target.id === 'pick-animal') PICK(e.target.value || null);
+  });
+  legend.addEventListener('click', e => {
+    const fold = e.target.closest('#legend-fold');
+    if (fold) {
+      const folded = legend.classList.toggle('folded');
+      fold.setAttribute('aria-expanded', String(!folded));
+      fold.querySelector('span').textContent = folded ? '▸' : '▾';
+    }
+    if (e.target.closest('#drop-animal')) PICK(null);
+  });
+  if (matchMedia('(max-width: 640px)').matches) legend.classList.add('folded');
+  L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend);
+  meState();
+  const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  ready = Promise.all([load(cellsUrl), load(layersUrl)]).then(([cells, extra]) => {
+    const n = cells.cells.length / 2;
+    SIDE = cells.side;
+    LAT = new Float32Array(n); LON = new Float32Array(n); X0 = new Float64Array(n); Y0 = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      LAT[i] = cells.cells[2 * i]; LON[i] = cells.cells[2 * i + 1];
+      const p = map.project([LAT[i], LON[i]], 0);        // web mercator at zoom 0; zoom z is this times 2^z
+      X0[i] = p.x; Y0[i] = p.y;
+    }
+    SPECIES = cells.species;
+    drawLayers(extra);
+    squares = new Squares({ pane: 'squares' }).addTo(map);
+  });
+  return ready;
+}
+
+// --- the fixed layers -----------------------------------------------------------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const num = (x, d = 0) => x.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { maximumFractionDigits: d });
+const caveKind = c => c.unesco ? 'unesco' : c.open ? 'open' : 'other';
+const caveName = c => cap(lang === 'en' && c.name_en ? c.name_en : c.name);
+let ROCK_NAMES = {}, CAVES = [];
+
+function drawLayers({ stats, rocks, rock_names, caves, karst }) {
+  ROCK_NAMES = rock_names; CAVES = caves; STATS = stats;
+  const renderer = L.canvas({ pane: 'rock' });
+  const flip = ring => ring.map(([x, y]) => [y, x]);
+  layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
+    { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false }))).addTo(map);
+  layers.caves = L.layerGroup(caves.map(c => L.circleMarker([c.lat, c.lon], {
+    pane: 'caves', radius: c.unesco || c.open ? 7 : 5.5, weight: 2, color: '#fff', fillColor: CAVE[caveKind(c)], fillOpacity: 1,
+  }).bindPopup(() => cavePopup(c), { maxWidth: 260 })
+    .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' }))).addTo(map);
+  // The big caves and shafts of the karst map have no names: a small mark is all they get, and
+  // they start hidden.
+  layers.karst = L.layerGroup(karst.map(k => L.circleMarker([k.lat, k.lon], {
+    pane: 'caves', radius: 3.5, weight: 1, color: '#5b4636', fillColor: k.kind.startsWith('surgencia') ? '#6fa8d6' : '#fff', fillOpacity: 1,
+  }).bindPopup(() => karstPopup(k))));
+}
+
+function cavePopup(c) {
+  const url = (lang === 'en' && c.url_en) || c.url_es || c.url_en;
+  const facts = [c.length && `${t('Length')} ${num(c.length)} m`, c.depth && `${t('Depth')} ${num(c.depth)} m`].filter(Boolean).join(' · ');
+  return `<p class="pop-head">${esc(c.municipality || '')}</p><p><b>${esc(caveName(c))}</b></p>
+    ${c.image ? `<img class="pop-img" src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+    ${c.open ? `<p>${t('Open to visitors')}</p>` : ''}${c.unesco ? `<p>${t('World Heritage: Palaeolithic cave art of northern Spain')}</p>` : ''}
+    ${facts ? `<p>${facts}</p>` : ''}
+    <p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Wikipedia ↗</a> ` : ''}${c.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(c.wikidata)}" target="_blank" rel="noopener">Wikidata ↗</a>` : ''}</p>`;
+}
+
+// The karst map says what a point is in Spanish capitals; these are its words in the page's English.
+const KARST = { 'cueva': 'Cave', 'sima': 'Shaft', 'cueva turistica': 'Show cave', 'surgencia karstica': 'Karst spring', 'polje': 'Polje' };
+const KARST_DESC = {
+  'desarrollo superior a los 3 km': 'more than 3 km of passages', 'desarrollo superior a los 10 km': 'more than 10 km of passages',
+  'profundidad superior a los 300 m': 'more than 300 m deep',
+};
+function karstPopup(k) {
+  return `<p class="pop-head">${t('Map of the Spanish Karst (IGME)')}</p><p><b>${t(KARST[k.kind] || 'Karst feature')}</b>${KARST_DESC[k.desc] ? `, ${t(KARST_DESC[k.desc])}` : ''}</p>
+    <p class="aside">${t('A point of a map at 1:1 000 000: the place is right to within a kilometre or two, and the map gives no name.')}</p>`;
+}
+
+// --- the animal picked -------------------------------------------------------------
+// One canvas per tile. A square is 10 km on the ground and never shrinks below 3 px on screen.
+const Squares = L.GridLayer.extend({
+  createTile(coords) {
+    const tile = document.createElement('canvas'), size = this.getTileSize();
+    tile.width = size.x; tile.height = size.y;
+    const ctx = tile.getContext('2d'), scale = 2 ** coords.z, ox = coords.x * size.x, oy = coords.y * size.y;
+    const { value, color } = picture;
+    if (!value) return tile;
+    ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3;
+    for (let i = 0; i < LAT.length; i++) {
+      if (!value[i]) continue;
+      const side = Math.max(3, 256 * scale * SIDE / (EARTH * Math.cos(LAT[i] * Math.PI / 180)));
+      const x = X0[i] * scale - ox - side / 2, y = Y0[i] * scale - oy - side / 2;
+      if (x < -side || y < -side || x > size.x + side || y > size.y + side) continue;
+      ctx.globalAlpha = 0.35; ctx.fillRect(x, y, side, side);
+      ctx.globalAlpha = 1; ctx.strokeRect(x + 1.5, y + 1.5, side - 3, side - 3);
+    }
+    return tile;
+  },
+});
+
+// items: the animals that pass the filters (they fill the picker). sel: the animal picked, or null.
+export function drawMap(items, sel, colorOf, fit = false) {
+  if (!LAT) { ready?.then(() => drawMap(items, sel, colorOf, fit)); return 0; }
+  shown = new Map(items.map(it => [it.id, it]));
+  if (sel) shown.set(sel.id, sel);
+  const cells = sel ? SPECIES[sel.id] || [] : [];
+  const value = sel ? new Uint8Array(LAT.length) : null;
+  for (const i of cells) value[i] = 1;
+  picture = { sel: sel?.id || null, color: sel ? colorOf(sel) : null, value };
+  squares.redraw();
+  drawLegend(items, sel, cells.length);     // first: the fit leaves room for it
+  if (fit) fitTo(sel ? cells : null);
+  return cells.length;
+}
+
+const nameOf = it => (lang === 'es' && it.name_es) || it.name;
+const groupOf = it => (lang === 'es' && it.group_es) || it.group;
+
+function drawLegend(items, sel, n) {
+  const box = document.getElementById('legend');
+  if (!box) return;
+  const on = key => map.hasLayer(layers[key]) ? ' checked' : '';
+  const open = box.querySelector('details')?.open ? ' open' : '';
+  const pct = x => num(100 * x / STATS.km2);
+  const rock = STATS.rock_km2, soluble = rock.limestone + rock.mixed + rock.gypsum;
+  const groups = new Map();
+  for (const it of [...shown.values()].sort((a, b) => nameOf(a).localeCompare(nameOf(b)))) {
+    if (!groups.has(groupOf(it))) groups.set(groupOf(it), []);
+    groups.get(groupOf(it)).push(it);
+  }
+  const options = [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(it =>
+    `<option value="${esc(it.id)}"${sel?.id === it.id ? ' selected' : ''}>${esc(nameOf(it))}${nameOf(it) !== it.sci ? ` (${esc(it.sci)})` : ''}${SPECIES[it.id] ? '' : ` · ${t('no square')}`}</option>`).join('')}</optgroup>`).join('');
+  const swatch = (color, alpha = 1, round = false) => `<i class="sw${round ? ' dot' : ''}" style="background:${color};opacity:${alpha}"></i>`;
+  box.innerHTML = `
+    <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
+    <div class="legend-body">
+      <p class="lead">${t('Blue is rock that water dissolves:')} <b>${pct(soluble)} %</b> ${t('of Cantabria. That is where the caves are.')}</p>
+      <label class="layer"><input type="checkbox" data-layer="rock"${on('rock')}> <b>${t('Rock that dissolves')}</b></label>
+      <p class="keys"><span>${swatch(ROCK_STYLE.limestone[0], .8)}${t('Limestone and dolomite')} <small>${pct(rock.limestone)} %</small></span>
+        <span>${swatch(ROCK_STYLE.mixed[0], .6)}${t('Limestone with marl or sandstone')} <small>${pct(rock.mixed)} %</small></span>
+        <span>${swatch(ROCK_STYLE.gypsum[0], .8)}${t('Gypsum')} <small>${pct(rock.gypsum)} %</small></span></p>
+      <label class="layer"><input type="checkbox" data-layer="caves"${on('caves')}> <b>${t('Caves with a name')}</b> (${CAVES.length})</label>
+      <p class="keys"><span>${swatch(CAVE.unesco, 1, true)}${t('Cave art, World Heritage')}</span>
+        <span>${swatch(CAVE.open, 1, true)}${t('Open to visitors')}</span><span>${swatch(CAVE.other, 1, true)}${t('Other caves')}</span></p>
+      <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')} (IGME)</label>
+      <div class="animal">
+        <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
+        <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
+        ${sel ? `<p>${swatch(picture.color)}${n
+          ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('square of 10 km') : t('squares of 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
+          : `${t('No record of it is placed to within 5 km, so it has no square on the map.')}`}</p>`
+        : `<p class="aside">${t('Its squares of 10 km show where it was recorded, never the cave itself: some live in one cave and nowhere else.')}</p>`}
+      </div>
+      <details${open}><summary>${t('Where the records come from')}</summary>
+        <p>${t('Animal records from GBIF.')} ${META.loose ? `${num(META.loose)} ${t('records placed more loosely than 5 km are left out.')}` : ''}</p>
+        <ul>${(META.datasets || []).map(d => `<li>${esc(d.title)} <small>(${num(d.records)} · ${esc(d.license)})</small></li>`).join('')}</ul></details>
+    </div>`;
+}
+
+function fitTo(indexes) {
+  if (!indexes) { pendingFit = CANTABRIA; return applyFit(); }
+  if (!indexes.length) return;
+  let s = 90, w = 180, nn = -90, e = -180;
+  for (const i of indexes) { s = Math.min(s, LAT[i]); nn = Math.max(nn, LAT[i]); w = Math.min(w, LON[i]); e = Math.max(e, LON[i]); }
+  // at least 40 km across, so one square sits among places a reader knows
+  const mid = [(s + nn) / 2, (w + e) / 2], half = [Math.max((nn - s) / 2 + 0.06, 0.18), Math.max((e - w) / 2 + 0.08, 0.25)];
+  pendingFit = L.latLngBounds([mid[0] - half[0], mid[1] - half[1]], [mid[0] + half[0], mid[1] + half[1]]);
+  applyFit();
+}
+
+function applyFit() {
+  map.invalidateSize({ pan: false });       // Leaflet keeps the size it saw last, 0 if the view was hidden
+  const size = map.getSize();
+  if (!pendingFit || !size.x || !size.y) return;
+  // The card covers the right of the map on a wide screen, the legend its left: fit into what is left.
+  const card = document.getElementById('detail'), mapBox = document.getElementById('map').getBoundingClientRect();
+  const covered = card && !card.hidden && card.getBoundingClientRect().left > mapBox.left + 200 ? Math.max(0, mapBox.right - card.getBoundingClientRect().left) : 0;
+  const legend = document.getElementById('legend'), left = legend && !legend.classList.contains('folded') && mapBox.width > 2 * legend.offsetWidth ? legend.offsetWidth + 12 : 0;
+  fitting = true;
+  map.fitBounds(pendingFit, { animate: false, paddingTopLeft: [left, 0], paddingBottomRight: [covered, 0], maxZoom: 11 });
+  fitting = false;
+  lastFit = pendingFit; pendingFit = null;
+}
+
+export function focusItem(id) { if (SPECIES[id]) fitTo(SPECIES[id]); }
+
+// A click on a square of the animal picked: what else of the shown animals was recorded there.
+function whatLivesHere(latlng) {
+  if (!LAT || !picture.value) return;
+  const p = map.project(latlng, 0), z = 2 ** map.getZoom();
+  let best = -1, dist = Infinity;
+  for (let i = 0; i < LAT.length; i++) {
+    const d = Math.max(Math.abs((X0[i] - p.x) * z), Math.abs((Y0[i] - p.y) * z));
+    if (d < dist) { dist = d; best = i; }
+  }
+  const side = Math.max(3, 256 * z * SIDE / (EARTH * Math.cos(latlng.lat * Math.PI / 180)));
+  if (best < 0 || dist > Math.max(side / 2, 8) || !picture.value[best]) return;
+  const here = [...shown.values()].filter(it => (SPECIES[it.id] || []).includes(best));
+  L.popup({ maxWidth: 300 }).setLatLng(latlng).setContent(
+    `<p class="pop-head">${t('Also recorded in this square of 10 km')}</p>
+     <ul class="pop-list">${here.map(it => `<li><button type="button" class="link" data-id="${esc(it.id)}">${esc(nameOf(it))}</button>${nameOf(it) !== it.sci ? ` <em>${esc(it.sci)}</em>` : ''}</li>`).join('')}</ul>`).openOn(map);
+}
+
+// --- where I am ---------------------------------------------------------------
+// Three states, because two was a lie: off, following, and watching without chasing (you panned
+// away to look at something). The button says which one it is in and what the next tap will do.
+let meWatch = null, meDot = null, meHalo = null, meFollow = false;
+
+function meState() {
+  const btn = document.getElementById('locate');
+  btn.textContent = '📍 ' + (meWatch == null ? t('Where I am') : meFollow ? t('Following') : t('Re-centre'));
+  btn.classList.toggle('active', meWatch != null);
+}
+export const relabelMap = meState;   // the language changed: say the same thing in the other one
+function stopMe() {
+  navigator.geolocation.clearWatch(meWatch);
+  meWatch = null; meFollow = false;
+  if (meDot) { map.removeLayer(meDot); map.removeLayer(meHalo); }
+  meDot = meHalo = null; meState();
+}
+function toggleMe() {
+  const btn = document.getElementById('locate');
+  if (meWatch != null && !meFollow && meDot) { meFollow = true; map.setView(meDot.getLatLng(), Math.max(map.getZoom(), 12)); return meState(); }
+  if (meWatch != null) return stopMe();
+  if (!navigator.geolocation) { btn.textContent = '📍 ' + t('Not available'); return; }
+  btn.textContent = '📍 ' + t('Locating…');
+  let first = true, last = null;
+  meFollow = true;
+  meWatch = navigator.geolocation.watchPosition(pos => {
+    const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+    if (!meDot) {
+      meHalo = L.circle([lat, lon], { radius: accuracy || 0, color: '#2f6fd0', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+      meDot = L.circleMarker([lat, lon], { radius: 7, color: '#fff', weight: 3, fillColor: '#2f6fd0', fillOpacity: 1 }).addTo(map);
+    } else { meDot.setLatLng([lat, lon]); meHalo.setLatLng([lat, lon]).setRadius(accuracy || 0); }
+    meHalo.setStyle({ color: '#2f6fd0', fillColor: '#2f6fd0' });
+    meState();
+    if (first) { first = false; last = [lat, lon]; return map.fitBounds(L.latLng(lat, lon).toBounds(8000)); }
+    if (meFollow && map.distance(last, [lat, lon]) > 20) { last = [lat, lon]; map.panTo(last); }
+  }, err => {
+    if (err.code === 1) { stopMe(); btn.textContent = '📍 ' + t('Permission denied'); }
+    else if (meHalo) meHalo.setStyle({ color: '#9a958a', fillColor: '#9a958a' });
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 });
+}
