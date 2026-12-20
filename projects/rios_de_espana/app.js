@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
-import { track } from './counts.js?v=0.6.0';
-import './tips.js?v=0.6.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.1';
+import { track } from './counts.js?v=0.6.1';
+import './tips.js?v=0.6.1';
 
-const DATA_V = '0.6.0', BUILD_AT = '2026-12-20 22:04';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.1', BUILD_AT = '2026-12-20 22:28';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -17,10 +17,10 @@ const BLANK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAw
 
 let map, pathLayer, picked = null, hl = null, basinOverlay = null;
 const D = {};                                     // domain name -> { idx, ranges, grids: Map, links: Map }
-const LEVELS = ['river', 'each', 'sea', 'dest', 'change'];
+const LEVELS = ['river', 'riverc', 'each', 'sea', 'dest', 'change'];
 const state = { at: null, basin: false, dest: true, doubt: true, rivers: true, level: 'river',
   river: null, riverAt: null, list: false, prov: '', sort: 'km', lq: '', lsea: '' };
-const layers = { dest: [], river: [], each: [], sea: [], change: [], doubt: [] };
+const layers = { dest: [], river: [], riverc: [], each: [], sea: [], change: [], doubt: [] };
 let legendCtl = null, riverLayer = null;
 
 // --- numbers and words ----------------------------------------------------------
@@ -626,7 +626,7 @@ const width = (a, q, z) => Math.max(0.6, Math.min(8, (q != null ? 0.6 + 1.2 * Ma
 async function riverLines(dom) {
   if (!RIVERS[dom]) RIVERS[dom] = fetch(new URL(`rivers.json.gz?v=${DATA_V}`, base(dom))).then(gunzip)
     .then(b => JSON.parse(new TextDecoder().decode(b)))
-    .then(doc => doc.area.map((a, i) => { const pts = decode(doc.geo[i], 1e4); return { a, q: doc.q?.[i], c: doc.col?.[i] ?? 0, pts, b: L.latLngBounds(pts) }; }))
+    .then(doc => doc.area.map((a, i) => { const pts = decode(doc.geo[i], 1e4); return { a, q: doc.q?.[i], c: doc.col?.[i] ?? 0, g: doc.g?.[i] ?? -1, pts, b: L.latLngBounds(pts) }; }))
     .catch(() => []);
   return RIVERS[dom];
 }
@@ -636,31 +636,34 @@ async function drawRivers() {
   if (!state.rivers) { riverLayer.clearLayers(); return; }
   const z = map.getZoom(), view = map.getBounds().pad(0.1), min = minArea(z), groups = new Map();
   const each = state.dest && state.level === 'each';        // each river in its own colour, else all blue
+  const byBasin = state.dest && state.level === 'riverc';   // each river in the colour of its big river's basin
+  const basinCol = (dom, g) => g >= 0 ? `rgb(${D[dom].idx.each_palette[g]})` : '#7f97ab';
   if (each && z <= 10) { if (tk === riverTicket) riverLayer.clearLayers(); return; }   // the each-river tiles draw them
-  const add = (a, q, pts, dom, c, rid) => {
+  const add = (a, q, pts, dom, c, rid, g = -1) => {
     const tp = hoverRiver && EACH_DOCS[dom] ? eachTops(EACH_DOCS[dom], z) : null;
     const lit = !hoverRiver ? 1 : hoverRiver[0] === dom && (tp ? tp[rid] : rid) === hoverRiver[1] ? 2 : 0;
-    const w = Math.round(width(a, q, z) * 2) / 2 + (lit === 2 ? 1.5 : 0), col = each ? `rgb(${(D[dom].idx.each_palette || [])[c] || [74, 143, 208]})` : '#4a8fd0', k = w + '|' + col + '|' + lit;
+    const w = Math.round(width(a, q, z) * 2) / 2 + (lit === 2 ? 1.5 : 0), col = each ? `rgb(${(D[dom].idx.each_palette || [])[c] || [74, 143, 208]})` : byBasin ? basinCol(dom, g) : '#4a8fd0', k = w + '|' + col + '|' + lit;
     (groups.get(k) || groups.set(k, { w, col, lit, lines: [] }).get(k)).lines.push(pts);
   };
   for (const dom of Object.keys(D)) {
     if (z < 10) {
-      for (const r of await riverLines(dom)) if (shows(r.a, r.q, z) && view.intersects(r.b)) add(r.a, r.q, r.pts, dom, r.c);
+      for (const r of await riverLines(dom)) if (shows(r.a, r.q, z) && view.intersects(r.b)) add(r.a, r.q, r.pts, dom, r.c, 0, r.g);
     } else {
       const keys = [];
       for (let la = Math.floor(view.getSouth()); la <= Math.floor(view.getNorth()); la++)
         for (let lo = Math.floor(view.getWest()); lo <= Math.floor(view.getEast()); lo++) keys.push(`${la}_${lo}`);
       if (keys.length > 6) continue;
+      const ed = byBasin ? await eachDoc(dom).catch(() => null) : null;
       for (const doc of await Promise.all(keys.map(k => linkDoc(dom, k)))) {
         if (!doc) continue;
-        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i]); } });
+        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i], ed?.g ? ed.g[(doc.rid?.[i] || 1) - 1] : -1); } });
       }
     }
   }
   if (tk !== riverTicket) return;
   riverLayer.clearLayers();
   for (const { w, col, lit, lines } of [...groups.values()].sort((p, q) => p.lit - q.lit || p.w - q.w))
-    L.polyline(lines, { pane: 'rivers', color: col, weight: w, opacity: lit === 0 ? .3 : each ? .95 : .8, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(riverLayer);
+    L.polyline(lines, { pane: 'rivers', color: col, weight: byBasin ? w + .5 : w, opacity: lit === 0 ? .3 : each || byBasin ? .95 : .8, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(riverLayer);
 }
 
 // --- gauges: where the flow is measured, against what is calculated --------------------
@@ -845,7 +848,7 @@ function legend() {
   let html = '';
   if (state.level === 'sea') html = `<b>${t('Where the drops end')}</b><ul>${(lg.sea || []).map(r => row(r.rgb, `${esc(seaName(r.key))} ${km(r.km2)}`, .6,
       r.key === 'sink' || r.key === 'edge' ? '' : ` class="click" data-sea="${esc(r.key)}" title="${esc(t('List the rivers that end here'))}"`)).join('')}</ul>`;
-  else if (state.level === 'river') {
+  else if (state.level === 'river' || state.level === 'riverc') {
     const vb = map.getBounds(), inView = (lg.river || []).filter(r => !r.box || vb.intersects([[r.box[0], r.box[1]], [r.box[2], r.box[3]]]));
     const shown = inView.slice(0, 16), more = inView.length - shown.length;
     html = `<b>${inView.length ? t('Rivers in view') : t('Basins')}</b>${inView.length ? ` <span class="muted">(${t('land in Spain and Portugal')})</span>` : ''}<ul>${shown.map(r => row(r.rgb, `${esc(r.name)} ${km(r.km2)}`, .6, r.row != null ? ` class="click" data-river="${dom}:${r.row}" title="${esc(t('Open the card of this river'))}"` : '')).join('')}`
@@ -926,7 +929,8 @@ async function main() {
       if (!idx) continue;
       D[dom] = { idx, grids: new Map(), links: new Map(), ranges: Object.entries(idx.link_tiles).map(([k, [s, c]]) => [s, c, k]).sort((a, b) => a[0] - b[0]) };
       const [s, w, n, e] = idx.box, opt = { minNativeZoom: idx.zooms[0], maxNativeZoom: idx.zooms[1], maxZoom: 18, bounds: [[s, w], [n, e]], errorTileUrl: BLANK, className: 'pixelated' };
-      for (const lv of LEVELS) layers[lv].push(lv === 'each' ? new EachLayer({ ...opt, dom }) : L.tileLayer(tileUrl(dom, lv), opt));
+      for (const lv of LEVELS) layers[lv].push(lv === 'each' ? new EachLayer({ ...opt, dom })
+        : lv === 'riverc' ? L.tileLayer(tileUrl(dom, 'river'), { ...opt, opacity: .45 }) : L.tileLayer(tileUrl(dom, lv), opt));
       layers.doubt.push(L.tileLayer(tileUrl(dom, 'doubt'), opt));
     }
     if (!D.peninsula) throw new Error('no data');
