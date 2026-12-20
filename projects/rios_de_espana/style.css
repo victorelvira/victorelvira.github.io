@@ -36,7 +36,7 @@ a { color: var(--accent); }
 .go button + button { border-left: 1px solid var(--line); }
 .go button:hover { color: var(--ink); }
 .journey li.under { font-size: 13px; color: var(--muted); }
-#locate { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font-size: 13px; }
+#locate, #open-list { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font-size: 13px; }
 
 main { flex: 1; min-height: 0; display: flex; position: relative; }
 .view { flex: 1; min-width: 0; min-height: 0; position: relative; }
@@ -91,3 +91,44 @@ footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 
 .legend .each-list li { cursor: default; border-radius: 3px; padding: 0 3px; }
 .legend .each-list li.lit { background: rgba(0, 0, 0, .08); font-weight: 600; }
 .legend .sw.round { border-radius: 50%; }
+
+/* river cards and the list of rivers */
+.legend li.click { cursor: pointer; border-radius: 3px; padding: 0 3px; }
+.legend li.click:hover { background: #fff3c4; }
+#detail h3 { font: 600 15px/1.3 var(--font-title); margin: 16px 0 6px; }
+#detail .small, .small { font-size: 12px !important; }
+.back { margin: 0 0 4px; }
+.where { margin: 0 0 10px; font-size: 13px !important; }
+.facts { list-style: none; margin: 8px 0; padding: 0; border-top: 1px solid var(--line); }
+.facts li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.facts li > span:first-child { flex: 0 0 46%; color: var(--muted); font-size: 13px; }
+.way { font-size: 13.5px !important; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
+.chip { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 3px 10px; font-size: 12.5px; }
+.chip:hover { border-color: var(--accent); background: #eef5fb; }
+.chip .muted { font-size: 11.5px; }
+.tribs { margin: 0; padding-left: 22px; font-size: 13.5px; }
+.tribs li { padding: 2px 0; }
+.tribs .muted { font-size: 12px; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn, #detail #basin-btn { min-height: 34px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 5px; background: var(--paper); color: var(--accent); font-size: 13px; }
+.btn:hover { background: #eef5fb; }
+.lctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 6px 0; font-size: 13px; }
+.lctl label { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); }
+.lctl select { max-width: 150px; font-size: 13px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.lctl #q { flex: 1 1 100%; min-height: 34px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 5px; font-size: 14px; }
+.rlist { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rlist th { text-align: right; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 4px; border-bottom: 1px solid var(--line); position: sticky; top: -16px; background: var(--paper); }
+.rlist th:nth-child(2) { text-align: left; }
+.rlist td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; white-space: nowrap; }
+.rlist td:nth-child(2) { text-align: left; white-space: normal; }
+.rlist td:first-child { font-size: 11px; }
+.rlist tbody tr { cursor: pointer; }
+.rlist tbody tr:hover { background: #fff7d6; }
+.journey .rname { font-weight: 600; text-decoration: none; }
+.journey .rname:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  body:has(#q:focus) footer, body:has(#q:focus) #navbar, body:has(#q:focus) #bar, body:has(#q:focus) .view,
+  body:has(#q:focus) .lctl label { display: none !important; }
+  body:has(#q:focus) #detail { max-height: none; flex: 1; }
+}
