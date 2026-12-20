@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Forests</title>
+<meta name="description" content="Which tree grows where in the Basque Country and Cantabria">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Víctor Elvira">
+<meta name="theme-color" content="#1f3a24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Forests">
+<meta property="og:description" content="Which tree grows where in the Basque Country and Cantabria">
+<meta property="og:image" content="https://victorelvira.github.io/projects/bosques/og.jpg">
+<meta property="og:url" content="https://victorelvira.github.io/projects/bosques.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://victorelvira.github.io/projects/bosques.html">
+<link rel="icon" href="bosques/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="bosques/vendor/leaflet.css">
+<link rel="stylesheet" href="bosques/style.css?v=0.2.1">
+</head>
+<body>
+<nav id="navbar">
+  <a class="wordmark" href="https://victorelvira.github.io" data-goatcounter-click="bosques/nav-victor-elvira" data-goatcounter-title="nav: Víctor Elvira">Víctor&nbsp;Elvira</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-goatcounter-click="bosques/nav-other-projects" data-goatcounter-title="nav: other interactive projects" data-i18n>other interactive projects</a>
+  <div class="langs" role="group" aria-label="Language" data-i18n-label>
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+  <span id="build" class="build" title="Version and last update" data-i18n-title></span>
+</nav>
+
+<header id="bar">
+  <a class="brand" href="bosques.html" title="Reload to the default view" data-i18n-title>
+    <img src="bosques/favicon.svg" alt="" width="26" height="26">
+    <span><strong data-i18n>Forests</strong><small data-i18n>Which tree grows where in the Basque Country and Cantabria</small></span>
+  </a>
+  <div class="controls">
+    <div class="years" role="group" aria-label="Edition of the forest map" data-i18n-label>
+      <button type="button" id="play" title="Play the years one after another" data-i18n-title>▶</button>
+      <span id="years"></span>
+    </div>
+    <label class="pick"><span data-i18n>Species</span> <select id="sp"></select></label>
+    <label class="pick"><span data-i18n>Compare with</span> <select id="cmp"></select></label>
+  </div>
+</header>
+
+<main>
+  <section id="view-map" class="view">
+    <div id="map"></div>
+    <div id="hover" hidden></div>
+    <div id="legend"></div>
+  </section>
+  <aside id="detail">
+    <button type="button" id="detail-close" aria-label="Close" data-i18n-label hidden>×</button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<footer><a href="https://victorelvira.github.io" data-goatcounter-click="bosques/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
+
+<script src="bosques/vendor/leaflet.js"></script>
+<script type="module" src="bosques/app.js?v=0.2.1"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
+<script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
+<script async src="https://www.statcounter.com/counter/counter.js"></script>
+<script data-goatcounter="https://victorelvira.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

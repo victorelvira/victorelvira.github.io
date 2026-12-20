@@ -1,0 +1,122 @@
+// Two languages at birth. English is the source: every string in the code and in the page is
+// written in English, and Spanish is a dictionary keyed by that English string, so a missing
+// entry degrades to English instead of to a blank. scripts/i18n.test.mjs refuses a missing entry.
+//
+// Names of real things (people, places, works) are data, never dictionary entries.
+
+const ES = {
+  ["Forests"]: "Bosques",
+  ["Which tree grows where in the Basque Country and Cantabria"]: "Qué árbol crece en cada sitio de Euskadi y Cantabria",
+  'other interactive projects': 'otros proyectos interactivos',
+  'Version and last update': 'Versión y última actualización',
+  'Reload to the default view': 'Volver a la vista inicial',
+  'Language': 'Idioma',
+  'Close': 'Cerrar',
+  'Suggestions and corrections': 'Sugerencias y correcciones',
+  // the bar
+  'Edition of the forest map': 'Edición del mapa forestal',
+  'Play the years one after another': 'Pasar los años uno tras otro',
+  'Species': 'Especie',
+  'Compare with': 'Comparar con',
+  'All, by main species': 'Todas, por especie principal',
+  'nothing': 'nada',
+  'inventory': 'inventario',
+  'yearly map': 'mapa anual',
+  // the legend
+  'there in': 'estaba en',
+  'and in': 'y en',
+  'and': 'y',
+  'new between': 'nueva entre',
+  'not in': 'no en',
+  'other trees': 'otros árboles',
+  'no tree species': 'sin especie arbórea',
+  'In colour, the main species of': 'En color, la especie principal de',
+  'where it differs from': 'donde no es la de',
+  'trees in': 'árboles en',
+  'none in': 'ninguno en',
+  'same species': 'misma especie',
+  'other native broadleaves': 'otras frondosas autóctonas',
+  'other introduced conifers': 'otras coníferas introducidas',
+  'other introduced broadleaves': 'otras frondosas introducidas',
+  'Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.': 'Entre estos años el mapa se volvió a leer de las fotos aéreas: parte del cambio es una lectura nueva, no un bosque nuevo.',
+  // a click on the map
+  'Loading…': 'Cargando…',
+  'Land shared by several municipalities': 'Monte compartido por varios municipios',
+  'to': 'a',
+  'The main species of this 50 m square in each edition.': 'La especie principal de este cuadrado de 50 m en cada edición.',
+  // the panel
+  'Hectares by edition': 'Hectáreas por edición',
+  'Shaded: years between two inventories, where part of the change is a new reading of the air photos.': 'Sombreado: años entre dos inventarios, donde parte del cambio es una lectura nueva de las fotos aéreas.',
+  'change': 'cambio',
+  'Show all': 'Ver todo',
+  'Main species, ha': 'Especie principal, ha',
+  'mapped': 'cartografiadas',
+  'with a tree species in': 'con especie arbórea en',
+  'in': 'en',
+  'of': 'de',
+  'Conifer': 'Conífera',
+  'Broadleaf': 'Frondosa',
+  'Mixture': 'Mezcla',
+  'native here': 'autóctona aquí',
+  'introduced': 'introducida',
+  'native and introduced': 'autóctonas e introducidas',
+  'as main species in': 'como especie principal en',
+  'By municipality, largest change first': 'Por municipio, primero el mayor cambio',
+  'Municipality': 'Municipio',
+  'The Basque Country': 'Euskadi',
+  'Pick a species to see where it grows, or click the map to see the history of a place.': 'Elige una especie para ver dónde crece, o pulsa en el mapa para ver la historia de un sitio.',
+  'Hectares where the species is the main one of its patch of forest. The map records up to three per patch; only the first is used here.': 'Hectáreas donde la especie es la principal de su mancha de bosque. El mapa anota hasta tres por mancha; aquí solo se usa la primera.',
+  // Cantabria
+  'Cantabria: one edition only, not compared': 'Cantabria: una sola edición, sin comparar',
+  'Cantabria: one edition only, the national forest map of': 'Cantabria: una sola edición, el Mapa Forestal de España de',
+  'in Cantabria': 'en Cantabria',
+  'the same in every year.': 'la misma en todos los años.',
+  'c.': 'hacia',
+  'The main species of this 50 m square in the national forest map, the only edition for Cantabria.': 'La especie principal de este cuadrado de 50 m en el Mapa Forestal de España, la única edición para Cantabria.',
+  'with a tree species in the national forest map of': 'con especie arbórea en el Mapa Forestal de España de',
+  'Cantabria has one edition only: there is no change over time to show.': 'De Cantabria hay una sola edición: no hay cambio en el tiempo que mostrar.',
+  'as main species in the national forest map of': 'como especie principal en el Mapa Forestal de España de',
+  'Ministry for the Ecological Transition': 'Ministerio para la Transición Ecológica',
+  'national forest map': 'Mapa Forestal de España',
+  'served by the': 'servido por el',
+  // the footer
+  'Data': 'Datos',
+  'forest map': 'mapa forestal',
+  'municipalities': 'municipios',
+};
+
+export const DICTS = { es: ES };
+export const LANGS = ['en', 'es'];
+const KEY = 'bosques.lang';
+const inBrowser = typeof document !== 'undefined';
+
+// A language asked for in the address counts as chosen, so the link keeps saying it.
+let asked = null;
+export function chosen() { try { return localStorage.getItem(KEY) || asked; } catch { return asked; } }
+// The address wins, then what this reader chose before, then the browser, then English.
+function pick() {
+  if (!inBrowser) return 'en';
+  const inAddress = new URLSearchParams(location.search).get('lang');
+  asked = LANGS.includes(inAddress) ? inAddress : null;
+  return [asked, chosen(), (navigator.language || 'en').slice(0, 2)].find(l => LANGS.includes(l)) || 'en';
+}
+export let lang = pick();
+export const t = s => (DICTS[lang] && DICTS[lang][s]) || s;
+
+export function setLang(next) {
+  lang = LANGS.includes(next) ? next : 'en';
+  try { localStorage.setItem(KEY, lang); } catch {}
+  applyStatic();
+}
+
+// The page's own text: the English original is remembered on the element the first time, so
+// switching back and forth needs no reload.
+export function applyStatic() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) { el.__en ??= el.textContent; el.textContent = t(el.__en); }
+  for (const [mark, attr] of [['data-i18n-ph', 'placeholder'], ['data-i18n-title', 'title'], ['data-i18n-label', 'aria-label']])
+    for (const el of document.querySelectorAll(`[${mark}]`)) { el[`__en_${attr}`] ??= el.getAttribute(attr); el.setAttribute(attr, t(el[`__en_${attr}`])); }
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  const title = document.querySelector('.brand strong');
+  if (title) document.title = title.textContent;
+}
