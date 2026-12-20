@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.2';
-import { track } from './counts.js?v=0.6.2';
-import './tips.js?v=0.6.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.3';
+import { track } from './counts.js?v=0.6.3';
+import './tips.js?v=0.6.3';
 
-const DATA_V = '0.6.2', BUILD_AT = '2026-12-20 23:27';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.3', BUILD_AT = '2026-12-20 23:41';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -515,10 +515,22 @@ async function riverAtPoint(ll) {                            // the listed river
     if (!map.hasLayer(l) || !L.latLngBounds(l.options.bounds).contains(ll)) continue;
     let id = l.lineAt(ll); if (!id) continue;
     const dom = l.options.dom, R = await rios(dom), doc = await eachDoc(dom).catch(() => null);
-    for (let g = 0; id && g < 60; g++) { const r = R?.byRid.get(id); if (r) return r; id = doc?.down?.[id - 1] || 0; }
+    for (let g = 0; id && g < 60; g++) {
+      let r = R?.byRid.get(id);
+      if (r) {
+        // the pointer takes the rivers that count at this zoom: a smaller one hands over to the river it
+        // flows into (at the whole peninsula, the Tagus and not the stream beside it); zooming in, they come
+        const min = minKm2At(map.getZoom());
+        for (let h = 0; r.km2 < min && r.down >= 0 && h < 60; h++) r = R.rows[r.down];
+        return r;
+      }
+      id = doc?.down?.[id - 1] || 0;
+    }
   }
   return null;
 }
+// the smallest basin the pointer takes at a zoom: 150 km² at zoom 9, three times more for each step out
+const minKm2At = z => z >= 10 ? 0 : 150 * 3 ** (9 - Math.round(z));
 async function riverFromUrl() {                              // a shared link names the river by its mouth
   const at = state.riverAt; state.riverAt = null;
   const dom = domainAt(...at) || 'peninsula', R = await rios(dom);
