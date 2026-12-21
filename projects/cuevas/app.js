@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.3.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.3.0';
-import { marks, toggleMark } from './marks.js?v=0.3.0';
-import './tips.js?v=0.3.0';
-import './counts.js?v=0.3.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.3.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.3.1';
+import { marks, toggleMark } from './marks.js?v=0.3.1';
+import './tips.js?v=0.3.1';
+import './counts.js?v=0.3.1';
 
-const DATA_V = '0.3.0', BUILD_AT = '2026-12-21 12:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.3.1', BUILD_AT = '2026-12-21 12:43';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -14,14 +14,14 @@ const DATA_V = '0.3.0', BUILD_AT = '2026-12-21 12:29';   // BUILD_AT is stamped 
 // where it lives is not in the item but in data/cells.json, which only the map reads, on squares of
 // 10 km and never at the point of a record. The rock and the caves are layers of the map (layers.json).
 const CONFIG = {
-  columns: [['name', 'Name'], ['sci', 'Scientific name'], ['group', 'Kind of animal'], ['life', 'How it lives'], ['cells', 'Squares of 10 km'], ['records', 'Records']],
-  details: [['genus', 'Genus'], ['life', 'How it lives'], ['cells', 'Squares of 10 km'], ['records', 'Records'], ['first', 'First record'], ['last', 'Last record']],
+  columns: [['name', 'Name'], ['sci', 'Scientific name'], ['group', 'Kind of animal'], ['life', 'How it lives'], ['cells', 'Areas of 10 km'], ['records', 'Records']],
+  details: [['genus', 'Genus'], ['life', 'How it lives'], ['cells', 'Areas of 10 km'], ['records', 'Records'], ['first', 'First record'], ['last', 'Last record']],
   extra: [['image', 'Image']],   // fields named on screen that are not columns
   // Fields that point to other things (recipe kinds thing and things), shown in the card as links:
   // ['field', 'Label', 'Label seen from the other side']. A link to an item opens it; a link to
   // anything else pins it: "show only what points here". Example: [['advisor', 'Doctoral advisor', 'Students']]
   links: [],
-  palette: ['#b5542b', '#3f6fa3', '#7a5aa6', '#2e8a6e', '#c48b1d', '#a8436b', '#5b7f2a', '#6b6258'],   // by how many animals each kind has
+  palette: ['#b5542b', '#a8436b', '#7a5aa6', '#2e8a6e', '#c48b1d', '#3a3340', '#5b7f2a', '#6b6258'],   // by how many animals each kind has; no blue, it is the limestone
   chips: 24,         // a chips facet shows this many values, the biggest first, and says how many it left out
   bars: 15,          // the same limit for the bars of the Numbers view
   rows: 400,         // the table draws this many rows at a time
@@ -315,7 +315,7 @@ function select(id, push = true, fit = true) {
       <p class="where">${esc([loc(it, 'place'), it.end > it.year ? `${it.year}–${it.end}` : it.year].filter(v => v != null && v !== '').join(' · '))}</p>
       ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       ${loc(it, 'desc') ? `<p>${esc(loc(it, 'desc'))}</p>` : ''}
-      ${it.cells ? '' : `<p class="aside">${t('No record of it is placed to within 5 km, so it has no square on the map.')}</p>`}
+      ${it.cells ? '' : `<p class="aside">${t('No record of it is placed to within 5 km, so it is not on the map.')}</p>`}
       <dl>${CONFIG.details.filter(([key]) => loc(it, key) != null && loc(it, key) !== '').map(([key, label]) => `<dt>${t(label)}</dt><dd>${esc(display(it, key))}</dd>`).join('')}</dl>
       ${links ? `<dl>${links}</dl>` : ''}
       ${from.length ? `<p class="prov">${from.join(' ')}</p>` : ''}
@@ -455,7 +455,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.3.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.3.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

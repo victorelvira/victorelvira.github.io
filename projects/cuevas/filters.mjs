@@ -12,7 +12,7 @@ export const FACETS = [
   { field: 'group', kind: 'chips', label: 'Kind of animal', param: 'g' },
   { field: 'life', kind: 'chips', label: 'How it lives', param: 'l' },
   { field: 'genus', kind: 'select', label: 'Genus', param: 'ge' },
-  { field: 'cells', kind: 'range', label: 'Squares of 10 km', param: 'n' },
+  { field: 'cells', kind: 'range', label: 'Areas of 10 km', param: 'n' },
 ];
 
 export const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

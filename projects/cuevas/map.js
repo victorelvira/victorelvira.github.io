@@ -3,7 +3,7 @@
 //      gypsum in purple) over a grey base map, so the blue is the only colour of the ground
 //   2. the caves with a name, in orange, named on the map once you zoom in
 //   3. an animal, only when the reader picks one (in the legend, the list, the gallery or a card):
-//      its squares of 10 km in its colour
+//      soft patches of about 10 km in its colour
 // The big unnamed caves and shafts of the karst map are a layer the reader can turn on.
 //
 // The animals are never shown at the point of a record: several live in one or two caves and
@@ -11,7 +11,7 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.3.0';
+import { t, lang } from './i18n.js?v=0.3.1';
 
 let map = null, squares = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -87,7 +87,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     }
     SPECIES = cells.species;
     drawLayers(extra);
-    squares = new Squares({ pane: 'squares' }).addTo(map);
+    squares = new Squares({ pane: 'squares', opacity: PATCH.opacity }).addTo(map);
   });
   return ready;
 }
@@ -165,22 +165,28 @@ function karstPopup(k) {
 }
 
 // --- the animal picked -------------------------------------------------------------
-// One canvas per tile. A square is 10 km on the ground and never shrinks below 3 px on screen.
+// One canvas per tile. The data is a square of 10 km; it is drawn as a round patch with a soft edge,
+// because a hard square looked like a border that is not there (Víctor, 2026-12-21). The patch is
+// solid in the middle and fades out past the square, so neighbours melt into one shape. Overlaps
+// must not look like "more animals": the ink only reaches full, and the layer's own opacity thins it.
+const PATCH = { reach: 0.85, solid: 0.45, opacity: 0.5 };     // radii as a share of the 10 km side
 const Squares = L.GridLayer.extend({
   createTile(coords) {
     const tile = document.createElement('canvas'), size = this.getTileSize();
-    tile.width = size.x; tile.height = size.y;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    tile.width = size.x * dpr; tile.height = size.y * dpr;
     const ctx = tile.getContext('2d'), scale = 2 ** coords.z, ox = coords.x * size.x, oy = coords.y * size.y;
     const { value, color } = picture;
     if (!value) return tile;
-    ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3;
+    ctx.scale(dpr, dpr);
     for (let i = 0; i < LAT.length; i++) {
       if (!value[i]) continue;
-      const side = Math.max(3, 256 * scale * SIDE / (EARTH * Math.cos(LAT[i] * Math.PI / 180)));
-      const x = X0[i] * scale - ox - side / 2, y = Y0[i] * scale - oy - side / 2;
-      if (x < -side || y < -side || x > size.x + side || y > size.y + side) continue;
-      ctx.globalAlpha = 0.35; ctx.fillRect(x, y, side, side);
-      ctx.globalAlpha = 1; ctx.strokeRect(x + 1.5, y + 1.5, side - 3, side - 3);
+      const side = 256 * scale * SIDE / (EARTH * Math.cos(LAT[i] * Math.PI / 180)), r = Math.max(6, side * PATCH.reach);
+      const x = X0[i] * scale - ox, y = Y0[i] * scale - oy;
+      if (x < -r || y < -r || x > size.x + r || y > size.y + r) continue;
+      const ink = ctx.createRadialGradient(x, y, 0, x, y, r);
+      ink.addColorStop(0, color); ink.addColorStop(PATCH.solid / PATCH.reach, color); ink.addColorStop(1, color + '00');
+      ctx.fillStyle = ink; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
     return tile;
   },
@@ -217,7 +223,7 @@ function drawLegend(items, sel, n) {
     groups.get(groupOf(it)).push(it);
   }
   const options = [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(it =>
-    `<option value="${esc(it.id)}"${sel?.id === it.id ? ' selected' : ''}>${esc(nameOf(it))}${nameOf(it) !== it.sci ? ` (${esc(it.sci)})` : ''}${SPECIES[it.id] ? '' : ` · ${t('no square')}`}</option>`).join('')}</optgroup>`).join('');
+    `<option value="${esc(it.id)}"${sel?.id === it.id ? ' selected' : ''}>${esc(nameOf(it))}${nameOf(it) !== it.sci ? ` (${esc(it.sci)})` : ''}${SPECIES[it.id] ? '' : ` · ${t('not on the map')}`}</option>`).join('')}</optgroup>`).join('');
   const swatch = (color, alpha = 1, round = false) => `<i class="sw${round ? ' dot' : ''}" style="background:${color};opacity:${alpha}"></i>`;
   box.innerHTML = `
     <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
@@ -235,9 +241,9 @@ function drawLegend(items, sel, n) {
         <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
         <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
         ${sel ? `<p>${swatch(picture.color)}${n
-          ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('square of 10 km') : t('squares of 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
-          : `${t('No record of it is placed to within 5 km, so it has no square on the map.')}`}</p>`
-        : `<p class="aside">${t('Its squares of 10 km show where it was recorded, never the cave itself: some live in one cave and nowhere else.')}</p>`}
+          ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
+          : `${t('No record of it is placed to within 5 km, so it is not on the map.')}`}</p>`
+        : `<p class="aside">${t('Each patch covers about 10 km: it shows where the animal was recorded, never the cave itself. Some live in one cave and nowhere else.')}</p>`}
       </div>
       <details${open}><summary>${t('Where the records come from')}</summary>
         <p>${t('Animal records from GBIF.')} ${META.loose ? `${num(META.loose)} ${t('records placed more loosely than 5 km are left out.')}` : ''}</p>
@@ -299,7 +305,7 @@ function whatLivesHere(latlng) {
   if (best < 0 || dist > Math.max(side / 2, 8) || !picture.value[best]) return;
   const here = [...shown.values()].filter(it => (SPECIES[it.id] || []).includes(best));
   L.popup({ maxWidth: 300 }).setLatLng(latlng).setContent(
-    `<p class="pop-head">${t('Also recorded in this square of 10 km')}</p>
+    `<p class="pop-head">${t('Also recorded in this area of about 10 km')}</p>
      <ul class="pop-list">${here.map(it => `<li><button type="button" class="link" data-id="${esc(it.id)}">${esc(nameOf(it))}</button>${nameOf(it) !== it.sci ? ` <em>${esc(it.sci)}</em>` : ''}</li>`).join('')}</ul>`).openOn(map);
 }
 
