@@ -3,7 +3,7 @@
 //      gypsum in purple) over a grey base map, so the blue is the only colour of the ground
 //   2. the caves with a name, in orange, named on the map once you zoom in
 //   3. an animal, only when the reader picks one (in the legend, the list, the gallery or a card):
-//      soft patches of about 10 km in its colour
+//      the map goes dark and its places stay lit
 // The big unnamed caves and shafts of the karst map are a layer the reader can turn on.
 //
 // The animals are never shown at the point of a record: several live in one or two caves and
@@ -11,9 +11,9 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.3.1';
+import { t, lang } from './i18n.js?v=0.4.0';
 
-let map = null, squares = null, pendingFit = null, PICK = () => {};
+let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
 // What a link to this map carries: where the reader took it, and the layers when they are not the
 // usual ones. A map nobody moved has no place in the address: it fits itself to each screen.
@@ -38,7 +38,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     maxZoom: 16, attribution: '&copy; OpenStreetMap contributors · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata',
   }).addTo(map);
   map.createPane('rock').style.zIndex = 350;
-  map.createPane('squares').style.zIndex = 380;
+  map.createPane('torch').style.cssText = 'z-index:380;pointer-events:none';
   map.createPane('caves').style.zIndex = 620;
   const zoomClass = () => map.getContainer().classList.toggle('names-off', map.getZoom() < LABELS_FROM);
   map.on('zoomend', zoomClass); zoomClass();
@@ -87,7 +87,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     }
     SPECIES = cells.species;
     drawLayers(extra);
-    squares = new Squares({ pane: 'squares', opacity: PATCH.opacity }).addTo(map);
+    torch = new Torch().addTo(map);
   });
   return ready;
 }
@@ -104,6 +104,7 @@ function drawLayers({ stats, rocks, rock_names, caves, karst }) {
   ROCK_NAMES = rock_names; CAVES = caves; STATS = stats;
   const renderer = L.canvas({ pane: 'rock' });
   const flip = ring => ring.map(([x, y]) => [y, x]);
+  rockPath(rocks);
   layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
     { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false })));
   layers.caves = L.layerGroup(caves.map(c => L.circleMarker([c.lat, c.lon], {
@@ -165,30 +166,80 @@ function karstPopup(k) {
 }
 
 // --- the animal picked -------------------------------------------------------------
-// One canvas per tile. The data is a square of 10 km; it is drawn as a round patch with a soft edge,
-// because a hard square looked like a border that is not there (Víctor, 2026-12-21). The patch is
-// solid in the middle and fades out past the square, so neighbours melt into one shape. Overlaps
-// must not look like "more animals": the ink only reaches full, and the layer's own opacity thins it.
-const PATCH = { reach: 0.85, solid: 0.45, opacity: 0.5 };     // radii as a share of the 10 km side
-const Squares = L.GridLayer.extend({
-  createTile(coords) {
-    const tile = document.createElement('canvas'), size = this.getTileSize();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    tile.width = size.x * dpr; tile.height = size.y * dpr;
-    const ctx = tile.getContext('2d'), scale = 2 ** coords.z, ox = coords.x * size.x, oy = coords.y * size.y;
-    const { value, color } = picture;
-    if (!value) return tile;
-    ctx.scale(dpr, dpr);
+// A torch in a cave: the map goes dark, and near the places of the animal the rock that dissolves
+// lights up, because that is where the caves are; the ground around it only gets a dim light (bats
+// also live off the rock). The outline a reader sees is the geology's, so the 10 km squares of the
+// data never show as squares (Víctor, 2026-12-21). One canvas over the whole view, not tiles: at half zooms the
+// seams between tiles would shine through the dark.
+const TORCH = { dark: 'rgba(22, 17, 13, .7)', glow: '255, 193, 77', gold: 0.72, ground: 0.3, reach: 1.5 };   // reach: radius as a share of the 10 km side
+// the edge of the light: a bell with no flat top, so neighbours melt into each other
+const FADE = Array.from({ length: 13 }, (_, i) => [i / 12, i === 12 ? 0 : Math.exp(-3.6 * (i / 12) ** 2)]);
+let ROCK_PATH = null, ROCK_ORIGIN = null;        // every rock polygon as one path, in web mercator at zoom 0
+function rockPath(rocks) {
+  ROCK_ORIGIN = map.project(CANTABRIA.getCenter(), 0);
+  ROCK_PATH = new Path2D();
+  for (const r of rocks) for (const poly of r.t === 'MultiPolygon' ? r.g : [r.g]) for (const ring of poly) {
+    ring.forEach(([lon, lat], i) => {
+      const q = map.project([lat, lon], 0);
+      ROCK_PATH[i ? 'lineTo' : 'moveTo'](q.x - ROCK_ORIGIN.x, q.y - ROCK_ORIGIN.y);
+    });
+    ROCK_PATH.closePath();
+  }
+}
+const Torch = L.Layer.extend({
+  onAdd(m) {
+    this._c = L.DomUtil.create('canvas', 'torch', m.getPane('torch'));
+    m.on('move zoomend viewreset resize', this.redraw, this);
+    m.on('zoomstart', this._hide, this);
+    this.redraw();
+  },
+  onRemove(m) {
+    m.off('move zoomend viewreset resize', this.redraw, this); m.off('zoomstart', this._hide, this);
+    this._c.remove();
+  },
+  _hide() { if (!fitting) this._c.style.opacity = 0; },     // the canvas does not scale with the zoom animation
+  redraw(e) {
+    const { value } = picture, c = this._c, size = map.getSize(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!value || !size.x || !size.y) { c.style.opacity = 0; return; }
+    if (c.width !== Math.round(size.x * dpr) || c.height !== Math.round(size.y * dpr)) {
+      c.width = Math.round(size.x * dpr); c.height = Math.round(size.y * dpr);
+      c.style.width = `${size.x}px`; c.style.height = `${size.y}px`;
+    }
+    L.DomUtil.setPosition(c, map.containerPointToLayerPoint([0, 0]));
+    const ctx = c.getContext('2d'), spots = [];
     for (let i = 0; i < LAT.length; i++) {
       if (!value[i]) continue;
-      const side = 256 * scale * SIDE / (EARTH * Math.cos(LAT[i] * Math.PI / 180)), r = Math.max(6, side * PATCH.reach);
-      const x = X0[i] * scale - ox, y = Y0[i] * scale - oy;
-      if (x < -r || y < -r || x > size.x + r || y > size.y + r) continue;
-      const ink = ctx.createRadialGradient(x, y, 0, x, y, r);
-      ink.addColorStop(0, color); ink.addColorStop(PATCH.solid / PATCH.reach, color); ink.addColorStop(1, color + '00');
-      ctx.fillStyle = ink; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      const q = map.latLngToContainerPoint([LAT[i], LON[i]]);
+      const r = Math.max(14, TORCH.reach * 256 * 2 ** map.getZoom() * SIDE / (EARTH * Math.cos(LAT[i] * Math.PI / 180)));
+      if (q.x > -r && q.y > -r && q.x < size.x + r && q.y < size.y + r) spots.push([q.x, q.y, r]);
     }
-    return tile;
+    // The light is drawn once on a canvas of its own, where many places together only reach full
+    // light, and then used at a set strength: ten neighbours never shine more than one.
+    const lamp = this._lamp ||= document.createElement('canvas'), lc = lamp.getContext('2d');
+    if (lamp.width !== c.width || lamp.height !== c.height) { lamp.width = c.width; lamp.height = c.height; }
+    lc.setTransform(dpr, 0, 0, dpr, 0, 0); lc.clearRect(0, 0, size.x, size.y);
+    for (const [x, y, r] of spots) {
+      const g = lc.createRadialGradient(x, y, 0, x, y, r);
+      for (const [at, a] of FADE) g.addColorStop(at, `rgba(${TORCH.glow}, ${a})`);
+      lc.fillStyle = g; lc.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    const shine = (how, strength) => { ctx.globalCompositeOperation = how; ctx.globalAlpha = strength; ctx.drawImage(lamp, 0, 0, size.x, size.y); };
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, size.x, size.y);
+    ctx.fillStyle = TORCH.dark; ctx.fillRect(0, 0, size.x, size.y);
+    shine('destination-out', TORCH.ground);
+    if (ROCK_PATH && spots.length) {
+      const k = 2 ** map.getZoom(), o = map.latLngToContainerPoint(CANTABRIA.getCenter());
+      ctx.save();
+      ctx.translate(o.x, o.y); ctx.scale(k, k); ctx.clip(ROCK_PATH, 'evenodd');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      shine('destination-out', 1);                // the rock comes out of the dark
+      shine('source-over', TORCH.gold);           // and shines
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    if (e?.type !== 'move' || !map._animatingZoom) c.style.opacity = 1;
   },
 });
 
@@ -201,7 +252,7 @@ export function drawMap(items, sel, colorOf, fit = false) {
   const value = sel ? new Uint8Array(LAT.length) : null;
   for (const i of cells) value[i] = 1;
   picture = { sel: sel?.id || null, color: sel ? colorOf(sel) : null, value };
-  squares.redraw();
+  torch.redraw();
   drawLegend(items, sel, cells.length);     // first: the fit leaves room for it
   if (fit) fitTo(sel ? cells : null);
   return cells.length;
@@ -240,10 +291,10 @@ function drawLegend(items, sel, n) {
       <div class="animal">
         <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
         <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
-        ${sel ? `<p>${swatch(picture.color)}${n
+        ${sel ? `<p>${n ? swatch(`rgb(${TORCH.glow})`) : ''}${n
           ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
           : `${t('No record of it is placed to within 5 km, so it is not on the map.')}`}</p>`
-        : `<p class="aside">${t('Each patch covers about 10 km: it shows where the animal was recorded, never the cave itself. Some live in one cave and nowhere else.')}</p>`}
+        : `<p class="aside">${t('The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.')}</p>`}
       </div>
       <details${open}><summary>${t('Where the records come from')}</summary>
         <p>${t('Animal records from GBIF.')} ${META.loose ? `${num(META.loose)} ${t('records placed more loosely than 5 km are left out.')}` : ''}</p>

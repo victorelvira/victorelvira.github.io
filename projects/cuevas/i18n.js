@@ -61,7 +61,7 @@ const ES = {
   "Pick one of the": "Elige uno de los",
   "animals": "animales",
   "Clear": "Quitar",
-  "Each patch covers about 10 km: it shows where the animal was recorded, never the cave itself. Some live in one cave and nowhere else.": "Cada mancha ocupa unos 10 km: dice dónde se ha registrado el animal, nunca la cueva. Algunos viven en una sola cueva y en ningún otro sitio.",
+  "The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.": "El mapa se oscurece y se enciende la roca donde se ha registrado el animal, con unos 10 km de margen y nunca la cueva exacta. Algunos viven en una sola cueva y en ningún otro sitio.",
   "Animal records from GBIF.": "Registros de animales de GBIF.",
   "Also recorded in this area of about 10 km": "También registrados en esta zona de unos 10 km",
   "not on the map": "no sale en el mapa",
