@@ -67,6 +67,7 @@ main { flex: 1; min-height: 0; display: flex; position: relative; }
 .journey li[data-step] { cursor: pointer; }
 .journey li[data-step]:hover { background: #fff7d6; }
 .journey li.hill::before { border-color: #7a4a2b; }
+.journey li.hill:first-child::before { border-color: #2c86c8; }
 .journey li.end::before { background: var(--accent); }
 .journey li.end.sink::before { background: #6b5a4a; border-color: #6b5a4a; }
 .doubt { padding: 8px 10px; border-radius: 5px; background: #eef3ee; }
@@ -138,3 +139,8 @@ footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 
 .drop-run i { position: absolute; left: 1px; top: 1px; width: 10px; height: 10px; background: #fff; border: 2px solid #0b4f8a;
   border-radius: 0 50% 50% 50%; transform: rotate(45deg); box-sizing: border-box; }
 .flow-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* one river lit: the colours of the basins step back */
+.one-river .basins { opacity: 0 !important; }
+.one-river .leaflet-rivers-pane { opacity: .15; }
+.unpin { float: right; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.unpin:hover { background: #fff3c4; }

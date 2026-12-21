@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.7';
-import { track } from './counts.js?v=0.6.7';
-import './tips.js?v=0.6.7';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.8';
+import { track } from './counts.js?v=0.6.8';
+import './tips.js?v=0.6.8';
 
-const DATA_V = '0.6.7', BUILD_AT = '2026-12-21 12:34';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.8', BUILD_AT = '2026-12-21 12:41';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -308,6 +308,15 @@ function endWords(j) {
   if (e.kind === 'sink') return `${t('disappears underground in a sink')} <span class="muted">(${t('karst or a closed basin')})</span>`;
   return t('goes on beyond the area');
 }
+// what a click pins, a drop or a river's card, is let go with Escape or this button
+const unpinBtn = () => `<button type="button" class="unpin" data-unpin title="${esc(t('Let go (Esc)'))}" aria-label="${esc(t('Let go (Esc)'))}">×</button>`;
+function unpin() {
+  if (!state.at && !state.river) return;
+  state.at = state.river = null; state.basin = false; focus.hover = focus.pt = null;
+  render.ticket = (render.ticket || 0) + 1;                  // an answer still on its way comes too late
+  document.getElementById('hover').hidden = true;
+  render(); writeUrl();
+}
 function clearMap() {
   pathLayer.clearLayers(); basinOverlay && basinOverlay.remove(); basinOverlay = null;
   if (picked) { picked.remove(); picked = null; }
@@ -315,7 +324,7 @@ function clearMap() {
 async function render(opts = {}) {
   if (state.riverAt) await riverFromUrl();
   if (state.river) return renderRiver(opts);
-  if (focus.card) { focus.card = null; setFocus(); }
+  if (focus.card || focus.pin) { focus.card = focus.pin = null; setFocus(); }
   if (state.list) return renderList();
   const body = document.getElementById('detail-body');
   clearMap();
@@ -331,18 +340,22 @@ async function render(opts = {}) {
   const j = await trace(lat, lon);
   const RR = j.dom ? await rios(j.dom) : null;
   if (ticket !== render.ticket) return null;                // another click came first
-  const head = `<h2>${t('If a drop falls here…')}</h2><p class="coords muted">${fmt(lat, 4)}, ${fmt(lon, 4)}</p>`;
+  const head = `${unpinBtn()}<h2>${t('If a drop falls here…')}</h2><p class="coords muted">${fmt(lat, 4)}, ${fmt(lon, 4)}</p>`;
   if (j.outside || j.abroad) { body.innerHTML = head + `<p>${t('This map follows the drops that fall in Spain and Portugal.')}</p>${preview()}`; return j; }
   if (j.sea) { body.innerHTML = head + `<p>${t('This is the sea.')}</p>`; return j; }
-  L.polyline(j.hill, { color: '#7a4a2b', weight: 3, dashArray: '4 5' }).addTo(pathLayer);
+  L.polyline(j.hill, { color: '#fff', weight: 6, opacity: .9 }).addTo(pathLayer);
+  L.polyline(j.hill, { color: '#2c86c8', weight: 3.5 }).addTo(pathLayer);
+  const way = [...j.hill];
   const parts = [`<li class="hill">${t('runs down the slope for')} <b>${fmt(j.hillKm)} km</b></li>`];
   (j.stretches || []).forEach((s, i) => {
     if (s.underground) { parts.push(`<li class="under">${esc(loc(s.underground.text))} <span class="muted">(${esc(s.underground.source)})</span></li>`); return; }
+    way.push(...s.pts);
     if (s.overland) {
       L.polyline(s.pts, { color: '#7a4a2b', weight: 3, dashArray: '2 6' }).addTo(pathLayer);
       parts.push(`<li class="hill" data-step="${i}">${t('runs over the land, where no channel is mapped, for')} <b>${fmt(s.km)} km</b></li>`); return;
     }
-    const line = L.polyline(s.pts, { color: '#0b4f8a', weight: i === 0 ? 4 : 3, opacity: .9, dashArray: s.abroad ? '6 6' : null }).addTo(pathLayer);
+    L.polyline(s.pts, { color: '#fff', weight: 8, opacity: .9 }).addTo(pathLayer);
+    const line = L.polyline(s.pts, { color: BLUE, weight: 5, opacity: 1, dashArray: s.abroad ? '6 6' : null }).addTo(pathLayer);
     line.bindTooltip(s.name || t('unnamed stream'), { sticky: true });
     const firstAbroad = s.abroad && !(j.stretches[i - 1] || {}).abroad;
     const card = !s.abroad && s.name && s.rid && RR?.byRid.get(s.rid);
@@ -350,6 +363,7 @@ async function render(opts = {}) {
     const label = s.abroad && firstAbroad ? `${t('across the border')}${s.name ? ': <b>' + esc(s.name) + '</b>' : ''}` : nameHtml;
     parts.push(`<li data-step="${i}">${label} <span class="muted">${fmt(s.km)} km${s.q != null && !s.abroad ? ` · ${flowText(s.q)}` : ''}</span></li>`);
   });
+  focus.pin = { dom: j.dom, way, hillN: j.hill.length }; focus.pt = null; setFocus();
   parts.push(`<li class="end ${j.end?.kind || j.end}">${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}</li>`);
   const d = j.doubt, runs = D[j.dom].idx.runs;
   let doubtText = `${t('In all')} ${runs} ${t('simulations with the terrain perturbed by its own error, the drop ends in the same place.')}`;
@@ -415,8 +429,9 @@ const allRios = () => Promise.all(Object.keys(D).map(rios)).then(a => a.filter(B
 // The river is the one of an open card (focus.card) or the one under the pointer (focus.hover: a line on
 // the map, a name in the legend, the list, a card). Its land comes from the each-river tiles (ov/eachid):
 // every pixel there carries the river whose land it is, and each.json says what each river flows into.
-// From the map the pointer lights a drop's way instead (focus.pt): see pointPlan.
-const focus = { card: null, hover: null, pt: null, line: null, ticket: 0 };
+// From the map the pointer lights a drop's way instead (focus.pt): see pointPlan. A click on the land pins the
+// journey of that drop (focus.pin). What is pinned, a card or a drop, stays until Escape or another click.
+const focus = { card: null, hover: null, pt: null, pin: null, line: null, ticket: 0 };
 const focusRow = () => focus.hover || focus.card;
 function eachUp(doc) {                                       // for each river, the rivers that flow into it
   if (doc.up) return doc.up;
@@ -430,18 +445,13 @@ function basinIds(doc, r) {                                  // 1 for every rive
   while (stack.length) for (let c = head[stack.pop()]; c > 0; c = nextK[c]) if (!inB[c]) { inB[c] = 1; stack.push(c); }
   return inB;
 }
-function focusColour(r) {                                    // the river keeps its colour in the mode in use
-  const doc = EACH_DOCS[r.dom], pal = D[r.dom].idx.each_palette, id = r.rids[0];
-  if (doc && state.dest && state.level === 'each') return `rgb(${pal[doc.col[id - 1]]})`;
-  if (doc && state.dest && (state.level === 'river' || state.level === 'riverc') && doc.g && doc.g[id - 1] >= 0) return `rgb(${pal[doc.g[id - 1]]})`;
-  return '#0b4f8a';
-}
+const BLUE = '#0b4f8a';                                      // one river on its own is blue; the many colours are for many
+const TRIB = { 2: '#4f97cf', 3: '#8fbcdf', 4: '#b3d0e6' };   // the rivers of its basin, by mask class: paler the less they count
 const nearest = (line, ll) => {                             // the vertex of a line nearest a point
   let best = 0, bd = Infinity, cs = Math.cos(ll[0] * Math.PI / 180);
   line.forEach((q, k) => { const d = (q[0] - ll[0]) ** 2 + ((q[1] - ll[1]) * cs) ** 2; if (d < bd) { bd = d; best = k; } });
   return best;
 };
-const rgbOf = c => (c.match(/\d+/g) || [11, 79, 138]).slice(0, 3).map(Number);
 // The way of a drop from a point on a river to the sea, and every river of the basin it ends in, by what it
 // is to that way (cls, per each-river id): 2 the water that passes the point, 3 the main river above the
 // junction and what joins it there, 4 what joins the way below the point; 0 is outside, greyed.
@@ -498,17 +508,21 @@ async function pointPlan(pt) {
       fill(c, k_);
     }
   }
-  const plan = { cls, above, way, mainAbove, r0, main, col: focusColour(r0 || { dom: pt.dom, rids: [path[path.length - 1]] }) };
+  const plan = { cls, above, way, mainAbove, r0, main, col: BLUE };
   if (PLANS.size > 30) PLANS.delete(PLANS.keys().next().value);
   PLANS.set(pt.key, plan);
   return plan;
 }
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
-function dropAlong(pts, col, tk) {                           // a drop that runs the way down to the sea, again and again
+function dropAlong(pts, col, tk, hillN = 0) {                           // a drop that runs the way down to the sea, again and again
   if (REDUCED.matches || pts.length < 2) return null;
   const cum = [0];
   for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], (pts[k][1] - pts[k - 1][1]) * Math.cos(pts[k][0] * Math.PI / 180)));
-  const total = cum[cum.length - 1], dur = Math.min(9000, Math.max(2500, total * 111.2 * 8)), t0 = performance.now();
+  // the slope is short next to the way to the sea: it takes at least a fifth of the time, so it can be seen
+  const hill = hillN > 1 ? cum[Math.min(hillN, pts.length) - 1] : 0, len = cum[cum.length - 1];
+  if (hill > 0 && hill < len / 5) { const f = (len - hill) / 4 / hill, add = hill * (f - 1);
+    for (let k = 0; k < cum.length; k++) cum[k] = k < hillN ? cum[k] * f : cum[k] + add; }
+  const total = cum[cum.length - 1], dur = Math.min(9000, Math.max(2500, len * 111.2 * 8)), t0 = performance.now();
   const m = L.marker(pts[0], { pane: 'drop', interactive: false, keyboard: false,
     icon: L.divIcon({ className: 'drop-run', html: `<i style="border-color:${col}"></i>`, iconSize: [14, 14], iconAnchor: [7, 9] }) });
   let k = 1;
@@ -528,10 +542,19 @@ function dropAlong(pts, col, tk) {                           // a drop that runs
 // the sea, as wide as the river is and as fast as its flow, so the tributaries thicken as they go.
 const flow = {
   cv: null, ctx: null, lines: [], raf: 0, t0: 0,
-  ticket: 0,
+  ticket: 0, stream: null,
+  setStream(pts, hillN) { this.stream = REDUCED.matches || pts.length < 2 ? null : { pts, hillN }; },
   async rebuild() {
     if (!this.cv) return;
-    const tk = ++this.ticket, on = state.flow && focus.cls && !REDUCED.matches, lines = [];
+    const tk = ++this.ticket, on = state.flow && focus.cls && !focus.pinned && !REDUCED.matches, lines = [];
+    const st = this.stream;
+    if (st) { st.z = map.getZoom(); 
+      // only the points that make a difference on the screen: far out, a thousand kilometres are a few hundred
+      st.px = []; st.hill = 0;
+      st.pts.forEach((q, k) => { const p = map.project(q, st.z), l = st.px[st.px.length - 1];
+        if (!l || k === st.pts.length - 1 || Math.hypot(p.x - l.x, p.y - l.y) >= 1.5) { st.px.push(p); if (k < st.hillN) st.hill = st.px.length; } });
+      st.cum = [0];
+      for (let k = 1; k < st.px.length; k++) st.cum.push(st.cum[k - 1] + Math.hypot(st.px[k].x - st.px[k - 1].x, st.px[k].y - st.px[k - 1].y)); }
     if (on) {
       const z = map.getZoom(), cls = focus.cls, dom = focus.dom, view = map.getBounds().pad(0.2);
       // every listed river of the basin, whole from its source to its mouth, so the dashes run on without a
@@ -550,13 +573,13 @@ const flow = {
       lines.sort((a, b) => a.w - b.w);
     }
     if (tk !== this.ticket) return;
-    this.lines = lines; this.col = focus.colour || '#0b4f8a';
-    if (this.lines.length && !this.raf) { this.t0 = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
-    if (!this.lines.length) this.ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    this.lines = lines; this.col = BLUE;
+    if ((this.lines.length || this.stream) && !this.raf) { this.t0 = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
+    if (!this.lines.length && !this.stream) { this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.clearRect(0, 0, this.cv.width, this.cv.height); }
   },
   frame(now) {
     this.raf = 0;
-    if (!this.lines.length) return;
+    if (!this.lines.length && !this.stream) return;
     const sz = map.getSize(), dpr = devicePixelRatio || 1;
     if (this.cv.width !== sz.x * dpr || this.cv.height !== sz.y * dpr) { this.cv.width = sz.x * dpr; this.cv.height = sz.y * dpr; this.cv.style.width = sz.x + 'px'; this.cv.style.height = sz.y + 'px'; }
     const ctx = this.ctx, o = map.getPixelOrigin(), pan = map._getMapPanePos(), dt = (now - this.t0) / 1000;
@@ -579,18 +602,67 @@ const flow = {
       }
     }
     ctx.globalAlpha = 1;
+    if (this.stream?.cum && this.stream.z === map.getZoom()) this.drawStream(ctx, sz, pan.x - o.x, pan.y - o.y, dt);
     this.raf = requestAnimationFrame(t => this.frame(t));
   },
 };
+// The spring that never stops: water from the point of the click, down the slope and the rivers to the sea.
+flow.drawStream = function (ctx, sz, ox, oy, dt) {
+  const { px, cum, hill } = this.stream, GAP = 15, ph = (dt * 34) % GAP;
+  ctx.strokeStyle = '#d9efff'; ctx.lineWidth = 1.6; ctx.beginPath();
+  for (let k = 1; k < px.length; k++) {
+    if (k === hill) { ctx.stroke(); ctx.lineWidth = 2.2; ctx.beginPath(); }
+    const ax = px[k - 1].x + ox, ay = px[k - 1].y + oy, bx = px[k].x + ox, by = px[k].y + oy;
+    if (Math.max(ax, bx) < 0 || Math.max(ay, by) < 0 || Math.min(ax, bx) > sz.x || Math.min(ay, by) > sz.y) continue;
+    const sl = cum[k] - cum[k - 1]; if (!sl) continue;
+    // each dash is 7 px long; a short piece of line draws only its share of it, so dashes bend with the river
+    for (let d = Math.floor((cum[k - 1] - ph) / GAP) * GAP + ph; d < cum[k]; d += GAP) {
+      const f0 = Math.max(0, (d - cum[k - 1]) / sl), f1 = Math.min(1, (d + 7 - cum[k - 1]) / sl); if (f1 <= f0) continue;
+      ctx.moveTo(ax + (bx - ax) * f0, ay + (by - ay) * f0); ctx.lineTo(ax + (bx - ax) * f1, ay + (by - ay) * f1);
+    }
+  }
+  ctx.stroke();
+  const x = px[0].x + ox, y = px[0].y + oy;                   // the source: rings that open and fade
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 2;
+  for (let i = 0; i < 2; i++) { const f = (dt / 1.8 + i / 2) % 1; ctx.globalAlpha = 1 - f; ctx.beginPath(); ctx.arc(x, y, 6 + 14 * f, 0, 7); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+};
+// the basin's other rivers, in blues, over their own colours
+const tribs = { layer: null, draw() {
+  this.layer && this.layer.remove(); this.layer = null;
+  const cls = focus.cls; if (!cls || focus.pinned || !state.rivers) return;
+  const groups = new Map();
+  for (const l of DRAWN.lines) {
+    const c = l.dom === focus.dom && l.rid ? cls[l.rid] : 0; if (!c) continue;
+    const k = c + '|' + l.w; (groups.get(k) || groups.set(k, { c, w: l.w, lines: [] }).get(k)).lines.push(l.pts);
+  }
+  this.rend ??= L.canvas({ pane: 'tribs' });
+  this.layer = L.layerGroup([...groups.values()].sort((a, b) => b.c - a.c || a.w - b.w).map(g =>
+    L.polyline(g.lines, { renderer: this.rend, pane: 'tribs', color: TRIB[g.c], weight: g.w + 1, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }))).addTo(map);
+} };
+function paintFocus() {                                      // the grey, the blues and the flow, once focus.cls is set
+  map.getContainer().classList.toggle('one-river', !!focus.cls && state.level !== 'change');
+  for (const l of maskLayers) l.repaint();
+  tribs.draw(); flow.rebuild();
+}
 async function setFocus() {
   const tk = ++focus.ticket;
+  flow.stream = null; focus.pinned = false;
+  if (focus.pin && !focus.hover) {                           // a drop let fall: all grey but its way, and water that never stops
+    const { dom, way, hillN } = focus.pin;
+    focus.dom = dom; focus.cls = new Uint8Array(1); focus.pinned = true;
+    focus.line && focus.line.remove(); focus.line = null;
+    flow.setStream(way, hillN);
+    const m = dropAlong(way, BLUE, tk, hillN); if (m) focus.line = m.addTo(map);
+    paintFocus(); return;
+  }
   if (focus.pt) {
     const pt = focus.pt, plan = await pointPlan(pt).catch(() => null);
     if (tk !== focus.ticket) return;
-    focus.dom = pt.dom; focus.cls = plan?.cls || null; focus.rgb = plan ? rgbOf(plan.col) : null; focus.colour = plan?.col;
-    for (const l of maskLayers) l.repaint();
+    focus.dom = pt.dom; focus.cls = plan?.cls || null;
     focus.line && focus.line.remove(); focus.line = null;
-    if (!plan || !plan.way.length) { flow.rebuild(); return; }
+    paintFocus();
+    if (!plan || !plan.way.length) return;
     const c = plan.col, o = { pane: 'focus', interactive: false, lineCap: 'round', lineJoin: 'round' };
     const parts = [
       plan.mainAbove.length > 1 && L.polyline(plan.mainAbove, { ...o, color: c, weight: 3, opacity: .55 }),
@@ -601,23 +673,20 @@ async function setFocus() {
       dropAlong(plan.way, c, tk),
     ].filter(Boolean);
     focus.line = L.layerGroup(parts).addTo(map);
-    flow.rebuild();
     return;
   }
   const r = focusRow();
   if (r) { await eachDoc(r.dom).catch(() => null); if (tk !== focus.ticket) return; }
   const doc = r ? EACH_DOCS[r.dom] : null;
-  focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null; focus.rgb = null; focus.colour = r ? focusColour(r) : null;
-  for (const l of maskLayers) l.repaint();
-  flow.rebuild();
+  focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null;
+  paintFocus();
   const pts = r ? await riverLine(r) : null;
   if (tk !== focus.ticket) return;
   focus.line && focus.line.remove(); focus.line = null;
   if (pts) {
-    const col = focusColour(r);
     focus.line = L.layerGroup([
       L.polyline(pts, { pane: 'focus', color: '#fff', weight: 9, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
-      L.polyline(pts, { pane: 'focus', color: col, weight: 5, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
+      L.polyline(pts, { pane: 'focus', color: BLUE, weight: 5, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
     ]).addTo(map);
   }
 }
@@ -646,7 +715,7 @@ function eachTile(dom, z, x, y) {
 }
 const px32 = (r, g, b, a) => (r | g << 8 | b << 16 | a << 24) >>> 0;   // little endian
 const MASK_GREY = px32(214, 214, 212, 222);
-const WASH_BEFORE = px32(250, 250, 247, 70), WASH_AFTER = px32(250, 250, 247, 165);
+const LAND = px32(150, 195, 232, 105), WASH_BEFORE = px32(190, 216, 238, 90), WASH_AFTER = px32(232, 240, 247, 120);
 const MaskLayer = L.GridLayer.extend({
   createTile(coords, done) {
     const cv = L.DomUtil.create('canvas'); cv.width = cv.height = 256;
@@ -661,8 +730,8 @@ const MaskLayer = L.GridLayer.extend({
     for (let k = 0; k < 65536; k++) {
       const v = ids[k]; if (!v) continue;
       const id = v & (LINE_BIT - 1), c = mine && id !== COAST_ID ? cls[id] : 0;
-      if (c === 2) continue;                                   // the land the drop's water comes from: as it is
-      if (c === 3) out[k] = WASH_BEFORE;                       // the main river above the junction: paler
+      if (c === 2) out[k] = LAND;                              // the land the water comes from
+      else if (c === 3) out[k] = WASH_BEFORE;                       // the main river above the junction: paler
       else if (c === 4) out[k] = WASH_AFTER;                   // what joins the way below the point: paler still
       else out[k] = MASK_GREY;
     }
@@ -728,7 +797,7 @@ async function renderRiver(opts = {}) {
   const R = await rios(state.river.dom), r = R?.rows[state.river.k];
   if (ticket !== render.ticket) return null;
   if (!r) { state.river = null; return render(); }
-  focus.card = r; focus.hover = null; setFocus();
+  focus.card = r; focus.hover = focus.pt = focus.pin = null; setFocus();
   const provs = R.provs, here = r.provs.map(([p, k]) => ({ name: provs[p][0], country: provs[p][2], km: k }));
   const where = [...new Set(here.map(h => h.country))].map(c => t(c === 'PRT' ? 'Portugal' : 'Spain')).join(` ${t('and')} `);
   const way = []; for (let c = r, g = 0; c.down >= 0 && g < 40; g++) { c = R.rows[c.down]; way.push(c); }
@@ -736,7 +805,7 @@ async function renderRiver(opts = {}) {
   const pct = r.q80 != null && r.q ? Math.round((r.q80 / r.q - 1) * 100) : null;
   const kids = R.kids[r.k], MAXK = 15;
   const kidLi = x => `<li>${riverBtn(x)} <span class="muted">${kmText(x.km)}${x.q != null ? ' · ' + flowText(x.q) : ''}</span></li>`;
-  body.innerHTML = (state.list ? `<p class="back"><button type="button" class="link" id="r-back">← ${t('Back to the list')}</button></p>` : '')
+  body.innerHTML = unpinBtn() + (state.list ? `<p class="back"><button type="button" class="link" id="r-back">← ${t('Back to the list')}</button></p>` : '')
     + `<h2>${esc(r.name)}</h2><p class="muted where">${t('River of')} ${where || t('Spain')}</p>
     <ul class="facts">
       <li><span>${t('Length')}</span><b>${kmText(r.km)}</b></li>
@@ -751,7 +820,7 @@ async function renderRiver(opts = {}) {
     ${kids.length ? `<h3>${t('Tributaries')} <span class="muted">(${kids.length}, ${t('by flow')})</span></h3>
       <ol class="tribs">${kids.slice(0, MAXK).map(kidLi).join('')}</ol>
       ${kids.length > MAXK ? `<p><button type="button" class="link" id="r-allkids">${t('Show all')} ${kids.length}</button></p>` : ''}` : `<p class="muted">${t('No tributary of 5 km or more.')}</p>`}
-    <p class="muted small">${t('On the map, in colour: the river and the land that drains into it.')}</p>
+    <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it.')}</p>
     <p class="btns"><button type="button" class="btn" id="r-src">${t('Follow a drop from its source')}</button></p>
     <p class="muted small">${t('Length along its main channel on the map, from where the name starts to its mouth. Basin and flow at the mouth; mean natural flow, without dams or withdrawals')} (${r.tc ? 'TerraClimate' : 'SIMPA, CEDEX'}).</p>
     <p><button type="button" class="link" data-suggest="${esc(r.name)}">${t('Something wrong here? Tell me')}</button></p>`;
@@ -948,7 +1017,7 @@ function drawnAt(ll) {                                        // the drawn line 
 }
 async function drawRivers() {
   const tk = ++riverTicket;
-  if (!state.rivers) { riverLayer.clearLayers(); return; }
+  if (!state.rivers) { riverLayer.clearLayers(); tribs.draw(); return; }
   const z = map.getZoom(), view = map.getBounds().pad(0.1), min = minArea(z), groups = new Map();
   const each = state.dest && state.level === 'each';        // each river in its own colour, else all blue
   const byBasin = state.dest && state.level === 'riverc';   // each river in the colour of its big river's basin
@@ -978,7 +1047,7 @@ async function drawRivers() {
     }
   }
   if (tk !== riverTicket) return;
-  DRAWN.lines = drawn; DRAWN.z = null; flow.rebuild();
+  DRAWN.lines = drawn; DRAWN.z = null; flow.rebuild(); tribs.draw();
   riverLayer.clearLayers();
   for (const { w, col, lit, lines } of [...groups.values()].sort((p, q) => p.lit - q.lit || p.w - q.w))
     L.polyline(lines, { pane: 'rivers', color: col, weight: byBasin ? w + .5 : w, opacity: lit === 0 ? .3 : each || byBasin ? .95 : .8, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(riverLayer);
@@ -1230,7 +1299,9 @@ async function main() {
   map.createPane('mask').style.zIndex = 360;
   map.createPane('focus').style.zIndex = 370;
   // the flow over the lit rivers, the running drop over both (in the lines' own pane Leaflet put it under them)
-  map.createPane('flow').style.zIndex = 380;
+  map.createPane('tribs').style.zIndex = 365;
+  map.getPane('tribs').style.pointerEvents = 'none';
+  map.createPane('flow').style.zIndex = 460;
   map.createPane('drop').style.zIndex = 640;
   map.getPane('flow').style.pointerEvents = map.getPane('drop').style.pointerEvents = 'none';
   flow.cv = L.DomUtil.create('canvas', 'flow-canvas', map.getPane('flow')); flow.ctx = flow.cv.getContext('2d');
@@ -1250,7 +1321,7 @@ async function main() {
       const idx = await fetch(new URL(`index.json?v=${DATA_V}`, base(dom))).then(r => r.ok ? r.json() : null).catch(() => null);
       if (!idx) continue;
       D[dom] = { idx, grids: new Map(), links: new Map(), ranges: Object.entries(idx.link_tiles).map(([k, [s, c]]) => [s, c, k]).sort((a, b) => a[0] - b[0]) };
-      const [s, w, n, e] = idx.box, opt = { minNativeZoom: idx.zooms[0], maxNativeZoom: idx.zooms[1], maxZoom: 18, bounds: [[s, w], [n, e]], errorTileUrl: BLANK, className: 'pixelated' };
+      const [s, w, n, e] = idx.box, opt = { minNativeZoom: idx.zooms[0], maxNativeZoom: idx.zooms[1], maxZoom: 18, bounds: [[s, w], [n, e]], errorTileUrl: BLANK, className: 'pixelated basins' };
       for (const lv of LEVELS) layers[lv].push(lv === 'each' ? new EachLayer({ ...opt, dom })
         : lv === 'riverc' ? L.tileLayer(tileUrl(dom, 'river'), { ...opt, opacity: .45 }) : L.tileLayer(tileUrl(dom, lv), opt));
       layers.doubt.push(L.tileLayer(tileUrl(dom, 'doubt'), opt));
@@ -1274,6 +1345,8 @@ async function main() {
     if (r) { state.list = false; document.getElementById('hover').hidden = true; openRiver(r); return; }
     state.at = [e.latlng.lat, e.latlng.lng]; state.river = null; state.list = false; state.basin = false; track('drop'); render(); writeUrl();
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) unpin(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-unpin]')) unpin(); });
   let lineTicket = 0;
   map.on('mousemove', async e => {
     if (state.dest && state.level === 'each') return;          // there the land itself lights its river
@@ -1282,7 +1355,7 @@ async function main() {
     map.getContainer().classList.toggle('on-river', !!r);
     // from the map the pointer lights the drop's way from where it is to the sea
     const key = hit ? `${hit.dom}:${hit.link ?? 'e' + hit.id}` : null;
-    if (key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
+    if (!focus.card && !focus.pin && key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
     const box = document.getElementById('hover');
     if (r) { const into = r.down >= 0 ? (await rios(hit.dom)).rows[r.down] : null;
       box.innerHTML = `<b>${esc(r.name)}</b> · ${kmText(r.km)}${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''}${into ? `<br>→ ${esc(into.name)}` : ''}<br><span class="tip-hint">${esc(t('Click for its card'))}</span>`;
