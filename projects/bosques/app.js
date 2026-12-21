@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
-import { track } from './counts.js?v=0.6.0';
-import './tips.js?v=0.6.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.1';
+import { track } from './counts.js?v=0.6.1';
+import './tips.js?v=0.6.1';
 
-const DATA_V = '0.6.0', BUILD_AT = '2026-12-21 12:48';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.1', BUILD_AT = '2026-12-21 14:09';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -158,6 +158,8 @@ function initMap() {
   fit(META.bounds, { padding: [6, 6] });
   map.on('moveend', moved);
   map.on('move zoomend resize', dates);
+  const sizes = new ResizeObserver(dates);
+  sizes.observe($('#legend')); sizes.observe($('#map'));
   map.on('zoomstart', () => { for (const id of ['#date-eus', '#date-can']) $(id).style.visibility = 'hidden'; });
   map.on('click', e => clickAt(e.latlng));
   map.on('mousemove', e => hoverAt(e.latlng, e.containerPoint));
@@ -244,6 +246,7 @@ function legend() {
     ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul>${rows.join('')}</ul></div>`
     + tree
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
+  dates();
 }
 
 // --- the date of each region, written over it --------------------------------------------------
@@ -254,18 +257,39 @@ function dates() {
   const c = state.cmp, [a, b] = c ? [Math.min(c, state.year), Math.max(c, state.year)] : [];
   $('#date-eus').innerHTML = `<b>${t('The Basque Country')}</b> ${c ? `${a} ${t('to')} ${b}` : state.year}`;
   $('#date-can').innerHTML = `<b>Cantabria</b> ${state.tc ? `${t('tree cover')} ${state.tc.join(` ${t('to')} `)}` : canDate()}`;
-  const size = map.getSize(), placed = [];
+  const holder = map.getContainer(), size = { x: holder.clientWidth, y: holder.clientHeight };   // Leaflet's own size lags a resize
+  const taken = [...document.querySelectorAll('#legend, #map .leaflet-control')].map(inMap).filter(o => o.right > o.left);
   for (const [id, reg] of [['#date-can', 'can'], ['#date-eus', 'eus']]) {
     const el = $(id), box = regionBox(reg), nw = map.latLngToContainerPoint([box[1][0], box[0][1]]), se = map.latLngToContainerPoint([box[0][0], box[1][1]]);
     const x0 = Math.max(nw.x, 0), x1 = Math.min(se.x, size.x), w = el.offsetWidth, h = el.offsetHeight;
-    el.style.visibility = x1 - x0 > 30 && se.y > 30 && nw.y < size.y ? 'visible' : 'hidden';
-    if (el.style.visibility === 'hidden') continue;
-    const left = Math.max(54, Math.min((x0 + x1) / 2 - w / 2, size.x - w - 8));   // 54: clear of the zoom buttons
-    let top = Math.max(8, nw.y - h - 4);
-    for (const p of placed) if (left < p.right + 6 && left + w > p.left - 6 && top < p.bottom + 4 && top + h > p.top - 4) top = p.bottom + 4;
-    el.style.left = `${left}px`; el.style.top = `${top}px`;
-    placed.push({ left, right: left + w, top, bottom: top + h });
+    const at = x1 - x0 > 30 && se.y > 30 && nw.y < size.y && freePlace((x0 + x1) / 2 - w / 2, nw.y - h - 4, w, h, x0, x1, size, taken);
+    el.style.visibility = at ? 'visible' : 'hidden';
+    if (!at) continue;
+    el.style.left = `${at.left}px`; el.style.top = `${at.top}px`;
+    taken.push({ left: at.left, right: at.left + w, top: at.top, bottom: at.top + h });
   }
+}
+
+function inMap(el) {
+  const o = $('#map').getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { left: r.left - o.left, right: r.right - o.left, top: r.top - o.top, bottom: r.bottom - o.top };
+}
+
+// The free place nearest to the wanted one, clear of the key, the zoom buttons and the other date.
+// Leaving the width of its own region (x0 to x1) costs more than moving up or down.
+const GAP = 6;
+function freePlace(x, y, w, h, x0, x1, size, taken) {
+  const inside = (v, max) => Math.max(8, Math.min(v, max - 8));
+  const wx = inside(x, size.x - w), wy = inside(y, size.y - h);
+  const lefts = [wx, ...taken.flatMap(o => [o.right + GAP, o.left - w - GAP])], tops = [wy, 8, ...taken.flatMap(o => [o.bottom + GAP, o.top - h - GAP])];
+  let best = null;
+  for (const left of lefts) for (const top of tops) {
+    if (left < 8 || top < 8 || left + w > size.x - 8 || top + h > size.y - 8) continue;
+    if (taken.some(o => left < o.right + GAP - .5 && left + w > o.left - GAP + .5 && top < o.bottom + GAP - .5 && top + h > o.top - GAP + .5)) continue;
+    const mid = left + w / 2, cost = Math.hypot(left - wx, top - wy) + 3 * Math.max(0, x0 - mid, mid - x1);
+    if (!best || cost < best.cost) best = { left, top, cost };
+  }
+  return best;
 }
 
 // --- hover and click ------------------------------------------------------------------------
