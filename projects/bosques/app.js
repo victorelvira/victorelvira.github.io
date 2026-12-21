@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
-import { track } from './counts.js?v=0.5.0';
-import './tips.js?v=0.5.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
+import { track } from './counts.js?v=0.6.0';
+import './tips.js?v=0.6.0';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-21 12:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-21 12:48';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -157,6 +157,8 @@ function initMap() {
   new CanvasLayer('', META.bounds, { canvas, opacity: 0.85 }).addTo(map);
   fit(META.bounds, { padding: [6, 6] });
   map.on('moveend', moved);
+  map.on('move zoomend resize', dates);
+  map.on('zoomstart', () => { for (const id of ['#date-eus', '#date-can']) $(id).style.visibility = 'hidden'; });
   map.on('click', e => clickAt(e.latlng));
   map.on('mousemove', e => hoverAt(e.latlng, e.containerPoint));
   map.on('mouseout', () => { $('#hover').hidden = true; });
@@ -238,9 +240,32 @@ function legend() {
   const tree = state.tc ? `<p class="say"><b>${t('Cantabria, tree cover')}</b></p><ul>${[sw(WOODED, `${t('trees in')} ${t0} ${t('and in')} ${t1}`),
     sw(GAINED, `${t('trees in')} ${t1}, ${t('none in')} ${t0}`), sw(LOST, `${t('trees in')} ${t0}, ${t('none in')} ${t1}`), sw(NO_TREE, t('no trees either year'))].join('')}</ul>`
     + (otherMethod(state.tc) ? `<p class="warn">${t('2023 comes from another kind of map, a classification of the August 2023 images: part of the change is the method, not the forest.')}</p>` : '') : '';
-  $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><b>${state.tc ? `${t('The Basque Country')}, ` : ''}${y}</b> <small>${kindLabel(y)}</small><ul>${rows.join('')}</ul></div>`
-    + tree + (c || state.tc ? '' : `<p class="say">${t('Cantabria: one edition only, the national forest map of')} ${META.can.year.replace('c.', t('c.'))}, ${t('the same in every year.')}</p>`)
+  $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><div class="when"><b>${t('The Basque Country')}, ${y}</b> <small>${kindLabel(y)}</small>
+    ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul>${rows.join('')}</ul></div>`
+    + tree
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
+}
+
+// --- the date of each region, written over it --------------------------------------------------
+// The two regions are never of the same date, so each carries its own: above the part of it in view.
+const canDate = () => META.can.year.replace('c.', t('c.'));
+function dates() {
+  if (!map) return;
+  const c = state.cmp, [a, b] = c ? [Math.min(c, state.year), Math.max(c, state.year)] : [];
+  $('#date-eus').innerHTML = `<b>${t('The Basque Country')}</b> ${c ? `${a} ${t('to')} ${b}` : state.year}`;
+  $('#date-can').innerHTML = `<b>Cantabria</b> ${state.tc ? `${t('tree cover')} ${state.tc.join(` ${t('to')} `)}` : canDate()}`;
+  const size = map.getSize(), placed = [];
+  for (const [id, reg] of [['#date-can', 'can'], ['#date-eus', 'eus']]) {
+    const el = $(id), box = regionBox(reg), nw = map.latLngToContainerPoint([box[1][0], box[0][1]]), se = map.latLngToContainerPoint([box[0][0], box[1][1]]);
+    const x0 = Math.max(nw.x, 0), x1 = Math.min(se.x, size.x), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.visibility = x1 - x0 > 30 && se.y > 30 && nw.y < size.y ? 'visible' : 'hidden';
+    if (el.style.visibility === 'hidden') continue;
+    const left = Math.max(54, Math.min((x0 + x1) / 2 - w / 2, size.x - w - 8));   // 54: clear of the zoom buttons
+    let top = Math.max(8, nw.y - h - 4);
+    for (const p of placed) if (left < p.right + 6 && left + w > p.left - 6 && top < p.bottom + 4 && top + h > p.top - 4) top = p.bottom + 4;
+    el.style.left = `${left}px`; el.style.top = `${top}px`;
+    placed.push({ left, right: left + w, top, bottom: top + h });
+  }
 }
 
 // --- hover and click ------------------------------------------------------------------------
@@ -388,17 +413,22 @@ function panel() {
 }
 
 // --- controls -------------------------------------------------------------------------------
+// 2010 is the Basque edition closest to the Cantabria map: the one year to look at both together
+const SAME_YEAR = 2010, samePeriod = () => state.year === SAME_YEAR && !state.cmp && !state.tc;
 function controls() {
   $('#years').innerHTML = YEARS.map(y => `<button type="button" data-year="${y}" aria-pressed="${y === state.year}" class="${kindOf(y)}" title="${kindLabel(y)}">${y}</button>`).join('');
   const byHa = [...META.species].sort((a, b) => Math.max(...b.ha) + b.can - Math.max(...a.ha) - a.can);
   $('#sp').innerHTML = `<option value="">${t('All, by main species')}</option>` + byHa.map(s => `<option value="${s.i}"${s.i === state.sp ? ' selected' : ''}>${esc(spName(s))}</option>`).join('');
-  $('#tc').innerHTML = `<option value="">${t('nothing')}</option>` + PAIRS.map(p => `<option value="${p.join('-')}"${p === state.tc ? ' selected' : ''}>${p[0]} ${t('to')} ${p[1]}</option>`).join('');
+  $('#tc').innerHTML = `<option value="">${t('Species')}, ${canDate()}</option>` + PAIRS.map(p => `<option value="${p.join('-')}"${p === state.tc ? ' selected' : ''}>${t('Tree cover')}, ${p[0]} ${t('to')} ${p[1]}</option>`).join('');
+  const strip = $('#years'), on = strip.querySelector('[aria-pressed=true]');       // on a phone the years scroll
+  strip.scrollLeft += on.getBoundingClientRect().right - strip.getBoundingClientRect().right + 40;
+  $('#same').setAttribute('aria-pressed', String(samePeriod()));
   $('#cmp').innerHTML = `<option value="">${t('nothing')}</option>` + YEARS.filter(y => y !== state.year).map(y => `<option value="${y}"${y === state.cmp ? ' selected' : ''}>${y}</option>`).join('');
 }
 
 function update({ toMuni } = {}) {
   if (state.cmp === state.year) state.cmp = null;
-  controls(); writeAddress(); draw(); panel();
+  controls(); dates(); writeAddress(); draw(); panel();
   if (toMuni && state.muni) { fit(META.munis[state.muni - 1].box, { padding: [20, 20], maxZoom: 13 }); writeAddress(); }
 }
 
@@ -412,11 +442,16 @@ function play() {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-year], [data-sp], [data-muni], [data-lang], [data-all], [data-tc], #detail-close, #play');
+  const el = e.target.closest('[data-year], [data-sp], [data-muni], [data-lang], [data-all], [data-tc], #detail-close, #play, #same');
   if (!el) return;
   if (el.id === 'play') return play();
+  if (el.id === 'same') {
+    if (timer) play();                          // stop the years going by
+    state.year = samePeriod() ? YEARS.at(-1) : SAME_YEAR; state.cmp = null; state.tc = null;
+    track('same-period'); return update();
+  }
   if (el.dataset.tc !== undefined) return setTreeCover(PAIRS[0]);
-  if (el.dataset.lang) { setLang(el.dataset.lang); controls(); panel(); legend(); writeAddress(); return; }
+  if (el.dataset.lang) { setLang(el.dataset.lang); controls(); dates(); panel(); legend(); writeAddress(); return; }
   if (el.dataset.year) state.year = +el.dataset.year;
   else if (el.dataset.sp) { state.sp = +el.dataset.sp; showAll = false; map.closePopup(); }
   else if (el.dataset.muni) { state.muni = +el.dataset.muni; showAll = false; map.closePopup(); return update({ toMuni: true }); }
@@ -428,7 +463,7 @@ $('#sp').addEventListener('change', e => { state.sp = +e.target.value || null; s
 function setTreeCover(pair) {
   const was = state.tc;
   state.tc = pair; showAll = false;
-  if (pair) { track('tree-cover'); if (!was && !state.muni) fit(cantabriaBox(), { padding: [10, 10] }); }
+  if (pair) { track('tree-cover'); if (!was && !state.muni) fit(regionBox('can'), { padding: [10, 10] }); }
   update();
 }
 $('#tc').addEventListener('change', e => setTreeCover(PAIRS.find(p => p.join('-') === e.target.value) || null));
@@ -439,9 +474,10 @@ document.addEventListener('keydown', e => {
   if (k >= 0 && k < YEARS.length) { state.year = YEARS[k]; update(); }
 });
 
-function cantabriaBox() {
-  const b = META.munis.filter(m => m.reg === 'can').map(m => m.box);
-  return [[Math.min(...b.map(x => x[0][0])), Math.min(...b.map(x => x[0][1]))], [Math.max(...b.map(x => x[1][0])), Math.max(...b.map(x => x[1][1]))]];
+const boxes = {};
+function regionBox(reg) {
+  const b = META.munis.filter(m => m.reg === reg).map(m => m.box);
+  return boxes[reg] ??= [[Math.min(...b.map(x => x[0][0])), Math.min(...b.map(x => x[0][1]))], [Math.max(...b.map(x => x[1][0])), Math.max(...b.map(x => x[1][1]))]];
 }
 
 // --- start ----------------------------------------------------------------------------------
@@ -459,6 +495,6 @@ function cantabriaBox() {
   initMap();
   const shared = readView();
   if (shared) { fitting = true; map.setView([shared[0], shared[1]], shared[2], { animate: false }); fitting = false; view = shared; }
-  else if (state.tc && !state.muni) fit(cantabriaBox(), { padding: [10, 10] });
+  else if (state.tc && !state.muni) fit(regionBox('can'), { padding: [10, 10] });
   update({ toMuni: !shared && !!state.muni });
 })();

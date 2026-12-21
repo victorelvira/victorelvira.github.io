@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/bosques.html">
 <link rel="icon" href="bosques/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="bosques/vendor/leaflet.css">
-<link rel="stylesheet" href="bosques/style.css?v=0.5.0">
+<link rel="stylesheet" href="bosques/style.css?v=0.6.0">
 </head>
 <body>
 <nav id="navbar">
@@ -37,13 +37,20 @@
     <span><strong data-i18n>Forests</strong><small data-i18n>Which tree grows where in the Basque Country and Cantabria</small></span>
   </a>
   <div class="controls">
-    <div class="years" role="group" aria-label="Edition of the forest map" data-i18n-label>
-      <button type="button" id="play" title="Play the years one after another" data-i18n-title>▶</button>
-      <span id="years"></span>
-    </div>
     <label class="pick"><span data-i18n>Species</span> <select id="sp"></select></label>
-    <label class="pick"><span data-i18n>Compare with</span> <select id="cmp"></select></label>
-    <label class="pick" title="Tree cover of Cantabria in 1957, 2020 and 2023" data-i18n-title><span data-i18n>Cantabria, tree cover</span> <select id="tc"></select></label>
+    <fieldset class="region">
+      <legend data-i18n>The Basque Country</legend>
+      <div class="years" role="group" aria-label="Edition of the forest map" data-i18n-label>
+        <button type="button" id="play" title="Play the years one after another" data-i18n-title>▶</button>
+        <span id="years"></span>
+      </div>
+      <label class="pick"><span data-i18n>Compare with</span> <select id="cmp"></select></label>
+    </fieldset>
+    <fieldset class="region">
+      <legend>Cantabria</legend>
+      <select id="tc" aria-label="What to show in Cantabria" data-i18n-label></select>
+      <button type="button" id="same" title="Puts the Basque Country in 2010, the edition closest in date to the only species map of Cantabria" data-i18n-title><span data-i18n>Same period</span></button>
+    </fieldset>
   </div>
 </header>
 
@@ -51,6 +58,8 @@
   <section id="view-map" class="view">
     <div id="map"></div>
     <div id="hover" hidden></div>
+    <div class="date" id="date-eus"></div>
+    <div class="date" id="date-can"></div>
     <div id="legend"></div>
   </section>
   <aside id="detail">
@@ -62,7 +71,7 @@
 <footer><a href="https://victorelvira.github.io" data-goatcounter-click="bosques/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
 
 <script src="bosques/vendor/leaflet.js"></script>
-<script type="module" src="bosques/app.js?v=0.5.0"></script>
+<script type="module" src="bosques/app.js?v=0.6.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

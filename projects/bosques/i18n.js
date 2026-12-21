@@ -68,9 +68,12 @@ const ES = {
   'Hectares where the species is the main one of its patch of forest. The map records up to three per patch; only the first is used here.': 'Hectáreas donde la especie es la principal de su mancha de bosque. El mapa anota hasta tres por mancha; aquí solo se usa la primera.',
   // Cantabria
   'Cantabria: one edition only, not compared': 'Cantabria: una sola edición, sin comparar',
-  'Cantabria: one edition only, the national forest map of': 'Cantabria: una sola edición, el Mapa Forestal de España de',
+  'one edition only': 'una sola edición',
+  'tree cover': 'arbolado',
+  'What to show in Cantabria': 'Qué mostrar en Cantabria',
+  'Same period': 'Misma época',
+  'Puts the Basque Country in 2010, the edition closest in date to the only species map of Cantabria': 'Pone Euskadi en 2010, la edición más cercana en fecha al único mapa de especies de Cantabria',
   'in Cantabria': 'en Cantabria',
-  'the same in every year.': 'la misma en todos los años.',
   'c.': 'hacia',
   'The main species of this 50 m square in the national forest map, the only edition for Cantabria.': 'La especie principal de este cuadrado de 50 m en el Mapa Forestal de España, la única edición para Cantabria.',
   'with a tree species in the national forest map of': 'con especie arbórea en el Mapa Forestal de España de',
@@ -93,7 +96,6 @@ const ES = {
   // Cantabria, tree cover 1957 and 2020
   'Cantabria, tree cover': 'Cantabria, arbolado',
   'Tree cover': 'Arbolado',
-  'Tree cover of Cantabria in 1957, 2020 and 2023': 'Arbolado de Cantabria en 1957, 2020 y 2023',
   '2023 comes from another kind of map, a classification of the August 2023 images: part of the change is the method, not the forest.': '2023 viene de otro tipo de mapa, una clasificación de las imágenes de agosto de 2023: parte del cambio es el método, no el bosque.',
   'yes': 'sí',
   'no': 'no',
