@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.5';
-import { track } from './counts.js?v=0.6.5';
-import './tips.js?v=0.6.5';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.7';
+import { track } from './counts.js?v=0.6.7';
+import './tips.js?v=0.6.7';
 
-const DATA_V = '0.6.5', BUILD_AT = '2026-12-21 12:00';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.7', BUILD_AT = '2026-12-21 12:34';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -115,6 +115,8 @@ function flowNote(j) {
 // two IGN names of one river ("Río Ebro" and "L'Ebre/Río Ebro") are one stretch; the first name stays
 const nameParts = n => new Set([n, ...n.split(/\/| - /).map(x => x.trim())]);
 const sameRiver = (a, b) => a === b || (!!a && !!b && [...nameParts(a)].some(x => nameParts(b).has(x)));
+// where the water enters the next river when it does not at its source: after a way over the land, or at a spring
+const entersAt = end => end?.kind === 'overland' ? end.path[end.path.length - 1] : end?.kind === 'underground' ? end.spring : null;
 async function trace(lat, lon) {
   let q = cellAt(lat, lon);
   if (!q) return { outside: true };
@@ -152,15 +154,13 @@ async function trace(lat, lon) {
     if (L.end && L.end.kind === 'underground') stretches.push({ underground: L.end, km: 0, pts: [] });
     if (L.next < 0) { end = L.end || { kind: 'sink' }; break; }
     from = 0;
+    const enter = entersAt(L.end);
     if (L.end && L.end.kind === 'overland') {               // the mapped channel stops; the water goes on down the land
       stretches.push({ overland: true, km: L.end.km, pts: [pts[pts.length - 1], ...L.end.path].filter(Boolean) });
       total += L.end.km;
     }
-    const ov = L.end && L.end.kind === 'overland' ? L.end.path[L.end.path.length - 1] : null;
     L = await link(q.dom, L.next);
-    if (ov) {                    // where the water reaches the next river: its nearest point (the drawn line is simplified)
-      let bd = Infinity; L.coords().forEach((p, k) => { const d = km(p, ov); if (d < bd) { bd = d; from = k; } });
-    }
+    if (enter) from = nearest(L.coords(), enter);           // the drawn line is simplified: its nearest point
   }
   if (end && end.via) {                                    // down the real rivers of Portugal or France
     if (end.via.land_km > 0.05) stretches.push({ overland: true, km: end.via.land_km, pts: end.via.land });
@@ -467,10 +467,10 @@ async function pointPlan(pt) {
     way = c0.slice(k);
     above = own.has(pt.id) && line0 ? line0.slice(0, nearest(line0, pt.ll) + 1) : c0.slice(0, k + 1);
     for (let j = L0.next, h = 0; j >= 0 && h < 6000; h++) {
-      const Lj = await link(pt.dom, j), cj = Lj.coords();
+      const enter = entersAt(L0.end), Lj = await link(pt.dom, j), full = Lj.coords(), cj = enter ? full.slice(nearest(full, enter)) : full;
       if (!junction && seen && !own.has(Lj.rid)) { junction = cj[0]; main = R.byRid.get(Lj.rid) || main; }
       if (own.has(Lj.rid)) seen = true;
-      way = way.concat(cj.slice(1)); L0 = Lj; j = Lj.next;
+      way = way.concat(enter ? cj : cj.slice(1)); L0 = Lj; j = Lj.next;
     }
     if (L0.end?.abroad) way = way.concat(L0.end.abroad);
     if (junction && main) { mainLine = await riverLine(main); if (mainLine) { jv = nearest(mainLine, junction); mainAbove = mainLine.slice(0, jv + 1); } }
@@ -509,7 +509,7 @@ function dropAlong(pts, col, tk) {                           // a drop that runs
   const cum = [0];
   for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], (pts[k][1] - pts[k - 1][1]) * Math.cos(pts[k][0] * Math.PI / 180)));
   const total = cum[cum.length - 1], dur = Math.min(9000, Math.max(2500, total * 111.2 * 8)), t0 = performance.now();
-  const m = L.marker(pts[0], { pane: 'focus', interactive: false, keyboard: false,
+  const m = L.marker(pts[0], { pane: 'drop', interactive: false, keyboard: false,
     icon: L.divIcon({ className: 'drop-run', html: `<i style="border-color:${col}"></i>`, iconSize: [14, 14], iconAnchor: [7, 9] }) });
   let k = 1;
   const step = now => {
@@ -558,8 +558,9 @@ const flow = {
     this.raf = 0;
     if (!this.lines.length) return;
     const sz = map.getSize(), dpr = devicePixelRatio || 1;
-    if (this.cv.width !== sz.x * dpr || this.cv.height !== sz.y * dpr) { this.cv.width = sz.x * dpr; this.cv.height = sz.y * dpr; }
+    if (this.cv.width !== sz.x * dpr || this.cv.height !== sz.y * dpr) { this.cv.width = sz.x * dpr; this.cv.height = sz.y * dpr; this.cv.style.width = sz.x + 'px'; this.cv.style.height = sz.y + 'px'; }
     const ctx = this.ctx, o = map.getPixelOrigin(), pan = map._getMapPanePos(), dt = (now - this.t0) / 1000;
+    L.DomUtil.setPosition(this.cv, pan.multiplyBy(-1));     // the canvas stays on the window while its pane moves
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sz.x, sz.y);
     ctx.lineCap = 'round';
     const GAP = 16;
@@ -855,6 +856,8 @@ function readUrl() {
   const p = new URLSearchParams(location.search);
   const at = (p.get('at') || '').split(',').map(Number);
   state.at = at.length === 2 && at.every(Number.isFinite) ? at : null;
+  const v = (p.get('v') || '').split(',').map(Number);         // what the map shows: latitude, longitude, zoom
+  state.view = v.length === 3 && v.every(Number.isFinite) && Math.abs(v[0]) <= 85 && v[2] >= 4 && v[2] <= 18 ? v : null;
   state.basin = p.get('basin') === '1';
   state.dest = p.get('dest') !== '0';
   state.doubt = p.get('doubt') !== '0';
@@ -887,8 +890,9 @@ function writeUrl(push = true) {
     if (state.lq) p.set('q', state.lq);
     if (state.sort !== 'km') p.set('sort', state.sort);
   }
+  if (state.view) p.set('v', state.view.join(','));
   if (chosen()) p.set('lang', lang);
-  const url = location.pathname + (p.toString() ? '?' + p : '');
+  const url = location.pathname + (p.toString() ? '?' + p.toString().replaceAll('%2C', ',') : '');
   if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
 
@@ -1225,7 +1229,11 @@ async function main() {
   map.createPane('rivers').style.zIndex = 350;
   map.createPane('mask').style.zIndex = 360;
   map.createPane('focus').style.zIndex = 370;
-  flow.cv = L.DomUtil.create('canvas', 'flow-canvas', map.getContainer()); flow.ctx = flow.cv.getContext('2d');
+  // the flow over the lit rivers, the running drop over both (in the lines' own pane Leaflet put it under them)
+  map.createPane('flow').style.zIndex = 380;
+  map.createPane('drop').style.zIndex = 640;
+  map.getPane('flow').style.pointerEvents = map.getPane('drop').style.pointerEvents = 'none';
+  flow.cv = L.DomUtil.create('canvas', 'flow-canvas', map.getPane('flow')); flow.ctx = flow.cv.getContext('2d');
   map.on('zoomstart', () => { flow.cv.hidden = true; });
   map.on('zoomend', () => { flow.cv.hidden = false; });
   map.getPane('mask').style.pointerEvents = map.getPane('focus').style.pointerEvents = 'none';
@@ -1255,9 +1263,11 @@ async function main() {
   }
   syncLayers(); note(); showSources();
   if (!state.at && D.peninsula.idx.preview) { const [s, w, n, e] = D.peninsula.idx.box; map.fitBounds([[s, w], [n, e]]); }
-  await render({ fit: true });
-  // a shared link opens on the whole journey
-  if (state.at && !state.river && !state.list) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15)) : map.setView(state.at, 11); }
+  // a shared link opens on the view it carries, or else on the whole journey
+  const showView = () => map.setView(state.view.slice(0, 2), state.view[2], { animate: false });
+  if (state.view) showView();
+  await render({ fit: !state.view });
+  if (!state.view && state.at && !state.river && !state.list) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15)) : map.setView(state.at, 11); }
   // a click on a river opens its card; anywhere else, a drop falls
   map.on('click', async e => {
     const r = await riverAtPoint(e.latlng);
@@ -1305,7 +1315,13 @@ async function main() {
   document.getElementById('show-rivers').addEventListener('change', e => { state.rivers = e.target.checked; drawRivers(); writeUrl(false); });
   document.getElementById('level').addEventListener('change', e => { state.level = e.target.value; track('level-' + state.level); syncLayers(); writeUrl(false); });
   map.on('moveend', () => { drawRivers(); legend(); });
-  legend();                                   // the view was set before this listener: the legend of where it opened
+  // the address follows the map, so it can be shared as it is
+  let viewTimer = 0;
+  map.on('moveend', () => { clearTimeout(viewTimer); viewTimer = setTimeout(() => {
+    const c = map.getCenter(), z = map.getZoom(), d = z >= 12 ? 4 : z >= 9 ? 3 : 2;
+    state.view = [+c.lat.toFixed(d), +c.lng.toFixed(d), z]; writeUrl(false);
+  }, 250); });
+  legend(); drawRivers();                     // the view was set before this listener: the legend and the rivers of where it opened
   map.on('zoomend', () => { for (const l of eachLayers()) l.repaint(); });   // the tiles draw the lines up to zoom 10, the page from 11
   for (const l of layers.each) l.on('load', eachLegendSoon);
   // tiles of the zoom before stay under the new ones when some tiles 404 (the sea): where both show,
@@ -1335,7 +1351,7 @@ async function main() {
     const b = e.target.closest('[data-lang]');
     if (b) { setLang(b.dataset.lang); note(); showSources(); legend(); render(); writeUrl(false); }
   });
-  window.addEventListener('popstate', () => { readUrl(); syncLayers(); render({ fit: true }); });
+  window.addEventListener('popstate', () => { clearTimeout(viewTimer); readUrl(); syncLayers(); if (state.view) showView(); render({ fit: !state.view }); });
 }
 
 main();
