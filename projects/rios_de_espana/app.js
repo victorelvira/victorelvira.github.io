@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.4';
-import { track } from './counts.js?v=0.6.4';
-import './tips.js?v=0.6.4';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.5';
+import { track } from './counts.js?v=0.6.5';
+import './tips.js?v=0.6.5';
 
-const DATA_V = '0.6.4', BUILD_AT = '2026-12-21 00:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.5', BUILD_AT = '2026-12-21 12:00';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -431,7 +431,7 @@ function basinIds(doc, r) {                                  // 1 for every rive
   return inB;
 }
 function focusColour(r) {                                    // the river keeps its colour in the mode in use
-  const doc = EACH_DOCS[r.dom], pal = D[r.dom].idx.each_palette, id = r.rids[r.rids.length - 1];
+  const doc = EACH_DOCS[r.dom], pal = D[r.dom].idx.each_palette, id = r.rids[0];
   if (doc && state.dest && state.level === 'each') return `rgb(${pal[doc.col[id - 1]]})`;
   if (doc && state.dest && (state.level === 'river' || state.level === 'riverc') && doc.g && doc.g[id - 1] >= 0) return `rgb(${pal[doc.g[id - 1]]})`;
   return '#0b4f8a';
@@ -456,11 +456,25 @@ async function pointPlan(pt) {
   let J = path.length;                                       // where the way leaves the pointed river
   if (r0) { const own = new Set(r0.rids); let seen = false;
     for (let i = k0; i < path.length; i++) { if (own.has(path[i])) seen = true; else if (seen) { J = i; break; } } }
-  const main = r0 && r0.down >= 0 ? R.rows[r0.down] : null;
+  let main = r0 && r0.down >= 0 ? R.rows[r0.down] : null;
   // the lines: the pointed river above and below the point, then each river further down from where it is joined
   const line0 = r0 ? await riverLine(r0) : null;
   let above = [], way = [], mainAbove = [], mainLine = null, jv = -1;
-  if (line0) {
+  if (pt.link != null) {
+    // down the links from the one pointed at, so the way starts on the very line under the pointer
+    const own = new Set(r0 ? r0.rids : []); let L0 = await link(pt.dom, pt.link), junction = null, seen = own.has(L0.rid);
+    const c0 = L0.coords(), k = nearest(c0, pt.ll);
+    way = c0.slice(k);
+    above = own.has(pt.id) && line0 ? line0.slice(0, nearest(line0, pt.ll) + 1) : c0.slice(0, k + 1);
+    for (let j = L0.next, h = 0; j >= 0 && h < 6000; h++) {
+      const Lj = await link(pt.dom, j), cj = Lj.coords();
+      if (!junction && seen && !own.has(Lj.rid)) { junction = cj[0]; main = R.byRid.get(Lj.rid) || main; }
+      if (own.has(Lj.rid)) seen = true;
+      way = way.concat(cj.slice(1)); L0 = Lj; j = Lj.next;
+    }
+    if (L0.end?.abroad) way = way.concat(L0.end.abroad);
+    if (junction && main) { mainLine = await riverLine(main); if (mainLine) { jv = nearest(mainLine, junction); mainAbove = mainLine.slice(0, jv + 1); } }
+  } else if (line0) {
     const k = nearest(line0, pt.ll); above = line0.slice(0, k + 1); way = line0.slice(k);
     for (let r = r0, h = 0; r.down >= 0 && h < 40; h++) {
       const rn = R.rows[r.down], ln = await riverLine(rn); if (!ln) break;
@@ -495,7 +509,8 @@ function dropAlong(pts, col, tk) {                           // a drop that runs
   const cum = [0];
   for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], (pts[k][1] - pts[k - 1][1]) * Math.cos(pts[k][0] * Math.PI / 180)));
   const total = cum[cum.length - 1], dur = Math.min(9000, Math.max(2500, total * 111.2 * 8)), t0 = performance.now();
-  const m = L.circleMarker(pts[0], { pane: 'focus', radius: 5, color: col, weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false });
+  const m = L.marker(pts[0], { pane: 'focus', interactive: false, keyboard: false,
+    icon: L.divIcon({ className: 'drop-run', html: `<i style="border-color:${col}"></i>`, iconSize: [14, 14], iconAnchor: [7, 9] }) });
   let k = 1;
   const step = now => {
     if (tk !== focus.ticket || !map.hasLayer(m)) return;
@@ -509,32 +524,91 @@ function dropAlong(pts, col, tk) {                           // a drop that runs
   requestAnimationFrame(step);
   return m;
 }
+// The flow (an experiment, off unless asked for): over the rivers lit by the focus, small dashes run down to
+// the sea, as wide as the river is and as fast as its flow, so the tributaries thicken as they go.
+const flow = {
+  cv: null, ctx: null, lines: [], raf: 0, t0: 0,
+  ticket: 0,
+  async rebuild() {
+    if (!this.cv) return;
+    const tk = ++this.ticket, on = state.flow && focus.cls && !REDUCED.matches, lines = [];
+    if (on) {
+      const z = map.getZoom(), cls = focus.cls, dom = focus.dom, view = map.getBounds().pad(0.2);
+      // every listed river of the basin, whole from its source to its mouth, so the dashes run on without a
+      // break; each starts thin and widens down to its width at the mouth
+      const R = await rios(dom), geo = await riosGeo(dom);
+      if (tk !== this.ticket || !R || !geo) return;
+      const minKm = z >= 10 ? 0 : z >= 8 ? 3 : z >= 7 ? 6 : 12;
+      for (const r of R.rows) {
+        if (!cls[r.rids[0]] || r.km < minKm) continue;
+        const b = r.box; if (!view.intersects([[b[0], b[1]], [b[2], b[3]]])) continue;
+        const px = decode(geo[r.k], 1e4).map(q => map.project(q, z)), cum = [0];
+        for (let k = 1; k < px.length; k++) cum.push(cum[k - 1] + Math.hypot(px[k].x - px[k - 1].x, px[k].y - px[k - 1].y));
+        if (cum[cum.length - 1] < 6) continue;
+        lines.push({ px, cum, w: Math.max(0.8, width(r.km2, r.q, z) * 0.75), v: 12 + 24 * Math.log10(1 + (r.q || 0) * 4), main: cls[r.rids[0]] === 2 });
+      }
+      lines.sort((a, b) => a.w - b.w);
+    }
+    if (tk !== this.ticket) return;
+    this.lines = lines; this.col = focus.colour || '#0b4f8a';
+    if (this.lines.length && !this.raf) { this.t0 = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
+    if (!this.lines.length) this.ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+  },
+  frame(now) {
+    this.raf = 0;
+    if (!this.lines.length) return;
+    const sz = map.getSize(), dpr = devicePixelRatio || 1;
+    if (this.cv.width !== sz.x * dpr || this.cv.height !== sz.y * dpr) { this.cv.width = sz.x * dpr; this.cv.height = sz.y * dpr; }
+    const ctx = this.ctx, o = map.getPixelOrigin(), pan = map._getMapPanePos(), dt = (now - this.t0) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sz.x, sz.y);
+    ctx.lineCap = 'round';
+    const GAP = 16;
+    for (const l of this.lines) {
+      const len = l.cum[l.cum.length - 1], ph = (dt * l.v) % GAP;
+      ctx.strokeStyle = this.col; ctx.globalAlpha = l.main ? 1 : .8;
+      let k = 1;
+      for (let d = ph; d < len; d += GAP) {
+        while (k < l.cum.length - 1 && l.cum[k] < d) k++;
+        const a = l.px[k - 1], b = l.px[k], f = (d - l.cum[k - 1]) / ((l.cum[k] - l.cum[k - 1]) || 1);
+        const x = a.x + (b.x - a.x) * f - o.x + pan.x, y = a.y + (b.y - a.y) * f - o.y + pan.y;
+        if (x < -20 || y < -20 || x > sz.x + 20 || y > sz.y + 20) continue;
+        const sl = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / sl, uy = (b.y - a.y) / sl;
+        const w = 0.5 + (l.w - 0.5) * Math.sqrt(d / len), h = 2.5 + w;   // thin at the source, full at the mouth
+        ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - ux * h, y - uy * h); ctx.lineTo(x, y); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    this.raf = requestAnimationFrame(t => this.frame(t));
+  },
+};
 async function setFocus() {
   const tk = ++focus.ticket;
   if (focus.pt) {
     const pt = focus.pt, plan = await pointPlan(pt).catch(() => null);
     if (tk !== focus.ticket) return;
-    focus.dom = pt.dom; focus.cls = plan?.cls || null; focus.rgb = plan ? rgbOf(plan.col) : null;
+    focus.dom = pt.dom; focus.cls = plan?.cls || null; focus.rgb = plan ? rgbOf(plan.col) : null; focus.colour = plan?.col;
     for (const l of maskLayers) l.repaint();
     focus.line && focus.line.remove(); focus.line = null;
-    if (!plan || !plan.way.length) return;
+    if (!plan || !plan.way.length) { flow.rebuild(); return; }
     const c = plan.col, o = { pane: 'focus', interactive: false, lineCap: 'round', lineJoin: 'round' };
     const parts = [
       plan.mainAbove.length > 1 && L.polyline(plan.mainAbove, { ...o, color: c, weight: 3, opacity: .55 }),
       plan.above.length > 1 && L.polyline(plan.above, { ...o, color: c, weight: 3.5, opacity: 1 }),
       L.polyline(plan.way, { ...o, color: '#fff', weight: 9, opacity: 1 }),
       L.polyline(plan.way, { ...o, color: c, weight: 5, opacity: 1 }),
-      plan.mainAbove.length && L.circleMarker(plan.mainAbove[plan.mainAbove.length - 1], { pane: 'focus', radius: 4, color: c, weight: 2, fillColor: '#fff', fillOpacity: 1, interactive: false }),
+      plan.mainAbove.length && L.circleMarker(plan.mainAbove[plan.mainAbove.length - 1], { pane: 'focus', radius: 3.5, color: '#fff', weight: 1.5, fillColor: c, fillOpacity: 1, interactive: false }),
       dropAlong(plan.way, c, tk),
     ].filter(Boolean);
     focus.line = L.layerGroup(parts).addTo(map);
+    flow.rebuild();
     return;
   }
   const r = focusRow();
   if (r) { await eachDoc(r.dom).catch(() => null); if (tk !== focus.ticket) return; }
   const doc = r ? EACH_DOCS[r.dom] : null;
-  focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null; focus.rgb = null;
+  focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null; focus.rgb = null; focus.colour = r ? focusColour(r) : null;
   for (const l of maskLayers) l.repaint();
+  flow.rebuild();
   const pts = r ? await riverLine(r) : null;
   if (tk !== focus.ticket) return;
   focus.line && focus.line.remove(); focus.line = null;
@@ -610,13 +684,22 @@ const MaskLayer = L.GridLayer.extend({
 });
 const maskLayers = [];
 async function riverHit(ll) {                                // the river line under the pointer, and its listed river
+  const dl = drawnAt(ll);
+  if (dl && dl.rid) {
+    const R = await rios(dl.dom), doc = await eachDoc(dl.dom).catch(() => null);
+    for (let id = dl.rid, g = 0; id && g < 60; g++) {
+      const r = R?.byRid.get(id);
+      if (r) return { dom: dl.dom, id: dl.rid, link: dl.id >= 0 ? dl.id : null, r };
+      id = doc?.down?.[id - 1] || 0;
+    }
+  }
   for (const l of maskLayers) {
     if (!map.hasLayer(l) || !L.latLngBounds(l.options.bounds).contains(ll)) continue;
     const id0 = l.lineAt(ll); if (!id0) continue;
     const dom = l.options.dom, R = await rios(dom), doc = await eachDoc(dom).catch(() => null);
     for (let id = id0, g = 0; id && g < 60; g++) {
       const r = R?.byRid.get(id);
-      if (r) return { dom, id: id0, r };
+      if (r) return { dom, id: id0, link: null, r };
       id = doc?.down?.[id - 1] || 0;
     }
   }
@@ -777,6 +860,7 @@ function readUrl() {
   state.doubt = p.get('doubt') !== '0';
   state.rivers = p.get('rivers') !== '0';
   state.gauges = p.get('gauges') === '1';
+  state.flow = p.get('flow') === '1';
   state.level = LEVELS.includes(p.get('level')) ? p.get('level') : 'riverc';   // the default: rivers in the colour of their basin
   const rv = (p.get('river') || '').split(',').map(Number);
   state.riverAt = rv.length === 2 && rv.every(Number.isFinite) ? rv : null;
@@ -793,6 +877,7 @@ function writeUrl(push = true) {
   if (!state.doubt) p.set('doubt', '0');
   if (!state.rivers) p.set('rivers', '0');
   if (state.gauges) p.set('gauges', '1');
+  if (state.flow) p.set('flow', '1');
   if (state.level !== 'riverc') p.set('level', state.level);
   if (state.river) p.set('river', state.river.mouth.join(','));
   if (state.list) {
@@ -817,11 +902,46 @@ const width = (a, q, z) => Math.max(0.6, Math.min(8, (q != null ? 0.6 + 1.2 * Ma
 async function riverLines(dom) {
   if (!RIVERS[dom]) RIVERS[dom] = fetch(new URL(`rivers.json.gz?v=${DATA_V}`, base(dom))).then(gunzip)
     .then(b => JSON.parse(new TextDecoder().decode(b)))
-    .then(doc => doc.area.map((a, i) => { const pts = decode(doc.geo[i], 1e4); return { a, q: doc.q?.[i], c: doc.col?.[i] ?? 0, g: doc.g?.[i] ?? -1, pts, b: L.latLngBounds(pts) }; }))
+    .then(doc => doc.area.map((a, i) => { const pts = decode(doc.geo[i], 1e4); return { a, q: doc.q?.[i], c: doc.col?.[i] ?? 0, g: doc.g?.[i] ?? -1, id: doc.id?.[i] ?? -1, rid: doc.rid?.[i] ?? 0, pts, b: L.latLngBounds(pts) }; }))
     .catch(() => []);
   return RIVERS[dom];
 }
 let riverTicket = 0;
+// the lines on the map, projected at the zoom in use, in a grid of GRID_PX squares, for the pointer
+const DRAWN = { lines: [], z: null, grid: null };
+const GRID_PX = 32;
+function drawnGrid() {
+  const z = map.getZoom();
+  if (DRAWN.z === z && DRAWN.grid) return DRAWN.grid;
+  const grid = new Map();
+  DRAWN.lines.forEach((l, li) => {
+    l.px = l.pts.map(q => map.project(q, z));
+    for (let k = 1; k < l.px.length; k++) {
+      const a = l.px[k - 1], b = l.px[k];
+      for (let gx = Math.floor(Math.min(a.x, b.x) / GRID_PX); gx <= Math.floor(Math.max(a.x, b.x) / GRID_PX); gx++)
+        for (let gy = Math.floor(Math.min(a.y, b.y) / GRID_PX); gy <= Math.floor(Math.max(a.y, b.y) / GRID_PX); gy++) {
+          const key = gx + ':' + gy; (grid.get(key) || grid.set(key, []).get(key)).push(li * 4096 + k);
+        }
+    }
+  });
+  DRAWN.z = z; DRAWN.grid = grid;
+  return grid;
+}
+function drawnAt(ll) {                                        // the drawn line nearest the pointer, if close enough
+  if (!DRAWN.lines.length) return null;
+  const grid = drawnGrid(), p = map.project(ll, map.getZoom());
+  let best = null, bd = Infinity;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    for (const v of grid.get((Math.floor(p.x / GRID_PX) + dx) + ':' + (Math.floor(p.y / GRID_PX) + dy)) || []) {
+      const l = DRAWN.lines[Math.floor(v / 4096)], k = v % 4096, a = l.px[k - 1], b = l.px[k];
+      const ex = b.x - a.x, ey = b.y - a.y, len2 = ex * ex + ey * ey || 1;
+      const f = Math.max(0, Math.min(1, ((p.x - a.x) * ex + (p.y - a.y) * ey) / len2));
+      const d = Math.hypot(a.x + f * ex - p.x, a.y + f * ey - p.y), lim = Math.max(5, l.w / 2 + 3);
+      if (d <= lim && d - l.w / 2 < bd) { bd = d - l.w / 2; best = l; }
+    }
+  }
+  return best;
+}
 async function drawRivers() {
   const tk = ++riverTicket;
   if (!state.rivers) { riverLayer.clearLayers(); return; }
@@ -830,15 +950,17 @@ async function drawRivers() {
   const byBasin = state.dest && state.level === 'riverc';   // each river in the colour of its big river's basin
   const basinCol = (dom, g) => g >= 0 ? `rgb(${D[dom].idx.each_palette[g]})` : '#7f97ab';
   if (each && z <= 10) { if (tk === riverTicket) riverLayer.clearLayers(); return; }   // the each-river tiles draw them
-  const add = (a, q, pts, dom, c, rid, g = -1) => {
+  const drawn = [];
+  const add = (a, q, pts, dom, c, rid, g = -1, id = -1) => {
     const tp = hoverRiver && EACH_DOCS[dom] ? eachTops(EACH_DOCS[dom], z) : null;
     const lit = !hoverRiver ? 1 : hoverRiver[0] === dom && (tp ? tp[rid] : rid) === hoverRiver[1] ? 2 : 0;
     const w = Math.round(width(a, q, z) * 2) / 2 + (lit === 2 ? 1.5 : 0), col = each ? `rgb(${(D[dom].idx.each_palette || [])[c] || [74, 143, 208]})` : byBasin ? basinCol(dom, g) : '#4a8fd0', k = w + '|' + col + '|' + lit;
     (groups.get(k) || groups.set(k, { w, col, lit, lines: [] }).get(k)).lines.push(pts);
+    drawn.push({ dom, id, rid, pts, w, q: q ?? 0 });
   };
   for (const dom of Object.keys(D)) {
     if (z < 10) {
-      for (const r of await riverLines(dom)) if (shows(r.a, r.q, z) && view.intersects(r.b)) add(r.a, r.q, r.pts, dom, r.c, 0, r.g);
+      for (const r of await riverLines(dom)) if (shows(r.a, r.q, z) && view.intersects(r.b)) add(r.a, r.q, r.pts, dom, r.c, r.rid, r.g, r.id);
     } else {
       const keys = [];
       for (let la = Math.floor(view.getSouth()); la <= Math.floor(view.getNorth()); la++)
@@ -847,11 +969,12 @@ async function drawRivers() {
       const ed = byBasin ? await eachDoc(dom).catch(() => null) : null;
       for (const doc of await Promise.all(keys.map(k => linkDoc(dom, k)))) {
         if (!doc) continue;
-        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i], ed?.g ? ed.g[(doc.rid?.[i] || 1) - 1] : -1); } });
+        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i], ed?.g ? ed.g[(doc.rid?.[i] || 1) - 1] : -1, doc.start + i); } });
       }
     }
   }
   if (tk !== riverTicket) return;
+  DRAWN.lines = drawn; DRAWN.z = null; flow.rebuild();
   riverLayer.clearLayers();
   for (const { w, col, lit, lines } of [...groups.values()].sort((p, q) => p.lit - q.lit || p.w - q.w))
     L.polyline(lines, { pane: 'rivers', color: col, weight: byBasin ? w + .5 : w, opacity: lit === 0 ? .3 : each || byBasin ? .95 : .8, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(riverLayer);
@@ -1063,6 +1186,7 @@ function syncLayers() {
   document.getElementById('show-doubt').checked = state.doubt;
   document.getElementById('show-rivers').checked = state.rivers;
   document.getElementById('show-gauges').checked = state.gauges;
+  document.getElementById('show-flow').checked = state.flow;
   if (gaugeLayer) state.gauges ? (loadGauges(), gaugeLayer.addTo(map)) : gaugeLayer.remove();
   document.getElementById('level').value = state.level;
   document.getElementById('level').disabled = !state.dest;
@@ -1101,6 +1225,9 @@ async function main() {
   map.createPane('rivers').style.zIndex = 350;
   map.createPane('mask').style.zIndex = 360;
   map.createPane('focus').style.zIndex = 370;
+  flow.cv = L.DomUtil.create('canvas', 'flow-canvas', map.getContainer()); flow.ctx = flow.cv.getContext('2d');
+  map.on('zoomstart', () => { flow.cv.hidden = true; });
+  map.on('zoomend', () => { flow.cv.hidden = false; });
   map.getPane('mask').style.pointerEvents = map.getPane('focus').style.pointerEvents = 'none';
   map.createPane('gauges').style.zIndex = 450;
   gaugeLayer = L.layerGroup();
@@ -1144,7 +1271,7 @@ async function main() {
     if (tk !== lineTicket) return;
     map.getContainer().classList.toggle('on-river', !!r);
     // from the map the pointer lights the drop's way from where it is to the sea
-    const key = hit ? `${hit.dom}:${hit.id}` : null;
+    const key = hit ? `${hit.dom}:${hit.link ?? 'e' + hit.id}` : null;
     if (key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
     const box = document.getElementById('hover');
     if (r) { const into = r.down >= 0 ? (await rios(hit.dom)).rows[r.down] : null;
@@ -1173,6 +1300,7 @@ async function main() {
   map.on('mouseout', () => { hoverTicket++; document.getElementById('hover').hidden = true; });
   document.getElementById('show-dest').addEventListener('change', e => { state.dest = e.target.checked; syncLayers(); writeUrl(false); });
   document.getElementById('show-doubt').addEventListener('change', e => { state.doubt = e.target.checked; syncLayers(); writeUrl(false); });
+  document.getElementById('show-flow').addEventListener('change', e => { state.flow = e.target.checked; if (state.flow) track('flow'); flow.rebuild(); writeUrl(false); });
   document.getElementById('show-gauges').addEventListener('change', e => { state.gauges = e.target.checked; if (state.gauges) track('gauges'); syncLayers(); writeUrl(false); });
   document.getElementById('show-rivers').addEventListener('change', e => { state.rivers = e.target.checked; drawRivers(); writeUrl(false); });
   document.getElementById('level').addEventListener('change', e => { state.level = e.target.value; track('level-' + state.level); syncLayers(); writeUrl(false); });
