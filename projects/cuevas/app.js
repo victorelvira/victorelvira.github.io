@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.4.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.4.0';
-import { marks, toggleMark } from './marks.js?v=0.4.0';
-import './tips.js?v=0.4.0';
-import './counts.js?v=0.4.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.5.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
+import { marks, toggleMark } from './marks.js?v=0.5.0';
+import './tips.js?v=0.5.0';
+import './counts.js?v=0.5.0';
 
-const DATA_V = '0.4.0', BUILD_AT = '2026-12-21 12:48';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.5.0', BUILD_AT = '2026-12-21 14:09';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -96,7 +96,7 @@ function render({ fit = false } = {}) {
   const pin = $('#pin');
   pin.hidden = !state.pin;
   if (state.pin) pin.textContent = `${roleLabel(state.pin.role)}: ${thingName(state.pin.id)} ✕`;
-  if (state.view === 'table') renderTable(list);
+  if (state.view === 'table') { renderTable(list); if (list.some(it => it.photo?.of)) note += ` ${t('≈ is the photo of a close relative: we found no open photo of that animal.')}`; }
   if (state.view === 'tree') renderTree(list);
   if (state.view === 'timeline') renderTimeline(list);
   if (state.view === 'gallery') note += renderGallery(list);
@@ -180,10 +180,14 @@ function sorted(list) {
     return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * (state.asc ? 1 : -1);
   });
 }
+// The photo: the animal's own, or a relative's, which is always said next to it.
+const thumb = it => it.image ? `<span class="thumb"${it.photo?.of ? ` title="${esc(`${t('Photo of a relative')}: ${it.photo.of}`)}"` : ''}><img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.remove()">${it.photo?.of ? '<i>≈</i>' : ''}</span>`
+  : `<span class="thumb none">${t('no photo')}</span>`;
+const credit = p => p ? `<p class="credit">${p.of ? `<b>≈ ${t('Not this animal, but a relative')}: <em>${esc(p.of)}</em>.</b> ` : ''}${t('Photo')}: <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.by)}</a>, ${p.license_url ? `<a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license)}</p>` : '';
 function renderTable(list) {
   const all = sorted(list), rows = all.slice(0, state.rows);
   const head = CONFIG.columns.map(([key, label]) => `<th><button type="button" data-sort="${key}">${t(label)}${state.sort === key ? (state.asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
-  const body = rows.map(it => `<tr data-id="${esc(it.id)}" class="${markOf(it)}" tabindex="0">${CONFIG.columns.map(([key]) => `<td>${esc(display(it, key) ?? '')}</td>`).join('')}${MARKS ? `<td class="mk">${markButtons(it)}</td>` : ''}</tr>`).join('');
+  const body = rows.map(it => `<tr data-id="${esc(it.id)}" class="${markOf(it)}" tabindex="0">${CONFIG.columns.map(([key]) => `<td>${key === 'name' ? `<span class="who">${thumb(it)}<span>${esc(display(it, key) ?? '')}</span></span>` : esc(display(it, key) ?? '')}</td>`).join('')}${MARKS ? `<td class="mk">${markButtons(it)}</td>` : ''}</tr>`).join('');
   $('#view-table').innerHTML = list.length
     ? `<table><thead><tr>${head}${MARKS ? `<th class="mk" aria-label="${t('Your marks')}"></th>` : ''}</tr></thead><tbody>${body}</tbody></table>`
       + (all.length > rows.length ? `<p class="aside"><button type="button" id="more-rows">${t('Show more')}</button> ${rows.length} / ${all.length}</p>` : '')
@@ -214,11 +218,11 @@ function renderTimeline(list) {
 
 // The gallery shows what has an image, in chunks, and says how many it had to leave out.
 function renderGallery(list) {
-  const pictured = list.filter(it => it.image), shown = pictured.slice(0, state.shown);
+  const pictured = list.filter(it => it.image).sort((a, b) => !!a.photo?.of - !!b.photo?.of), shown = pictured.slice(0, state.shown);
   $('#view-gallery').innerHTML = pictured.length
     ? `<div class="cards">${shown.map(it => `<button type="button" class="card ${markOf(it)}" data-id="${esc(it.id)}">
         <img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-        <b>${esc(loc(it, 'name'))}</b><small>${esc(loc(it, 'group') || '')}</small></button>`).join('')}</div>`
+        <b>${esc(loc(it, 'name'))}</b><small>${esc(loc(it, 'group') || '')}</small>${it.photo?.of ? `<small class="rel">≈ ${t('Photo of a relative')}: <em>${esc(it.photo.of)}</em></small>` : ''}</button>`).join('')}</div>`
       + (pictured.length > shown.length ? `<p class="aside"><button type="button" id="more-cards">${t('Show more')}</button> ${shown.length} / ${pictured.length}</p>` : '')
     : `<p class="empty">${t('Nothing with an image in this selection.')}</p>`;
   return pictured.length < list.length ? ` ${list.length - pictured.length} ${t('have no image and are only in the table.')}` : '';
@@ -313,7 +317,7 @@ function select(id, push = true, fit = true) {
       <h2>${esc(loc(it, 'name'))}</h2>
       ${it.sci ? `<p class="sci"><em>${esc(it.sci)}</em></p>` : ''}
       <p class="where">${esc([loc(it, 'place'), it.end > it.year ? `${it.year}–${it.end}` : it.year].filter(v => v != null && v !== '').join(' · '))}</p>
-      ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.remove()">${credit(it.photo)}` : ''}
       ${loc(it, 'desc') ? `<p>${esc(loc(it, 'desc'))}</p>` : ''}
       ${it.cells ? '' : `<p class="aside">${t('No record of it is placed to within 5 km, so it is not on the map.')}</p>`}
       <dl>${CONFIG.details.filter(([key]) => loc(it, key) != null && loc(it, key) !== '').map(([key, label]) => `<dt>${t(label)}</dt><dd>${esc(display(it, key))}</dd>`).join('')}</dl>
@@ -455,7 +459,7 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.4.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.5.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

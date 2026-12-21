@@ -11,7 +11,7 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.4.0';
+import { t, lang } from './i18n.js?v=0.5.0';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -148,7 +148,7 @@ function cavePopup(c) {
   const url = (lang === 'en' && c.url_en) || c.url_es || c.url_en;
   const facts = [c.length && `${t('Length')} ${num(c.length)} m`, c.depth && `${t('Depth')} ${num(c.depth)} m`].filter(Boolean).join(' · ');
   return `<p class="pop-head">${esc(c.municipality || '')}</p><p><b>${esc(caveName(c))}</b></p>
-    ${c.image ? `<img class="pop-img" src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+    ${c.image ? `<img class="pop-img" src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()"><p class="credit"><a href="${esc(c.image.replace('Special:FilePath/', 'File:').split('?')[0])}" target="_blank" rel="noopener">${t('Photo')}: Wikimedia Commons ↗</a></p>` : ''}
     ${c.open ? `<p>${t('Open to visitors')}</p>` : ''}${c.unesco ? `<p>${t('World Heritage: Palaeolithic cave art of northern Spain')}</p>` : ''}
     ${facts ? `<p>${facts}</p>` : ''}
     <p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Wikipedia ↗</a> ` : ''}${c.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(c.wikidata)}" target="_blank" rel="noopener">Wikidata ↗</a>` : ''}</p>`;

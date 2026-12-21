@@ -224,3 +224,13 @@ footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 
 
 /* the torch: dark over the map, light where the animal picked was recorded */
 .torch { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .25s; }
+
+/* the photos: shown whole, never cropped (some licences allow no changes, and a beetle stands tall) */
+.card img { object-fit: contain; }
+.who { display: flex; align-items: center; gap: 10px; }
+.thumb { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 64px; height: 48px; border-radius: 4px; background: #eee9e0; overflow: hidden; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.thumb i { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 3px; background: #241a12cc; color: #fff; font: 700 11px/14px system-ui; }
+.thumb.none { border: 1px dashed #cfc6b9; background: none; color: #8a8175; font-size: 10.5px; }
+.card .rel, .credit b { color: #8a4a12; }
+#detail .credit, .credit { margin: -2px 0 8px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
