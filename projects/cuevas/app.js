@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.2.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.1';
-import { marks, toggleMark } from './marks.js?v=0.2.1';
-import './tips.js?v=0.2.1';
-import './counts.js?v=0.2.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.3.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.3.0';
+import { marks, toggleMark } from './marks.js?v=0.3.0';
+import './tips.js?v=0.3.0';
+import './counts.js?v=0.3.0';
 
-const DATA_V = '0.2.1', BUILD_AT = '2026-12-21 00:30';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.3.0', BUILD_AT = '2026-12-21 12:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -289,7 +289,7 @@ function renderNumbers(list) {
 }
 
 // --- the selected item ----------------------------------------------------------
-function select(id, push = true) {
+function select(id, push = true, fit = true) {
   state.sel = id && byId.has(id) ? id : null;
   const it = byId.get(state.sel), panel = $('#detail');
   panel.hidden = !it;
@@ -332,7 +332,7 @@ function select(id, push = true) {
   writeURL(push);
   // On the map, choosing an animal is what the map shows: its squares, fitted; closing the card
   // brings back every shown animal.
-  if (state.view === 'map' && mapApi) mapApi.drawMap(visible(), it || null, colorOf, !!it);
+  if (state.view === 'map' && mapApi) mapApi.drawMap(visible(), it || null, colorOf, fit && !!it);
 }
 
 // --- the address bar ------------------------------------------------------------
@@ -344,6 +344,7 @@ function writeURL(push = false) {
   if (state.q) p.set('q', state.q);
   writeFacets(state, p);
   if (state.sel) p.set('w', state.sel);
+  if (state.view === 'map' && mapApi) mapApi.writeMap(p);
   if (chosen()) p.set('lang', lang);        // a language the reader picked travels with the link
   const url = location.pathname + (p.size ? `?${p}` : '');
   if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
@@ -354,7 +355,9 @@ function readURL() {
   state.q = p.get('q') || '';
   readFacets(state, p);
   syncInputs();
-  select(p.get('w'), false);
+  const placed = state.view === 'map' && mapApi ? mapApi.readMap(p) : false;
+  select(p.get('w'), false, !placed);
+  return placed;                             // the link says where the map looks: do not fit it
 }
 
 // --- events ---------------------------------------------------------------------
@@ -407,7 +410,7 @@ function reset() {
   syncInputs();
   render({ fit: true }); writeURL();
 }
-window.addEventListener('popstate', () => { readURL(); render(); });
+window.addEventListener('popstate', () => { const placed = readURL(); render({ fit: !placed }); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
 $('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 
@@ -452,12 +455,12 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.2.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.3.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
-  readURL();
+  const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.
   $('#more').open = OTHERS.some(f => f.kind === 'range' ? Object.values(state.f[f.field]).some(v => v != null && v !== false) : state.f[f.field].size);
-  render({ fit: true });
+  render({ fit: !placed });
 } catch (err) {
   console.error(err);
   $('#note').textContent = t('The data could not be loaded. Check your connection and reload the page.');

@@ -11,10 +11,14 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.2.1';
+import { t, lang } from './i18n.js?v=0.3.0';
 
 let map = null, squares = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
+// What a link to this map carries: where the reader took it, and the layers when they are not the
+// usual ones. A map nobody moved has no place in the address: it fits itself to each screen.
+const LAYERS = ['rock', 'caves', 'karst'], USUAL = ['rock', 'caves'];
+let moved = false, pendingView = null, at = null, wanted = new Set(USUAL), CHANGED = () => {};
 let LAT = null, LON = null, X0 = null, Y0 = null, SPECIES = {}, SIDE = 10000, ready = null, META = {}, STATS = null;
 let picture = { sel: null, color: '#b5542b', value: null };   // what is drawn now
 let shown = new Map();                                        // id -> animal, for the popup and the picker
@@ -25,8 +29,8 @@ const ROCK_STYLE = { limestone: ['#1f6fb2', 0.55], mixed: ['#6fa8d6', 0.4], gyps
 const CAVE = { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
 const LABELS_FROM = 11;                                       // zoom at which cave names show
 
-export function initMap(pick, cellsUrl, layersUrl, meta = {}) {
-  META = meta; PICK = pick;
+export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}) {
+  META = meta; PICK = pick; CHANGED = changed;
   // The zoom buttons go bottom right: the top left belongs to the legend.
   map = L.map('map', { preferCanvas: true, zoomSnap: 0.5, zoomControl: false }).fitBounds(CANTABRIA);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -41,14 +45,22 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}) {
   // The card opens beside the map after the fit, and narrows it: fit again, unless the reader has
   // moved the map since.
   new ResizeObserver(() => { map.invalidateSize(); if (!pendingFit && lastFit) pendingFit = lastFit; applyFit(); }).observe(document.getElementById('map'));
-  map.on('dragstart zoomstart', () => { if (!fitting) lastFit = null; });
+  map.on('dragstart zoomstart', () => { if (!fitting) { lastFit = null; moved = true; } });
+  map.on('moveend', () => {
+    // While "Where I am" is on, the centre of the map is the reader's own position: it never goes
+    // into the address, where it would travel with a shared link.
+    if (!moved || fitting || pendingView || pendingFit || meWatch != null) return;
+    const c = map.getCenter();
+    at = `${c.lat.toFixed(4)}_${c.lng.toFixed(4)}_${map.getZoom()}`;
+    CHANGED();
+  });
   map.on('dragstart', () => { if (meWatch != null && meFollow) { meFollow = false; meState(); } });
   map.on('click', e => whatLivesHere(e.latlng));
   document.getElementById('locate').addEventListener('click', toggleMe);
   const legend = document.getElementById('legend');
   legend.addEventListener('change', e => {
     const box = e.target.closest('[data-layer]');
-    if (box) map[box.checked ? 'addLayer' : 'removeLayer'](layers[box.dataset.layer]);
+    if (box) { wanted[box.checked ? 'add' : 'delete'](box.dataset.layer); showLayers(); CHANGED(); }
     if (e.target.id === 'pick-animal') PICK(e.target.value || null);
   });
   legend.addEventListener('click', e => {
@@ -93,16 +105,42 @@ function drawLayers({ stats, rocks, rock_names, caves, karst }) {
   const renderer = L.canvas({ pane: 'rock' });
   const flip = ring => ring.map(([x, y]) => [y, x]);
   layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
-    { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false }))).addTo(map);
+    { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false })));
   layers.caves = L.layerGroup(caves.map(c => L.circleMarker([c.lat, c.lon], {
     pane: 'caves', radius: c.unesco || c.open ? 7 : 5.5, weight: 2, color: '#fff', fillColor: CAVE[caveKind(c)], fillOpacity: 1,
   }).bindPopup(() => cavePopup(c), { maxWidth: 260 })
-    .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' }))).addTo(map);
+    .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' })));
   // The big caves and shafts of the karst map have no names: a small mark is all they get, and
   // they start hidden.
   layers.karst = L.layerGroup(karst.map(k => L.circleMarker([k.lat, k.lon], {
     pane: 'caves', radius: 3.5, weight: 1, color: '#5b4636', fillColor: k.kind.startsWith('surgencia') ? '#6fa8d6' : '#fff', fillOpacity: 1,
   }).bindPopup(() => karstPopup(k))));
+  showLayers();
+}
+
+function showLayers() {
+  for (const key of LAYERS) if (layers[key]) map[wanted.has(key) ? 'addLayer' : 'removeLayer'](layers[key]);
+}
+
+// --- the map in the address bar -------------------------------------------------
+export function writeMap(params) {
+  if (at) params.set('m', at);
+  const on = LAYERS.filter(key => wanted.has(key));
+  if (on.join() !== USUAL.join()) params.set('layers', on.join('.') || 'none');
+}
+// True when the address says where to look, so nobody fits the map over it.
+export function readMap(params) {
+  const raw = params.get('layers');
+  const known = (raw || '').split('.').filter(key => LAYERS.includes(key));
+  wanted = new Set(known.length || raw === 'none' ? known : USUAL);
+  showLayers();
+  const hit = /^(-?\d+(?:\.\d+)?)_(-?\d+(?:\.\d+)?)_(\d+(?:\.\d+)?)$/.exec(params.get('m') || '');
+  const [lat, lon, zoom] = hit ? hit.slice(1).map(Number) : [];
+  const good = Boolean(hit) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180 && zoom <= 16;
+  at = good ? hit[0] : null; moved = false;
+  pendingView = good ? [[lat, lon], zoom] : null;
+  if (good) { pendingFit = lastFit = null; applyFit(); }
+  return good;
 }
 
 function cavePopup(c) {
@@ -229,7 +267,12 @@ function fitTo(indexes) {
 function applyFit() {
   map.invalidateSize({ pan: false });       // Leaflet keeps the size it saw last, 0 if the view was hidden
   const size = map.getSize();
-  if (!pendingFit || !size.x || !size.y) return;
+  if (!size.x || !size.y) return;
+  if (pendingView && !pendingFit) {          // a link that says where to look
+    fitting = true; map.setView(...pendingView, { animate: false }); fitting = false;
+    pendingView = null; moved = true; return;
+  }
+  if (!pendingFit) return;
   // The card covers the right of the map on a wide screen, the legend its left: fit into what is left.
   const card = document.getElementById('detail'), mapBox = document.getElementById('map').getBoundingClientRect();
   const covered = card && !card.hidden && card.getBoundingClientRect().left > mapBox.left + 200 ? Math.max(0, mapBox.right - card.getBoundingClientRect().left) : 0;
@@ -237,7 +280,8 @@ function applyFit() {
   fitting = true;
   map.fitBounds(pendingFit, { animate: false, paddingTopLeft: [left, 0], paddingBottomRight: [covered, 0], maxZoom: 11 });
   fitting = false;
-  lastFit = pendingFit; pendingFit = null;
+  lastFit = pendingFit; pendingFit = pendingView = null; moved = false;
+  if (at) { at = null; CHANGED(); }          // fitted again: the place in the address is an old one
 }
 
 export function focusItem(id) { if (SPECIES[id]) fitTo(SPECIES[id]); }
