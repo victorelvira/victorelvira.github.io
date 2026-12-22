@@ -17,13 +17,14 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/rios_de_espana.html">
 <link rel="icon" href="rios_de_espana/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="rios_de_espana/vendor/leaflet.css">
-<link rel="stylesheet" href="rios_de_espana/style.css?v=0.6.8">
+<link rel="stylesheet" href="rios_de_espana/style.css?v=0.6.9">
 </head>
 <body>
 <nav id="navbar">
   <a class="wordmark" href="https://victorelvira.github.io" data-goatcounter-click="rios_de_espana/nav-victor-elvira" data-goatcounter-title="nav: Víctor Elvira">Víctor&nbsp;Elvira</a>
   <span class="nav-sep">·</span>
   <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-goatcounter-click="rios_de_espana/nav-other-projects" data-goatcounter-title="nav: other interactive projects" data-i18n>other interactive projects</a>
+  <button type="button" id="open-about" aria-haspopup="dialog" data-i18n>About</button>
   <div class="langs" role="group" aria-label="Language" data-i18n-label>
     <button type="button" data-lang="en" aria-pressed="true">EN</button>
     <button type="button" data-lang="es" aria-pressed="false">ES</button>
@@ -69,10 +70,19 @@
   </aside>
 </main>
 
-<footer><a href="https://victorelvira.github.io" data-goatcounter-click="rios_de_espana/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
+<dialog id="about" aria-labelledby="about-title">
+  <button type="button" class="close" data-close aria-label="Close" data-i18n-label>×</button>
+  <h2 id="about-title" data-i18n>About this map</h2>
+  <p data-i18n>Every point of Spain and Portugal, followed downhill to the sea</p>
+  <h3 data-i18n>Where the data comes from</h3>
+  <ul id="sources"></ul>
+  <p><a href="https://victorelvira.github.io" data-goatcounter-click="rios_de_espana/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a></p>
+  <p><button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button></p>
+  <p id="about-build" class="muted"></p>
+</dialog>
 
 <script src="rios_de_espana/vendor/leaflet.js"></script>
-<script type="module" src="rios_de_espana/app.js?v=0.6.8"></script>
+<script type="module" src="rios_de_espana/app.js?v=0.6.9"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

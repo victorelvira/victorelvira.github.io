@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.8';
-import { track } from './counts.js?v=0.6.8';
-import './tips.js?v=0.6.8';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.9';
+import { track } from './counts.js?v=0.6.9';
+import './tips.js?v=0.6.9';
 
-const DATA_V = '0.6.8', BUILD_AT = '2026-12-21 12:41';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.9', BUILD_AT = '2026-12-22 22:22';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -1272,8 +1272,16 @@ function note() {
   el.innerHTML = `<span class="sw doubt"></span> ${t('Orange: the destination changes when the terrain is perturbed by its own error')} (±${i.sigma_m} m, ${i.runs} ${t('simulations')}). ${t('Grid of 90 m.')}`;
   el.title = el.textContent;
 }
-function showSources() {
-  document.getElementById('sources').textContent = `${t('Rivers')}: ${D.peninsula.idx.sources[0]} · ${t('Rivers of Portugal and abroad')}: © OpenStreetMap (ODbL) · ${t('Flows')}: SIMPA (CEDEX, MITECO), ROEA, TerraClimate · ${t('Terrain')}: Copernicus DEM GLO-90 · ${t('Borders')}: Natural Earth`;
+function showSources() {                                     // in the About box
+  const row = (what, who) => `<li><b>${t(what)}</b>: ${esc(who)}</li>`;
+  document.getElementById('sources').innerHTML = row('Rivers', D.peninsula.idx.sources[0]) + row('Rivers of Portugal and abroad', '© OpenStreetMap (ODbL)')
+    + row('Flows', 'SIMPA (CEDEX, MITECO), ROEA, TerraClimate') + row('Terrain', 'Copernicus DEM GLO-90') + row('Borders', 'Natural Earth');
+  document.getElementById('about-build').textContent = document.getElementById('build').textContent;
+}
+{
+  const box = document.getElementById('about');
+  document.getElementById('open-about').addEventListener('click', () => box.showModal());
+  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close], [data-suggest]')) box.close(); });
 }
 
 // --- start ----------------------------------------------------------------------
