@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.2';
-import { track } from './counts.js?v=0.6.2';
-import './tips.js?v=0.6.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.3';
+import { track } from './counts.js?v=0.6.3';
+import './tips.js?v=0.6.3';
 
-const DATA_V = '0.6.2', BUILD_AT = '2026-12-22 11:00';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.3', BUILD_AT = '2026-12-22 22:52';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -506,7 +506,7 @@ document.addEventListener('click', e => {
     track('same-period'); return update();
   }
   if (el.dataset.tc !== undefined) return setTreeCover(PAIRS[0]);
-  if (el.dataset.lang) { setLang(el.dataset.lang); controls(); dates(); panel(); legend(); writeAddress(); return; }
+  if (el.dataset.lang) { setLang(el.dataset.lang); controls(); dates(); panel(); legend(); showSources(); writeAddress(); return; }
   if (el.dataset.year) state.year = +el.dataset.year;
   else if (el.dataset.sp) { state.sp = +el.dataset.sp; showAll = false; map.closePopup(); }
   else if (el.dataset.muni) { state.muni = +el.dataset.muni; showAll = false; map.closePopup(); return update({ toMuni: true }); }
@@ -524,7 +524,7 @@ function setTreeCover(pair) {
 $('#tc').addEventListener('change', e => setTreeCover(PAIRS.find(p => p.join('-') === e.target.value) || null));
 $('#cmp').addEventListener('change', e => { state.cmp = +e.target.value || null; track('compare'); update(); });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input, select, textarea') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (e.target.closest('input, select, textarea, dialog') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   const k = yi(state.year) + (e.key === 'ArrowRight' ? 1 : -1);
   if (k >= 0 && k < YEARS.length) { state.year = YEARS[k]; update(); }
 });
@@ -533,6 +533,26 @@ const boxes = {};
 function regionBox(reg) {
   const b = META.munis.filter(m => m.reg === reg).map(m => m.box);
   return boxes[reg] ??= [[Math.min(...b.map(x => x[0][0])), Math.min(...b.map(x => x[0][1]))], [Math.max(...b.map(x => x[1][0])), Math.max(...b.map(x => x[1][1]))]];
+}
+
+// --- the About box ---------------------------------------------------------------------------
+// The attribution Open Data Euskadi asks for, in its own words (CC BY 4.0), and the rest of the sources
+function showSources() {
+  const row = (what, who) => `<li><b>${what}</b>: ${who}</li>`;
+  $('#sources').innerHTML = row(t('Forests of the Basque Country'), `<a href="https://opendata.euskadi.eus/catalogo/-/mapa-forestal-del-pais-vasco/" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a>, ${t('forest map')} (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>)`)
+    + row(t('Forests of Cantabria'), `<a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" rel="noopener">${t('Ministry for the Ecological Transition')}</a>, ${t('national forest map')}, ${t('served by the')} Gobierno de Cantabria`)
+    + row(t('Tree cover of Cantabria in 1957, 2020 and 2023'), 'Gobierno de Cantabria')
+    + row(t('Municipalities'), 'INE, © EuroGeographics');
+  $('#about-build').textContent = $('#build').textContent;
+}
+{
+  const box = $('#about');
+  $('#open-about').addEventListener('click', () => box.showModal());
+  box.addEventListener('click', e => {
+    const r = box.getBoundingClientRect();       // the box's own padding is not outside
+    const outside = e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    if (outside || e.target.closest('[data-close], [data-suggest]')) box.close();
+  });
 }
 
 // --- start ----------------------------------------------------------------------------------
@@ -544,8 +564,7 @@ function regionBox(reg) {
   YEARS = META.editions.map(e => e.year);
   [W, H] = META.size;
   readAddress();
-  // the attribution Open Data Euskadi asks for, in its own words (CC BY 4.0)
-  $('#sources').innerHTML = `${t('Data')}: <a href="https://opendata.euskadi.eus/catalogo/-/mapa-forestal-del-pais-vasco/" rel="noopener">Eusko Jaurlaritza / Gobierno Vasco</a>, ${t('forest map')} (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>) · Cantabria: <a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" rel="noopener">${t('Ministry for the Ecological Transition')}</a>, ${t('national forest map')}, ${t('served by the')} Gobierno de Cantabria; ${t('tree cover 1957, 2020 and 2023')}: Gobierno de Cantabria · ${t('municipalities')}: INE, © EuroGeographics`;
+  showSources();
   await places();
   initMap();
   const shared = readView();

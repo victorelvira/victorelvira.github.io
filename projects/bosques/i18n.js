@@ -103,11 +103,15 @@ const ES = {
   'no trees either year': 'sin árboles en ninguno de los dos años',
   'See it on the map': 'Verlo en el mapa',
   'Tree cover by municipality, largest gain first': 'Arbolado por municipio, primero el que más gana',
-  'tree cover 1957, 2020 and 2023': 'arbolado de 1957, 2020 y 2023',
-  // the footer
-  'Data': 'Datos',
+  // the About box
+  'About': 'Acerca de',
+  'About this map': 'Acerca de este mapa',
+  'Where the data comes from': 'De dónde salen los datos',
+  'Forests of the Basque Country': 'Bosques de Euskadi',
+  'Forests of Cantabria': 'Bosques de Cantabria',
+  'Tree cover of Cantabria in 1957, 2020 and 2023': 'Arbolado de Cantabria en 1957, 2020 y 2023',
+  'Municipalities': 'Municipios',
   'forest map': 'mapa forestal',
-  'municipalities': 'municipios',
 };
 
 export const DICTS = { es: ES };
