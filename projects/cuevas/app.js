@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.1';
-import { marks, toggleMark } from './marks.js?v=0.6.1';
-import './tips.js?v=0.6.1';
-import './counts.js?v=0.6.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.2';
+import { marks, toggleMark } from './marks.js?v=0.6.2';
+import './tips.js?v=0.6.2';
+import './counts.js?v=0.6.2';
 
-const DATA_V = '0.6.1', BUILD_AT = '2026-12-22 12:34';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.2', BUILD_AT = '2026-12-22 12:40';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -42,6 +42,18 @@ const SKIN = new URLSearchParams(location.search).get('skin') === 'reportaje' ? 
 document.documentElement.classList.toggle('skin-reportaje', !!SKIN);
 for (const v of SKIN ? ['table', 'numbers'] : ['story']) { document.querySelector(`[data-view=${v}]`)?.remove(); document.getElementById(`view-${v}`)?.remove(); }
 let story = null, storyStats = {}, storyLang = '';
+// The switch between the two looks reloads the page: the map's tiles are chosen when it is made.
+// A view that only one look has falls back to that look's first view.
+for (const b of document.querySelectorAll('[data-skin]')) {
+  b.setAttribute('aria-pressed', String(b.dataset.skin === SKIN));
+  b.addEventListener('click', () => {
+    if (b.dataset.skin === SKIN) return;
+    const p = new URLSearchParams(location.search);
+    if (b.dataset.skin) p.set('skin', b.dataset.skin); else p.delete('skin');
+    if (['story', 'table', 'numbers'].includes(p.get('view'))) p.delete('view');
+    location.href = location.pathname + (p.size ? `?${p}` : '');
+  });
+}
 
 let VIEWS = [...document.querySelectorAll('#bar [data-view]')].map(b => b.dataset.view);
 const NEEDS = { gallery: 'image', timeline: 'year' };      // the map is always there: it reads data/cells.json
@@ -471,10 +483,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.1');
+    story = await import('./story.js?v=0.6.2');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.2'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.
