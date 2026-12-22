@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.2';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.2';
-import { marks, toggleMark } from './marks.js?v=0.6.2';
-import './tips.js?v=0.6.2';
-import './counts.js?v=0.6.2';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.3';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.3';
+import { marks, toggleMark } from './marks.js?v=0.6.3';
+import './tips.js?v=0.6.3';
+import './counts.js?v=0.6.3';
 
-const DATA_V = '0.6.2', BUILD_AT = '2026-12-22 12:40';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.3', BUILD_AT = '2026-12-22 12:49';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -35,10 +35,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // add both, plus a render function below, to add one. The map module loads only if there is a map.
 // A view with nothing to show (a map with no coordinates, a tree with no hierarchy) hides itself
 // once the data is in, so one page serves every shape of project.
-// The reportaje skin (?skin=reportaje): the same data dressed like Diego's posters. It opens on a
-// story (story.js), the map lies on the aerial photo, and the table and the numbers step aside.
-// Without it the story is not there at all.
-const SKIN = new URLSearchParams(location.search).get('skin') === 'reportaje' ? 'reportaje' : '';
+// Two versions. Diego's, the default: the reportaje skin, the same data dressed like his posters.
+// Víctor's (?skin=victor): the atlas as it was, blue rock, table and numbers. Diego's opens on a
+// story (story.js), its map lies on the aerial photo, and the table and the numbers step aside.
+// In Víctor's the story is not there at all.
+const SKIN = new URLSearchParams(location.search).get('skin') === 'victor' ? '' : 'reportaje';
 document.documentElement.classList.toggle('skin-reportaje', !!SKIN);
 for (const v of SKIN ? ['table', 'numbers'] : ['story']) { document.querySelector(`[data-view=${v}]`)?.remove(); document.getElementById(`view-${v}`)?.remove(); }
 let story = null, storyStats = {}, storyLang = '';
@@ -49,7 +50,7 @@ for (const b of document.querySelectorAll('[data-skin]')) {
   b.addEventListener('click', () => {
     if (b.dataset.skin === SKIN) return;
     const p = new URLSearchParams(location.search);
-    if (b.dataset.skin) p.set('skin', b.dataset.skin); else p.delete('skin');
+    if (b.dataset.skin) p.delete('skin'); else p.set('skin', 'victor');
     if (['story', 'table', 'numbers'].includes(p.get('view'))) p.delete('view');
     location.href = location.pathname + (p.size ? `?${p}` : '');
   });
@@ -366,7 +367,7 @@ function select(id, push = true, fit = true) {
 // replaces it. Otherwise the back button is useless after thirty keystrokes.
 function writeURL(push = false) {
   const p = new URLSearchParams();
-  if (SKIN) p.set('skin', SKIN);
+  if (!SKIN) p.set('skin', 'victor');
   if (state.view !== VIEWS[0]) p.set('view', state.view);
   if (state.q) p.set('q', state.q);
   writeFacets(state, p);
@@ -439,7 +440,7 @@ function reset() {
 }
 window.addEventListener('popstate', () => { const placed = readURL(); render({ fit: !placed }); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
-$('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname + (SKIN ? `?skin=${SKIN}` : '')); location.reload(); });
+$('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname + (SKIN ? '' : '?skin=victor')); location.reload(); });
 
 // --- start ----------------------------------------------------------------------
 const showSources = () => { $('#sources').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`,
@@ -483,10 +484,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.2');
+    story = await import('./story.js?v=0.6.3');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.2'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.3'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

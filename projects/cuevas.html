@@ -18,7 +18,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/cuevas.html">
 <link rel="icon" href="cuevas/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cuevas/vendor/leaflet.css">
-<link rel="stylesheet" href="cuevas/style.css?v=0.6.2">
+<link rel="stylesheet" href="cuevas/style.css?v=0.6.3">
 </head>
 <body>
 <nav id="navbar">
@@ -38,18 +38,18 @@
     <span><strong data-i18n>Hollow Cantabria</strong><small data-i18n>Where the rock dissolves, the caves you can visit and the animals that live in the dark</small></span>
   </a>
   <div class="switches">
-    <!-- Two looks of the same page: Víctor's (the default) and Diego's (?skin=reportaje). -->
-    <div class="skins" role="group" aria-label="Colours" data-i18n-label>
-      <span data-i18n>Colours</span>
-      <button type="button" data-skin="" aria-pressed="true">Víctor</button>
-      <button type="button" data-skin="reportaje" aria-pressed="false">Diego</button>
+    <!-- Two versions of the same page: Diego's (the default, the reportaje) and Víctor's (?skin=victor). -->
+    <div class="skins" role="group" aria-label="Version" data-i18n-label>
+      <span data-i18n>Version</span>
+      <button type="button" data-skin="reportaje" aria-pressed="true">Diego</button>
+      <button type="button" data-skin="" aria-pressed="false">Víctor</button>
     </div>
     <div class="views" role="group" aria-label="View" data-i18n-label>
-      <button type="button" data-view="story" aria-pressed="false" data-i18n>Story</button>
-      <button type="button" data-view="map" aria-pressed="false" data-i18n>Map</button>
-      <button type="button" data-view="gallery" aria-pressed="false" data-i18n>Gallery</button>
-      <button type="button" data-view="table" aria-pressed="false" data-i18n>Table</button>
-      <button type="button" data-view="numbers" aria-pressed="false" data-i18n>Numbers</button>
+      <button type="button" data-view="story" aria-pressed="false"><span class="ico" aria-hidden="true">📖</span> <span data-i18n>Story</span></button>
+      <button type="button" data-view="map" aria-pressed="false"><span class="ico" aria-hidden="true">🗺️</span> <span data-i18n>Map</span></button>
+      <button type="button" data-view="gallery" aria-pressed="false"><span class="ico" aria-hidden="true">🖼️</span> <span data-i18n>Gallery</span></button>
+      <button type="button" data-view="table" aria-pressed="false"><span class="ico" aria-hidden="true">📋</span> <span data-i18n>Table</span></button>
+      <button type="button" data-view="numbers" aria-pressed="false"><span class="ico" aria-hidden="true">📊</span> <span data-i18n>Numbers</span></button>
     </div>
   </div>
 </header>
@@ -89,7 +89,7 @@
 <footer><a href="https://victorelvira.github.io" data-goatcounter-click="cuevas/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
 
 <script src="cuevas/vendor/leaflet.js"></script>
-<script type="module" src="cuevas/app.js?v=0.6.2"></script>
+<script type="module" src="cuevas/app.js?v=0.6.3"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
