@@ -77,6 +77,7 @@ const ES = {
   'c.': 'hacia',
   'The main species of this 50 m square in the national forest map, the only edition for Cantabria.': 'La especie principal de este cuadrado de 50 m en el Mapa Forestal de España, la única edición para Cantabria.',
   'with a tree species in the national forest map of': 'con especie arbórea en el Mapa Forestal de España de',
+  'The forest map of Cantabria has one edition only, so its species do not change over time.': 'Del mapa forestal de Cantabria hay una sola edición, así que sus especies no cambian con los años.',
   'The forest map of Cantabria has one edition only, so its species do not change over time. Its tree cover does:': 'Del mapa forestal de Cantabria hay una sola edición, así que sus especies no cambian con los años. Su arbolado sí:',
   'Tree cover counts every tree seen in the air photos of each year, with or without a species: a different measure from the forest map.': 'El arbolado cuenta todo árbol visto en las fotos aéreas de cada año, tenga o no especie: es una medida distinta del mapa forestal.',
   'as main species in the national forest map of': 'como especie principal en el Mapa Forestal de España de',
@@ -90,7 +91,7 @@ const ES = {
   'in the national forest map of': 'en el Mapa Forestal de España de',
   'That map names the main tree of each patch and gives the kind of wood apart: it is the closest match to this Basque class, not the same one. The trees are also counted under their own species.': 'Ese mapa anota el árbol principal de cada mancha y, aparte, el tipo de bosque: es lo más parecido a esta clase vasca, no la misma. Los árboles cuentan también en su propia especie.',
   'The map of Cantabria does not use this class: it names the main tree of each patch instead.': 'El mapa de Cantabria no usa esta clase: anota el árbol principal de cada mancha.',
-  'Ministry for the Ecological Transition': 'Ministerio para la Transición Ecológica',
+  'Ministry for the Ecological Transition and the Demographic Challenge': 'Ministerio para la Transición Ecológica y el Reto Demográfico',
   'national forest map': 'Mapa Forestal de España',
   'served by the': 'servido por el',
   // Cantabria, tree cover 1957 and 2020
@@ -111,6 +112,8 @@ const ES = {
   'Forests of Cantabria': 'Bosques de Cantabria',
   'Tree cover of Cantabria in 1957, 2020 and 2023': 'Arbolado de Cantabria en 1957, 2020 y 2023',
   'Municipalities': 'Municipios',
+  'Made from data of the Gobierno de Cantabria, free of charge at': 'Realizado a partir de datos del Gobierno de Cantabria disponibles de forma gratuita en',
+  'Both forest maps are adapted here: redrawn as 50 m squares, each with its main species.': 'Los dos mapas forestales están adaptados: redibujados en cuadrados de 50 m, cada uno con su especie principal.',
   'forest map': 'mapa forestal',
 };
 
