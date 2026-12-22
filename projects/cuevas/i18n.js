@@ -182,6 +182,8 @@ const ES = {
   'Show more': 'Ver más',
   'Nothing with an image in this selection.': 'Nada con imagen en esta selección.',
   'have no image and are only in the table.': 'no tienen imagen y solo están en la tabla.',
+  'About': 'Acerca de',
+  'Sources': 'Fuentes',
   'Data built': 'Datos generados el',
   'retrieved': 'consultado el',
   'The data could not be loaded. Check your connection and reload the page.': 'No se pudieron cargar los datos. Comprueba la conexión y recarga la página.',

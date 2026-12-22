@@ -2,7 +2,7 @@
 // The same data as every other view, told the way Diego's posters tell it: a cave, how the rock
 // becomes a cave, why its animals look the way they do, the animals with their own photo, and why
 // the map never says which cave. Every figure is counted here from the data, never written by hand.
-import { t, lang } from './i18n.js?v=0.6.5';
+import { t, lang } from './i18n.js?v=0.6.6';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const loc = (it, key) => it[`${key}_${lang}`] ?? it[key];
