@@ -11,7 +11,7 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.4';
+import { t, lang } from './i18n.js?v=0.6.5';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -68,7 +68,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     CHANGED();
   });
   map.on('dragstart', () => { if (meWatch != null && meFollow) { meFollow = false; meState(); } });
-  map.on('click', e => whatLivesHere(e.latlng));
+  map.on('click', e => { if (picture.value) whatLivesHere(e.latlng); else if (!matchMedia('(hover: hover)').matches) { hoverAt = e; hover(); } });
   document.getElementById('locate').addEventListener('click', toggleMe);
   const legend = document.getElementById('legend');
   legend.addEventListener('change', e => {
@@ -85,6 +85,18 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     }
     if (e.target.closest('#drop-animal')) PICK(null);
   });
+  // A key of the legend under the pointer lights its places on the map and greys the rest; a tap
+  // does the same on a touch screen, and a second tap lets go.
+  legend.addEventListener('pointerover', e => { const k = e.target.closest('[data-key]'); if (k && e.pointerType === 'mouse') focus(k.dataset.key); });
+  legend.addEventListener('pointerout', e => { const k = e.target.closest('[data-key]'); if (k && e.pointerType === 'mouse' && !k.contains(e.relatedTarget)) focus(pinned); });
+  legend.addEventListener('click', e => {
+    const k = e.target.closest('.keys [data-key]');
+    if (!k) return;
+    pinned = pinned === k.dataset.key ? null : k.dataset.key;
+    focus(pinned);
+  });
+  map.on('mousemove', e => { hoverAt = e; if (!hoverFrame) hoverFrame = requestAnimationFrame(hover); });
+  map.on('mouseout movestart', () => { hoverAt = null; hover(); });
   if (matchMedia('(max-width: 640px)').matches) legend.classList.add('folded');
   L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend);
   meState();
@@ -111,7 +123,7 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const num = (x, d = 0) => x.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { maximumFractionDigits: d });
 const caveKind = c => c.unesco ? 'unesco' : c.open ? 'open' : 'other';
 const caveName = c => cap(lang === 'en' && c.name_en ? c.name_en : c.name);
-let ROCK_NAMES = {}, CAVES = [];
+let ROCK_NAMES = {}, CAVES = [], ROCKS = [], CAVE_DOTS = [], POLYS = [], outline = null;
 
 function drawLayers({ stats, rocks, rock_names, caves, karst, border }) {
   ROCK_NAMES = rock_names; CAVES = caves; STATS = stats;
@@ -125,12 +137,19 @@ function drawLayers({ stats, rocks, rock_names, caves, karst, border }) {
     L.polygon(border.map(flip), { renderer: svg, fill: false, color: '#f3e7c6', weight: 1.6, opacity: 0.85, interactive: false, className: 'rim' }).addTo(map);
   }
   rockPath(rocks);
-  layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
-    { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false })));
-  layers.caves = L.layerGroup(caves.map(c => L.circleMarker([c.lat, c.lon], {
+  ROCKS = rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
+    { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false }));
+  ROCKS.forEach((poly, i) => { poly.kind = rocks[i].c; });
+  layers.rock = L.layerGroup(ROCKS);
+  outline = L.polygon([], { renderer: L.svg({ pane: 'rock' }), fill: false, color: SKIN ? '#fff6dc' : '#0d3d66', weight: 2, interactive: false, className: 'rock-outline' });
+  CAVE_DOTS = caves.map(c => L.circleMarker([c.lat, c.lon], {
     pane: 'caves', radius: c.unesco || c.open ? 7 : 5.5, weight: 2, color: '#fff', fillColor: CAVE[caveKind(c)], fillOpacity: 1,
   }).bindPopup(() => cavePopup(c), { maxWidth: 260 })
-    .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' })));
+    .on('mouseover', e => { caveOver = c; e.target.setRadius(e.target.options.radius + 3); hover(); })
+    .on('mouseout', e => { caveOver = null; e.target.setRadius(c.unesco || c.open ? 7 : 5.5); hover(); })
+    .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' }));
+  CAVE_DOTS.forEach((dot, i) => { dot.kind = caveKind(caves[i]); });
+  layers.caves = L.layerGroup(CAVE_DOTS);
   // The big caves and shafts of the karst map have no names: a small mark is all they get, and
   // they start hidden.
   layers.karst = L.layerGroup(karst.map(k => L.circleMarker([k.lat, k.lon], {
@@ -185,6 +204,66 @@ function karstPopup(k) {
     <p class="aside">${t('A point of a map at 1:1 000 000: the place is right to within a kilometre or two, and the map gives no name.')}</p>`;
 }
 
+// --- what is under the pointer ------------------------------------------------------
+// On the map, the pointer says what it is over in a note that follows it, and the legend lights the
+// line that explains it. In the legend, a key lights its places and greys the rest of the map.
+let hoverAt = null, hoverFrame = 0, caveOver = null, pinned = null, hit = null;
+const PROBE = document.createElement('canvas').getContext('2d');
+function rockAt(latlng) {
+  if (!wanted.has('rock') || !POLYS.length) return null;
+  const q = map.project(latlng, 0), x = q.x - ROCK_ORIGIN.x, y = q.y - ROCK_ORIGIN.y;
+  return POLYS.find(p => x >= p.box[0] && x <= p.box[2] && y >= p.box[1] && y <= p.box[3] && PROBE.isPointInPath(p.path, x, y, 'evenodd')) || null;
+}
+function tip() {
+  let el = document.getElementById('map-tip');
+  if (!el) { el = L.DomUtil.create('div', 'map-tip', map.getContainer()); el.id = 'map-tip'; el.setAttribute('aria-hidden', 'true'); }
+  return el;
+}
+function hover() {
+  hoverFrame = 0;
+  const el = tip();
+  let key = null, html = '', point = hoverAt?.containerPoint, r = null;
+  if (caveOver) {
+    const c = caveOver;
+    key = `cave:${caveKind(c)}`;
+    html = `<b>${esc(caveName(c))}</b><span>${t({ unesco: 'Cave art, World Heritage', open: 'Open to visitors', other: 'Other caves' }[caveKind(c)])}${c.municipality ? ` · ${esc(c.municipality)}` : ''}</span>`;
+    if (!point) point = map.latLngToContainerPoint([c.lat, c.lon]);
+  } else if (hoverAt) {
+    r = rockAt(hoverAt.latlng);
+    if (r) {
+      key = `rock:${r.c}`;
+      html = `<b>${esc(ROCK_NAMES[r.c]?.[lang === 'es' ? 1 : 0] || r.c)}</b><span>${esc(r.d)}${lang === 'es' ? '' : ' (IGME)'}</span>`;
+    }
+  }
+  if (r?.k !== hit) {
+    hit = r?.k ?? null;
+    if (r) outline.setLatLngs(ROCKS[r.k].getLatLngs()).addTo(map); else outline.remove();
+  }
+  el.innerHTML = html;
+  el.classList.toggle('on', !!html);
+  if (html && point) {
+    const right = point.x > map.getSize().x - 240;
+    el.style.transform = `translate(${right ? `calc(${point.x - 14}px - 100%)` : `${point.x + 16}px`}, ${point.y + 14}px)`;
+  }
+  for (const k of document.querySelectorAll('#legend [data-key]')) k.classList.toggle('hot', k.dataset.key === key);
+}
+
+// key: 'rock', 'rock:limestone', 'caves', 'cave:unesco', 'karst', or null for the plain map
+function focus(key) {
+  const [what, which] = (key || '').split(':'), rock = what === 'rock', cave = what === 'caves' || what === 'cave';
+  map.getContainer().classList.toggle('focusing', !!key);
+  for (const poly of ROCKS) {
+    const [, alpha] = ROCK_STYLE[poly.kind];
+    const lit = rock && (!which || which === poly.kind);
+    poly.setStyle({ fillOpacity: !key ? alpha : lit ? Math.min(0.9, alpha * 1.8) : alpha * 0.15 });
+  }
+  for (const dot of CAVE_DOTS) {
+    const lit = cave && (!which || which === dot.kind);
+    dot.setStyle({ opacity: !key || lit ? 1 : 0.15, fillOpacity: !key || lit ? 1 : 0.15 });
+  }
+  for (const k of document.querySelectorAll('#legend [data-key]')) k.classList.toggle('lit', !!key && k.dataset.key === key);
+}
+
 // --- the animal picked -------------------------------------------------------------
 // A torch in a cave: the map goes dark, and near the places of the animal the rock that dissolves
 // lights up, because that is where the caves are; the ground around it only gets a dim light (bats
@@ -198,13 +277,18 @@ let ROCK_PATH = null, ROCK_ORIGIN = null;        // every rock polygon as one pa
 function rockPath(rocks) {
   ROCK_ORIGIN = map.project(CANTABRIA.getCenter(), 0);
   ROCK_PATH = new Path2D();
-  for (const r of rocks) for (const poly of r.t === 'MultiPolygon' ? r.g : [r.g]) for (const ring of poly) {
-    ring.forEach(([lon, lat], i) => {
-      const q = map.project([lat, lon], 0);
-      ROCK_PATH[i ? 'lineTo' : 'moveTo'](q.x - ROCK_ORIGIN.x, q.y - ROCK_ORIGIN.y);
-    });
-    ROCK_PATH.closePath();
-  }
+  POLYS = rocks.map((r, k) => {
+    const own = new Path2D(), box = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const poly of r.t === 'MultiPolygon' ? r.g : [r.g]) for (const ring of poly) {
+      ring.forEach(([lon, lat], i) => {
+        const q = map.project([lat, lon], 0), x = q.x - ROCK_ORIGIN.x, y = q.y - ROCK_ORIGIN.y;
+        ROCK_PATH[i ? 'lineTo' : 'moveTo'](x, y); own[i ? 'lineTo' : 'moveTo'](x, y);
+        box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+      });
+      ROCK_PATH.closePath(); own.closePath();
+    }
+    return { k, c: r.c, d: r.d, path: own, box };
+  });
 }
 const Torch = L.Layer.extend({
   onAdd(m) {
@@ -300,13 +384,13 @@ function drawLegend(items, sel, n) {
     <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
     <div class="legend-body">
       <p class="lead">${SKIN ? t('Pale is rock that water dissolves:') : t('Blue is rock that water dissolves:')} <b>${pct(soluble)} %</b> ${t('of Cantabria. That is where the caves are.')}</p>
-      <label class="layer"><input type="checkbox" data-layer="rock"${on('rock')}> <b>${t('Rock that dissolves')}</b></label>
-      <p class="keys"><span>${swatch(ROCK_STYLE.limestone[0], .8)}${t('Limestone and dolomite')} <small>${pct(rock.limestone)} %</small></span>
-        <span>${swatch(ROCK_STYLE.mixed[0], .6)}${t('Limestone with marl or sandstone')} <small>${pct(rock.mixed)} %</small></span>
-        <span>${swatch(ROCK_STYLE.gypsum[0], .8)}${t('Gypsum')} <small>${pct(rock.gypsum)} %</small></span></p>
-      <label class="layer"><input type="checkbox" data-layer="caves"${on('caves')}> <b>${t('Caves with a name')}</b> (${CAVES.length})</label>
-      <p class="keys"><span>${swatch(CAVE.unesco, 1, true)}${t('Cave art, World Heritage')}</span>
-        <span>${swatch(CAVE.open, 1, true)}${t('Open to visitors')}</span><span>${swatch(CAVE.other, 1, true)}${t('Other caves')}</span></p>
+      <label class="layer" data-key="rock"><input type="checkbox" data-layer="rock"${on('rock')}> <b>${t('Rock that dissolves')}</b></label>
+      <p class="keys"><span data-key="rock:limestone">${swatch(ROCK_STYLE.limestone[0], .8)}${t('Limestone and dolomite')} <small>${pct(rock.limestone)} %</small></span>
+        <span data-key="rock:mixed">${swatch(ROCK_STYLE.mixed[0], .6)}${t('Limestone with marl or sandstone')} <small>${pct(rock.mixed)} %</small></span>
+        <span data-key="rock:gypsum">${swatch(ROCK_STYLE.gypsum[0], .8)}${t('Gypsum')} <small>${pct(rock.gypsum)} %</small></span></p>
+      <label class="layer" data-key="caves"><input type="checkbox" data-layer="caves"${on('caves')}> <b>${t('Caves with a name')}</b> (${CAVES.length})</label>
+      <p class="keys"><span data-key="cave:unesco">${swatch(CAVE.unesco, 1, true)}${t('Cave art, World Heritage')}</span>
+        <span data-key="cave:open">${swatch(CAVE.open, 1, true)}${t('Open to visitors')}</span><span data-key="cave:other">${swatch(CAVE.other, 1, true)}${t('Other caves')}</span></p>
       <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')} (IGME)</label>
       <div class="animal">
         <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
@@ -321,6 +405,7 @@ function drawLegend(items, sel, n) {
         <ul>${(META.datasets || []).map(d => `<li>${esc(d.title)} <small>(${num(d.records)} · ${esc(d.license)})</small></li>`).join('')}</ul>
         ${habitatSentence()}</details>
     </div>`;
+  if (pinned) focus(pinned);                 // the legend was drawn again: keep the key the reader tapped
 }
 
 // Habitat 8310 in one sentence, here and in the Numbers view: how few squares Spain reports.

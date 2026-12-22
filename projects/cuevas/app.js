@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.4';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.4';
-import { marks, toggleMark } from './marks.js?v=0.6.4';
-import './tips.js?v=0.6.4';
-import './counts.js?v=0.6.4';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.5';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.5';
+import { marks, toggleMark } from './marks.js?v=0.6.5';
+import './tips.js?v=0.6.5';
+import './counts.js?v=0.6.5';
 
-const DATA_V = '0.6.4', BUILD_AT = '2026-12-22 13:00';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.5', BUILD_AT = '2026-12-22 16:21';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -406,7 +406,7 @@ $('#filters').addEventListener('change', e => {
 document.addEventListener('click', e => {
   const mark = e.target.closest('[data-mark]'), value = e.target.closest('button[data-value]'), bin = e.target.closest('[data-min]');
   const pinIt = e.target.closest('[data-pin-id]'), go = e.target.closest('[data-go]'), open = e.target.closest('button[data-id]:not(.card)');
-  const view = e.target.closest('[data-view]'), sort = e.target.closest('[data-sort]');
+  const view = e.target.closest('button[data-view]'), sort = e.target.closest('[data-sort]');
   const row = e.target.closest('tr[data-id], circle[data-id], line[data-id], .card[data-id]');
   if (mark) { toggleMark(mark.closest('[data-id]').dataset.id, mark.dataset.mark); render(); select(state.sel, false); }
   else if (value) {
@@ -486,10 +486,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.4');
+    story = await import('./story.js?v=0.6.5');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.4'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.5'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.
