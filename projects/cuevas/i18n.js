@@ -6,6 +6,7 @@
 // CHANGE ME (4 of 5): when you rename a column or add a sentence, add its Spanish here.
 
 const ES = {
+  "Pale is rock that water dissolves:": "En claro, la roca que el agua disuelve:",
   "Story": "Reportaje",
   "Rain picks up carbon dioxide from the air and the soil and turns slightly acid. It seeps into the cracks of the limestone.": "La lluvia recoge dióxido de carbono del aire y del suelo y se vuelve algo ácida. Se cuela por las grietas de la caliza.",
   "Little by little it dissolves the rock and widens the cracks.": "Poco a poco disuelve la roca y ensancha las grietas.",

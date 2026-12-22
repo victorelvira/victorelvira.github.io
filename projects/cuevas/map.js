@@ -11,7 +11,7 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.0';
+import { t, lang } from './i18n.js?v=0.6.1';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -25,8 +25,12 @@ let shown = new Map();                                        // id -> animal, f
 const layers = {};                                            // rock, caves, karst
 const EARTH = 40075016.7;
 const CANTABRIA = L.latLngBounds([42.76, -4.85], [43.51, -3.15]);
-const ROCK_STYLE = { limestone: ['#1f6fb2', 0.55], mixed: ['#6fa8d6', 0.4], gypsum: ['#a2509f', 0.55] };
-const CAVE = { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
+// The reportaje skin paints like Diego's mock-up: green relief, the rock pale as limestone is, the
+// caves as lights.
+const SKIN = document.documentElement.classList.contains('skin-reportaje');
+const ROCK_STYLE = SKIN ? { limestone: ['#f6efdc', 0.42], mixed: ['#efe3c4', 0.26], gypsum: ['#f0c9ef', 0.42] }
+  : { limestone: ['#1f6fb2', 0.55], mixed: ['#6fa8d6', 0.4], gypsum: ['#a2509f', 0.55] };
+const CAVE = SKIN ? { unesco: '#f2c230', open: '#ffffff', other: '#a9dcff' } : { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
 const LABELS_FROM = 11;                                       // zoom at which cave names show
 
 export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}) {
@@ -35,17 +39,21 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   map = L.map('map', { preferCanvas: true, zoomSnap: 0.5, zoomControl: false }).fitBounds(CANTABRIA);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   // The reportaje skin lays the map on the aerial photo of Spain (PNOA, IGN, CC BY 4.0), dimmed by style.css.
-  const aerial = document.documentElement.classList.contains('skin-reportaje');
+  const aerial = SKIN;
   L.tileLayer(aerial
     ? 'https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'
     : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: aerial ? 18 : 16,
-    attribution: `${aerial ? 'PNOA &copy; IGN España, CC BY 4.0' : '&copy; OpenStreetMap contributors'} · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata`,
+    attribution: `${aerial ? 'PNOA, MDT &copy; IGN España, CC BY 4.0' : '&copy; OpenStreetMap contributors'} · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata`,
   }).addTo(map);
+  // the relief of the IGN, multiplied over the photo (style.css), gives the mountains their shade
+  if (aerial) L.tileLayer('https://servicios.idee.es/wmts/mdt?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=Relieve&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
+    { maxZoom: 18, className: 'relief' }).addTo(map);
   map.createPane('rock').style.zIndex = 350;
+  if (SKIN) map.createPane('outside').style.cssText = 'z-index:340;pointer-events:none';
   map.createPane('torch').style.cssText = 'z-index:380;pointer-events:none';
   map.createPane('caves').style.zIndex = 620;
-  const zoomClass = () => map.getContainer().classList.toggle('names-off', map.getZoom() < LABELS_FROM);
+  const zoomClass = () => { map.getContainer().classList.toggle('names-off', map.getZoom() < LABELS_FROM); map.getContainer().classList.toggle('zoom-close', map.getZoom() >= LABELS_FROM); };
   map.on('zoomend', zoomClass); zoomClass();
   // The card opens beside the map after the fit, and narrows it: fit again, unless the reader has
   // moved the map since.
@@ -105,10 +113,17 @@ const caveKind = c => c.unesco ? 'unesco' : c.open ? 'open' : 'other';
 const caveName = c => cap(lang === 'en' && c.name_en ? c.name_en : c.name);
 let ROCK_NAMES = {}, CAVES = [];
 
-function drawLayers({ stats, rocks, rock_names, caves, karst }) {
+function drawLayers({ stats, rocks, rock_names, caves, karst, border }) {
   ROCK_NAMES = rock_names; CAVES = caves; STATS = stats;
   const renderer = L.canvas({ pane: 'rock' });
   const flip = ring => ring.map(([x, y]) => [y, x]);
+  // Outside Cantabria the world goes dark, and the border shines: the region stands out as a block.
+  if (SKIN && border?.length) {
+    const svg = L.svg({ pane: 'outside', padding: 1 });
+    L.polygon([[[-89, -179], [-89, 179], [89, 179], [89, -179]], ...border.map(flip)],
+      { renderer: svg, stroke: false, fillColor: '#0b0805', fillOpacity: 0.74, interactive: false, className: 'outside' }).addTo(map);
+    L.polygon(border.map(flip), { renderer: svg, fill: false, color: '#f3e7c6', weight: 1.6, opacity: 0.85, interactive: false, className: 'rim' }).addTo(map);
+  }
   rockPath(rocks);
   layers.rock = L.layerGroup(rocks.map(r => L.polygon(r.t === 'MultiPolygon' ? r.g.map(p => p.map(flip)) : r.g.map(flip),
     { renderer, stroke: false, fillColor: ROCK_STYLE[r.c][0], fillOpacity: ROCK_STYLE[r.c][1], interactive: false })));
@@ -284,7 +299,7 @@ function drawLegend(items, sel, n) {
   box.innerHTML = `
     <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
     <div class="legend-body">
-      <p class="lead">${t('Blue is rock that water dissolves:')} <b>${pct(soluble)} %</b> ${t('of Cantabria. That is where the caves are.')}</p>
+      <p class="lead">${SKIN ? t('Pale is rock that water dissolves:') : t('Blue is rock that water dissolves:')} <b>${pct(soluble)} %</b> ${t('of Cantabria. That is where the caves are.')}</p>
       <label class="layer"><input type="checkbox" data-layer="rock"${on('rock')}> <b>${t('Rock that dissolves')}</b></label>
       <p class="keys"><span>${swatch(ROCK_STYLE.limestone[0], .8)}${t('Limestone and dolomite')} <small>${pct(rock.limestone)} %</small></span>
         <span>${swatch(ROCK_STYLE.mixed[0], .6)}${t('Limestone with marl or sandstone')} <small>${pct(rock.mixed)} %</small></span>
