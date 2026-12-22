@@ -11,7 +11,7 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.5.0';
+import { t, lang } from './i18n.js?v=0.6.0';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -34,8 +34,13 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   // The zoom buttons go bottom right: the top left belongs to the legend.
   map = L.map('map', { preferCanvas: true, zoomSnap: 0.5, zoomControl: false }).fitBounds(CANTABRIA);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 16, attribution: '&copy; OpenStreetMap contributors · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata',
+  // The reportaje skin lays the map on the aerial photo of Spain (PNOA, IGN, CC BY 4.0), dimmed by style.css.
+  const aerial = document.documentElement.classList.contains('skin-reportaje');
+  L.tileLayer(aerial
+    ? 'https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'
+    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: aerial ? 18 : 16,
+    attribution: `${aerial ? 'PNOA &copy; IGN España, CC BY 4.0' : '&copy; OpenStreetMap contributors'} · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata`,
   }).addTo(map);
   map.createPane('rock').style.zIndex = 350;
   map.createPane('torch').style.cssText = 'z-index:380;pointer-events:none';

@@ -1,12 +1,12 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.5.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
-import { marks, toggleMark } from './marks.js?v=0.5.0';
-import './tips.js?v=0.5.0';
-import './counts.js?v=0.5.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
+import { marks, toggleMark } from './marks.js?v=0.6.0';
+import './tips.js?v=0.6.0';
+import './counts.js?v=0.6.0';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-21 14:09';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-22 12:27';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -21,7 +21,7 @@ const CONFIG = {
   // ['field', 'Label', 'Label seen from the other side']. A link to an item opens it; a link to
   // anything else pins it: "show only what points here". Example: [['advisor', 'Doctoral advisor', 'Students']]
   links: [],
-  palette: ['#b5542b', '#a8436b', '#7a5aa6', '#2e8a6e', '#c48b1d', '#3a3340', '#5b7f2a', '#6b6258'],   // by how many animals each kind has; no blue, it is the limestone
+  palette: ['#b5542b', '#a8436b', '#7a5aa6', '#2e8a6e', '#c48b1d', '#3a3340', '#5b7f2a', '#6b6258', '#8a6a3a'],   // by how many animals each kind has; no blue, it is the limestone
   chips: 24,         // a chips facet shows this many values, the biggest first, and says how many it left out
   bars: 15,          // the same limit for the bars of the Numbers view
   rows: 400,         // the table draws this many rows at a time
@@ -35,7 +35,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // add both, plus a render function below, to add one. The map module loads only if there is a map.
 // A view with nothing to show (a map with no coordinates, a tree with no hierarchy) hides itself
 // once the data is in, so one page serves every shape of project.
-let VIEWS = [...document.querySelectorAll('[data-view]')].map(b => b.dataset.view);
+// The reportaje skin (?skin=reportaje): the same data dressed like Diego's posters. It opens on a
+// story (story.js), the map lies on the aerial photo, and the table and the numbers step aside.
+// Without it the story is not there at all.
+const SKIN = new URLSearchParams(location.search).get('skin') === 'reportaje' ? 'reportaje' : '';
+document.documentElement.classList.toggle('skin-reportaje', !!SKIN);
+for (const v of SKIN ? ['table', 'numbers'] : ['story']) { document.querySelector(`[data-view=${v}]`)?.remove(); document.getElementById(`view-${v}`)?.remove(); }
+let story = null, storyStats = {}, storyLang = '';
+
+let VIEWS = [...document.querySelectorAll('#bar [data-view]')].map(b => b.dataset.view);
 const NEEDS = { gallery: 'image', timeline: 'year' };      // the map is always there: it reads data/cells.json
 let mapApi = null;
 // Hearts and crosses exist if the page has #marks. Without it nothing is drawn and nothing is hidden.
@@ -88,9 +96,11 @@ function render({ fit = false } = {}) {
     const r = state.f[f.field], gaps = list.filter(it => it[f.field] == null).length;
     if ((r.min != null || r.max != null) && gaps && !r.known) note += ` ${gaps} ${t('with no')} “${t(f.label)}” ${t('pass that filter.')}`;
   }
+  document.documentElement.dataset.view = state.view;
+  if (state.view === 'story' && story && storyLang !== lang) { story.renderStory($('#view-story'), items, storyStats); storyLang = lang; }
   for (const v of VIEWS) {
     $(`#view-${v}`).hidden = state.view !== v;
-    $(`[data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
+    $(`#bar [data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
   }
   if (state.view === 'map' && mapApi) mapApi.drawMap(list, byId.get(state.sel) || null, colorOf, fit);
   const pin = $('#pin');
@@ -344,6 +354,7 @@ function select(id, push = true, fit = true) {
 // replaces it. Otherwise the back button is useless after thirty keystrokes.
 function writeURL(push = false) {
   const p = new URLSearchParams();
+  if (SKIN) p.set('skin', SKIN);
   if (state.view !== VIEWS[0]) p.set('view', state.view);
   if (state.q) p.set('q', state.q);
   writeFacets(state, p);
@@ -406,7 +417,7 @@ document.addEventListener('click', e => {
   else if (e.target.id === 'more-cards') { state.shown += 120; render(); }
   else if (e.target.id === 'more-rows') { state.rows += CONFIG.rows; render(); }
   else if (e.target.id === 'detail-close') select(null);
-  else if (e.target.dataset.lang) { setLang(e.target.dataset.lang); mapApi?.relabelMap(); showSources(); buildFacets(); render(); select(state.sel, false); }
+  else if (e.target.dataset.lang) { setLang(e.target.dataset.lang); storyLang = ''; mapApi?.relabelMap(); showSources(); buildFacets(); render(); select(state.sel, false); }
   else if (e.target.id === 'clear' || e.target.id === 'reset') reset();
 });
 function reset() {
@@ -416,7 +427,7 @@ function reset() {
 }
 window.addEventListener('popstate', () => { const placed = readURL(); render({ fit: !placed }); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
-$('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
+$('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname + (SKIN ? `?skin=${SKIN}` : '')); location.reload(); });
 
 // --- start ----------------------------------------------------------------------
 const showSources = () => { $('#sources').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`,
@@ -429,8 +440,8 @@ try {
   byId = new Map(items.map(it => [it.id, it]));
   TREE = meta.tree || null;
   NEEDS.tree = TREE || 'no hierarchy';
-  for (const view of VIEWS) if (NEEDS[view] && !items.some(it => it[NEEDS[view]] != null)) $(`[data-view=${view}]`).hidden = true;
-  VIEWS = VIEWS.filter(view => !$(`[data-view=${view}]`).hidden);
+  for (const view of VIEWS) if (NEEDS[view] && !items.some(it => it[NEEDS[view]] != null)) $(`#bar [data-view=${view}]`).hidden = true;
+  VIEWS = VIEWS.filter(view => !$(`#bar [data-view=${view}]`).hidden);
   if (TREE) {
     // everything above each item, at any depth, so a pin on a war finds the battles of its campaigns
     const climb = start => { const seen = new Set(), todo = [...start]; while (todo.length) { const n = todo.pop(); if (!seen.has(n)) { seen.add(n); todo.push(...above(n)); } } return [...seen]; };
@@ -459,7 +470,11 @@ try {
   const groups = universe.get('group') || [...new Set(items.map(it => it.group ?? ''))];
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.5.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('story')) {
+    story = await import('./story.js?v=0.6.0');
+    storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
+  }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.
