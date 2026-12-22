@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.1';
-import { track } from './counts.js?v=0.6.1';
-import './tips.js?v=0.6.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.2';
+import { track } from './counts.js?v=0.6.2';
+import './tips.js?v=0.6.2';
 
-const DATA_V = '0.6.1', BUILD_AT = '2026-12-21 14:09';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.2', BUILD_AT = '2026-12-22 11:00';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -100,9 +100,40 @@ function readView() {
   const p = (new URLSearchParams(location.search).get('v') || '').split('_').map(Number);
   return p.length === 3 && p.every(Number.isFinite) && L.latLngBounds(META.bounds).pad(0.5).contains([p[0], p[1]]) ? p : null;
 }
+// The framing keeps clear of the key: the whole map if nothing framed falls under it, else the room to its
+// right or above it, whichever shows the most. A phone has no such room and frames as if there were no key.
+let framed = null;
+const ROOMY = matchMedia('(min-width: 761px)');
 function fit(box, options) {
-  fitting = true; map.fitBounds(box, { ...options, animate: false }); fitting = false;
+  framed = [box, options];
+  const [px, py] = options.padding, key = inMap($('#legend')), { clientWidth: w, clientHeight: h } = $('#map'), go = o => {
+    map.fitBounds(box, { maxZoom: options.maxZoom, animate: false, ...o }); return { o, z: map.getZoom(), under: underKey() }; };
+  fitting = true;
+  const whole = go({ padding: options.padding });
+  if (ROOMY.matches && whole.under) {
+    const rest = [w - key.right > 200 && { paddingTopLeft: [key.right + 8, py], paddingBottomRight: [px, py] },
+      key.top > 110 && { paddingTopLeft: [px, Math.max(py, 34)], paddingBottomRight: [px, h - key.top + 8] }].filter(Boolean).map(go);   // 34: the dates
+    const best = [whole, ...rest].sort((a, b) => a.under - b.under || b.z - a.z)[0];
+    go(best.o);
+  }
+  fitting = false;
   view = null; base = [map.getCenter(), map.getZoom()];
+}
+// How many of the municipalities framed touch the key
+function underKey() {
+  const key = inMap($('#legend')), all = L.latLngBounds(framed[0]);
+  if (key.right - key.left < 30) return 0;       // not written yet
+  return META.munis.filter(m => {
+    if (!all.contains(L.latLngBounds(m.box).getCenter())) return false;
+    const a = map.latLngToContainerPoint([m.box[1][0], m.box[0][1]]), b = map.latLngToContainerPoint([m.box[0][0], m.box[1][1]]);
+    return a.x < key.right && b.x > key.left && a.y < key.bottom && b.y > key.top;
+  }).length;
+}
+// The key has grown, or the window has changed: frame again, unless the reader has moved the map
+function reframe() {
+  if (view || !framed || !ROOMY.matches || !underKey()) return;
+  fitting = true; map.invalidateSize({ animate: false, pan: false }); fitting = false;
+  fit(...framed);
 }
 function moved() {
   if (fitting) return;
@@ -146,7 +177,7 @@ const CanvasLayer = L.ImageOverlay.extend({
 });
 
 function initMap() {
-  map = L.map('map', { zoomSnap: 0.25, minZoom: 8, maxZoom: 16 });
+  map = L.map('map', { zoomSnap: 0.25, minZoom: ROOMY.matches ? 6.5 : 8, maxZoom: 16 });
   // OpenStreetMap in grey under the cells, so the only colours on the map are the trees
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'grey', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
   const canvas = document.createElement('canvas');
@@ -158,7 +189,7 @@ function initMap() {
   fit(META.bounds, { padding: [6, 6] });
   map.on('moveend', moved);
   map.on('move zoomend resize', dates);
-  const sizes = new ResizeObserver(dates);
+  const sizes = new ResizeObserver(() => { reframe(); dates(); });
   sizes.observe($('#legend')); sizes.observe($('#map'));
   map.on('zoomstart', () => { for (const id of ['#date-eus', '#date-can']) $(id).style.visibility = 'hidden'; });
   map.on('click', e => clickAt(e.latlng));
@@ -243,10 +274,10 @@ function legend() {
     sw(GAINED, `${t('trees in')} ${t1}, ${t('none in')} ${t0}`), sw(LOST, `${t('trees in')} ${t0}, ${t('none in')} ${t1}`), sw(NO_TREE, t('no trees either year'))].join('')}</ul>`
     + (otherMethod(state.tc) ? `<p class="warn">${t('2023 comes from another kind of map, a classification of the August 2023 images: part of the change is the method, not the forest.')}</p>` : '') : '';
   $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><div class="when"><b>${t('The Basque Country')}, ${y}</b> <small>${kindLabel(y)}</small>
-    ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul>${rows.join('')}</ul></div>`
+    ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul class="${rows.length > 9 ? 'many' : ''}">${rows.join('')}</ul></div>`
     + tree
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
-  dates();
+  reframe(); dates();
 }
 
 // --- the date of each region, written over it --------------------------------------------------
