@@ -1,12 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.6';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.6';
-import { marks, toggleMark } from './marks.js?v=0.6.6';
-import './tips.js?v=0.6.6';
-import './counts.js?v=0.6.6';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.7';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.7';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.6.7';
+import { marks, toggleMark } from './marks.js?v=0.6.7';
+import './tips.js?v=0.6.7';
+import './counts.js?v=0.6.7';
 
-const DATA_V = '0.6.6', BUILD_AT = '2026-12-22 22:22';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.7', BUILD_AT = '2026-12-22 23:01';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -134,15 +135,16 @@ function render({ fit = false } = {}) {
 // main one. The range inputs live here and are never redrawn, or typing in one would lose focus.
 function buildFacets() {
   $('#more').hidden = !OTHERS.length;
+  $('#chips-src').innerHTML = MAIN ? sourceOf(MAIN.field) : '';
   $('#facets').innerHTML = OTHERS.map(f => {
-    if (f.kind !== 'range') return `<div class="facet"><span class="facet-label">${t(f.label)}</span><span class="facet-body" id="facet-${f.field}"></span></div>`;
+    if (f.kind !== 'range') return `<div class="facet"><span class="facet-label">${t(f.label)}</span><span class="facet-body" id="facet-${f.field}"></span>${sourceOf(f.field)}</div>`;
     const known = items.map(it => it[f.field]).filter(v => v != null);
     const [lo, hi] = known.length ? [known.reduce((a, b) => Math.min(a, b)), known.reduce((a, b) => Math.max(a, b))] : ['', ''];
     return `<div class="facet range" data-facet="${f.field}"><span class="facet-label">${t(f.label)}</span>
       <input type="number" inputmode="decimal" step="any" data-bound="min" placeholder="${lo}" aria-label="${t(f.label)}: ${t('from')}">
       <span>${t('to')}</span>
       <input type="number" inputmode="decimal" step="any" data-bound="max" placeholder="${hi}" aria-label="${t(f.label)}: ${t('to')}">
-      <label title="${t('Hide what has no value here')}"><input type="checkbox" data-bound="known"> ${t('known only')}</label></div>`;
+      <label title="${t('Hide what has no value here')}"><input type="checkbox" data-bound="known"> ${t('known only')}</label>${sourceOf(f.field)}</div>`;
   }).join('');
   syncInputs();
 }
@@ -304,7 +306,7 @@ function renderNumbers(list) {
         nameOf(f, v), c.get(v), top, v === '' ? GREY : f === MAIN ? colors.get(v) : 'var(--accent)')).join('');
       if (all.length > shown.length) aside = `+${all.length - shown.length} ${t('more')}`;
     }
-    return `<section class="num"><h3>${t(f.label)}</h3>${rows}${aside ? `<p class="aside">${aside}</p>` : ''}</section>`;
+    return `<section class="num"><h3>${t(f.label)}</h3>${sourceOf(f.field)}${rows}${aside ? `<p class="aside">${aside}</p>` : ''}</section>`;
   });
   // How complete the data is, over this same selection: a gap is information, so it gets a number.
   const fields = [...LABELS].filter(([key]) => key !== 'name' && (key !== 'lat' || mapApi) && items.some(it => it[key] != null));
@@ -347,6 +349,7 @@ function select(id, push = true, fit = true) {
       ${it.cells ? '' : `<p class="aside">${t('No record of it is placed to within 5 km, so it is not on the map.')}</p>`}
       <dl>${CONFIG.details.filter(([key]) => loc(it, key) != null && loc(it, key) !== '').map(([key, label]) => `<dt>${t(label)}</dt><dd>${esc(display(it, key))}</dd>`).join('')}</dl>
       ${links ? `<dl>${links}</dl>` : ''}
+      ${cardSources(it)}
       ${from.length ? `<p class="prov">${from.join(' ')}</p>` : ''}
       <p class="prov"><button type="button" class="link" data-suggest="${esc(`${it.id} · ${it.name}`)}">${t('Suggest a correction')}</button></p>
       <p class="links">
@@ -448,7 +451,7 @@ $('.brand').addEventListener('click', e => { e.preventDefault(); history.replace
 const showSources = () => {
   // the version too: a phone has no room for its stamp in the bar
   $('#built').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`, $('#build').textContent].filter(Boolean).join(' · ');
-  $('#sources').innerHTML = (meta.sources || []).map(s => `<li>${esc((lang === 'es' && s.name_es) || s.name)}, ${t('retrieved')} ${esc(s.retrieved)}</li>`).join('');
+  $('#sources').innerHTML = aboutSources(meta.sources || []);
 };
 const about = $('#about');
 $('#about-open').addEventListener('click', () => about.showModal());
@@ -493,10 +496,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.6');
+    story = await import('./story.js?v=0.6.7');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.6'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.7'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

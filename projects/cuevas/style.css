@@ -398,3 +398,19 @@ button.bar:hover { background: #faf4e9; }
 .skin-reportaje .map-tip span { color: #cbbd9c; }
 .rock-outline { filter: drop-shadow(0 0 3px #0006); }
 .skin-reportaje .rock-outline { filter: drop-shadow(0 0 4px #fff8); }
+
+/* Where each thing comes from, beside the thing: filters, legend, cards, Numbers (0.6.7). */
+.src { display: block; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.src b { font-weight: 600; }
+#more, #facets, .facet, .facet-body { min-width: 0; max-width: 100%; }      /* a long row of chips scrolls inside itself, not the page */
+#facets { align-items: flex-start; }
+.facet { flex-wrap: wrap; }
+.facet .src { width: 0; min-width: 100%; }        /* a line of its own that never makes its filter wider */
+#chips-src { flex-basis: 100%; margin: 0; }
+#legend .src { margin: 2px 0 8px 22px; }
+#legend .animal .src { margin-left: 0; }
+.num .src { margin: 0 0 6px; }
+.leaflet-popup-content .src { margin-top: 6px; }
+.card-src { margin: 10px 0; font-size: 12px; color: var(--muted); }
+.card-src ul { margin: 3px 0 0; padding-left: 16px; }
+@media (max-width: 640px) { body:has(#q:focus) #chips-src { display: none; } }

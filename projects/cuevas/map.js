@@ -11,7 +11,8 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.6';
+import { t, lang } from './i18n.js?v=0.6.7';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.6.7';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -190,7 +191,8 @@ function cavePopup(c) {
     ${c.image ? `<img class="pop-img" src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()"><p class="credit"><a href="${esc(c.image.replace('Special:FilePath/', 'File:').split('?')[0])}" target="_blank" rel="noopener">${t('Photo')}: Wikimedia Commons ↗</a></p>` : ''}
     ${c.open ? `<p>${t('Open to visitors')}</p>` : ''}${c.unesco ? `<p>${t('World Heritage: Palaeolithic cave art of northern Spain')}</p>` : ''}
     ${facts ? `<p>${facts}</p>` : ''}
-    <p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Wikipedia ↗</a> ` : ''}${c.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(c.wikidata)}" target="_blank" rel="noopener">Wikidata ↗</a>` : ''}</p>`;
+    <p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Wikipedia ↗</a> ` : ''}${c.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(c.wikidata)}" target="_blank" rel="noopener">Wikidata ↗</a>` : ''}</p>
+    ${sourceOfCave(c)}`;
 }
 
 // The karst map says what a point is in Spanish capitals; these are its words in the page's English.
@@ -232,7 +234,7 @@ function hover() {
     r = rockAt(hoverAt.latlng);
     if (r) {
       key = `rock:${r.c}`;
-      html = `<b>${esc(ROCK_NAMES[r.c]?.[lang === 'es' ? 1 : 0] || r.c)}</b><span>${esc(r.d)}${lang === 'es' ? '' : ' (IGME)'}</span>`;
+      html = `<b>${esc(ROCK_NAMES[r.c]?.[lang === 'es' ? 1 : 0] || r.c)}</b><span>${esc(r.d)} (IGME)</span>`;
     }
   }
   if (r?.k !== hit) {
@@ -388,10 +390,13 @@ function drawLegend(items, sel, n) {
       <p class="keys"><span data-key="rock:limestone">${swatch(ROCK_STYLE.limestone[0], .8)}${t('Limestone and dolomite')} <small>${pct(rock.limestone)} %</small></span>
         <span data-key="rock:mixed">${swatch(ROCK_STYLE.mixed[0], .6)}${t('Limestone with marl or sandstone')} <small>${pct(rock.mixed)} %</small></span>
         <span data-key="rock:gypsum">${swatch(ROCK_STYLE.gypsum[0], .8)}${t('Gypsum')} <small>${pct(rock.gypsum)} %</small></span></p>
+      ${sourceOf('rock')}
       <label class="layer" data-key="caves"><input type="checkbox" data-layer="caves"${on('caves')}> <b>${t('Caves with a name')}</b> (${CAVES.length})</label>
       <p class="keys"><span data-key="cave:unesco">${swatch(CAVE.unesco, 1, true)}${t('Cave art, World Heritage')}</span>
         <span data-key="cave:open">${swatch(CAVE.open, 1, true)}${t('Open to visitors')}</span><span data-key="cave:other">${swatch(CAVE.other, 1, true)}${t('Other caves')}</span></p>
-      <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')} (IGME)</label>
+      ${sourceOf('caves')}
+      <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')}</label>
+      ${sourceOf('karst')}
       <div class="animal">
         <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
         <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
@@ -399,6 +404,7 @@ function drawLegend(items, sel, n) {
           ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
           : `${t('No record of it is placed to within 5 km, so it is not on the map.')}`}</p>`
         : `<p class="aside">${t('The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.')}</p>`}
+        ${sourceOf('animal')}
       </div>
       <details${open}><summary>${t('Where the records come from')}</summary>
         <p>${t('Animal records from GBIF.')} ${META.loose ? `${num(META.loose)} ${t('records placed more loosely than 5 km are left out.')}` : ''}</p>
