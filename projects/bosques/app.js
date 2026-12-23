@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.5';
-import { track } from './counts.js?v=0.6.5';
-import './tips.js?v=0.6.5';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.6';
+import { track } from './counts.js?v=0.6.6';
+import './tips.js?v=0.6.6';
 
-const DATA_V = '0.6.5', BUILD_AT = '2026-12-23 11:36';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.6', BUILD_AT = '2026-12-23 14:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -278,6 +278,7 @@ function legend() {
     ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul class="${rows.length > 9 ? 'many' : ''}">${rows.join('')}</ul></div>`
     + tree
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
+  $('#legend-note').hidden = !$('#legend .warn');       // a folded key still says that it holds a warning
   reframe(); dates();
 }
 
@@ -290,7 +291,7 @@ function dates() {
   $('#date-eus').innerHTML = `<b>${t('The Basque Country')}</b> ${c ? `${a} ${t('to')} ${b}` : state.year}`;
   $('#date-can').innerHTML = `<b>Cantabria</b> ${state.tc ? `${t('tree cover')} ${state.tc.join(` ${t('to')} `)}` : canDate()}`;
   const holder = map.getContainer(), size = { x: holder.clientWidth, y: holder.clientHeight };   // Leaflet's own size lags a resize
-  const taken = [...document.querySelectorAll('#legend, #map .leaflet-control')].map(inMap).filter(o => o.right > o.left);
+  const taken = [...document.querySelectorAll('#legend, #open-legend, #map .leaflet-control')].map(inMap).filter(o => o.right > o.left);
   for (const [id, reg] of [['#date-can', 'can'], ['#date-eus', 'eus']]) {
     const el = $(id), box = regionBox(reg), nw = map.latLngToContainerPoint([box[1][0], box[0][1]]), se = map.latLngToContainerPoint([box[0][0], box[1][1]]);
     const x0 = Math.max(nw.x, 0), x1 = Math.min(se.x, size.x), w = el.offsetWidth, h = el.offsetHeight;
@@ -481,6 +482,9 @@ function controls() {
   const strip = $('#years'), on = strip.querySelector('[aria-pressed=true]');       // on a phone the years scroll
   strip.scrollLeft += on.getBoundingClientRect().right - strip.getBoundingClientRect().right + 40;
   $('#same').setAttribute('aria-pressed', String(samePeriod()));
+  const filters = [state.sp, state.cmp, state.tc].filter(Boolean).length, badge = $('#options-on');   // seen with the options folded
+  badge.hidden = !filters; badge.textContent = filters;
+  badge.setAttribute('aria-label', `${filters} ${t('filters on')}`);
   $('#cmp').innerHTML = `<option value="">${t('nothing')}</option>` + YEARS.filter(y => y !== state.year).map(y => `<option value="${y}"${y === state.cmp ? ' selected' : ''}>${y}</option>`).join('');
 }
 
@@ -489,6 +493,35 @@ function update({ toMuni } = {}) {
   controls(); dates(); writeAddress(); draw(); panel();
   if (toMuni && state.muni) { fit(META.munis[state.muni - 1].box, { padding: [20, 20], maxZoom: 13 }); writeAddress(); }
 }
+
+// --- on a phone, the options and the key are folded -------------------------------------------
+// The years stay in sight, in a row of their own under the title; the rest drops down over the map.
+const PHONE = matchMedia('(max-width: 640px)');
+function unfold(id, open) {
+  $(id).setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle(id === '#options' ? 'show-options' : 'show-legend', open);
+  if (id === '#open-legend') dates();
+}
+const unfolded = id => $(id).getAttribute('aria-expanded') === 'true';
+function arrange() {
+  const years = $('.years'), home = $('#cmp').closest('fieldset');
+  if (PHONE.matches) $('#bar').append(years); else home.insertBefore(years, $('#cmp').closest('label'));
+  unfold('#options', false); unfold('#open-legend', false);
+  if (META) controls();                          // moving the strip of years loses its scroll
+}
+for (const id of ['#options', '#open-legend']) $(id).addEventListener('click', () => unfold(id, !unfolded(id)));
+let folding = false;
+$('#view-map').addEventListener('pointerdown', e => {
+  folding = unfolded('#options') && !!e.target.closest('#map');
+  if (folding) unfold('#options', false);
+}, true);
+// the tap that folds the options does not also ask the map for the history of that place
+$('#view-map').addEventListener('click', e => { if (folding) e.stopPropagation(); folding = false; }, true);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('#about').open) return;
+  for (const id of ['#options', '#open-legend']) if (unfolded(id)) { unfold(id, false); return $(id).focus(); }
+});
+PHONE.addEventListener('change', arrange);
 
 let timer = null;
 function play() {
@@ -546,6 +579,9 @@ function showSources() {
     + row(t('Forests of Cantabria'), `<a href="https://www.miteco.gob.es/es/biodiversidad/temas/inventarios-nacionales/mapa-forestal-espana.html" rel="noopener">${t('Ministry for the Ecological Transition and the Demographic Challenge')}</a>, ${t('national forest map')} (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), ${t('served by the')} Gobierno de Cantabria`)
     + (META.tree ? row(t('Tree cover of Cantabria in 1957, 2020 and 2023'), t('Made from data of the Gobierno de Cantabria, free of charge at') + ' <a href="https://mapas.cantabria.es" rel="noopener">https://mapas.cantabria.es</a>') : '')
     + row(t('Municipalities'), 'INE, © EuroGeographics');
+  // the sister maps, by their full address (a relative one breaks on localhost) and in the reader's language
+  const sister = (file, name) => `<li><a href="https://victorelvira.github.io/projects/${file}.html?lang=${lang}" data-goatcounter-click="bosques/series-${file}">${name}</a></li>`;
+  $('#series').innerHTML = sister('rios_de_espana', t('Where does the drop go?')) + sister('cuevas', t('Hollow Cantabria'));
   $('#about-build').textContent = $('#build').textContent;
 }
 {
@@ -561,6 +597,7 @@ function showSources() {
 // --- start ----------------------------------------------------------------------------------
 (async () => {
   applyStatic();
+  arrange();
   META = await (await fetch(`bosques/data/meta.json?v=${DATA_V}`)).json();
   SP = []; for (const s of META.species) SP[s.i] = s;
   BY_CODE = new Map(META.species.map(s => [s.code, s]));

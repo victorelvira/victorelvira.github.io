@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/bosques.html">
 <link rel="icon" href="bosques/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="bosques/vendor/leaflet.css">
-<link rel="stylesheet" href="bosques/style.css?v=0.6.5">
+<link rel="stylesheet" href="bosques/style.css?v=0.6.6">
 </head>
 <body>
 <nav id="navbar">
@@ -37,7 +37,8 @@
     <img src="bosques/favicon.svg" alt="" width="26" height="26">
     <span><strong data-i18n>Forests</strong><small data-i18n>Which tree grows where in the Basque Country and Cantabria</small></span>
   </a>
-  <div class="controls">
+  <button type="button" id="options" aria-expanded="false" aria-controls="controls"><span data-i18n>Options</span> <b id="options-on" hidden></b></button>
+  <div class="controls" id="controls">
     <label class="pick"><span data-i18n>Species</span> <select id="sp"></select></label>
     <fieldset class="region">
       <legend data-i18n>The Basque Country</legend>
@@ -62,6 +63,7 @@
     <div class="date" id="date-eus"></div>
     <div class="date" id="date-can"></div>
     <div id="legend"></div>
+    <button type="button" id="open-legend" aria-expanded="false" aria-controls="legend"><span data-i18n>Legend</span> <b id="legend-note" hidden data-i18n>note</b></button>
   </section>
   <aside id="detail">
     <button type="button" id="detail-close" aria-label="Close" data-i18n-label hidden>×</button>
@@ -76,13 +78,15 @@
   <h3 data-i18n>Where the data comes from</h3>
   <ul id="sources"></ul>
   <p data-i18n>Both forest maps are adapted here: redrawn as 50 m squares, each with its main species.</p>
+  <h3 data-i18n>Other maps in this series</h3>
+  <ul id="series"></ul>
   <p><a href="https://victorelvira.github.io" data-goatcounter-click="bosques/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a></p>
   <p><button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button></p>
   <p id="about-build" class="muted"></p>
 </dialog>
 
 <script src="bosques/vendor/leaflet.js"></script>
-<script type="module" src="bosques/app.js?v=0.6.5"></script>
+<script type="module" src="bosques/app.js?v=0.6.6"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
