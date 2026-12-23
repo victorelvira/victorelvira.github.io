@@ -18,6 +18,10 @@ const ES = {
   'Where does the drop go?': '¿A dónde va la gota?',
   'Hollow Cantabria': 'Cantabria hueca',
   // the bar
+  'Region': 'Región',
+  'Everything': 'Todo',
+  'Which tree grows where in the Basque Country': 'Qué árbol crece en cada sitio de Euskadi',
+  'Which tree grows where in Cantabria': 'Qué árbol crece en cada sitio de Cantabria',
   'Options': 'Opciones',
   'Legend': 'Leyenda',
   'note': 'aviso',

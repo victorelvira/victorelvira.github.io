@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.7';
-import { track } from './counts.js?v=0.6.7';
-import './tips.js?v=0.6.7';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
+import { track } from './counts.js?v=0.7.0';
+import './tips.js?v=0.7.0';
 
-const DATA_V = '0.6.7', BUILD_AT = '2026-12-23 20:06';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 20:35';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -76,14 +76,27 @@ function grid(year) {
 }
 
 // --- state and the address bar --------------------------------------------------------------
-const state = { year: null, sp: null, cmp: null, muni: null, tc: null };   // tc: two tree-cover years, or null
+const state = { reg: null, year: null, sp: null, cmp: null, muni: null, tc: null };   // tc: two tree-cover years, or null
 // The pairs of tree-cover years on offer. 2023 comes from another kind of map (see the note it shows)
 // The published data may come without it (scripts/tree_cover.py): then nothing of it shows
 const PAIRS = [[1957, 2020], [2020, 2023], [1957, 2023]], pairs = () => META.tree ? PAIRS : [];
 const wooded = (v, y) => ((v - 1) >> META.tree.years.indexOf(y)) & 1;
 const otherMethod = pair => pair?.includes(2023);
+// One region alone, or both (null). Its link says region=pv or region=cantabria.
+const REGIONS = { eus: 'pv', can: 'cantabria' };
+const shows = reg => !state.reg || state.reg === reg;
+const growsHere = s => (shows('eus') && s.ha.some(v => v)) || (shows('can') && (s.can > 0 || META.can.form.ha[formOf(s)] > 0));
+const home = () => state.reg ? regionBox(state.reg) : META.bounds;
+// What the region on show does not have is let go: Cantabria has one edition, so no years to compare
+function keepToRegion() {
+  if (!shows('eus')) state.cmp = null;
+  if (!shows('can')) state.tc = null;
+  if (state.sp && !growsHere(SP[state.sp])) state.sp = null;
+  if (state.muni && !shows(META.munis[state.muni - 1].reg)) state.muni = null;
+}
 function readAddress() {
   const q = new URLSearchParams(location.search);
+  state.reg = Object.keys(REGIONS).find(r => REGIONS[r] === q.get('region')?.toLowerCase()) ?? null;
   const y = +q.get('y');
   state.year = YEARS.includes(y) ? y : YEARS.at(-1);
   const c = +q.get('c');
@@ -93,6 +106,7 @@ function readAddress() {
   state.tc = (tc === '1' ? pairs()[0] : pairs().find(p => p.join('-') === tc)) || null;
   const m = META.munis.findIndex(x => x.id === q.get('m'));
   state.muni = m >= 0 ? m + 1 : null;
+  keepToRegion();
 }
 // The view of the map, in the address only once the reader has moved it: v=lat_lng_zoom. A view the page
 // chose itself (everything, a municipality, Cantabria) needs no saying, and adapts to each screen.
@@ -125,6 +139,7 @@ function underKey() {
   const key = inMap($('#legend')), all = L.latLngBounds(framed[0]);
   if (key.right - key.left < 30) return 0;       // not written yet
   return META.munis.filter(m => {
+    if (!shows(m.reg)) return false;
     if (!all.contains(L.latLngBounds(m.box).getCenter())) return false;
     const a = map.latLngToContainerPoint([m.box[1][0], m.box[0][1]]), b = map.latLngToContainerPoint([m.box[0][0], m.box[1][1]]);
     return a.x < key.right && b.x > key.left && a.y < key.bottom && b.y > key.top;
@@ -146,7 +161,8 @@ function moved() {
 }
 function writeAddress() {
   const q = new URLSearchParams();
-  if (state.year !== YEARS.at(-1)) q.set('y', state.year);
+  if (state.reg) q.set('region', REGIONS[state.reg]);
+  if (shows('eus') && state.year !== YEARS.at(-1)) q.set('y', state.year);
   if (state.sp) q.set('s', SP[state.sp].code);
   if (state.cmp) q.set('c', state.cmp);
   if (state.tc) q.set('tc', state.tc.join('-'));
@@ -187,7 +203,7 @@ function initMap() {
   ctx = canvas.getContext('2d');
   image = ctx.createImageData(W, H);
   new CanvasLayer('', META.bounds, { canvas, opacity: 0.85 }).addTo(map);
-  fit(META.bounds, { padding: [6, 6] });
+  fit(home(), { padding: [6, 6] });
   map.on('moveend', moved);
   map.on('move zoomend resize', dates);
   const sizes = new ResizeObserver(() => { reframe(); dates(); });
@@ -202,7 +218,8 @@ function cellAt(latlng) {
   const P = ll => L.Projection.SphericalMercator.project(L.latLng(ll));
   const p = P(latlng), a = P([META.bounds[1][0], META.bounds[0][1]]), b = P([META.bounds[0][0], META.bounds[1][1]]);
   const c = Math.floor((p.x - a.x) / (b.x - a.x) * W), r = Math.floor((p.y - a.y) / (b.y - a.y) * H);
-  return c >= 0 && c < W && r >= 0 && r < H ? r * W + c : -1;
+  const k = c >= 0 && c < W && r >= 0 && r < H ? r * W + c : -1;
+  return k >= 0 && shows(inCantabria(k) ? 'can' : 'eus') ? k : -1;       // a region left out is not there to touch
 }
 
 // --- drawing --------------------------------------------------------------------------------
@@ -246,6 +263,10 @@ async function draw() {
     for (let i = W; i < n - W; i++)
       if (muniGrid[i] === m && (muniGrid[i - 1] !== m || muniGrid[i + 1] !== m || muniGrid[i - W] !== m || muniGrid[i + W] !== m)) out[i] = line;
   }
+  if (state.reg) {                             // one region alone: the other is not drawn
+    const only = state.reg === 'can' ? 2 : 1;
+    for (let i = 0; i < n; i++) if (reg[i] !== only) out[i] = 0;
+  }
   ctx.putImageData(image, 0, 0);
   legend();
 }
@@ -257,6 +278,7 @@ const straddles = (a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); re
 function legend() {
   const sw = (c, label) => `<li><i style="background:${c}"></i>${label}</li>`;
   const s = SP[state.sp], y = state.year, c = state.cmp;
+  const here = x => (shows('eus') ? x.ha[yi(y)] : 0) + (shows('can') ? x.can : 0);
   let rows;
   if (s && c) rows = [sw(KEPT, `${t('there in')} ${c} ${t('and in')} ${y}`), sw(GAINED, `${t('new between')} ${c} ${t('and')} ${y}`),
     sw(LOST, `${t('there in')} ${c}, ${t('not in')} ${y}`), sw(OTHER_TREE, t('other trees')), sw(NO_TREE, t('no tree species'))];
@@ -265,17 +287,17 @@ function legend() {
     sw(LOST, `${t('trees in')} ${c}, ${t('none in')} ${y}`), sw(SAME, t('same species'))];
   else if (state.tc) rows = [...META.species.filter(x => OWN[x.code]).sort((a, b) => b.ha[yi(y)] - a.ha[yi(y)]).slice(0, 6).map(x => sw(colourOf(x), esc(spName(x)))),
     `<li class="say">${t('and other species')}</li>`];
-  else rows = [...META.species.filter(x => OWN[x.code]).sort((a, b) => b.ha[yi(y)] + b.can - a.ha[yi(y)] - a.can).slice(0, 14).map(x => sw(colourOf(x), esc(spName(x)))),
+  else rows = [...META.species.filter(x => OWN[x.code] && here(x)).sort((a, b) => here(b) - here(a)).slice(0, 14).map(x => sw(colourOf(x), esc(spName(x)))),
     sw(BY_KIND['broadleaf native'], t('other native broadleaves')), sw(BY_KIND['conifer introduced'], t('other introduced conifers')),
     sw(BY_KIND['broadleaf introduced'], t('other introduced broadleaves')), sw(NO_TREE, t('no tree species'))];
-  if (c && s && (s.can || formOf(s) >= 0)) rows.push(sw(colourOf(s), `${esc(spName(s))} ${t('in Cantabria')}, ${META.can.year.replace('c.', t('c.'))}`));
-  if (c && !state.tc) rows.push(sw(NOT_COMPARED, t('Cantabria: one edition only, not compared')));
+  if (c && shows('can') && s && (s.can || formOf(s) >= 0)) rows.push(sw(colourOf(s), `${esc(spName(s))} ${t('in Cantabria')}, ${META.can.year.replace('c.', t('c.'))}`));
+  if (c && shows('can') && !state.tc) rows.push(sw(NOT_COMPARED, t('Cantabria: one edition only, not compared')));
   const [t0, t1] = state.tc || [];
   const tree = state.tc ? `<p class="say"><b>${t('Cantabria, tree cover')}</b></p><ul>${[sw(WOODED, `${t('trees in')} ${t0} ${t('and in')} ${t1}`),
     sw(GAINED, `${t('trees in')} ${t1}, ${t('none in')} ${t0}`), sw(LOST, `${t('trees in')} ${t0}, ${t('none in')} ${t1}`), sw(NO_TREE, t('no trees either year'))].join('')}</ul>`
     + (otherMethod(state.tc) ? `<p class="warn">${t('2023 comes from another kind of map, a classification of the August 2023 images: part of the change is the method, not the forest.')}</p>` : '') : '';
-  $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><div class="when"><b>${t('The Basque Country')}, ${y}</b> <small>${kindLabel(y)}</small>
-    ${c || state.tc ? '' : `<br><b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`}</div><ul class="${rows.length > 9 ? 'many' : ''}">${rows.join('')}</ul></div>`
+  $('#legend').innerHTML = `<div class="${state.tc ? 'eus' : ''}"><div class="when">${[shows('eus') && `<b>${t('The Basque Country')}, ${y}</b> <small>${kindLabel(y)}</small>`,
+    shows('can') && !c && !state.tc && `<b>Cantabria, ${canDate()}</b> <small>${t('one edition only')}</small>`].filter(Boolean).join('<br>')}</div><ul class="${rows.length > 9 ? 'many' : ''}">${rows.join('')}</ul></div>`
     + tree
     + (c && straddles(c, y) ? `<p class="warn">${t('Between these years the map was read anew from the air photos: part of the change is a new reading, not a new forest.')}</p>` : '');
   $('#legend-note').hidden = !$('#legend .warn');       // a folded key still says that it holds a warning
@@ -293,6 +315,7 @@ function dates() {
   const holder = map.getContainer(), size = { x: holder.clientWidth, y: holder.clientHeight };   // Leaflet's own size lags a resize
   const taken = [...document.querySelectorAll('#legend, #open-legend, #map .leaflet-control')].map(inMap).filter(o => o.right > o.left);
   for (const [id, reg] of [['#date-can', 'can'], ['#date-eus', 'eus']]) {
+    if (!shows(reg)) { $(id).style.visibility = 'hidden'; continue; }
     const el = $(id), box = regionBox(reg), nw = map.latLngToContainerPoint([box[1][0], box[0][1]]), se = map.latLngToContainerPoint([box[0][0], box[1][1]]);
     const x0 = Math.max(nw.x, 0), x1 = Math.min(se.x, size.x), w = el.offsetWidth, h = el.offsetHeight;
     const at = x1 - x0 > 30 && se.y > 30 && nw.y < size.y && freePlace((x0 + x1) / 2 - w / 2, nw.y - h - 4, w, h, x0, x1, size, taken);
@@ -435,22 +458,23 @@ function panel() {
     const munis = META.munis.map((x, i) => ({ x, i: i + 1, a: x.ha[state.sp]?.[r] || 0, b: x.ha[state.sp]?.[y] || 0 })).filter(z => z.x.reg === 'eus' && (z.a || z.b))
       .sort((p, q) => Math.abs(q.b - q.a) - Math.abs(p.b - p.a) || q.b - p.b);
     const [shown, more] = cut(munis, 15);
-    const canMunis = META.munis.map((x, i) => ({ x, i: i + 1, v: x.reg !== 'can' ? 0 : (formOf(s) >= 0 ? x.form[formOf(s)] : x.ha[state.sp]) || 0 })).filter(z => z.v).sort((p, q) => q.v - p.v).slice(0, 10);
+    const canMunis = META.munis.map((x, i) => ({ x, i: i + 1, v: x.reg !== 'can' ? 0 : (formOf(s) >= 0 ? x.form[formOf(s)] : x.ha[state.sp]) || 0 })).filter(z => z.v).sort((p, q) => q.v - p.v);
+    const [canShown, canMore] = state.reg === 'can' ? cut(canMunis, 15) : [canMunis.slice(0, 10), ''];
     const kind = { conifer: 'Conifer', broadleaf: 'Broadleaf' }[s.kind] || 'Mixture';
     const origin = { native: 'native here', introduced: 'introduced' }[s.origin] || 'native and introduced';
     html = `<p class="kicker">${dot(s)} ${t(kind)} · ${t(origin)}</p>
       <h2>${esc(spName(s))}</h2><p class="where">${s.sci ? `<i>${esc(s.sci)}</i>` : ''}${s.eu ? ` · <span lang="eu">${esc(s.eu)}</span>` : ''}</p>
-      <h3>${t('The Basque Country')}</h3>
+      ${shows('eus') ? `<h3>${t('The Basque Country')}</h3>
       <p><b>${ha(s.ha[y])} ha</b> ${t('as main species in')} ${state.year}; ${ha(s.ha[r])} ha ${t('in')} ${ref()} (${signed(s.ha[y] - s.ha[r])}).</p>
       ${s.ha.some(v => v) ? chart(s.ha, colourOf(s)) : ''}
       ${s.ha.some(v => v) ? `<h3>${t('By municipality, largest change first')}</h3>
-      ${table(shown.map(z => row(esc(z.x.name), z.a, z.b, `data-muni="${z.i}" class="go"`)), t('Municipality'), more)}` : ''}
-      <h3>Cantabria</h3>
+      ${table(shown.map(z => row(esc(z.x.name), z.a, z.b, `data-muni="${z.i}" class="go"`)), t('Municipality'), more)}` : ''}` : ''}
+      ${!shows('can') ? '' : `<h3>Cantabria</h3>
       ${!notInCantabria(s) ? `<p><b>${ha(s.can)} ha</b> ${t('as main species in the national forest map of')} ${canYear}.</p>`
         : formOf(s) >= 0 ? `<p><b>${ha(META.can.form.ha[formOf(s)])} ha</b> ${t('of')} ${t(FORM_NAME[s.code])} ${t('in the national forest map of')} ${canYear}.</p>
       <p class="aside small">${t('That map names the main tree of each patch and gives the kind of wood apart: it is the closest match to this Basque class, not the same one. The trees are also counted under their own species.')}</p>`
         : `<p>${t('The map of Cantabria does not use this class: it names the main tree of each patch instead.')}</p>`}
-      ${canMunis.length ? one(canMunis.map(z => row1(esc(z.x.name), z.v, `data-muni="${z.i}" class="go"`)), t('Municipality'), '') : ''}`;
+      ${canShown.length ? one(canShown.map(z => row1(esc(z.x.name), z.v, `data-muni="${z.i}" class="go"`)), t('Municipality'), canMore) : ''}`}`;
   } else {
     const list = META.species.filter(x => x.ha[y] || x.ha[r]).sort((p, q) => q.ha[y] - p.ha[y]);
     const [shown, more] = cut(list, 20);
@@ -458,14 +482,15 @@ function panel() {
       <p class="where">${ha(META.land[y] - META.no_tree[y])} ha ${t('with a tree species in')} ${state.year}, ${t('of')} ${ha(META.land[y])} ha ${t('mapped')}.
       ${t('Pick a species to see where it grows, or click the map to see the history of a place.')}</p>
       ${table(shown.map(x => row(`${dot(x)}${esc(spName(x))}`, x.ha[r], x.ha[y], `data-sp="${x.i}" class="go"`)), t('Main species, ha'), more)}`;
+    const inCan = META.species.filter(x => x.can).sort((p, q) => q.can - p.can), [canShown, canMore] = state.reg === 'can' ? cut(inCan, 20) : [inCan.slice(0, 10), ''];
     const can = `<h2>Cantabria</h2>
       <p class="where">${ha(META.can.land - META.can.no_tree)} ha ${t('with a tree species in the national forest map of')} ${canYear}, ${t('of')} ${ha(META.can.land)} ha ${t('mapped')}.
       ${oneEdition()}</p>
       ${treeLine(META.tree?.ha)}
       ${formLine(META.can.form.ha)}
       ${state.tc ? treeTable() : ''}
-      ${one(META.species.filter(x => x.can).sort((p, q) => q.can - p.can).slice(0, 10).map(x => row1(`${dot(x)}${esc(spName(x))}`, x.can, `data-sp="${x.i}" class="go"`)), t('Main species, ha'), '')}`;
-    html = state.tc ? can + eus.replace('<h2>', '<h2 class="next">') : eus + can.replace('<h2>', '<h2 class="next">');
+      ${one(canShown.map(x => row1(`${dot(x)}${esc(spName(x))}`, x.can, `data-sp="${x.i}" class="go"`)), t('Main species, ha'), canMore)}`;
+    html = state.reg ? { eus, can }[state.reg] : state.tc ? can + eus.replace('<h2>', '<h2 class="next">') : eus + can.replace('<h2>', '<h2 class="next">');
   }
   body.innerHTML = html + `<p class="aside small">${t('Hectares where the species is the main one of its patch of forest. The map records up to three per patch; only the first is used here.')}</p>`;
 }
@@ -474,15 +499,25 @@ function panel() {
 // 2010 is the Basque edition closest to the Cantabria map: the one year to look at both together
 const SAME_YEAR = 2010, samePeriod = () => state.year === SAME_YEAR && !state.cmp && !state.tc;
 function controls() {
+  const [title, tagline] = { eus: ['Forests of the Basque Country', 'Which tree grows where in the Basque Country'], can: ['Forests of Cantabria', 'Which tree grows where in Cantabria'] }[state.reg]
+    || ['Forests', 'Which tree grows where in the Basque Country and Cantabria'];
+  for (const [id, text] of [['#title', title], ['#tagline', tagline]]) { $(id).__en = text; $(id).textContent = t(text); }   // __en: see applyStatic
+  document.title = t(title);
+  $('.brand').href = `bosques.html${state.reg ? `?region=${REGIONS[state.reg]}` : ''}`;     // the first view of the link one was given
+  $('#reg').innerHTML = [['', t('Everything')], ['eus', t('The Basque Country')], ['can', 'Cantabria']].map(([v, name]) => `<option value="${v}"${v === (state.reg || '') ? ' selected' : ''}>${name}</option>`).join('');
+  $('#of-eus').hidden = $('.years').hidden = !shows('eus');
+  $('#of-can').hidden = !shows('can') || (!shows('eus') && !META.tree);       // alone and with one map, nothing to choose
+  $('#same').hidden = !shows('eus');
   $('#years').innerHTML = YEARS.map(y => `<button type="button" data-year="${y}" aria-pressed="${y === state.year}" class="${kindOf(y)}" title="${kindLabel(y)}">${y}</button>`).join('');
-  const byHa = [...META.species].sort((a, b) => Math.max(...b.ha) + b.can - Math.max(...a.ha) - a.can);
+  const most = s => (shows('eus') ? Math.max(...s.ha) : 0) + (shows('can') ? s.can : 0);
+  const byHa = META.species.filter(growsHere).sort((a, b) => most(b) - most(a));
   $('#sp').innerHTML = `<option value="">${t('All, by main species')}</option>` + byHa.map(s => `<option value="${s.i}"${s.i === state.sp ? ' selected' : ''}>${esc(spName(s))}</option>`).join('');
   $('#tc').innerHTML = `<option value="">${t('Species')}, ${canDate()}</option>` + pairs().map(p => `<option value="${p.join('-')}"${p === state.tc ? ' selected' : ''}>${t('Tree cover')}, ${p[0]} ${t('to')} ${p[1]}</option>`).join('');
   $('#tc').hidden = !META.tree;
   const strip = $('#years'), on = strip.querySelector('[aria-pressed=true]');       // on a phone the years scroll
   strip.scrollLeft += on.getBoundingClientRect().right - strip.getBoundingClientRect().right + 40;
   $('#same').setAttribute('aria-pressed', String(samePeriod()));
-  const filters = [state.sp, state.cmp, state.tc].filter(Boolean).length, badge = $('#options-on');   // seen with the options folded
+  const filters = [state.reg, state.sp, state.cmp, state.tc].filter(Boolean).length, badge = $('#options-on');   // seen with the options folded
   badge.hidden = !filters; badge.textContent = filters;
   badge.setAttribute('aria-label', `${filters} ${t('filters on')}`);
   $('#cmp').innerHTML = `<option value="">${t('nothing')}</option>` + YEARS.filter(y => y !== state.year).map(y => `<option value="${y}"${y === state.cmp ? ' selected' : ''}>${y}</option>`).join('');
@@ -551,6 +586,13 @@ document.addEventListener('click', e => {
   update();
 });
 $('#sp').addEventListener('change', e => { state.sp = +e.target.value || null; showAll = false; track('species'); update(); });
+$('#reg').addEventListener('change', e => {
+  if (timer) play();                            // stop the years going by
+  state.reg = e.target.value || null; showAll = false;
+  keepToRegion(); track('region'); map.closePopup();
+  if (!state.muni) fit(home(), { padding: [6, 6] });
+  update({ toMuni: !!state.muni });
+});
 function setTreeCover(pair) {
   const was = state.tc;
   state.tc = pair; showAll = false;
@@ -560,7 +602,7 @@ function setTreeCover(pair) {
 $('#tc').addEventListener('change', e => setTreeCover(pairs().find(p => p.join('-') === e.target.value) || null));
 $('#cmp').addEventListener('change', e => { state.cmp = +e.target.value || null; track('compare'); update(); });
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input, select, textarea, dialog') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  if (!shows('eus') || e.target.closest('input, select, textarea, dialog') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   const k = yi(state.year) + (e.key === 'ArrowRight' ? 1 : -1);
   if (k >= 0 && k < YEARS.length) { state.year = YEARS[k]; update(); }
 });
