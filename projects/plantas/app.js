@@ -1,0 +1,344 @@
+// Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.1.0';
+import { track } from './counts.js?v=0.1.0';
+import './tips.js?v=0.1.0';
+
+const DATA_V = '0.1.0', BUILD_AT = '2026-12-23 14:53';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const cap = s => s && s[0].toUpperCase() + s.slice(1);
+const load = (f, as = 'json') => fetch(new URL(`data/${f}?v=${DATA_V}`, import.meta.url)).then(r => { if (!r.ok) throw new Error(f); return r[as](); });
+
+const FEW = 3;                                               // "found in very few places": this many squares or fewer
+const RAMP = ['#f3d9e6', '#e2abc9', '#c978a6', '#a4477f', '#6d1f54'], ONE = '#a3246f', INK = '#3b1f3f';
+const PHONE = matchMedia('(max-width: 640px)');
+const PEEK = 150;
+const room = () => PHONE.matches ? { paddingTopLeft: [24, 24], paddingBottomRight: [24, PEEK + 10] } : { padding: [30, 30] };
+
+// state: plant and square are positions in the data, or null. All of it travels in the address
+const state = { plant: null, square: null, group: '', sort: 'common', list: false, view: null };
+let map, P, S, FAM, GROUPS, GROUP_OF, PROV, where, inSquare, places, photos = null, polys = [], records = 0, marker = null, shown = 60;
+
+// --- the data ---------------------------------------------------------------------
+function unpack(buf, squares) {                              // varints: how many squares, then the gaps between them
+  const b = new Uint8Array(buf), out = []; let i = 0;
+  const next = () => { let v = 0, k = 0, c; do { c = b[i++]; v |= (c & 127) << k; k += 7; } while (c > 127); return v; };
+  while (i < b.length) { const n = next(), a = new Uint16Array(n); let at = 0; for (let j = 0; j < n; j++) a[j] = at += next(); out.push(a); }
+  const inside = Array.from({ length: squares }, () => []);
+  out.forEach((a, p) => { for (const s of a) inside[s].push(p); });
+  return [out, inside];
+}
+const sci = p => P[p][0];
+const common = p => P[p][lang === 'es' ? 2 : 3];
+const title = p => cap(common(p)[0]) || sci(p);
+const groupOf = p => GROUP_OF[P[p][1]];
+const inGroup = p => !state.group || (state.group === 'few' ? where[p].length <= FEW : GROUPS[groupOf(p)]?.[0] === state.group);
+const groupName = () => state.group === 'few' ? t('Plants of very few places') : (g => g ? g[lang === 'es' ? 1 : 2] : t('All the plants'))(GROUPS.find(g => g[0] === state.group));
+// the town the reader asked for comes first in the name of its square
+const squareName = s => (state.town && s === state.square ? [state.town, ...S[s][1].filter(n => n !== state.town)] : S[s][1]).slice(0, 2).join(', ');
+const slug = p => sci(p).replace(' ', '-');
+const plantsN = n => `${num(n)} ${n === 1 ? t('plant') : t('plants')}`;
+const squaresN = n => `${num(n)} ${n === 1 ? t('square') : t('squares')}`;
+
+// --- the map ----------------------------------------------------------------------
+let breaks = [1, 2, 3, 4], counts = [];
+function count() {
+  counts = inSquare.map(a => state.group ? a.reduce((n, p) => n + inGroup(p), 0) : a.length);
+  const v = counts.filter(Boolean).sort((a, b) => a - b), nice = n => n < 10 ? Math.round(n) : n < 100 ? Math.round(n / 5) * 5 : Math.round(n / 50) * 50;
+  breaks = [];
+  for (const q of [.3, .55, .78, .93]) breaks.push(Math.max((breaks.at(-1) ?? 0) + 1, nice(v[Math.floor(v.length * q)] || 1)));
+}
+const shade = n => RAMP[breaks.filter(b => n > b).length];
+function paint() {
+  const lit = state.plant != null ? new Set(where[state.plant]) : null;
+  polys.forEach((g, s) => {
+    const n = counts[s], on = lit ? lit.has(s) : n > 0;
+    g.setStyle({ fillColor: lit ? ONE : on ? shade(n) : '#fff', fillOpacity: lit ? (on ? .8 : .28) : on ? .74 : .2, color: '#fff', weight: .6, opacity: on || lit ? .5 : .25 });
+    if (lit && !on) g.setStyle({ fillColor: '#fff' });
+  });
+  if (marker) { marker.remove(); marker = null; }
+  if (state.square != null) marker = L.polygon(S[state.square][3], { pane: 'mark', fill: false, color: INK, weight: 3.5, interactive: false }).addTo(map);
+  legend();
+}
+function legend() {
+  const el = $('#legend'), open = el.classList.contains('open');
+  const few = v => `<li><i style="background:${v[0]}"></i>${v[1]}</li>`;
+  let keys;
+  if (state.plant != null) keys = `<b>${esc(title(state.plant))}</b><ul>${few([ONE, t('cited here')])}${few(['#fff', t('not cited here')])}</ul>`;
+  else {
+    const rows = RAMP.map((c, i) => [c, i === 4 ? `${t('more than')} ${num(breaks[3])}` : (a => a === breaks[i] ? num(a) : `${num(a)} ${t('to')} ${num(breaks[i])}`)(i ? breaks[i - 1] + 1 : 1)]);
+    const most = Math.max(...counts); keys = `<b>${esc(groupName())}</b><p>${t('Different plants cited in each square')}</p><ul>${rows.filter((r, i) => !i || breaks[i - 1] < most).map(few).join('')}</ul>`;
+  }
+  el.innerHTML = `<button type="button" class="fold" aria-expanded="${open}">${t('Legend')}</button><div class="keys">${keys}<p class="muted">${t('Pale or empty can mean little studied, not poor.')}</p></div>`;
+}
+function squareAt(ll) {
+  const inRing = r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][0] > ll.lat) !== (r[j][0] > ll.lat) && ll.lng < (r[j][1] - r[i][1]) * (ll.lat - r[i][0]) / (r[j][0] - r[i][0]) + r[i][1]) c = !c; return c; };
+  const i = S.findIndex(s => Math.abs(s[3][0][0] - ll.lat) < .25 && Math.abs(s[3][0][1] - ll.lng) < .3 && inRing(s[3]));
+  return i < 0 ? null : i;
+}
+function showSquare(s, zoom) {
+  const b = L.latLngBounds(S[s][3]);
+  if (zoom) map.setView(b.getCenter(), Math.max(map.getZoom(), 9), { animate: false });
+  else if (PHONE.matches && map.getZoom() < 7) map.setView(b.getCenter(), 8, { animate: false });   // a finger needs bigger squares
+  if (PHONE.matches) map.panInside(b.getCenter(), { paddingTopLeft: [50, 60], paddingBottomRight: [50, PEEK + 60] });
+}
+function showPlant(p) {
+  const b = L.latLngBounds([...where[p]].map(s => S[s][3][0]));
+  map.fitBounds(b.pad(.12), { ...room(), maxZoom: 9 });
+}
+
+// --- the panel --------------------------------------------------------------------
+const thumb = (f, w) => 'https://upload.wikimedia.org/wikipedia/commons/' + f.replace(/\/\d+px-([^/]+)$/, `/${w}px-$1`);
+const pic = p => photos && photos[p] ? `<img src="${esc(thumb(photos[p][0], 120))}" alt="" loading="lazy" width="46" height="46">` : '<span class="nopic" aria-hidden="true">❀</span>';
+const row = p => `<li><button type="button" data-plant="${p}">${pic(p)}<span><b>${esc(title(p))}</b>${common(p).length ? `<i>${esc(sci(p))}</i>` : ''}</span><small>${squaresN(where[p].length)}</small></button></li>`;
+function sorted(list) {
+  const by = { common: (a, b) => where[b].length - where[a].length, few: (a, b) => where[a].length - where[b].length, az: (a, b) => title(a).localeCompare(title(b), lang) }[state.sort];
+  return [...list].sort(by);
+}
+function plantList(list) {
+  const all = sorted(list), sorts = [['common', t('Common')], ['few', t('Rare')], ['az', t('A to Z')]];
+  return `<div class="sorts" role="group" aria-label="${esc(t('Order'))}">${sorts.map(([k, v]) => `<button type="button" data-sort="${k}" aria-pressed="${state.sort === k}">${v}</button>`).join('')}</div>
+    <ul class="plants">${all.slice(0, shown).map(row).join('')}</ul>${all.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(all.length - shown)})</button>` : ''}`;
+}
+const closeBtn = () => `<button type="button" class="unpin" data-unpin title="${esc(t('Close (Esc)'))}" aria-label="${esc(t('Close (Esc)'))}">×</button>`;
+const backBtn = () => trail.length ? `<p class="back"><button type="button" class="link" id="back">‹ ${esc(trail.at(-1).name)}</button></p>` : '';
+const onlyGroup = () => state.group ? ` · <button type="button" class="link" id="no-group">${t('see all the plants')}</button>` : '';
+
+function intro() {
+  const rare = where.filter(a => a.length <= FEW).length;
+  return `<p class="phone">${t('Tap the map and see which plants grow there')}</p>
+    <h2>${t('What grows here?')}</h2>
+    <p>${t('Click a square of the map to see the plants cited in it, or look for a plant to see where it grows.')}</p>
+    <p class="muted">${plantsN(P.length)} · ${squaresN(S.length)} · ${num(records)} ${t('citations')}</p>
+    <h3>${t('Where are…')}</h3>
+    <ul class="chips">${['orchids', 'ferns', 'heaths', 'bulbs', 'oaks', 'gentians'].map(k => (g => `<li><button type="button" class="chip" data-group="${k}">${esc(g[lang === 'es' ? 1 : 2])}</button></li>`)(GROUPS.find(g => g[0] === k))).join('')}
+    <li><button type="button" class="chip" data-group="few">${t('Plants of very few places')} <span class="muted">${num(rare)}</span></button></li></ul>
+    <h3>${t('Some to start with')}</h3>
+    <ul class="plants">${STARTERS.map(n => P.findIndex(p => p[0] === n)).filter(p => p >= 0).map(row).join('')}</ul>`;
+}
+const STARTERS = ['Digitalis purpurea', 'Quercus suber', 'Fagus sylvatica', 'Chamaerops humilis', 'Ophrys apifera', 'Echium wildpretii', 'Leontopodium nivale'];
+
+function squareCard(s) {
+  const list = inSquare[s].filter(inGroup), few = list.filter(p => where[p].length <= FEW).length, prov = S[s][2].map(i => PROV[i]).join(', ');
+  return `${closeBtn()}${backBtn()}<h2>${esc(squareName(s))}</h2>
+    <p class="sum"><b>${state.group ? `${num(list.length)} · ${esc(groupName())}` : plantsN(list.length)}</b> ${t('cited in these 10 km')}${few && state.group !== 'few' ? `, ${num(few)} ${t('of them in very few places of Spain')}` : ''} · ${esc(prov)}${onlyGroup()}</p>
+    ${list.length ? plantList(list) : `<p>${t('None of these plants has been cited here.')}</p>`}`;
+}
+function groupCard() {
+  const list = P.map((_, i) => i).filter(inGroup);
+  return `${closeBtn()}<h2>${esc(groupName())}</h2><p class="sum">${plantsN(list.length)}. ${state.group === 'few' ? `${t('Cited in three squares or fewer.')} ` : ''}${t('The darker the square, the more of them.')}</p>${plantList(list)}`;
+}
+// the plants whose squares look most like this one's: shared squares over squares of either
+function company(p) {
+  const n = where[p].length; if (n < 8) return [];
+  const both = new Uint16Array(P.length); for (const s of where[p]) for (const q of inSquare[s]) both[q]++;
+  return [...both.keys()].filter(q => q !== p && both[q] > 4).sort((a, b) => both[b] / (n + where[b].length - both[b]) - both[a] / (n + where[a].length - both[a])).slice(0, 6);
+}
+function plantCard(p) {
+  const d = P[p], n = where[p].length, others = common(p).slice(1), ph = photos && photos[p], by = new Map();
+  for (const s of where[p]) { const k = S[s][2][0]; by.set(k, (by.get(k) || 0) + 1); }
+  const provs = [...by].sort((a, b) => b[1] - a[1]), wiki = [['es', d[4]], ['en', d[5]]].filter(w => w[1]).sort(a => a[0] === lang ? -1 : 1)[0];
+  const pages = `<p class="links">${wiki ? `<a href="https://${wiki[0]}.wikipedia.org/wiki/${encodeURIComponent(wiki[1])}" target="_blank" rel="noopener">Wikipedia${wiki[0] !== lang ? ` (${wiki[0]})` : ''}</a> · ` : ''}<a href="https://www.gbif.org/species/search?q=${encodeURIComponent(sci(p))}" target="_blank" rel="noopener">GBIF</a></p>`;
+  const near = company(p);
+  return `${closeBtn()}${backBtn()}<h2>${esc(title(p))}</h2>
+    <p class="sum">${common(p).length ? `<i>${esc(sci(p))}</i> · ` : ''}${t('Cited in')} <b>${squaresN(n)}</b>${n <= 3 ? `: ${esc([...where[p]].map(s => squareName(s)).join('; '))}` : `, ${provs.length === 1 ? `${t('all in')} ${esc(PROV[provs[0][0]])}` : `${t('above all in')} ${esc(PROV[provs[0][0]])}`}`}</p>
+    ${ph ? `<figure><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ph[1].replace(/ /g, '_'))}" target="_blank" rel="noopener"><img src="${esc(thumb(ph[0], 500))}" alt="${esc(sci(p))}"></a><figcaption>${ph[2] ? esc(ph[2]) + ', ' : ''}${ph[4] ? `<a href="${esc(ph[4])}" target="_blank" rel="noopener license">${esc(ph[3])}</a>` : esc(ph[3])}, Wikimedia Commons</figcaption></figure>` : `<p class="muted">${t('No free photo of this plant yet.')}</p>`}
+    <ul class="facts">
+      ${others.length ? `<li><span>${t('Also called')}</span><span>${esc(others.join(', '))}</span></li>` : ''}
+      <li><span>${t('Family')}</span><span>${esc(FAM[d[1]])}${groupOf(p) >= 0 ? ` · <button type="button" class="link" data-group="${GROUPS[groupOf(p)][0]}">${esc(GROUPS[groupOf(p)][lang === 'es' ? 1 : 2])}</button>` : ''}</span></li>
+      ${d[7] ? `<li><span>${t('Name accepted today')}</span><span><i>${esc(d[7])}</i></span></li>` : ''}
+      ${d[6].length ? `<li><span>${t('Subspecies cited')}</span><span><i>${esc(d[6].join(', '))}</i></span></li>` : ''}
+    </ul>${pages}
+    ${provs.length > 1 ? `<h3>${t('By province')}</h3><ul class="bars">${provs.slice(0, 8).map(([k, c]) => `<li><span>${esc(PROV[k])}</span><i style="width:${(c / provs[0][1] * 45).toFixed(1)}%"></i><small>${num(c)}</small></li>`).join('')}</ul><p class="muted small">${t('Squares with a citation')}${provs.length > 8 ? `, ${t('and')} ${num(provs.length - 8)} ${t('more provinces')}` : ''}</p>` : ''}
+    ${near.length ? `<h3>${t('Usually in the same places')}</h3><ul class="plants">${near.map(row).join('')}</ul>` : ''}
+    <p><button type="button" class="link" data-suggest="${esc(sci(p))}">${t('Suggest a correction')}</button></p>`;
+}
+
+// --- on a phone the panel is a sheet over the map, as in the drop map ----------------
+const sheet = {
+  el: $('#detail'), key: null,
+  set(s) { this.el.dataset.sheet = s; this.el.style.height = ''; if (s === 'peek') this.el.scrollTop = 0; $('#sheet-handle').setAttribute('aria-expanded', String(s !== 'peek')); },
+  sync() {
+    const kind = state.plant != null ? 'plant' : state.square != null ? 'square' : state.group ? 'group' : 'intro', key = kind + (state.plant ?? '') + (kind === 'square' ? state.square : '') + state.group;
+    if (key === this.key) return;
+    this.key = key; shown = 60; this.el.dataset.kind = kind; this.el.scrollTop = 0; this.set('peek');
+  },
+};
+{
+  const el = sheet.el, handle = $('#sheet-handle'), toggle = () => sheet.set(el.dataset.sheet === 'peek' ? 'half' : 'peek');
+  let from = null;
+  el.addEventListener('pointerdown', e => {
+    if (!PHONE.matches || el.dataset.kind === 'intro' || !(e.target === handle || el.dataset.sheet === 'peek')) return;
+    from = { y: e.clientY, h: el.offsetHeight, moved: false, on: e.target };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!from) return; const dy = from.y - e.clientY;
+    if (!from.moved && Math.abs(dy) < 6) return;
+    if (!from.moved) { from.moved = true; el.classList.add('dragging'); }
+    el.style.height = Math.max(60, Math.min(el.parentElement.offsetHeight, from.h + dy)) + 'px';
+  });
+  const drop = e => {
+    if (!from) return; const f = from; from = null; el.classList.remove('dragging');
+    if (f.moved) { const all = el.parentElement.offsetHeight, h = el.offsetHeight, up = h > f.h; sheet.set(h > all * .7 ? (up ? 'full' : 'half') : h > (up ? 170 : all * .4) ? 'half' : 'peek'); }
+    else if (e.type === 'pointerup' && (f.on === handle || !f.on.closest('button, a'))) toggle();
+  };
+  document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
+  handle.addEventListener('click', e => { if (e.detail === 0) toggle(); });
+}
+function render() {
+  sheet.sync();
+  $('#detail-body').innerHTML = state.plant != null ? plantCard(state.plant) : state.square != null ? squareCard(state.square) : state.group ? groupCard() : intro();
+  const sel = $('#group');
+  sel.innerHTML = `<option value="">${PHONE.matches ? t('All') : t('All the plants')}</option><option value="few">${t('Plants of very few places')}</option>` + GROUPS.map(g => `<option value="${g[0]}">${esc(g[lang === 'es' ? 1 : 2])}</option>`).join('');
+  sel.value = state.group; sel.classList.toggle('on', !!state.group);
+}
+
+// --- going from one thing to another, with a way back ------------------------------
+let trail = [];
+const here = () => ({ plant: state.plant, square: state.square, town: state.town, name: state.plant != null ? title(state.plant) : squareName(state.square) });
+function go(next, { push = true, fit = false, keep = false } = {}) {
+  if (keep && (state.plant != null || state.square != null)) trail.push(here()); else if (!keep) trail = [];
+  const g = state.group; Object.assign(state, { plant: null, square: null, town: null }, next);
+  if (g !== state.group) count();
+  $('#hover').hidden = true; render(); paint(); writeUrl(push);
+  if (fit && state.plant != null) showPlant(state.plant);
+  if (fit && state.plant == null && state.square != null) showSquare(state.square, fit === 'zoom');
+}
+function back() { const b = trail.pop(); if (!b) return; const rest = trail; go({ plant: b.plant, square: b.square, town: b.town }, { fit: true }); trail = rest; render(); }
+function close() { if (state.plant != null || state.square != null) go({}); else if (state.group) go({ group: '' }); }
+
+function writeUrl(push) {
+  const q = new URLSearchParams();
+  if (state.plant != null) q.set('p', slug(state.plant)); if (state.square != null) q.set('sq', S[state.square][0]); if (state.group) q.set('g', state.group);
+  const c = map.getCenter(); if (state.moved) q.set('v', `${c.lat.toFixed(2)},${c.lng.toFixed(2)},${map.getZoom()}`);
+  if (chosen()) q.set('lang', lang);
+  const url = location.pathname + (String(q) ? '?' + String(q).replace(/%2C/g, ',') : '');
+  if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
+}
+function readUrl() {
+  const q = new URLSearchParams(location.search), p = (q.get('p') || '').replace('-', ' '), i = p ? P.findIndex(x => x[0] === p) : -1, s = S.findIndex(x => x[0] === q.get('sq')), g = q.get('g');
+  state.plant = i < 0 ? null : i; state.square = s < 0 ? null : s; state.group = g === 'few' || GROUPS.some(x => x[0] === g) ? g : '';
+  const v = (q.get('v') || '').split(',').map(Number); state.view = v.length === 3 && v.every(Number.isFinite) ? v : null;
+}
+
+// --- the search box: plants by any of their names, and towns ------------------------
+let index, hits = [], at = -1;
+function search(text) {
+  const q = fold(text.trim()); if (q.length < 2) return [];
+  index ??= { plants: P.map((d, i) => [i, [...new Set([...(lang === 'es' ? [...d[2], ...d[3]] : [...d[3], ...d[2]]), d[0], ...(d[7] ? [d[7]] : [])])].map(n => [fold(n), n])]), towns: places.map((p, i) => [i, fold(p[0])]) };
+  const rank = n => n === q ? 0 : n.startsWith(q) ? 1 : n.includes(' ' + q) ? 2 : n.includes('/' + q) ? 2 : q.length > 3 && n.includes(q) ? 4 : 9, pl = [], tw = [];
+  for (const [i, names] of index.plants) { let best = 9, by; names.forEach(([f, n], k) => { const r = rank(f) + (k ? .5 : 0); if (r < best) { best = r; by = n; } }); if (best < 9) pl.push([best, -where[i].length, i, by]); }
+  for (const [i, f] of index.towns) { const r = rank(f); if (r < 9) tw.push([r, f.length, i]); }
+  const order = (a, b) => a[0] - b[0] || a[1] - b[1]; pl.sort(order); tw.sort(order);
+  const T = tw.slice(0, 4).map(x => ({ town: x[2], r: x[0] })), out = pl.slice(0, 8).map(x => ({ plant: x[2], by: x[3], r: x[0] }));
+  return T.length && T[0].r === 0 && !(out[0]?.r === 0) ? [...T, ...out] : [...out, ...T];
+}
+function drawHits() {
+  const ul = $('#hits'), q = $('#q'), text = q.value.trim(); hits = search(text); at = -1;
+  ul.innerHTML = hits.map((h, i) => h.plant != null ? `<li role="option" id="h${i}" data-h="${i}">${pic(h.plant)}<span><b>${esc(title(h.plant))}</b><i>${esc(fold(h.by) !== fold(title(h.plant)) && h.by !== sci(h.plant) ? `${h.by} · ${sci(h.plant)}` : sci(h.plant))}</i></span></li>`
+    : `<li role="option" id="h${i}" data-h="${i}"><span class="nopic" aria-hidden="true">📍</span><span><b>${esc(places[h.town][0])}</b><i>${esc(PROV[places[h.town][1]])}</i></span></li>`).join('')
+    || (text.length > 1 ? `<li class="none">${t('No plant or town with that name')}</li>` : '');
+  ul.hidden = text.length < 2; q.setAttribute('aria-expanded', String(!ul.hidden));
+}
+function pick(h) {
+  if (!h) return; const q = $('#q'); q.value = ''; drawHits(); q.blur();
+  setTimeout(() => {                                         // once the phone keyboard has gone and the map has its size back
+    map.invalidateSize({ animate: false });
+    if (h.plant != null) return go({ plant: h.plant }, { fit: true });
+    const p = places[h.town]; if (p[2] >= 0) go({ square: p[2], town: p[0] }, { fit: 'zoom' }); else { map.setView([p[3], p[4]], 9); say(t('No plant has been cited in that square.')); }
+  }, PHONE.matches ? 120 : 0);
+}
+function say(text) { const h = $('#hover'); h.textContent = text; h.style.left = '12px'; h.style.top = '12px'; h.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { h.hidden = true; }, 4500); }
+
+function events() {
+  const q = $('#q');
+  q.addEventListener('input', () => { if (places) drawHits(); });
+  q.addEventListener('focus', () => { if (q.value) drawHits(); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); q.value = ''; drawHits(); q.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); pick(hits[Math.max(0, at)]); }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
+      e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+      document.querySelectorAll('#hits li').forEach((li, i) => { li.classList.toggle('at', i === at); li.setAttribute('aria-selected', String(i === at)); if (i === at) li.scrollIntoView({ block: 'nearest' }); });
+      q.setAttribute('aria-activedescendant', 'h' + at);
+    }
+  });
+  $('#hits').addEventListener('pointerdown', e => e.preventDefault());     // the field keeps the focus until the choice is made
+  $('#hits').addEventListener('click', e => { const li = e.target.closest('[data-h]'); if (li) pick(hits[+li.dataset.h]); });
+  q.addEventListener('blur', () => { $('#hits').hidden = true; q.setAttribute('aria-expanded', 'false'); });
+  $('#q-cancel').addEventListener('pointerdown', e => { e.preventDefault(); q.value = ''; q.blur(); });
+  $('#group').addEventListener('change', e => { track('filter'); go({ group: e.target.value, square: e.target.value ? null : state.square }); });
+  $('#locate').addEventListener('click', () => {
+    track('locate'); if (!navigator.geolocation) return say(t('This browser does not give your position.'));
+    navigator.geolocation.getCurrentPosition(g => { const ll = { lat: g.coords.latitude, lng: g.coords.longitude }, s = squareAt(ll); if (s != null) go({ square: s }, { fit: 'zoom' }); else say(t('You are outside the squares of this map.')); },
+      () => say(t('Your position could not be read. Check the permission of the browser.')), { timeout: 12000, maximumAge: 60000 });
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-unpin], #more, #back, #no-group, .fold');
+    if (!b) return;
+    if (b.dataset.plant) { track('card'); go({ plant: +b.dataset.plant }, { fit: true, keep: true }); }
+    else if (b.dataset.group) { track('filter'); go({ group: b.dataset.group }); }
+    else if (b.dataset.sort) { state.sort = b.dataset.sort; shown = 60; render(); }
+    else if (b.id === 'more') { shown += 120; render(); }
+    else if (b.id === 'back') back();
+    else if (b.id === 'no-group') go({ group: '', square: state.square, town: state.town });
+    else if (b.classList.contains('fold')) { const o = $('#legend').classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); }
+    else close();
+  });
+  document.addEventListener('pointerdown', e => { if (PHONE.matches && !e.target.closest('#legend')) $('#legend').classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) close(); });
+  addEventListener('popstate', () => { const g = state.group; readUrl(); trail = []; if (g !== state.group) count(); render(); paint(); if (state.view) map.setView(state.view.slice(0, 2), state.view[2], { animate: false }); });
+  for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); index = null; stamp(); about(); render(); legend(); writeUrl(); });
+  $('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
+  const box = $('#about');
+  $('#open-about').addEventListener('click', () => box.showModal());
+  box.addEventListener('click', e => { const r = box.getBoundingClientRect(), out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; if ((e.target === box && out) || e.target.closest('[data-close], [data-suggest]')) box.close(); });
+  const panel = $('#detail'), grip = $('#detail-grip');
+  try { const w = +localStorage.getItem('plantas.panel'); if (w > 240) panel.style.width = w + 'px'; } catch {}
+  grip.addEventListener('pointerdown', e => {
+    grip.setPointerCapture(e.pointerId); const move = ev => { panel.style.width = Math.max(280, Math.min(innerWidth - 220, innerWidth - ev.clientX)) + 'px'; map.invalidateSize(); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', () => { grip.removeEventListener('pointermove', move); try { localStorage.setItem('plantas.panel', parseInt(panel.style.width)); } catch {} }, { once: true });
+  });
+}
+function stamp() { $('#build').textContent = `v${DATA_V}${BUILD_AT ? ' · ' + BUILD_AT : ''}`; }
+function about() {
+  const a = (u, x) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+  $('#sources').innerHTML = `<li><b>${t('Plants and squares')}</b>: Medina Domingo L, Aedo Pérez C (2021). ${a('https://doi.org/10.15468/4wnutv', 'Anthos. Sistema de Información de las Plantas de España')}. Real Jardín Botánico (CSIC), ${t('version')} 1.19, ${t('through')} GBIF. ${a('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')}. ${t('Adapted here: joined into squares of 10 km.')}</li>
+    <li><b>${t('Common names and pages')}</b>: ${a('https://www.wikidata.org', 'Wikidata')} (CC0)</li><li><b>${t('Photos')}</b>: ${a('https://commons.wikimedia.org', 'Wikimedia Commons')}, ${t('each with its author and licence')}</li><li><b>${t('Towns')}</b>: INE, GISCO (Eurostat), Wikidata</li>`;
+  const sister = (f, n, w) => `<li><a href="https://victorelvira.github.io/projects/${f}.html?lang=${lang}" data-goatcounter-click="plantas/series-${f}">${n}</a>: ${w}</li>`;
+  $('#sisters').innerHTML = sister('rios_de_espana', t('Where does the drop go?'), t('every point, followed downhill to the sea')) + sister('bosques', t('Forests'), t('which tree grows where in the Basque Country and Cantabria')) + sister('cuevas', t('Hollow Cantabria'), t('the rock that dissolves, the caves and the animals that live in the dark'));
+  $('#about-build').textContent = $('#build').textContent;
+}
+
+async function main() {
+  applyStatic(); stamp(); about();
+  map = L.map('map', { minZoom: 4, zoomSnap: .5, ...(PHONE.matches ? { maxBounds: [[22, -30], [50, 14]], maxBoundsViscosity: .9 } : {}) }).setView([40.1, -3.6], PHONE.matches ? 5 : 6);
+  const home = () => map.fitBounds([[35.9, -9.4], [43.9, 4.4]], { ...(PHONE.matches ? { paddingTopLeft: [4, 4], paddingBottomRight: [4, 60] } : {}), animate: false });
+  home();
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 14, className: 'grey', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  map.createPane('mark').style.zIndex = 450; map.getPane('mark').style.pointerEvents = 'none';
+  $('#detail-body').innerHTML = `<p class="phone">${t('Loading the plants…')}</p><p class="muted">${t('Loading the plants…')}</p>`;
+  let plants, squares, bin;
+  try { [plants, squares, bin, places] = await Promise.all([load('plants.json'), load('squares.json'), load('where.bin', 'arrayBuffer'), load('places.json')]); }
+  catch (err) { const m = t('The data could not be loaded. Check your connection and reload the page.'); $('#detail-body').innerHTML = `<p class="phone">${m}</p><p>${m}</p>`; throw err; }
+  P = plants.plants; FAM = plants.families; GROUPS = plants.groups; GROUP_OF = plants.group_of; records = plants.records; S = squares.squares; PROV = squares.provinces;
+  [where, inSquare] = unpack(bin, S.length);
+  const canvas = L.canvas({ padding: .3 }); polys = S.map(s => L.polygon(s[3], { renderer: canvas, interactive: false, weight: .6 }).addTo(map));
+  readUrl(); count(); events(); render(); paint();
+  if (state.view) map.setView(state.view.slice(0, 2), state.view[2], { animate: false }); else if (state.plant != null) showPlant(state.plant); else if (state.square != null) showSquare(state.square, true);
+  map.on('click', e => { const s = squareAt(e.latlng); if (s == null) { if (state.square != null || state.plant != null) close(); else say(t('No plant has been cited in that square.')); return; }
+    track('map-square'); go({ square: s }, { fit: PHONE.matches, keep: state.plant != null }); });
+  map.on('dragend zoomend', () => { state.moved = true; writeUrl(); });
+  let last = null;
+  map.on('mousemove', e => {
+    if (PHONE.matches) return; const s = squareAt(e.latlng), h = $('#hover'); last = s; map.getContainer().classList.toggle('on', s != null);
+    if (s == null) { h.hidden = true; return; }
+    h.innerHTML = `<b>${esc(squareName(s))}</b><br>${state.plant != null ? (where[state.plant].includes(s) ? t('cited here') : t('not cited here')) : plantsN(counts[s])}`;
+    h.style.left = Math.min(e.containerPoint.x + 14, map.getSize().x - 190) + 'px'; h.style.top = (e.containerPoint.y + 14) + 'px'; h.hidden = false;
+  });
+  map.on('mouseout', () => { $('#hover').hidden = true; });
+  photos = await load('photos.json').catch(() => null); if (photos) render();   // after the map: nobody waits for them
+}
+main();

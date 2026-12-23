@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Plants</title>
+<meta name="description" content="Which plants have been found in each place of Spain">
+<meta name="author" content="Víctor Elvira">
+<meta name="theme-color" content="#3b1f3f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plants">
+<meta property="og:description" content="Which plants have been found in each place of Spain">
+<meta property="og:url" content="https://victorelvira.github.io/projects/plantas.html">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://victorelvira.github.io/projects/plantas.html">
+<link rel="icon" href="plantas/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="plantas/vendor/leaflet.css">
+<link rel="stylesheet" href="plantas/style.css?v=0.1.0">
+</head>
+<body>
+<nav id="navbar">
+  <a class="wordmark" href="https://victorelvira.github.io" data-goatcounter-click="plantas/nav-victor-elvira" data-goatcounter-title="nav: Víctor Elvira">Víctor&nbsp;Elvira</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-goatcounter-click="plantas/nav-other-projects" data-goatcounter-title="nav: other interactive projects" data-i18n>other interactive projects</a>
+  <button type="button" id="open-about" aria-haspopup="dialog" data-i18n>About</button>
+  <div class="langs" role="group" aria-label="Language" data-i18n-label>
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+  </div>
+  <span id="build" class="build" title="Version and last update" data-i18n-title></span>
+</nav>
+
+<header id="bar">
+  <a class="brand" href="plantas.html" title="Reload to the default view" data-i18n-title>
+    <img src="plantas/favicon.svg" alt="" width="26" height="26">
+    <span><strong data-i18n>Plants</strong><small data-i18n>Which plants have been found in each place of Spain</small></span>
+  </a>
+  <div class="tools">
+    <div class="find">
+      <input type="search" id="q" name="q" placeholder="Plant or town" data-i18n-ph autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore role="combobox" aria-expanded="false" aria-controls="hits" aria-label="Find a plant or a town" data-i18n-label>
+      <button type="button" id="q-cancel" data-i18n>Cancel</button>
+      <ul id="hits" role="listbox" hidden></ul>
+    </div>
+    <select id="group" aria-label="Kind of plant" data-i18n-label></select>
+    <button type="button" id="locate" title="Which plants have been found where I am" data-i18n-title>📍 <span class="wide" data-i18n>Where I am</span></button>
+  </div>
+</header>
+
+<main>
+  <section id="view-map" class="view">
+    <div id="map"></div>
+    <div id="hover" hidden></div>
+    <div id="legend"></div>
+  </section>
+  <aside id="detail" data-kind="intro" data-sheet="peek">
+    <div id="detail-grip" title="Drag to resize" data-i18n-title></div>
+    <button type="button" id="detail-close" aria-label="Close" data-i18n-label hidden>×</button>
+    <button type="button" id="sheet-handle" aria-label="Show more or less" data-i18n-label aria-expanded="false" aria-controls="detail-body"></button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<dialog id="about" aria-labelledby="about-title">
+  <button type="button" class="close" data-close aria-label="Close" data-i18n-label>×</button>
+  <h2 id="about-title" data-i18n>About this map</h2>
+  <p data-i18n>Which plants have been found in each place of Spain</p>
+  <p data-i18n>Each square is 10 km wide. Its colour says how many different plants botanists have cited there, in publications gathered by the Royal Botanic Garden of Madrid (CSIC).</p>
+  <p data-i18n>A plant missing from a square may well grow there: it only means that nobody cited it. Pale squares are often places that few botanists have visited.</p>
+  <p data-i18n>The citations carry no date. Subspecies are counted within their species.</p>
+  <h3 data-i18n>Where the data comes from</h3>
+  <ul id="sources"></ul>
+  <h3 data-i18n>Other maps in this series</h3>
+  <ul id="sisters"></ul>
+  <p><a href="https://victorelvira.github.io" data-goatcounter-click="plantas/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a></p>
+  <p><button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button></p>
+  <p id="about-build" class="muted"></p>
+</dialog>
+
+<script src="plantas/vendor/leaflet.js"></script>
+<script type="module" src="plantas/app.js?v=0.1.0"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
+<script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
+<script async src="https://www.statcounter.com/counter/counter.js"></script>
+<script data-goatcounter="https://victorelvira.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
