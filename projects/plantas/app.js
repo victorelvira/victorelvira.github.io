@@ -1,9 +1,9 @@
 // Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.3.0';
-import { track } from './counts.js?v=0.3.0';
-import './tips.js?v=0.3.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.4.0';
+import { track } from './counts.js?v=0.4.0';
+import './tips.js?v=0.4.0';
 
-const DATA_V = '0.3.0', BUILD_AT = '2026-12-23 18:18';
+const DATA_V = '0.4.0', BUILD_AT = '2026-12-23 20:03';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
@@ -18,7 +18,7 @@ const PEEK = 150;
 const room = () => PHONE.matches ? { paddingTopLeft: [24, 24], paddingBottomRight: [24, PEEK + 10] } : { padding: [30, 30] };
 
 // state: plant and square are positions in the data, or null. All of it travels in the address
-const state = { plant: null, square: null, group: '', sort: 'special', data: 'all', view: null, mode: 'map', prov: '', by: 'n', turned: false, zone: null, tint: 'zones' };
+const state = { plant: null, square: null, group: '', sort: 'special', data: 'all', view: null, mode: 'map', prov: '', by: 'n', turned: false, zone: null, tint: 'zones', month: new Date().getMonth() };
 let Z = null, spots, most = 1, books, seen, observations = 0, map, P, S, FAM, GROUPS, GROUP_OF, PROV, where, inSquare, places, photos = null, polys = [], records = 0, marker = null, shown = 60;
 
 // --- the data ---------------------------------------------------------------------
@@ -50,12 +50,50 @@ function special(squares) {
     return { n, times, score: n * Math.log(Math.max(n / A / ((rest + 1) / (all - A)), 1e-3)) };
   } };
 }
+let beside = null;                                          // for each square, those within 28 km
+const neighbours = () => beside ??= spots.map(c => spots.flatMap((d, i) => Math.abs(c[0] - d[0]) < .26 && Math.hypot((c[0] - d[0]) * 111, (c[1] - d[1]) * 111 * Math.cos(c[0] * Math.PI / 180)) < 28 ? [i] : []));
 let around = { s: null };                                    // the last square asked for: it and its neighbours, 50 km across
 function near(s) {
   if (around.s === s && around.w === where) return around.v;
-  const list = []; spots.forEach((c, i) => { if (Math.hypot((c[0] - spots[s][0]) * 111, (c[1] - spots[s][1]) * 111 * Math.cos(c[0] * Math.PI / 180)) < 28) list.push(i); });
-  around = { s, w: where, v: special(list) }; return around.v;
+  around = { s, w: where, v: special(neighbours()[s]) }; return around.v;
 }
+// what the figures say of one plant: the zones it belongs to, and which end of the two great contrasts its squares lean to
+let zoned = { w: null };
+function belongs(p) {
+  if (zoned.w !== where) zoned = { w: where, by: Z.zones.map((_, z) => { const l = inZone(z); return { z, size: l.length, sp: special(l) }; }) };
+  return zoned.by.map(b => ({ z: b.z, size: b.size, ...b.sp.of(p) })).filter(b => b.n >= 3 && b.times >= 2).sort((a, b) => b.score - a.score);
+}
+function leaning(p) {
+  let x = 0, y = 0, n = 0; for (const s of where[p]) { const z = Z.squares[s]; if (z && z.length > 3) { x += z[3]; y += z[4]; n++; } }
+  if (n < 10) return []; x /= n; y /= n;                     // all the citations together lean to 11 and 16
+  return [x > 50 ? t('of the wet north') : x < -25 ? t('of dry Mediterranean places') : '', y > 45 ? t('of limestone') : y < -20 ? t('of acid soils') : ''].filter(Boolean);
+}
+const list2 = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ` ${t('and')} ` + a.at(-1);
+function plantSays(p) {
+  if (!Z || !where[p].length) return '';
+  const b = belongs(p), l = leaning(p), link = x => `<button type="button" class="link" data-zone="${x.z}">${esc(zoneName(x.z))}</button> <b>${times(x.times)}</b>`;
+  const lines = [b.length ? `${t('Characteristic of')} ${list2(b.slice(0, 2).map(link))}.` : where[p].length >= 30 ? t('No zone has much more of it than the others.') : '', l.length ? `${t('Above all a plant')} ${list2(l)}.` : ''].filter(Boolean);
+  return lines.length ? `<h3>${t('What the figures say')}</h3>${lines.map(x => `<p class="fig">${x}</p>`).join('')}${state.mode === 'zones' ? `<p class="says">${t('Its squares among all those of Spain:')}</p>${scatterBox()}` : ''}` : '';
+}
+const alike = s => { const a = Z && Z.squares[s] && Z.squares[s][7]; return a && a.length ? `<h3>${t('Most alike, far from here')}</h3><p class="says">${t('More than 100 km away, with the most similar plants around.')}</p><ul class="chips">${a.map(q => `<li><button type="button" class="chip" data-square="${q}">${esc(squareName(q))} <span class="muted">${esc(PROV[S[q][2][0]])}</span></button></li>`).join('')}</ul>` : ''; };
+// the calendar: how much each plant is seen in a month against how much everything is seen in it
+let effort = null, season = { m: -1 };
+const monthsOf = p => { const m = P[p][9]; return m && m.reduce((a, b) => a + b, 0) >= 20 ? m : null; };
+function monthOf(m) {
+  effort ??= P.reduce((e, d) => { if (d[9]) d[9].forEach((n, i) => { e[i] += n; }); return e; }, Array(12).fill(0));
+  if (season.m === m && season.w === where) return season;
+  const all = effort.reduce((a, b) => a + b, 0), on = new Uint8Array(P.length), list = [];
+  P.forEach((_, p) => {
+    const c = monthsOf(p); if (!c) return; const rate = c.map((n, i) => n / effort[i]), top = Math.max(...rate), sum = c.reduce((a, b) => a + b, 0), x = (c[m] / sum) / (effort[m] / all);
+    on[p] = rate[m] >= top / 2 ? 2 : 1; if (x > 1.2 && c[m] >= 5 && where[p].length) list.push({ p, times: x, score: c[m] * Math.log(x) });
+  });
+  const own = inSquare.map(a => { let n = 0, k = 0; for (const p of a) if (on[p]) { k++; if (on[p] === 2) n++; } return [n, k]; });
+  const share = neighbours().map(l => { let n = 0, k = 0; for (const s of l) { n += own[s][0]; k += own[s][1]; } return k < 30 ? null : n / k; });     // with its neighbours: alone, a square says who went there
+  const v = share.filter(x => x != null).sort((a, b) => a - b), cuts = [.1, .35, .65, .9].map(q => v[Math.floor(v.length * q)]);
+  season = { m, w: where, on, share, cuts, list: list.sort((a, b) => b.score - a.score) }; return season;
+}
+const SPRING = ['#f4f1dc', '#d9dd9d', '#a3bf62', '#5f9440', '#2b5d2f'];
+const pct = x => (x * 100).toLocaleString(lang, { maximumFractionDigits: 0 }) + ' %';
 const inZone = z => S.map((_, i) => i).filter(i => Z.squares[i] && Z.squares[i][0] === z);
 const zoneName = z => Z.zones[z][lang === 'es' ? 1 : 2];
 const times = x => x === Infinity ? t('only here') : x > 100 ? '×100+' : x >= 10 ? '×' + num(Math.round(x)) : '×' + x.toLocaleString(lang, { maximumFractionDigits: 1 });
@@ -81,7 +119,7 @@ function paint() {
   const zoned = !lit && state.mode === 'zones' && Z;
   polys.forEach((g, s) => {
     if (zoned) {
-      const z = Z.squares[s], c = tintOf(s), off = !z || (state.zone != null && z[0] !== state.zone);
+      const z = Z.squares[s], c = tintOf(s), off = !z || c === '#ddd' || (state.zone != null && z[0] !== state.zone);
       g.setStyle({ fillColor: c, fillOpacity: off ? .16 : .82, color: '#fff', weight: .4, opacity: .35 }); return;
     }
     const n = counts[s], on = lit ? lit.has(s) : n > 0;
@@ -95,18 +133,19 @@ function paint() {
 // the colour of a square in the zones view: its zone, the blend of its first three components, or how fast its plants change
 const HEAT = ['#fbf6ec', '#f5d5a0', '#e79a5c', '#b8474a', '#5d1d4e'];
 function tintOf(s) {
+  if (state.tint === 'months') { const m = monthOf(state.month), v = m.share[s]; return v == null ? '#ddd' : SPRING[m.cuts.filter(c => v >= c).length]; }
   const z = Z.squares[s]; if (!z) return '#ddd';
   return state.tint === 'zones' || z.length < 3 ? Z.zones[z[0]][3] : state.tint === 'blend' ? '#' + z[6] : HEAT[Math.min(4, Math.floor(z[5] / 20))];
 }
-const tints = () => `<div class="data" role="group" aria-label="${esc(t('Which colours'))}">${[['zones', t('Zones')], ['blend', t('Blend')], ['border', t('Borders')]].map(([k, v]) => `<button type="button" data-tint="${k}" aria-pressed="${state.tint === k}">${v}</button>`).join('')}</div>`;
-const tintSays = () => ({ zones: t('Each colour, squares with similar plants.'), blend: t('The more alike two colours, the more alike their plants: here you see one flora turn into another.'), border: t('Dark where the plants change in a few kilometres, pale where they stay the same.') }[state.tint]);
+const tints = () => `<div class="data four" role="group" aria-label="${esc(t('Which colours'))}">${[['zones', t('Zones')], ['blend', t('Blend')], ['border', t('Borders')], ['months', t('Months')]].map(([k, v]) => `<button type="button" data-tint="${k}" aria-pressed="${state.tint === k}">${v}</button>`).join('')}</div>`;
+const tintSays = () => ({ zones: t('Each colour, squares with similar plants.'), blend: t('The more alike two colours, the more alike their plants: here you see one flora turn into another.'), border: t('Dark where the plants change in a few kilometres, pale where they stay the same.'), months: t('The greener, the more of its plants are in season that month.') }[state.tint]);
 const zoneList = () => `<ul class="zones">${Z.zones.map((z, i) => `<li><button type="button" data-zone="${i}" aria-pressed="${state.zone === i}"><i style="background:${z[3]}"></i>${esc(zoneName(i))}</button></li>`).join('')}</ul>`;
 function legend() {
   const el = $('#legend'), open = el.classList.contains('open');
   const few = v => `<li><i style="background:${v[0]}"></i>${v[1]}</li>`;
   let keys;
   if (state.plant == null && state.mode === 'zones' && Z) {
-    keys = `<b>${{ zones: t('Zones'), blend: t('Blend'), border: t('Borders') }[state.tint]}</b><p>${tintSays()}</p>${state.tint === 'border' ? `<ul>${few([HEAT[0], t('no change')])}${few([HEAT[2], t('some')])}${few([HEAT[4], t('a great change')])}</ul>` : ''}`;
+    keys = `<b>${{ zones: t('Zones'), blend: t('Blend'), border: t('Borders'), months: cap(monthName(state.month, 'long')) }[state.tint]}</b><p>${tintSays()}</p>${state.tint === 'border' ? `<ul>${few([HEAT[0], t('no change')])}${few([HEAT[2], t('some')])}${few([HEAT[4], t('a great change')])}</ul>` : state.tint === 'months' ? (c => `<ul>${few([SPRING[0], `${t('less than')} ${pct(c[0])}`])}${few([SPRING[2], pct((c[1] + c[2]) / 2)])}${few([SPRING[4], `${t('more than')} ${pct(c[3])}`])}</ul>`)(monthOf(state.month).cuts) : ''}`;
     el.innerHTML = `<button type="button" class="fold" aria-expanded="${open}">${t('Legend')}</button><div class="keys">${keys}${tints()}</div>`; return;
   }
   if (state.plant != null) keys = `<b>${esc(title(state.plant))}</b><ul>${state.data === 'all' && observations ? few([ONE, t('seen since 2000')]) + few([OLD, t('only in books')]) : few([ONE, state.data === 'seen' ? t('seen since 2000') : t('in books')])}${few(['#fff', t('no data')])}</ul>`;
@@ -137,7 +176,7 @@ function showPlant(p) {
 // --- the panel --------------------------------------------------------------------
 const thumb = (f, w) => 'https://upload.wikimedia.org/wikipedia/commons/' + f.replace(/\/\d+px-([^/]+)$/, `/${w}px-$1`);
 const pic = p => photos && photos[p] ? `<img src="${esc(thumb(photos[p][0], 120))}" alt="" loading="lazy" width="46" height="46">` : '<span class="nopic" aria-hidden="true">❀</span>';
-const row = (p, x) => `<li><button type="button" data-plant="${p}">${pic(p)}<span><b>${esc(title(p))}</b>${common(p).length ? `<i>${esc(sci(p))}</i>` : ''}</span><small>${x?.n ? `<b class="times">${times(x.times)}</b>${num(x.n)} ${t('of')} ${squaresN(x.size)}` : `${squaresN(where[p].length)}<em><i style="width:${Math.max(3, where[p].length / most * 100).toFixed(1)}%"></i></em>`}</small></button></li>`;
+const row = (p, x) => `<li><button type="button" data-plant="${p}">${pic(p)}<span><b>${esc(title(p))}</b>${common(p).length ? `<i>${esc(sci(p))}</i>` : ''}</span><small>${x?.month ? `<b class="times">${times(x.times)}</b>${squaresN(where[p].length)}` : x?.n ? `<b class="times">${times(x.times)}</b>${num(x.n)} ${t('of')} ${squaresN(x.size)}` : `${squaresN(where[p].length)}<em><i style="width:${Math.max(3, where[p].length / most * 100).toFixed(1)}%"></i></em>`}</small></button></li>`;
 function sorted(list, sp) {
   if (sp) { const v = new Map(list.map(p => [p, sp.of(p).score])); return [...list].sort((a, b) => v.get(b) - v.get(a)); }
   const by = { common: (a, b) => where[b].length - where[a].length, few: (a, b) => where[a].length - where[b].length, az: (a, b) => title(a).localeCompare(title(b), lang) }[state.sort === 'special' ? 'common' : state.sort];
@@ -175,7 +214,7 @@ function squareCard(s) {
   return `${closeBtn()}${backBtn()}<h2>${esc(squareName(s))}</h2>
     <p class="sum"><b>${state.group ? `${num(list.length)} · ${esc(groupName())}` : plantsN(list.length)}</b> ${t('in these 10 km')}${few && state.group !== 'few' ? `, ${num(few)} ${t('of them in very few places of Spain')}` : ''} · ${esc(prov)}${onlyGroup()}</p>
     ${zoneLine(s)}
-    ${list.length ? plantList(list, near(s)) : `<p>${t('Nobody has noted any here.')}</p>`}`;
+    ${list.length ? plantList(list, near(s)) : `<p>${t('Nobody has noted any here.')}</p>`}${alike(s)}`;
 }
 function zoneLine(s) {
   const z = Z && Z.squares[s]; if (!z) return '';
@@ -191,10 +230,18 @@ function zoneCard(z) {
     <ul class="plants">${best.slice(0, shown).map(x => row(x.p, { ...x, size: list.length })).join('')}</ul>${best.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(best.length - shown)})</button>` : ''}
     <p><button type="button" class="btn" id="zone-table">${t('All its plants in a table')}</button></p>`;
 }
+function monthsCard() {
+  const m = monthOf(state.month), list = m.list.filter(x => inGroup(x.p));
+  return `<h2>${t('The flora month by month')}</h2>${tints()}
+    <div class="year" role="group" aria-label="${esc(t('Month'))}">${effort.map((_, i) => `<button type="button" data-month="${i}" aria-pressed="${i === state.month}">${monthName(i)}</button>`).join('')}</div>
+    <h3>${t('What stands out in')} ${monthName(state.month, 'long')}</h3><p class="says">${t('×3: people see it three times more that month than the rest of the plants would lead you to expect.')}</p>
+    <ul class="plants">${list.slice(0, shown).map(x => row(x.p, { ...x, month: true })).join('')}</ul>${list.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(list.length - shown)})</button>` : ''}
+    <p class="muted small">${t('The map adds up the plants of each square with the calendar of all of Spain: it does not measure the calendar of each place.')}</p>`;
+}
 function zonesCard() {
   const ends = k => `<span>${k.slice(0, 3).map(p => `<button type="button" class="link" data-plant="${p}">${esc(title(p))}</button>`).join(', ')}</span>`, [x, y] = Z.axes;
-  return `<h2>${t('Zones by their plants')}</h2><p>${t('Nobody drew these zones: they come out of putting together the squares with similar plants.')}</p>
-    ${tints()}<p class="says">${tintSays()}</p>${zoneList()}
+  return `<h2>${t('Zones by their plants')}</h2>${tints()}<p>${t('Nobody drew these zones: they come out of putting together the squares with similar plants.')}</p>
+    <p class="says">${tintSays()}</p>${zoneList()}
     <h3>${t('The two great contrasts')}</h3><p class="says">${t('Each dot is a square. Two close dots have similar plants, even if they are far apart on the map. Touch one.')}</p>${scatterBox()}
     <ul class="facts"><li><span>${t('Dry Mediterranean')}</span>${ends(x.low)}</li><li><span>${t('Wet north')}</span>${ends(x.high)}</li><li><span>${t('Limestone')}</span>${ends(y.high)}</li><li><span>${t('Acid soils')}</span>${ends(y.low)}</li></ul>
     <p class="muted small">${t('Between them they hold')} ${x.share + y.share} % ${t('of the differences between squares (principal component analysis). The names of the ends are our reading of their plants.')}</p>`;
@@ -205,7 +252,8 @@ function scatter() {
   const c = $('#scatter'); if (!c || !c.clientWidth) return;
   const w = c.clientWidth, h = c.clientHeight, k = devicePixelRatio || 1, g = c.getContext('2d'); c.width = w * k; c.height = h * k; g.scale(k, k);
   g.strokeStyle = '#d8cdd6'; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
-  Z.squares.forEach((z, s) => { if (!z || z.length < 3) return; const [x, y] = PLACE(z, w, h); g.globalAlpha = state.zone != null && z[0] !== state.zone ? .12 : .75; g.fillStyle = tintOf(s); g.fillRect(x - 1.5, y - 1.5, 3, 3); });
+  const its = state.plant != null ? new Set(where[state.plant]) : null;
+  for (const front of its ? [0, 1] : [0]) Z.squares.forEach((z, s) => { if (!z || z.length < 4 || (its && +its.has(s) !== front)) return; const [x, y] = PLACE(z, w, h); g.globalAlpha = its ? (front ? .7 : .35) : state.zone != null && z[0] !== state.zone ? .12 : .75; g.fillStyle = its ? (front ? ONE : '#d5cbd3') : tintOf(s); g.fillRect(x - 1.5, y - 1.5, 3, 3); });
   g.globalAlpha = 1; const z = state.square != null && Z.squares[state.square];
   if (z && z.length > 2) { const [x, y] = PLACE(z, w, h); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fillStyle = tintOf(state.square); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
   c.onclick = e => { const r = c.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top; let best = 400, s = -1;
@@ -232,11 +280,12 @@ function plantCard(p) {
   for (const s of where[p]) { const k = S[s][2][0]; by.set(k, (by.get(k) || 0) + 1); }
   const provs = [...by].sort((a, b) => b[1] - a[1]), wiki = [['es', d[4]], ['en', d[5]]].filter(w => w[1]).sort(a => a[0] === lang ? -1 : 1)[0];
   const pages = `<p class="links">${wiki ? `<a href="https://${wiki[0]}.wikipedia.org/wiki/${encodeURIComponent(wiki[1])}" target="_blank" rel="noopener">Wikipedia${wiki[0] !== lang ? ` (${wiki[0]})` : ''}</a> · ` : ''}<a href="https://www.gbif.org/species/search?q=${encodeURIComponent(sci(p))}" target="_blank" rel="noopener">GBIF</a></p>`;
-  const beside = company(p);
+  const mates = company(p);
   return `${closeBtn()}${backBtn()}<h2>${esc(title(p))}</h2>
     ${state.mode === 'table' ? `<p class="back"><button type="button" class="btn" id="on-map">${t('See it on the map')}</button></p>` : ''}<p class="sum">${common(p).length ? `<i>${esc(sci(p))}</i> · ` : ''}<b>${squaresN(n)}</b>${!n ? '' : n <= 3 ? `: ${esc([...where[p]].map(s => squareName(s)).join('; '))}` : `, ${provs.length === 1 ? `${t('all in')} ${esc(PROV[provs[0][0]])}` : `${t('above all in')} ${esc(PROV[provs[0][0]])}`}`}</p>
     ${ph ? `<figure><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ph[1].replace(/ /g, '_'))}" target="_blank" rel="noopener"><img src="${esc(thumb(ph[0], 500))}" alt="${esc(sci(p))}"></a><figcaption>${ph[2] ? esc(ph[2]) + ', ' : ''}${ph[4] ? `<a href="${esc(ph[4])}" target="_blank" rel="noopener license">${esc(ph[3])}</a>` : esc(ph[3])}, Wikimedia Commons</figcaption></figure>` : `<p class="muted">${t('No free photo of this plant yet.')}</p>`}
     ${d[8] ? `<p class="risk"><b>${riskName(d[8])}</b> ${t('in the world, says the Red List')}</p>` : ''}
+    ${plantSays(p)}
     ${monthsChart(d[9])}
     <ul class="facts">
       <li><span>${t('In books')}</span><span>${squaresN(books[p].length)}</span></li>
@@ -248,7 +297,7 @@ function plantCard(p) {
       ${d[6].length ? `<li><span>${t('Subspecies cited')}</span><span><i>${esc(d[6].join(', '))}</i></span></li>` : ''}
     </ul>${pages}
     ${provs.length > 1 ? `<h3>${t('By province')}</h3><ul class="bars">${provs.slice(0, 8).map(([k, c]) => `<li><span>${esc(PROV[k])}</span><i style="width:${(c / provs[0][1] * 45).toFixed(1)}%"></i><small>${num(c)}</small></li>`).join('')}</ul><p class="muted small">${t('Squares with a citation')}${provs.length > 8 ? `, ${t('and')} ${num(provs.length - 8)} ${t('more provinces')}` : ''}</p>` : ''}
-    ${beside.length ? `<h3>${t('Usually in the same places')}</h3><ul class="plants">${beside.map(p => row(p)).join('')}</ul>` : ''}
+    ${mates.length ? `<h3>${t('Usually in the same places')}</h3><ul class="plants">${mates.map(p => row(p)).join('')}</ul>` : ''}
     <p><button type="button" class="link" data-suggest="${esc(sci(p))}">${t('Suggest a correction')}</button></p>`;
 }
 
@@ -318,7 +367,7 @@ const sheet = {
 }
 function render() {
   sheet.sync(); table();
-  $('#detail-body').innerHTML = state.plant != null ? plantCard(state.plant) : state.square != null ? squareCard(state.square) : state.mode === 'zones' && Z ? (state.zone != null ? zoneCard(state.zone) : zonesCard()) : state.group ? groupCard() : intro(); scatter();
+  $('#detail-body').innerHTML = state.plant != null ? plantCard(state.plant) : state.square != null ? squareCard(state.square) : state.mode === 'zones' && Z ? (state.zone != null ? zoneCard(state.zone) : state.tint === 'months' ? monthsCard() : zonesCard()) : state.group ? groupCard() : intro(); scatter();
   const sel = $('#group');
   sel.innerHTML = `<option value="">${PHONE.matches ? t('All') : t('All the plants')}</option><option value="few">${t('Plants of very few places')}</option><option value="red">${t('Threatened plants')}</option>` + GROUPS.map(g => `<option value="${g[0]}">${esc(g[lang === 'es' ? 1 : 2])}</option>`).join('');
   sel.value = state.group; sel.classList.toggle('on', !!state.group);
@@ -346,7 +395,7 @@ function writeUrl(push) {
   const q = new URLSearchParams();
   if (state.plant != null) q.set('p', slug(state.plant)); if (state.square != null) q.set('sq', S[state.square][0]); if (state.group) q.set('g', state.group); if (state.data !== 'all') q.set('d', state.data);
   if (state.mode === 'table') { q.set('view', 'table'); if (state.prov) q.set('prov', state.prov); if (state.by !== 'n' || state.turned) q.set('by', state.by + (state.turned ? '-' : '')); }
-  if (state.mode === 'zones') { q.set('view', 'zones'); if (state.zone != null) q.set('z', Z.zones[state.zone][0]); if (state.tint !== 'zones') q.set('tint', state.tint); }
+  if (state.mode === 'zones') { q.set('view', 'stats'); if (state.tint === 'months') q.set('m', state.month + 1); if (state.zone != null) q.set('z', Z.zones[state.zone][0]); if (state.tint !== 'zones') q.set('tint', state.tint); }
   const c = map.getCenter(); if (state.moved) q.set('v', `${c.lat.toFixed(2)},${c.lng.toFixed(2)},${map.getZoom()}`);
   if (chosen()) q.set('lang', lang);
   const url = location.pathname + (String(q) ? '?' + String(q).replace(/%2C/g, ',') : '');
@@ -355,8 +404,8 @@ function writeUrl(push) {
 function readUrl() {
   const q = new URLSearchParams(location.search), p = (q.get('p') || '').replace('-', ' '), i = p ? P.findIndex(x => x[0] === p) : -1, s = S.findIndex(x => x[0] === q.get('sq')), g = q.get('g');
   state.plant = i < 0 ? null : i; state.square = s < 0 ? null : s; state.group = g === 'few' || g === 'red' || GROUPS.some(x => x[0] === g) ? g : '';
-  state.mode = q.get('view') === 'table' ? 'table' : q.get('view') === 'zones' && Z ? 'zones' : 'map'; const pr = q.get('prov') || ''; state.prov = PROV.includes(pr) || (Z && Z.zones.some(z => 'z:' + z[0] === pr)) ? pr : '';
-  const zi = Z ? Z.zones.findIndex(z => z[0] === q.get('z')) : -1; state.zone = zi < 0 ? null : zi; state.tint = ['blend', 'border'].includes(q.get('tint')) ? q.get('tint') : 'zones';
+  state.mode = q.get('view') === 'table' ? 'table' : ['stats', 'zones'].includes(q.get('view')) && Z ? 'zones' : 'map'; const pr = q.get('prov') || ''; state.prov = PROV.includes(pr) || (Z && Z.zones.some(z => 'z:' + z[0] === pr)) ? pr : '';
+  const zi = Z ? Z.zones.findIndex(z => z[0] === q.get('z')) : -1; state.zone = zi < 0 ? null : zi; state.tint = ['blend', 'border', 'months'].includes(q.get('tint')) ? q.get('tint') : 'zones'; if (+q.get('m') >= 1 && +q.get('m') <= 12) state.month = q.get('m') - 1;
   const by = q.get('by') || 'n'; state.turned = by.endsWith('-'); state.by = COLUMNS.some(c => c[0] === by.replace('-', '')) ? by.replace('-', '') : 'n';
   const was = state.data; state.data = observations && ['books', 'seen'].includes(q.get('d')) ? q.get('d') : 'all'; if (was !== state.data && where) use();
   const v = (q.get('v') || '').split(',').map(Number); state.view = v.length === 3 && v.every(Number.isFinite) ? v : null;
@@ -416,12 +465,13 @@ function events() {
       () => say(t('Your position could not be read. Check the permission of the browser.')), { timeout: 12000, maximumAge: 60000 });
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], #mode button, [data-by], [data-zone], [data-tint], #zone-table, [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
+    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], #mode button, [data-by], [data-zone], [data-tint], [data-month], #zone-table, [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
     if (!b) return;
     if (b.dataset.mode && b.tagName === 'BUTTON') setMode(b.dataset.mode);
     else if (b.dataset.by) { state.turned = state.by === b.dataset.by && !state.turned; state.by = b.dataset.by; tshown = 100; table(); $('.twrap').scrollTop = 0; writeUrl(); }
     else if (b.dataset.zone) { const z = b.dataset.zone === 'all' || +b.dataset.zone === state.zone && state.square == null ? null : +b.dataset.zone; track('filter'); if (state.mode !== 'zones') { state.mode = 'zones'; } go({ zone: z }); map.invalidateSize({ animate: false }); }
-    else if (b.dataset.tint) { state.tint = b.dataset.tint; track('filter'); render(); paint(); writeUrl(); }
+    else if (b.dataset.month) { state.month = +b.dataset.month; shown = 60; track('filter'); render(); paint(); writeUrl(); }
+    else if (b.dataset.tint) { state.tint = b.dataset.tint; shown = 60; if (state.tint === 'months') state.zone = null; track('filter'); render(); paint(); writeUrl(); }
     else if (b.id === 'zone-table') { state.prov = 'z:' + Z.zones[state.zone][0]; state.by = 'lq'; state.turned = false; tshown = 100; setMode('table'); }
     else if (b.id === 'tmore') { tshown += 200; tbody(); }
     else if (b.id === 'on-map') setMode('map');
@@ -489,7 +539,7 @@ async function main() {
   map.on('mousemove', e => {
     if (PHONE.matches) return; const s = squareAt(e.latlng), h = $('#hover'); last = s; map.getContainer().classList.toggle('on', s != null);
     if (s == null) { h.hidden = true; return; }
-    h.innerHTML = `<b>${esc(squareName(s))}</b><br>${state.plant != null ? (where[state.plant].includes(s) ? (state.data === 'all' && observations && !seen[state.plant].includes(s) ? t('only in books') : state.data === 'books' || !observations ? t('in books') : t('seen since 2000')) : t('no data')) : state.mode === 'zones' && Z && Z.squares[s] ? esc(zoneName(Z.squares[s][0])) : plantsN(counts[s])}`;
+    h.innerHTML = `<b>${esc(squareName(s))}</b><br>${state.plant != null ? (where[state.plant].includes(s) ? (state.data === 'all' && observations && !seen[state.plant].includes(s) ? t('only in books') : state.data === 'books' || !observations ? t('in books') : t('seen since 2000')) : t('no data')) : state.mode === 'zones' && Z && Z.squares[s] ? (state.tint === 'months' ? (v => v == null ? t('too little data') : `${pct(v)} ${t('of its plants in season')}`)(monthOf(state.month).share[s]) : esc(zoneName(Z.squares[s][0]))) : plantsN(counts[s])}`;
     h.style.left = Math.min(e.containerPoint.x + 14, map.getSize().x - 190) + 'px'; h.style.top = (e.containerPoint.y + 14) + 'px'; h.hidden = false;
   });
   map.on('mouseout', () => { $('#hover').hidden = true; });
