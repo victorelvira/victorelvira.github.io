@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.10';
-import { track } from './counts.js?v=0.6.10';
-import './tips.js?v=0.6.10';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
+import { track } from './counts.js?v=0.7.0';
+import './tips.js?v=0.7.0';
 
-const DATA_V = '0.6.10', BUILD_AT = '2026-12-23 14:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 14:25';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -308,11 +308,55 @@ function endWords(j) {
   if (e.kind === 'sink') return `${t('disappears underground in a sink')} <span class="muted">(${t('karst or a closed basin')})</span>`;
   return t('goes on beyond the area');
 }
+// --- on a phone the panel is a sheet over the map: a summary (peek), half the screen, or all of it ---
+const PHONE = matchMedia('(max-width: 640px)');
+const PEEK = 150;                                            // what the sheet and its margin hide of the map, in px
+const room = () => PHONE.matches ? { paddingTopLeft: [24, 24], paddingBottomRight: [24, PEEK + 10] } : {};
+const sheet = {
+  el: document.getElementById('detail'), key: null,
+  set(s) {
+    this.el.dataset.sheet = s; this.el.style.height = '';
+    if (s === 'peek') this.el.scrollTop = 0;
+    document.getElementById('sheet-handle').setAttribute('aria-expanded', String(s !== 'peek'));
+  },
+  sync() {                                                   // something new on the panel: start from its summary
+    const kind = state.river ? 'river' : state.list ? 'list' : state.at ? 'drop' : 'intro';
+    const key = kind + (state.river ? state.river.dom + state.river.k : state.at && kind === 'drop' ? state.at.join() : '');
+    if (key === this.key) return;
+    this.key = key; this.el.dataset.kind = kind; this.set(kind === 'list' ? 'full' : 'peek');
+  },
+};
+{
+  const el = sheet.el, handle = document.getElementById('sheet-handle');
+  const toggle = () => sheet.set(el.dataset.sheet === 'peek' ? 'half' : 'peek');
+  let from = null;
+  el.addEventListener('pointerdown', e => {                  // the handle always drags; the summary, all of it
+    if (!PHONE.matches || el.dataset.kind === 'intro' || !(e.target === handle || el.dataset.sheet === 'peek')) return;
+    from = { y: e.clientY, h: el.offsetHeight, moved: false, on: e.target };
+  });
+  document.addEventListener('pointermove', e => {            // on the page: the finger leaves the sheet as it goes up
+    if (!from) return;
+    const dy = from.y - e.clientY;
+    if (!from.moved && Math.abs(dy) < 6) return;
+    if (!from.moved) { from.moved = true; el.classList.add('dragging'); }
+    el.style.height = Math.max(60, Math.min(el.parentElement.offsetHeight, from.h + dy)) + 'px';
+  });
+  const drop = e => {
+    if (!from) return;
+    const f = from; from = null; el.classList.remove('dragging');
+    if (f.moved) {
+      const all = el.parentElement.offsetHeight, h = el.offsetHeight, up = h > f.h;
+      sheet.set(h > all * .7 ? (up ? 'full' : 'half') : h > (up ? 170 : all * .4) ? 'half' : 'peek');
+    } else if (e.type === 'pointerup' && (f.on === handle || !f.on.closest('button, a'))) toggle();
+  };
+  document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
+  handle.addEventListener('click', e => { if (e.detail === 0) toggle(); });   // from the keyboard
+}
 // what a click pins, a drop or a river's card, is let go with Escape or this button
 const unpinBtn = () => `<button type="button" class="unpin" data-unpin title="${esc(t('Let go (Esc)'))}" aria-label="${esc(t('Let go (Esc)'))}">×</button>`;
 function unpin() {
-  if (!state.at && !state.river) return;
-  state.at = state.river = null; state.basin = false; focus.hover = focus.pt = null;
+  if (!state.at && !state.river && !state.list) return;
+  state.at = state.river = null; state.list = false; state.basin = false; focus.hover = focus.pt = null;
   render.ticket = (render.ticket || 0) + 1;                  // an answer still on its way comes too late
   document.getElementById('hover').hidden = true;
   render(); writeUrl();
@@ -323,6 +367,7 @@ function clearMap() {
 }
 async function render(opts = {}) {
   if (state.riverAt) await riverFromUrl();
+  sheet.sync();
   if (state.river) return renderRiver(opts);
   if (focus.card || focus.pin) { focus.card = focus.pin = null; setFocus(); }
   if (state.list) return renderList();
@@ -330,6 +375,7 @@ async function render(opts = {}) {
   clearMap();
   if (!state.at) {
     body.innerHTML = `<h2>${t('If a drop falls here…')}</h2>
+      <p class="phone">${t('Tap the map and follow the drop to the sea.')}</p>
       <p>${t('Click anywhere in Spain or Portugal. The drop runs down the slope to the first stream, and then down the rivers until it reaches the sea or disappears.')}</p>
       <p class="muted">${t('Colours show where each drop ends. Orange marks the places where that is in doubt.')}</p>${preview()}`;
     return null;
@@ -356,7 +402,7 @@ async function render(opts = {}) {
     }
     L.polyline(s.pts, { color: '#fff', weight: 8, opacity: .9 }).addTo(pathLayer);
     const line = L.polyline(s.pts, { color: BLUE, weight: 5, opacity: 1, dashArray: s.abroad ? '6 6' : null }).addTo(pathLayer);
-    line.bindTooltip(s.name || t('unnamed stream'), { sticky: true });
+    if (!PHONE.matches) line.bindTooltip(s.name || t('unnamed stream'), { sticky: true });
     const firstAbroad = s.abroad && !(j.stretches[i - 1] || {}).abroad;
     const card = !s.abroad && s.name && s.rid && RR?.byRid.get(s.rid);
     const nameHtml = card ? `<button type="button" class="link rname" data-river="${j.dom}:${card.k}" title="${esc(t('Open the card of this river'))}">${esc(s.name)}</button>` : `<b>${esc(s.name || t('unnamed stream'))}</b>`;
@@ -375,7 +421,8 @@ async function render(opts = {}) {
   if (ticket !== render.ticket) return null;
   const abroadNote = j.end?.via ? `<p class="muted">${t('Beyond the border the drop follows the rivers mapped in OpenStreetMap.')}</p>`
     : j.end?.kind === 'abroad' ? `<p class="muted">${t('Beyond the border the way is drawn from the terrain alone.')}</p>` : '';
-  body.innerHTML = head + `<ol class="journey">${parts.join('')}</ol>
+  const end = `${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}`;
+  body.innerHTML = head + `<p class="phone sum">${j.lastName ? `<b>${esc(j.lastName)}</b> → ` : ''}${end}</p><ol class="journey">${parts.join('')}</ol>
     ${j.lastName ? `<p>${t('Its last river in Spain or Portugal is the')} <b>${esc(j.lastName)}</b>.</p>` : ''}${flowNote(j)}${abroadNote}
     <p class="doubt ${d.p >= 0.995 ? 'sure' : 'unsure'}">${doubtText}</p>
     <p><button type="button" id="basin-btn" aria-pressed="${state.basin}">${state.basin ? t('Hide the land that drains here') : t('Show the land that drains here')}</button></p>
@@ -385,7 +432,7 @@ async function render(opts = {}) {
     const s = j.stretches[+li.dataset.step];
     li.addEventListener('mouseenter', () => { hl = L.polyline(s.pts, { color: '#f2b300', weight: 7, opacity: .8 }).addTo(map); });
     li.addEventListener('mouseleave', () => { hl && hl.remove(); hl = null; });
-    li.addEventListener('click', e => { if (!e.target.closest('[data-river]')) map.fitBounds(L.latLngBounds(s.pts).pad(0.2)); });
+    li.addEventListener('click', e => { if (!e.target.closest('[data-river]')) { sheet.set('peek'); map.fitBounds(L.latLngBounds(s.pts).pad(0.2), room()); } });
   }
   document.getElementById('basin-btn').addEventListener('click', () => { state.basin = !state.basin; track('basin'); render(); writeUrl(); });
   if (state.basin) {
@@ -806,7 +853,7 @@ async function renderRiver(opts = {}) {
   const kids = R.kids[r.k], MAXK = 15;
   const kidLi = x => `<li>${riverBtn(x)} <span class="muted">${kmText(x.km)}${x.q != null ? ' · ' + flowText(x.q) : ''}</span></li>`;
   body.innerHTML = unpinBtn() + (state.list ? `<p class="back"><button type="button" class="link" id="r-back">← ${t('Back to the list')}</button></p>` : '')
-    + `<h2>${esc(r.name)}</h2><p class="muted where">${t('River of')} ${where || t('Spain')}</p>
+    + `<h2>${esc(r.name)}</h2><p class="phone sum">${kmText(r.km)} · ${fmt(r.km2, r.km2 < 10 ? 1 : 0)} km²${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''} → ${r.down >= 0 ? riverBtn(R.rows[r.down]) : endText(r)}</p><p class="muted where">${t('River of')} ${where || t('Spain')}</p>
     <ul class="facts">
       <li><span>${t('Length')}</span><b>${kmText(r.km)}</b></li>
       <li><span>${t('Basin')}</span><b>${fmt(r.km2, r.km2 < 10 ? 1 : 0)} km²</b></li>
@@ -828,7 +875,7 @@ async function renderRiver(opts = {}) {
   document.getElementById('r-allkids')?.addEventListener('click', e => { body.querySelector('.tribs').innerHTML = kids.map(kidLi).join(''); e.target.remove(); });
   document.getElementById('r-src').addEventListener('click', () => {
     state.at = [...r.src]; state.river = null; state.list = false; track('drop-source');
-    render().then(() => { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() && map.fitBounds(b.pad(0.1)); }); writeUrl();
+    render().then(() => { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() && map.fitBounds(b.pad(0.1), room()); }); writeUrl();
   });
   const pts = await riverLine(r);
   if (ticket !== render.ticket) return null;
@@ -837,7 +884,7 @@ async function renderRiver(opts = {}) {
     L.circleMarker(r.mouth, { radius: 6, color: '#fff', weight: 2, fillColor: '#0b4f8a', fillOpacity: 1 }).bindTooltip(t('Its mouth')).addTo(pathLayer);
     if (opts.fit) {                                        // leave the legend's corner free when there is room
       const wide = map.getSize().x > 600, lg = legendCtl.getContainer();
-      map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [wide && !lg.hidden ? lg.offsetWidth + 20 : 20, 20], paddingBottomRight: [20, 20] });
+      map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [wide && !lg.hidden ? lg.offsetWidth + 20 : 20, 20], paddingBottomRight: [20, PHONE.matches ? PEEK + 10 : 20] });
     }
   }
   return null;
@@ -853,7 +900,7 @@ async function renderList() {
   provs.forEach(([name, region, c]) => { const g = c === 'PRT' ? 'Portugal' : region; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(name); });
   const gnames = [...groups.keys()].sort((a, b) => (a === 'Portugal') - (b === 'Portugal') || a.localeCompare(b, 'es'));
   const seas = ['Atlantic Ocean', 'Cantabrian Sea', 'Mediterranean Sea'];
-  body.innerHTML = `<h2>${t('Rivers of Spain and Portugal')}</h2>
+  body.innerHTML = `${unpinBtn()}<h2>${t('Rivers of Spain and Portugal')}</h2>
     <div class="lctl">
       <label>${t('Province')} <select id="l-prov"><option value="">${t('All')}</option>${gnames.map(g => `<optgroup label="${esc(g === 'Portugal' ? t('Portugal') : g)}">${groups.get(g).sort((a, b) => a.localeCompare(b, 'es')).map(p => `<option${p === state.prov ? ' selected' : ''}>${esc(p)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label>${t('Ends in')} <select id="l-sea"><option value="">${t('Any sea')}</option>${seas.map(x => `<option value="${x}"${x === state.lsea ? ' selected' : ''}>${esc(t(x))}</option>`).join('')}</select></label>
@@ -897,6 +944,7 @@ async function renderList() {
 // --- hover: what the cursor is on (from zoom 9, where a tile is worth loading) ----
 let hoverTicket = 0;
 async function hoverAt(e) {
+  if (PHONE.matches) return;                                 // a finger does not hover: the tap says it all
   const box = document.getElementById('hover');
   if (map.getContainer().classList.contains('on-river')) { box.style.left = (e.containerPoint.x + 14) + 'px'; box.style.top = (e.containerPoint.y + 12) + 'px'; return; }
   const q = map.getZoom() >= 9 ? cellAt(e.latlng.lat, e.latlng.lng) : null;
@@ -1009,7 +1057,7 @@ function drawnAt(ll) {                                        // the drawn line 
       const l = DRAWN.lines[Math.floor(v / 4096)], k = v % 4096, a = l.px[k - 1], b = l.px[k];
       const ex = b.x - a.x, ey = b.y - a.y, len2 = ex * ex + ey * ey || 1;
       const f = Math.max(0, Math.min(1, ((p.x - a.x) * ex + (p.y - a.y) * ey) / len2));
-      const d = Math.hypot(a.x + f * ex - p.x, a.y + f * ey - p.y), lim = Math.max(5, l.w / 2 + 3);
+      const d = Math.hypot(a.x + f * ex - p.x, a.y + f * ey - p.y), lim = Math.max(PHONE.matches ? 9 : 5, l.w / 2 + 3);
       if (d <= lim && d - l.w / 2 < bd) { bd = d - l.w / 2; best = l; }
     }
   }
@@ -1294,7 +1342,11 @@ function showSources() {                                     // in the About box
   const bar = document.getElementById('bar'), btn = document.getElementById('open-options');
   const show = on => { bar.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
   btn.addEventListener('click', () => show(!bar.classList.contains('open')));
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#options, #open-options')) show(false); });
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#options, #open-options')) show(false);
+    const key = PHONE.matches && !e.target.closest('.legend') && document.querySelector('.legend.open');
+    if (key) { key.classList.remove('open'); key.querySelector('.fold').setAttribute('aria-expanded', 'false'); }
+  });
   document.addEventListener('click', e => { if (e.target.closest('[data-go]')) show(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { e.preventDefault(); show(false); btn.focus(); } });
 }
@@ -1316,7 +1368,7 @@ async function main() {
   applyStatic();
   readUrl();
   resizablePanel();
-  map = L.map('map', { zoomControl: true, minZoom: 4 }).setView([40.2, -3.6], window.innerWidth <= 640 ? 5 : 6);
+  map = L.map('map', { zoomControl: true, minZoom: 4, ...(PHONE.matches ? { maxBounds: [[20, -40], [58, 14]], maxBoundsViscosity: .9 } : {}) }).setView([40.2, -3.6], window.innerWidth <= 640 ? 5 : 6);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   map.createPane('rivers').style.zIndex = 350;
   map.createPane('mask').style.zIndex = 360;
@@ -1361,17 +1413,19 @@ async function main() {
   const showView = () => map.setView(state.view.slice(0, 2), state.view[2], { animate: false });
   if (state.view) showView();
   await render({ fit: !state.view });
-  if (!state.view && state.at && !state.river && !state.list) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15)) : map.setView(state.at, 11); }
+  if (!state.view && state.at && !state.river && !state.list) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15), room()) : map.setView(state.at, 11); }
   // a click on a river opens its card; anywhere else, a drop falls
   map.on('click', async e => {
     const r = await riverAtPoint(e.latlng);
     if (r) { state.list = false; document.getElementById('hover').hidden = true; openRiver(r); return; }
     state.at = [e.latlng.lat, e.latlng.lng]; state.river = null; state.list = false; state.basin = false; track('drop'); render(); writeUrl();
+    if (PHONE.matches) map.panInside(e.latlng, room());       // not under the sheet
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) unpin(); });
   document.addEventListener('click', e => { if (e.target.closest('[data-unpin]')) unpin(); });
   let lineTicket = 0;
   map.on('mousemove', async e => {
+    if (PHONE.matches) return;
     if (state.dest && state.level === 'each') return;          // there the land itself lights its river
     const tk = ++lineTicket, hit = await riverHit(e.latlng), r = hit?.r;
     if (tk !== lineTicket) return;

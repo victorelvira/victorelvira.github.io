@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/rios_de_espana.html">
 <link rel="icon" href="rios_de_espana/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="rios_de_espana/vendor/leaflet.css">
-<link rel="stylesheet" href="rios_de_espana/style.css?v=0.6.10">
+<link rel="stylesheet" href="rios_de_espana/style.css?v=0.7.0">
 </head>
 <body>
 <nav id="navbar">
@@ -66,9 +66,10 @@
     <div id="hover" hidden></div>
     <p id="note"></p>
   </section>
-  <aside id="detail">
+  <aside id="detail" data-kind="intro" data-sheet="peek">
     <div id="detail-grip" title="Drag to resize" data-i18n-title></div>
     <button type="button" id="detail-close" aria-label="Close" data-i18n-label hidden>×</button>
+    <button type="button" id="sheet-handle" aria-label="Show more or less" data-i18n-label aria-expanded="false" aria-controls="detail-body"></button>
     <div id="detail-body"></div>
   </aside>
 </main>
@@ -87,7 +88,7 @@
 </dialog>
 
 <script src="rios_de_espana/vendor/leaflet.js"></script>
-<script type="module" src="rios_de_espana/app.js?v=0.6.10"></script>
+<script type="module" src="rios_de_espana/app.js?v=0.7.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

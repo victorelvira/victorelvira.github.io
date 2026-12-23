@@ -32,6 +32,7 @@ a { color: var(--accent); }
 .brand strong { display: block; font: 600 19px/1.2 var(--font-title); }
 .brand small { display: block; color: var(--muted); font-size: 11.5px; }
 .layers { display: flex; align-items: center; gap: 14px; font-size: 13.5px; flex-wrap: wrap; }
+#sheet-handle, #detail .phone { display: none; }
 #options { display: contents; }
 #open-options, .legend .fold { display: none; }
 .layers label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
@@ -91,7 +92,6 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 
 @media (max-width: 640px) {
   main { flex-direction: column; }
-  #detail { width: 100% !important; flex: 0 0 auto; max-height: 45vh; border-left: 0; border-top: 1px solid var(--line); }
   #detail-grip { display: none; }
   .view { flex: 1 1 55vh; }
   #note { white-space: normal; height: auto; position: static; }
@@ -119,8 +119,31 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
   .legend .keys { display: none; padding: 0 10px 8px; }
   .legend.open .keys { display: block; }
   .legend.open { max-height: 36vh; }
-  #detail { padding: 10px 14px; max-height: 42vh; }
-  #detail h2 { font-size: 18px; margin: 0 0 6px; }
+  /* the map takes the whole screen; the panel is a sheet that comes up from the bottom */
+  .view { isolation: isolate; }
+  .leaflet-control-zoom { display: none; }
+  #map .leaflet-bottom { bottom: 116px; }
+  main:has(#detail[data-kind=intro]) .leaflet-bottom { bottom: 50px; }
+  #view-map:has(+ #detail .back) .leaflet-bottom { bottom: 138px !important; }
+  .legend { margin-bottom: 8px !important; }
+  #detail { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000; width: 100% !important; height: 116px; padding: 0 16px; border: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -2px 12px rgba(0,0,0,.22); transition: height .22s ease-out; overscroll-behavior: contain; }
+  #detail.dragging { transition: none; }
+  #detail[data-sheet=peek] { overflow: hidden; touch-action: none; }
+  #detail[data-sheet=half] { height: 55%; }
+  #detail[data-sheet=full] { height: calc(100% - 8px); }
+  #detail[data-kind=intro] { height: 50px; }
+  #detail[data-kind=intro] #detail-body > :not(.phone), #detail[data-kind=intro] #sheet-handle { display: none; }
+  #detail[data-kind=intro] .phone { margin: 0; line-height: 50px; text-align: center; font-size: 14.5px; }
+  #sheet-handle { display: block; position: sticky; top: 0; z-index: 2; width: calc(100% + 32px); height: 24px; margin: 0 -16px; padding: 0; border: 0; background: var(--paper); touch-action: none; cursor: grab; }
+  #sheet-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #b9c3cb; }
+  #detail .phone { display: block; }
+  #detail h2 { font-size: 18px; margin: 0 0 4px; }
+  #detail .sum { margin: 0 0 14px; font-size: 14px; line-height: 1.35; }
+  #detail .where, #detail .coords { display: none; }
+  #detail .back { margin: 0; font-size: 13px; }
+  #detail[data-sheet=peek]:has(.back) { height: 138px; }
+  .unpin { width: 36px; height: 36px; margin-left: 8px; }
+  .rlist th { top: 24px; }
 }
 
 /* each river: the legend lists the rivers in view; hovering one lights it up on the map */
@@ -166,7 +189,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 @media (max-width: 640px) {
   body:has(#q:focus) #navbar, body:has(#q:focus) #bar, body:has(#q:focus) .view,
   body:has(#q:focus) .lctl label { display: none !important; }
-  body:has(#q:focus) #detail { max-height: none; flex: 1; }
+  body:has(#q:focus) #detail { height: 100%; border-radius: 0; }
 }
 #map.on-river { cursor: pointer; }
 #hover .tip-hint { opacity: .75; font-size: 11.5px; }

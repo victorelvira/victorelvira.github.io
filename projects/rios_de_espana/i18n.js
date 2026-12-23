@@ -13,6 +13,8 @@ const ES = {
   "Language": "Idioma",
   "Layers": "Capas",
   "Options": "Opciones",
+  "Show more or less": "Mostrar más o menos",
+  "Tap the map and follow the drop to the sea.": "Toca el mapa y sigue la gota hasta el mar.",
   "Other maps in this series": "Otros mapas de esta serie",
   "Forests": "Bosques",
   "which tree grows where in the Basque Country and Cantabria": "qué árbol crece en cada sitio de Euskadi y Cantabria",
