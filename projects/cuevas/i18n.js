@@ -130,6 +130,8 @@ const ES = {
   'Previous': 'Anterior',
   'Next': 'Siguiente',
   'Filters': 'Filtros',
+  'Menu': 'Menú',
+  'Done': 'Listo',
   'Search': 'Buscar',
   'from': 'desde',
   'to': 'hasta',

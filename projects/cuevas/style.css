@@ -416,30 +416,43 @@ button.bar:hover { background: #faf4e9; }
 .card-src ul { margin: 3px 0 0; padding-left: 16px; }
 @media (max-width: 640px) { body:has(#q:focus) #chips-src { display: none; } }
 
-/* A phone, 0.6.8: two thin rows on top and the view gets the rest. The filters are a panel that the
-   button opens over the view, and the folded legend is a small pill. A desktop never sees any of it. */
-#filters-open { display: none; }
+/* A phone, 0.7.0: who made it, the title and one Menu button, and the view gets the rest. Views, filters,
+   legend, position, version and language wait in the menu; on the map only the animals stay in sight.
+   A desktop never sees any of it. */
+#filters-open, .menu-only, #menu-open, #to-map, #filters-done, #animal { display: none; }
 @media (max-width: 640px) {
   #navbar { padding: 2px 10px; }
   #navbar .wordmark, #navbar .nav-home { line-height: 32px; }
-  #navbar .langs button, #about-open { min-height: 32px; }
-  #bar { gap: 4px 6px; padding: 4px 10px; }
-  #bar .switches { display: contents; }
-  #bar::after { content: ''; order: 2; flex: 1 0 100%; height: 0; margin: -2px 0; }     /* the break between the two rows */
-  .brand { flex: 1 1 0; gap: 7px; min-height: 32px; }
+  #navbar .langs, #about-open { display: none; }
+  #bar { flex-wrap: nowrap; gap: 6px; padding: 5px 10px; }
+  .brand { flex: 1 1 0; gap: 7px; min-height: 36px; }
   .brand img { width: 22px; height: 22px; }
-  .brand strong, .skin-reportaje .brand strong { font-size: 17px; white-space: nowrap; }
-  .skins, .views { padding: 0; overflow: hidden; }
-  .skins { flex-shrink: 0; gap: 0; }
-  .skins button { min-height: 32px; padding: 0 10px; }
-  .views { order: 3; flex: 1 1 0; min-width: 0; gap: 0; }
-  .views button { min-height: 34px; padding: 0 3px; font-size: 12.5px; }
-  .views .ico { font-size: 12px; }
-  #filters-open { order: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 62px; height: 36px; padding: 0 8px;
-    border: 1px solid var(--accent); border-radius: 6px; background: var(--paper); color: var(--accent); font-size: 12.5px; font-weight: 600; line-height: 1.15; }
-  #filters-open small { font-size: 10.5px; white-space: nowrap; }
-  #filters-open[aria-expanded=true], #filters-open:has(small:not([hidden])) { background: var(--accent); color: #fff; }
-  .skin-reportaje #filters-open[aria-expanded=true], .skin-reportaje #filters-open:has(small:not([hidden])) { color: #1a120a; }
+  .brand strong, .skin-reportaje .brand strong { font-size: 18px; white-space: nowrap; }
+  #menu-open, #to-map { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; height: 36px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 6px;
+    background: var(--paper); color: var(--accent); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+  #to-map { border-color: var(--line); color: var(--ink); }
+  html:not([data-view=map]) .brand strong, .skin-reportaje:not([data-view=map]) .brand strong { font-size: 16px; }      /* room for the way back to the map */
+  [data-view=map] #to-map, html:not([data-view]) #to-map { display: none; }
+  #menu-open small { font-size: 11px; }
+  #menu-open[aria-expanded=true], #menu-open:has(small:not([hidden])) { background: var(--accent); color: #fff; }
+  .skin-reportaje :is(#menu-open[aria-expanded=true], #menu-open:has(small:not([hidden]))) { color: #1a120a; }
+  #menu { display: none; }
+  #menu.open { display: flex; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; position: fixed; top: var(--under-bar, 80px); right: 0; z-index: 1002; width: min(300px, 100%);
+    max-height: calc(100dvh - var(--under-bar, 80px)); overflow-y: auto; overscroll-behavior: contain; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 0 12px; box-shadow: 0 10px 24px #0007; }
+  #menu .views { order: 0; flex: none; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+  #menu .views button, #menu .menu-only > button, #filters-open { flex: none; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 42px; padding: 0 12px; font-size: 15px; text-align: left; }
+  #menu .views button[hidden] { display: none; }
+  .views .ico { font-size: 15px; }
+  #menu .menu-only { display: contents; }
+  #menu .menu-only > button, #filters-open { order: 1; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--ink); }
+  #filters-open small { margin-left: auto; color: var(--accent); font-size: 13px; }
+  #menu .skins, #menu .langs { order: 2; flex: none; display: flex; gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: none; }
+  #menu .skins span { display: block; align-self: center; margin: 0 10px 0 12px; font-size: 13px; }
+  #menu :is(.skins, .langs) button { flex: 1; min-height: 40px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 14px; }
+  #menu .skins button[aria-pressed=true], #menu .langs button[aria-pressed=true] { background: var(--accent); color: #fff; font-weight: 600; }
+  .skin-reportaje #menu :is(.skins, .langs) button[aria-pressed=true] { color: #1a120a; }
+  html:not([data-view=map]) #menu :is([data-menu=legend], [data-menu=locate]) { display: none; }
+  #filters-done { display: block; flex: 1 0 100%; min-height: 40px; border: 1px solid var(--accent); border-radius: 6px; background: none; color: var(--accent); font-weight: 600; }
   .skin-reportaje[data-view=story] #filters-open { display: none; }
   #filters { display: none; }
   #filters.open { display: flex; position: fixed; top: var(--under-bar, 114px); left: 0; right: 0; z-index: 1001; max-height: calc(100dvh - var(--under-bar, 114px) - 70px);
@@ -461,12 +474,18 @@ button.bar:hover { background: #faf4e9; }
   [data-view=map] #detail img { max-height: 150px; width: auto; }
   [data-view=map] main:has(#detail:not([hidden])) #map .leaflet-bottom { bottom: 38dvh; }
   [data-view=map] main:has(#detail:not([hidden])) #legend:not(.folded) { max-height: calc(100% - 38dvh - 60px); }
-  #legend:not(.folded) ~ #locate { display: none; }      /* the open legend needs its corner */
+  #legend:not(.folded) ~ #locate.asked { display: none; }      /* the open legend needs its corner */
   .facet.range label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
   #q { max-width: none; flex-basis: 100%; }
   #legend:not(.folded) { right: auto; padding-top: 0; }
-  #legend.folded { right: auto; width: auto; padding: 0 12px; border-radius: 17px; }
-  #legend.folded .fold { width: auto; }
-  #locate { min-height: 34px; padding: 0 12px; border-radius: 17px; }
+  #legend.folded { display: none; }      /* the menu opens it */
+  #animal { display: block; position: absolute; top: 10px; left: 10px; right: 10px; z-index: 500; }
+  #legend:not(.folded) ~ #animal { display: none; }
+  #animal select { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 22px; background: var(--paper); color: var(--ink);
+    font-size: 16px; font-weight: 600; text-overflow: ellipsis; box-shadow: 0 2px 10px #0004; }
+  #animal p { width: fit-content; margin: 6px 0 0; padding: 7px 12px; border-radius: 16px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 1.4; }
+  #animal button.link { margin: -8px 0 -8px 2px; padding: 8px 6px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; }
+  #locate { display: none; }
+  #locate.asked { display: block; top: 116px; right: 10px; min-height: 34px; padding: 0 12px; border-radius: 17px; }
   #map .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; }
 }

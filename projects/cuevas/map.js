@@ -11,8 +11,8 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.9';
-import { sourceOf, sourceOfCave } from './sources.js?v=0.6.9';
+import { t, lang } from './i18n.js?v=0.7.0';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.7.0';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -24,14 +24,19 @@ let LAT = null, LON = null, X0 = null, Y0 = null, SPECIES = {}, SIDE = 10000, re
 let picture = { sel: null, color: '#b5542b', value: null };   // what is drawn now
 let shown = new Map();                                        // id -> animal, for the popup and the picker
 const PHONE = matchMedia('(max-width: 640px)');
-// A note of the map. On a phone it keeps to the free part: under the legend and the button, over the
+// On a phone, how much of the top of the map the animals and the "Where I am" button take.
+const topTaken = () => {
+  const top = document.getElementById('map').getBoundingClientRect().top;
+  return Math.max(8, ...['animal', 'locate'].map(id => document.getElementById(id).getBoundingClientRect()).filter(b => b.height).map(b => b.bottom - top + 8));
+};
+// A note of the map. On a phone it keeps to the free part: under the animals and the button, over the
 // credits and over the card of an animal, and what does not fit scrolls inside it.
 const Note = L.Popup.extend({
   _updateLayout() {
     if (PHONE.matches) {
-      const box = document.getElementById('map').getBoundingClientRect(), card = document.getElementById('detail');
+      const box = document.getElementById('map').getBoundingClientRect(), card = document.getElementById('detail'), over = topTaken();
       const under = 38 + (card.hidden ? 0 : Math.max(0, box.bottom - card.getBoundingClientRect().top));
-      Object.assign(this.options, { autoPanPaddingTopLeft: [8, 52], autoPanPaddingBottomRight: [8, under], maxHeight: Math.max(90, box.height - 52 - under - 62) });
+      Object.assign(this.options, { autoPanPaddingTopLeft: [8, over], autoPanPaddingBottomRight: [8, under], maxHeight: Math.max(90, box.height - over - under - 62) });
     }
     L.Popup.prototype._updateLayout.call(this);
   },
@@ -88,11 +93,17 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   legend.addEventListener('change', e => {
     const box = e.target.closest('[data-layer]');
     if (box) { wanted[box.checked ? 'add' : 'delete'](box.dataset.layer); showLayers(); CHANGED(); }
-    if (e.target.id === 'pick-animal') {
-      if (PHONE.matches) { legend.classList.add('folded'); map.closePopup(); }      // the card comes up from below: leave the map in sight
-      PICK(e.target.value || null);
-    }
   });
+  const animal = document.getElementById('animal');
+  for (const box of [legend, animal]) {
+    box.addEventListener('change', e => {
+      if (e.target.id !== 'pick-animal') return;
+      if (PHONE.matches) map.closePopup();      // the card comes up from below: leave the map in sight
+      PICK(e.target.value || null);
+    });
+    box.addEventListener('click', e => { if (e.target.closest('#drop-animal')) PICK(null); });
+  }
+  PHONE.addEventListener('change', () => { if (drawn) drawLegend(...drawn); });      // the animals move in or out of the legend
   legend.addEventListener('click', e => {
     const fold = e.target.closest('#legend-fold');
     if (fold) {
@@ -100,7 +111,6 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
       fold.setAttribute('aria-expanded', String(!folded));
       fold.querySelector('span').textContent = folded ? '▸' : '▾';
     }
-    if (e.target.closest('#drop-animal')) PICK(null);
   });
   // A key of the legend under the pointer lights its places on the map and greys the rest; a tap
   // does the same on a touch screen, and a second tap lets go.
@@ -115,7 +125,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   map.on('mousemove', e => { hoverAt = e; if (!hoverFrame) hoverFrame = requestAnimationFrame(hover); });
   map.on('mouseout movestart', () => { hoverAt = null; hover(); });
   if (PHONE.matches) legend.classList.add('folded');
-  L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend);
+  for (const box of [legend, animal]) { L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box); }
   meState();
   const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   ready = Promise.all([load(cellsUrl), load(layersUrl)]).then(([cells, extra]) => {
@@ -382,11 +392,20 @@ export function drawMap(items, sel, colorOf, fit = false) {
 }
 
 const nameOf = it => (lang === 'es' && it.name_es) || it.name;
+let drawn = null;                            // what the legend was last drawn with
+export function openLegend() {
+  const box = document.getElementById('legend');
+  map.closePopup();
+  if (box.classList.contains('folded')) document.getElementById('legend-fold').click();
+  document.getElementById('legend-fold').focus({ preventScroll: true });
+}
 const groupOf = it => (lang === 'es' && it.group_es) || it.group;
 
 function drawLegend(items, sel, n) {
   const box = document.getElementById('legend');
   if (!box) return;
+  drawn = [items, sel, n];
+  const phone = PHONE.matches;
   const on = key => map.hasLayer(layers[key]) ? ' checked' : '';
   const open = box.querySelector('details')?.open ? ' open' : '';
   const pct = x => num(100 * x / STATS.km2);
@@ -399,6 +418,11 @@ function drawLegend(items, sel, n) {
   const options = [...groups].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(it =>
     `<option value="${esc(it.id)}"${sel?.id === it.id ? ' selected' : ''}>${esc(nameOf(it))}${nameOf(it) !== it.sci ? ` (${esc(it.sci)})` : ''}${SPECIES[it.id] ? '' : ` · ${t('not on the map')}`}</option>`).join('')}</optgroup>`).join('');
   const swatch = (color, alpha = 1, round = false) => `<i class="sw${round ? ' dot' : ''}" style="background:${color};opacity:${alpha}"></i>`;
+  const clear = `<button type="button" id="drop-animal" class="link">${t('Clear')}</button>`;
+  const recorded = n ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}.` : t('No record of it is placed to within 5 km, so it is not on the map.');
+  document.getElementById('animal').innerHTML = phone ? `
+    <select id="pick-animal" aria-label="${t('Where does an animal live?')}"><option value="">🔦 ${t('Where does an animal live?')}</option>${options}</select>
+    ${sel ? `<p>${recorded} ${clear}</p>` : ''}` : '';
   box.innerHTML = `
     <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
     <div class="legend-body">
@@ -415,11 +439,9 @@ function drawLegend(items, sel, n) {
       <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')}</label>
       ${sourceOf('karst')}
       <div class="animal">
-        <label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>
-        <select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>
-        ${sel ? `<p>${n ? swatch(`rgb(${TORCH.glow})`) : ''}${n
-          ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}. <button type="button" id="drop-animal" class="link">${t('Clear')}</button>`
-          : `${t('No record of it is placed to within 5 km, so it is not on the map.')}`}</p>`
+        ${phone ? `<b>${t('Where does an animal live?')}</b>` : `<label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>`}
+        ${phone ? '' : `<select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>`}
+        ${sel && !phone ? `<p>${n ? swatch(`rgb(${TORCH.glow})`) : ''}${recorded}${n ? ` ${clear}` : ''}</p>`
         : `<p class="aside">${t('The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.')}</p>`}
         ${sourceOf('animal')}
       </div>
@@ -462,7 +484,7 @@ function applyFit() {
   const card = document.getElementById('detail'), mapBox = document.getElementById('map').getBoundingClientRect();
   const covered = card && !card.hidden && card.getBoundingClientRect().left > mapBox.left + 200 ? Math.max(0, mapBox.right - card.getBoundingClientRect().left) : 0;
   // On a phone the card is a sheet over the bottom of the map.
-  const under = PHONE.matches && card && !card.hidden ? Math.max(0, mapBox.bottom - card.getBoundingClientRect().top) : 0, over = PHONE.matches ? 46 : 0;
+  const under = PHONE.matches && card && !card.hidden ? Math.max(0, mapBox.bottom - card.getBoundingClientRect().top) : 0, over = PHONE.matches ? topTaken() : 0;
   const legend = document.getElementById('legend'), left = legend && !legend.classList.contains('folded') && mapBox.width > 2 * legend.offsetWidth ? legend.offsetWidth + 12 : 0;
   fitting = true;
   map.fitBounds(pendingFit, { animate: false, paddingTopLeft: [left, over], paddingBottomRight: [covered, under], maxZoom: 11 });

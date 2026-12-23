@@ -1,13 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.9';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.9';
-import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.6.9';
-import { marks, toggleMark } from './marks.js?v=0.6.9';
-import './tips.js?v=0.6.9';
-import './counts.js?v=0.6.9';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.0';
+import { marks, toggleMark } from './marks.js?v=0.7.0';
+import './tips.js?v=0.7.0';
+import './counts.js?v=0.7.0';
 
-const DATA_V = '0.6.9', BUILD_AT = '2026-12-23 17:57';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 18:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -106,9 +106,10 @@ function render({ fit = false } = {}) {
   const list = visible();
   $('#count').textContent = list.length;
   $('#total').textContent = items.length;
-  const some = $('#filters-open small');
-  some.hidden = list.length === items.length;
-  some.textContent = `${list.length} ${t('of')} ${items.length}`;
+  for (const some of document.querySelectorAll('#filters-open small, #menu-open small')) {
+    some.hidden = list.length === items.length;
+    some.textContent = `${list.length} ${t('of')} ${items.length}`;
+  }
   renderFacets();
   let note = '';
   for (const f of FACETS.filter(f => f.kind === 'range')) {
@@ -461,18 +462,33 @@ const about = $('#about');
 $('#about-open').addEventListener('click', () => about.showModal());
 // Out by the ×, by a click outside, by Esc (the browser's own), or into the suggestions form.
 about.addEventListener('click', e => { if (e.target === about || e.target.closest('.close, [data-suggest]')) about.close(); });
-// On a phone the filters are a panel over the view, closed until the button opens it. Closing it by
-// the button, by Esc, by touching what is under it, or by the search key of the keyboard.
+// On a phone everything but the animals waits behind one Menu button, and the filters are a second
+// panel that the menu opens. One panel at a time, closed by its button, by Esc, by touching what is
+// under it, or by the search key of the keyboard. A desktop shows both blocks in the page as always.
+const menu = $('#menu'), menuOpen = $('#menu-open');
+const openMenu = on => { menu.classList.toggle('open', on); menuOpen.setAttribute('aria-expanded', String(on)); };
 const filters = $('#filters'), filtersOpen = $('#filters-open');
 const openFilters = on => { filters.classList.toggle('open', on); filtersOpen.setAttribute('aria-expanded', String(on)); if (!on && filters.contains(document.activeElement)) document.activeElement.blur(); };
-const underBar = () => filters.style.setProperty('--under-bar', `${$('#bar').getBoundingClientRect().bottom}px`);
+const underBar = () => document.documentElement.style.setProperty('--under-bar', `${$('#bar').getBoundingClientRect().bottom}px`);
 new ResizeObserver(underBar).observe($('#bar'));
 window.addEventListener('resize', underBar);
-filtersOpen.addEventListener('click', () => { underBar(); openFilters(!filters.classList.contains('open')); });
-$('main').addEventListener('pointerdown', () => openFilters(false));
+menuOpen.addEventListener('click', () => { underBar(); openFilters(false); openMenu(!menu.classList.contains('open')); });
+filtersOpen.addEventListener('click', () => { underBar(); openFilters(true); });
+$('#filters-done').addEventListener('click', () => openFilters(false));
+menu.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (!button.dataset.lang) openMenu(false);      // the language stays open: the reader sees it change
+  const what = button.dataset.menu;
+  if (what === 'legend') mapApi?.openLegend();
+  else if (what === 'locate') { $('#locate').classList.add('asked'); $('#locate').click(); }
+  else if (what) $(`#${what}`).click();
+});
+$('main').addEventListener('pointerdown', () => { openFilters(false); openMenu(false); });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menu.classList.contains('open')) { e.preventDefault(); openMenu(false); return menuOpen.focus(); }
   if (!filters.classList.contains('open') || about.open) return;
-  if (e.key === 'Escape') { e.preventDefault(); openFilters(false); filtersOpen.focus(); }
+  if (e.key === 'Escape') { e.preventDefault(); openFilters(false); menuOpen.focus(); }
   else if (e.key === 'Enter' && e.target.id === 'q') openFilters(false);
 });
 applyStatic();
@@ -514,10 +530,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.9');
+    story = await import('./story.js?v=0.7.0');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.9'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

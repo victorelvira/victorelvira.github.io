@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/cuevas.html">
 <link rel="icon" href="cuevas/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="cuevas/vendor/leaflet.css">
-<link rel="stylesheet" href="cuevas/style.css?v=0.6.9">
+<link rel="stylesheet" href="cuevas/style.css?v=0.7.0">
 </head>
 <body>
 <nav id="navbar">
@@ -39,7 +39,8 @@
     <img src="cuevas/favicon.svg" alt="" width="26" height="26">
     <span><strong data-i18n>Hollow Cantabria</strong><small data-i18n>Where the rock dissolves, the caves you can visit and the animals that live in the dark</small></span>
   </a>
-  <div class="switches">
+  <!-- On a phone this block is the panel that the Menu button opens; on a desktop, part of the bar. -->
+  <div class="switches" id="menu">
     <!-- Two versions of the same page: Diego's (the default, the reportaje) and Víctor's (?skin=victor). -->
     <div class="skins" role="group" aria-label="Version" data-i18n-label>
       <span data-i18n>Version</span>
@@ -55,7 +56,18 @@
     </div>
     <!-- Only on a phone: there the filters open over the view. The count shows when they leave something out. -->
     <button type="button" id="filters-open" aria-expanded="false" aria-controls="filters"><span data-i18n>Filters</span><small hidden></small></button>
+    <div class="menu-only">
+      <button type="button" data-menu="legend" data-i18n>Legend</button>
+      <button type="button" data-menu="locate" data-i18n>Where I am</button>
+      <button type="button" data-menu="about-open" data-i18n>About</button>
+      <div class="langs" role="group" aria-label="Language" data-i18n-label>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="es" aria-pressed="false">Español</button>
+      </div>
+    </div>
   </div>
+  <button type="button" id="to-map" data-view="map"><span data-i18n>Map</span></button>
+  <button type="button" id="menu-open" aria-expanded="false" aria-controls="menu">☰ <span data-i18n>Menu</span><small hidden></small></button>
 </header>
 
 <section id="filters" aria-label="Filters" data-i18n-label>
@@ -73,6 +85,7 @@
   <p id="chips-src"></p>
   <details id="more"><summary><span data-i18n>More filters</span> <span id="more-summary"></span></summary><div id="facets"></div></details>
   <p id="note" aria-live="polite"></p>
+  <button type="button" id="filters-done" data-i18n>Done</button>
 </section>
 
 <main>
@@ -80,6 +93,8 @@
   <section id="view-map" class="view" hidden>
     <div id="map"></div>
     <div id="legend" aria-live="polite"></div>
+    <!-- On a phone the animals leave the legend for here, the one control always in sight. -->
+    <div id="animal" aria-live="polite"></div>
     <button type="button" id="locate" title="Show a live dot where you are" data-i18n-title>📍 Where I am</button>
   </section>
   <section id="view-gallery" class="view" hidden></section>
@@ -110,7 +125,7 @@
 </dialog>
 
 <script src="cuevas/vendor/leaflet.js"></script>
-<script type="module" src="cuevas/app.js?v=0.6.9"></script>
+<script type="module" src="cuevas/app.js?v=0.7.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

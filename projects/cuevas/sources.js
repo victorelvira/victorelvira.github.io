@@ -1,7 +1,7 @@
 // Where each thing on the page comes from, said beside the thing itself: under every filter, under
 // every block of the legend, in the cards and in About. One place, so they cannot disagree. What
 // Víctor's own lists decide (data/vocab/) is said to be ours, and that no specialist has checked it.
-import { t, lang } from './i18n.js?v=0.6.9';
+import { t, lang } from './i18n.js?v=0.7.0';
 
 // name is the one build.py writes in meta.sources: About finds its line here by it.
 const FROM = {
