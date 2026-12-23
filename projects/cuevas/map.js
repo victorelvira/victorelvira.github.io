@@ -11,8 +11,9 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.7.2';
-import { sourceOf, sourceOfCave } from './sources.js?v=0.7.2';
+import { t, lang } from './i18n.js?v=0.8.0';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.8.0';
+import { initTowns } from './towns.js?v=0.8.0';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -52,6 +53,16 @@ const ROCK_STYLE = SKIN ? { limestone: ['#f6efdc', 0.42], mixed: ['#efe3c4', 0.2
 const CAVE = SKIN ? { unesco: '#f2c230', open: '#ffffff', other: '#a9dcff' } : { unesco: '#a3300f', open: '#e2711d', other: '#5b4636' };
 const LABELS_FROM = 11;                                       // zoom at which cave names show
 
+export let towns = null;                                      // the search box for a municipality
+function toTown(box) {
+  map.invalidateSize({ pan: false });
+  const card = document.getElementById('detail').getBoundingClientRect(), area = document.getElementById('map').getBoundingClientRect(), legend = document.getElementById('legend');
+  const side = card.height && card.left > area.left + 200 ? Math.max(0, area.right - card.left) : 0, under = PHONE.matches && card.height ? Math.max(0, area.bottom - card.top) : 0;
+  const left = !PHONE.matches && !legend.classList.contains('folded') && area.width > 2 * legend.offsetWidth ? legend.offsetWidth + 12 : 0;
+  pendingFit = pendingView = null;
+  map.fitBounds(box, { paddingTopLeft: [left + 20, topTaken() + 12], paddingBottomRight: [side + 20, under + 20] });
+}
+
 export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}) {
   META = meta; PICK = pick; CHANGED = changed;
   // The zoom buttons go bottom right: the top left belongs to the legend.
@@ -63,12 +74,13 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     ? 'https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}'
     : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: aerial ? 18 : 16,
-    attribution: `${aerial ? 'PNOA, MDT &copy; IGN España, CC BY 4.0' : '&copy; OpenStreetMap contributors'} · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata`,
+    attribution: `${aerial ? 'PNOA, MDT &copy; IGN España, CC BY 4.0' : '&copy; OpenStreetMap contributors'} · IGME · Gobierno de Cantabria · AEMA · GBIF · Wikidata · INE · © EuroGeographics`,
   }).addTo(map);
   // the relief of the IGN, multiplied over the photo (style.css), gives the mountains their shade
   if (aerial) L.tileLayer('https://servicios.idee.es/wmts/mdt?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=Relieve&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}',
     { maxZoom: 18, className: 'relief' }).addTo(map);
   map.createPane('rock').style.zIndex = 350;
+  towns = initTowns({ map, data: new URL('./data/', import.meta.url), version: cellsUrl.searchParams.get('v'), fit: toTown, changed: () => CHANGED() });
   if (SKIN) map.createPane('outside').style.cssText = 'z-index:340;pointer-events:none';
   map.createPane('torch').style.cssText = 'z-index:380;pointer-events:none';
   map.createPane('caves').style.zIndex = 620;

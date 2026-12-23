@@ -6,6 +6,10 @@
 // CHANGE ME (4 of 5): when you rename a column or add a sentence, add its Spanish here.
 
 const ES = {
+  "Find a municipality": "Buscar municipio",
+  "No municipality with that name": "Ningún municipio con ese nombre",
+  "The names could not be loaded": "No se han podido cargar los nombres",
+  "Municipalities (search)": "Municipios (buscador)",
   "Version": "Versión",
   "Pale is rock that water dissolves:": "En claro, la roca que el agua disuelve:",
   "Story": "Reportaje",

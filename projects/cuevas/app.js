@@ -1,13 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.2';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.2';
-import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.2';
-import { marks, toggleMark } from './marks.js?v=0.7.2';
-import './tips.js?v=0.7.2';
-import './counts.js?v=0.7.2';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.8.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.8.0';
+import { marks, toggleMark } from './marks.js?v=0.8.0';
+import './tips.js?v=0.8.0';
+import './counts.js?v=0.8.0';
 
-const DATA_V = '0.7.2', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-23 21:38';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -381,7 +381,7 @@ function writeURL(push = false) {
   if (state.q) p.set('q', state.q);
   writeFacets(state, p);
   if (state.sel) p.set('w', state.sel);
-  if (state.view === 'map' && mapApi) mapApi.writeMap(p);
+  if (state.view === 'map' && mapApi) { mapApi.writeMap(p); if (mapApi.towns?.id) p.set('place', mapApi.towns.id); }
   if (chosen()) p.set('lang', lang);        // a language the reader picked travels with the link
   const url = location.pathname + (p.size ? `?${p}` : '');
   if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
@@ -392,7 +392,9 @@ function readURL() {
   state.q = p.get('q') || '';
   readFacets(state, p);
   syncInputs();
-  const placed = state.view === 'map' && mapApi ? mapApi.readMap(p) : false;
+  const at = state.view === 'map' && mapApi ? mapApi.readMap(p) : false, town = state.view === 'map' && p.get('place');
+  const placed = at || !!town;
+  if (state.view === 'map') mapApi?.towns?.restore(p.get('place'), !at);
   select(p.get('w'), false, !placed);
   return placed;                             // the link says where the map looks: do not fit it
 }
@@ -530,10 +532,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.7.2');
+    story = await import('./story.js?v=0.8.0');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.2'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

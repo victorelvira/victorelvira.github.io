@@ -3,11 +3,12 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.1';
-import { track } from './counts.js?v=0.9.1';
-import './tips.js?v=0.9.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
+import { initTowns } from './towns.js?v=0.10.0';
+import { track } from './counts.js?v=0.10.0';
+import './tips.js?v=0.10.0';
 
-const DATA_V = '0.9.1', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.0', BUILD_AT = '2026-12-23 21:38';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -1158,6 +1159,7 @@ function readUrl() {
   state.sort = SORTS.includes(p.get('sort')) ? p.get('sort') : 'km';
   state.as = VIEWS.includes(p.get('as')) ? p.get('as') : 'list'; state.asc = p.get('asc') === '1';
 }
+let towns = null;                                            // the search box for a municipality
 function writeUrl(push = true) {
   const p = new URLSearchParams();
   if (state.at) p.set('at', state.at.map(x => x.toFixed(5)).join(','));
@@ -1178,6 +1180,7 @@ function writeUrl(push = true) {
     if (state.as !== 'list') p.set('as', state.as);
     if (state.asc) p.set('asc', '1');
   }
+  if (towns?.id) p.set('place', towns.id);
   if (state.view) p.set('v', state.view.join(','));
   if (chosen()) p.set('lang', lang);
   const url = location.pathname + (p.toString() ? '?' + p.toString().replaceAll('%2C', ',') : '');
@@ -1500,7 +1503,7 @@ function note() {
 function showSources() {                                     // in the About box
   const row = (what, who) => `<li><b>${t(what)}</b>: ${esc(who)}</li>`;
   document.getElementById('sources').innerHTML = row('Rivers', D.peninsula.idx.sources[0]) + row('Rivers of Portugal and abroad', '© OpenStreetMap (ODbL)')
-    + row('Flows', 'SIMPA (CEDEX, MITECO), ROEA, TerraClimate') + row('Terrain', 'Copernicus DEM GLO-90') + row('Borders', 'Natural Earth');
+    + row('Flows', 'SIMPA (CEDEX, MITECO), ROEA, TerraClimate') + row('Terrain', 'Copernicus DEM GLO-90') + row('Borders', 'Natural Earth') + row('Municipalities (search)', 'INE, © EuroGeographics (GISCO), Wikidata');
   const sister = (page, name, what) => `<li><a href="https://victorelvira.github.io/projects/${page}.html?lang=${lang}">${t(name)}</a>: ${t(what)}</li>`;
   document.getElementById('sisters').innerHTML = sister('bosques', 'Forests', 'which tree grows where in the Basque Country and Cantabria')
     + sister('cuevas', 'Hollow Cantabria', 'the rock that dissolves, the caves and the animals that live in the dark')
@@ -1679,7 +1682,11 @@ async function main() {
     const b = e.target.closest('[data-lang]');
     if (b) { setLang(b.dataset.lang); note(); showSources(); legend(); render(); writeUrl(false); }
   });
-  window.addEventListener('popstate', () => { clearTimeout(viewTimer); readUrl(); syncLayers(); if (state.view) showView(); render({ fit: !state.view }); });
+  towns = initTowns({ map, data: new URL('./data/', import.meta.url), version: DATA_V, changed: () => { track('town'); writeUrl(); },
+    fit: b => map.fitBounds(b, PHONE.matches ? room() : { padding: [30, 30] }) });
+  const asked = new URLSearchParams(location.search).get('place');
+  if (asked) towns.restore(asked, !state.view).then(() => writeUrl(false));
+  window.addEventListener('popstate', () => { clearTimeout(viewTimer); readUrl(); towns.restore(new URLSearchParams(location.search).get('place'), !state.view); syncLayers(); if (state.view) showView(); render({ fit: !state.view }); });
 }
 
 main();

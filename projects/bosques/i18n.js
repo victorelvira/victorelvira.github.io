@@ -5,6 +5,10 @@
 // Names of real things (people, places, works) are data, never dictionary entries.
 
 const ES = {
+  "Find a municipality": "Buscar municipio",
+  "Clear": "Borrar",
+  "No municipality with that name": "Ningún municipio con ese nombre",
+  "The names could not be loaded": "No se han podido cargar los nombres",
   ["Forests"]: "Bosques",
   ["Which tree grows where in the Basque Country and Cantabria"]: "Qué árbol crece en cada sitio de Euskadi y Cantabria",
   'other interactive projects': 'otros proyectos interactivos',

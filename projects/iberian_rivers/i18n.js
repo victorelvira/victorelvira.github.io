@@ -5,6 +5,11 @@
 // Names of real things (people, places, works) are data, never dictionary entries.
 
 const ES = {
+  "Find a municipality": "Buscar municipio",
+  "Clear": "Borrar",
+  "No municipality with that name": "Ningún municipio con ese nombre",
+  "The names could not be loaded": "No se han podido cargar los nombres",
+  "Municipalities (search)": "Municipios (buscador)",
   "Dotted: the water goes on down the land or underground, with no channel on the map.": "A puntos: el agua sigue por el terreno o bajo tierra, sin cauce en el mapa.",
   "Where does each drop go in the Iberian Peninsula?": "¿A dónde va cada gota en la península ibérica?",
   "Every river, as a list, a table or a tree with its tributaries": "Todos los ríos, en lista, en tabla o en árbol con sus afluentes",

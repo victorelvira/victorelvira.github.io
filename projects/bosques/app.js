@@ -4,11 +4,12 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
-import { track } from './counts.js?v=0.7.1';
-import './tips.js?v=0.7.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
+import { track } from './counts.js?v=0.8.0';
+import './tips.js?v=0.8.0';
+import { initTowns } from './towns.js?v=0.8.0';
 
-const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-23 21:38';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -39,6 +40,7 @@ const px = hex => { const n = parseInt(hex.slice(1), 16); return ((255 << 24) | 
 // --- data -----------------------------------------------------------------------------------
 let META, SP, BY_CODE, YEARS, W, H;
 const grids = new Map();                     // year -> Uint8Array, one byte per cell
+let towns = null;                           // the search box for a municipality
 let muniGrid = null, regionGrid = null;   // municipality (index + 1) and region (1 Basque, 2 Cantabria) of each cell
 
 async function pixels(url) {
@@ -432,6 +434,7 @@ const formLine = v => v.some(x => x) ? `<p>${t('By kind of wood')}: ${META.can.f
 function panel() {
   const body = $('#detail-body'), y = yi(state.year), r = yi(ref());
   $('#detail-close').hidden = !(state.sp || state.muni);
+  towns?.label(state.muni ? META.munis[state.muni - 1].id : null, state.muni ? META.munis[state.muni - 1].name : '');
   const s = SP[state.sp], m = state.muni ? META.munis[state.muni - 1] : null;
   let html;
   const canYear = META.can.year.replace('c.', t('c.'));
@@ -649,6 +652,9 @@ function showSources() {
   showSources();
   await places();
   initMap();
+  const byId = new Map(META.munis.map((m, i) => [m.id, i + 1]));
+  towns = initTowns({ map, data: new URL('./data/', import.meta.url), version: DATA_V, allow: id => byId.has(id) && shows(META.munis[byId.get(id) - 1].reg),
+    pick: id => { state.muni = id ? byId.get(id) : null; showAll = false; map.closePopup(); if (id) track('town'); update({ toMuni: true }); } });
   const shared = readView();
   if (shared) { fitting = true; map.setView([shared[0], shared[1]], shared[2], { animate: false }); fitting = false; view = shared; }
   else if (state.tc && !state.muni) fit(regionBox('can'), { padding: [10, 10] });

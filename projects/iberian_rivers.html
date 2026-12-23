@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/iberian_rivers.html">
 <link rel="icon" href="iberian_rivers/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="iberian_rivers/vendor/leaflet.css">
-<link rel="stylesheet" href="iberian_rivers/style.css?v=0.9.1">
+<link rel="stylesheet" href="iberian_rivers/style.css?v=0.10.0">
 </head>
 <body>
 <nav id="navbar">
@@ -63,6 +63,12 @@
 <main>
   <section id="view-map" class="view">
     <div id="map"></div>
+    <div id="towns" role="search">
+      <button type="button" id="towns-open" title="Find a municipality" aria-label="Find a municipality" data-i18n-title data-i18n-label>🔍</button>
+      <input type="search" id="town-q" name="q" placeholder="Find a municipality" aria-label="Find a municipality" data-i18n-ph data-i18n-label role="combobox" aria-expanded="false" aria-controls="town-hits" aria-autocomplete="list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore>
+      <button type="button" id="towns-clear" aria-label="Clear" data-i18n-label hidden>×</button>
+      <ul id="town-hits" role="listbox" hidden></ul>
+    </div>
     <div id="hover" hidden></div>
     <p id="note"></p>
   </section>
@@ -88,7 +94,7 @@
 </dialog>
 
 <script src="iberian_rivers/vendor/leaflet.js"></script>
-<script type="module" src="iberian_rivers/app.js?v=0.9.1"></script>
+<script type="module" src="iberian_rivers/app.js?v=0.10.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
