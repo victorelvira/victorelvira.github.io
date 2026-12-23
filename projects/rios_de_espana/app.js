@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
-import { track } from './counts.js?v=0.7.1';
-import './tips.js?v=0.7.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
+import { track } from './counts.js?v=0.8.0';
+import './tips.js?v=0.8.0';
 
-const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 20:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-23 20:50';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -409,7 +409,7 @@ async function render(opts = {}) {
     const label = s.abroad && firstAbroad ? `${t('across the border')}${s.name ? ': <b>' + esc(s.name) + '</b>' : ''}` : nameHtml;
     parts.push(`<li data-step="${i}">${label} <span class="muted">${fmt(s.km)} km${s.q != null && !s.abroad ? ` · ${flowText(s.q)}` : ''}</span></li>`);
   });
-  focus.pin = { dom: j.dom, way, hillN: j.hill.length }; focus.pt = null; setFocus();
+  focus.pin = { dom: j.dom, way, hillN: j.hill.length, link: j.link }; focus.pt = null; setFocus();
   parts.push(`<li class="end ${j.end?.kind || j.end}">${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}</li>`);
   const d = j.doubt, runs = D[j.dom].idx.runs;
   let doubtText = `${t('In all')} ${runs} ${t('simulations with the terrain perturbed by its own error, the drop ends in the same place.')}`;
@@ -423,7 +423,7 @@ async function render(opts = {}) {
     : j.end?.kind === 'abroad' ? `<p class="muted">${t('Beyond the border the way is drawn from the terrain alone.')}</p>` : '';
   const end = `${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}`;
   body.innerHTML = head + `<p class="phone sum">${j.lastName ? `<b>${esc(j.lastName)}</b> → ` : ''}${end}</p><ol class="journey">${parts.join('')}</ol>
-    ${j.lastName ? `<p>${t('Its last river in Spain or Portugal is the')} <b>${esc(j.lastName)}</b>.</p>` : ''}${flowNote(j)}${abroadNote}
+    ${j.lastName ? `<p>${t('Its last river in Spain or Portugal is the')} <b>${esc(j.lastName)}</b>.</p>` : ''}${flowNote(j)}${j.link != null ? `<p class="muted small">${t('On the map, in pale blue: the rivers whose water joins this drop on its way.')}</p>` : ''}${abroadNote}
     <p class="doubt ${d.p >= 0.995 ? 'sure' : 'unsure'}">${doubtText}</p>
     <p><button type="button" id="basin-btn" aria-pressed="${state.basin}">${state.basin ? t('Hide the land that drains here') : t('Show the land that drains here')}</button></p>
     <p id="basin-note" class="muted"></p>
@@ -675,33 +675,62 @@ flow.drawStream = function (ctx, sz, ox, oy, dt) {
   ctx.globalAlpha = 1;
 };
 // the basin's other rivers, in blues, over their own colours
-const tribs = { layer: null, draw() {
+const tribs = { layer: null, lines: [], seen: null, draw() {
   this.layer && this.layer.remove(); this.layer = null;
-  const cls = focus.cls; if (!cls || focus.pinned || !state.rivers) return;
+  // a drop let fall: the rivers that join its water on the way, finer and paler, so the running water stands out
+  const drop = focus.pinned, cls = drop ? focus.feeds : focus.cls; if (!cls || !state.rivers) return;
   const groups = new Map();
-  for (const l of DRAWN.lines) {
+  for (const l of this.lines) {
     const c = l.dom === focus.dom && l.rid ? cls[l.rid] : 0; if (!c) continue;
     const k = c + '|' + l.w; (groups.get(k) || groups.set(k, { c, w: l.w, lines: [] }).get(k)).lines.push(l.pts);
   }
   this.rend ??= L.canvas({ pane: 'tribs' });
   this.layer = L.layerGroup([...groups.values()].sort((a, b) => b.c - a.c || a.w - b.w).map(g =>
-    L.polyline(g.lines, { renderer: this.rend, pane: 'tribs', color: TRIB[g.c], weight: g.w + 1, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }))).addTo(map);
+    L.polyline(g.lines, { renderer: this.rend, pane: 'tribs', color: drop ? TRIB[3] : TRIB[g.c], weight: drop ? Math.max(.8, g.w * .7) : g.w + 1, opacity: drop ? Math.min(1, .2 + .25 * g.w) : 1,   // a drop's streams fade the smaller they are
+      interactive: false, lineCap: 'round', lineJoin: 'round' }))).addTo(map);
 } };
 function paintFocus() {                                      // the grey, the blues and the flow, once focus.cls is set
   map.getContainer().classList.toggle('one-river', !!focus.cls && state.level !== 'change');
   for (const l of maskLayers) l.repaint();
   tribs.draw(); flow.rebuild();
 }
+// The rivers a river goes on through to the sea, each cut where the one before joins it: the way below, and
+// the rest of that river above the junction. Without their other tributaries.
+async function wayOn(r, pts) {
+  const R = await rios(r.dom), below = [], above = [];
+  let at = pts[pts.length - 1];
+  for (let c = r, g = 0; c.down >= 0 && g < 40; g++) {
+    c = R.rows[c.down];
+    const ln = await riverLine(c); if (!ln) break;
+    const k = nearest(ln, at);
+    below.push([at, ...ln.slice(k)]); above.push(ln.slice(0, k + 1)); at = ln[ln.length - 1];
+  }
+  return { below, above };
+}
+// Every river whose water joins that of a drop somewhere on its way: the basin of the last river it runs down
+async function feeders(dom, id) {
+  const doc = await eachDoc(dom), seen = new Set();
+  let L = await link(dom, id);
+  while (!L.rid && L.next >= 0 && seen.size < 200) { seen.add(L.id); L = await link(dom, L.next); }
+  if (!L.rid) return null;
+  let last = L.rid; seen.clear();
+  while (doc.down?.[last - 1] && !seen.has(last)) { seen.add(last); last = doc.down[last - 1]; }
+  return basinIds(doc, { rids: [last] });
+}
 async function setFocus() {
   const tk = ++focus.ticket;
-  flow.stream = null; focus.pinned = false;
+  flow.stream = null; focus.pinned = false; focus.feeds = null;
   if (focus.pin && !focus.hover) {                           // a drop let fall: all grey but its way, and water that never stops
     const { dom, way, hillN } = focus.pin;
     focus.dom = dom; focus.cls = new Uint8Array(1); focus.pinned = true;
     focus.line && focus.line.remove(); focus.line = null;
     flow.setStream(way, hillN);
     const m = dropAlong(way, BLUE, tk, hillN); if (m) focus.line = m.addTo(map);
-    paintFocus(); return;
+    paintFocus();
+    const pin = focus.pin; if (pin.link == null) return;
+    pin.feeds ??= await feeders(dom, pin.link).catch(() => null);
+    if (tk === focus.ticket) { focus.feeds = pin.feeds; tribs.draw(); }
+    return;
   }
   if (focus.pt) {
     const pt = focus.pt, plan = await pointPlan(pt).catch(() => null);
@@ -727,11 +756,15 @@ async function setFocus() {
   const doc = r ? EACH_DOCS[r.dom] : null;
   focus.dom = r ? r.dom : null; focus.cls = doc ? basinIds(doc, r).map(v => v ? 2 : 0) : null;
   paintFocus();
-  const pts = r ? await riverLine(r) : null;
+  const pts = r ? await riverLine(r) : null, on = pts ? await wayOn(r, pts) : null;
   if (tk !== focus.ticket) return;
   focus.line && focus.line.remove(); focus.line = null;
   if (pts) {
+    const o = { pane: 'focus', interactive: false, lineCap: 'round', lineJoin: 'round' };
     focus.line = L.layerGroup([
+      L.polyline(on.above, { ...o, color: BLUE, weight: 2, opacity: .5 }),
+      L.polyline(on.below, { ...o, color: '#fff', weight: 6, opacity: 1 }),
+      L.polyline(on.below, { ...o, color: BLUE, weight: 3, opacity: 1 }),
       L.polyline(pts, { pane: 'focus', color: '#fff', weight: 9, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
       L.polyline(pts, { pane: 'focus', color: BLUE, weight: 5, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
     ]).addTo(map);
@@ -867,7 +900,7 @@ async function renderRiver(opts = {}) {
     ${kids.length ? `<h3>${t('Tributaries')} <span class="muted">(${kids.length}, ${t('by flow')})</span></h3>
       <ol class="tribs">${kids.slice(0, MAXK).map(kidLi).join('')}</ol>
       ${kids.length > MAXK ? `<p><button type="button" class="link" id="r-allkids">${t('Show all')} ${kids.length}</button></p>` : ''}` : `<p class="muted">${t('No tributary of 5 km or more.')}</p>`}
-    <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it.')}</p>
+    <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it. Thinner, the rivers it goes on through to the sea.')}</p>
     <p class="btns"><button type="button" class="btn" id="r-src">${t('Follow a drop from its source')}</button></p>
     <p class="muted small">${t('Length along its main channel on the map, from where the name starts to its mouth. Basin and flow at the mouth; mean natural flow, without dams or withdrawals')} (${r.tc ? 'TerraClimate' : 'SIMPA, CEDEX'}).</p>
     <p><button type="button" class="link" data-suggest="${esc(r.name)}">${t('Something wrong here? Tell me')}</button></p>`;
@@ -1070,9 +1103,12 @@ async function drawRivers() {
   const each = state.dest && state.level === 'each';        // each river in its own colour, else all blue
   const byBasin = state.dest && state.level === 'riverc';   // each river in the colour of its big river's basin
   const basinCol = (dom, g) => g >= 0 ? `rgb(${D[dom].idx.each_palette[g]})` : '#7f97ab';
-  if (each && z <= 10) { if (tk === riverTicket) riverLayer.clearLayers(); return; }   // the each-river tiles draw them
+  // up to zoom 10 the each-river tiles draw them: the lines are only gathered, for the tributaries of the focus
+  const quiet = each && z <= 10, seen = z + '|' + view.toBBoxString();
+  if (quiet) { riverLayer.clearLayers(); if (tribs.seen === seen) return; }
   const drawn = [];
   const add = (a, q, pts, dom, c, rid, g = -1, id = -1) => {
+    if (quiet) { drawn.push({ dom, id, rid, pts, w: Math.round(width(a, q, z) * 2) / 2, q: q ?? 0 }); return; }
     const tp = hoverRiver && EACH_DOCS[dom] ? eachTops(EACH_DOCS[dom], z) : null;
     const lit = !hoverRiver ? 1 : hoverRiver[0] === dom && (tp ? tp[rid] : rid) === hoverRiver[1] ? 2 : 0;
     const w = Math.round(width(a, q, z) * 2) / 2 + (lit === 2 ? 1.5 : 0), col = each ? `rgb(${(D[dom].idx.each_palette || [])[c] || [74, 143, 208]})` : byBasin ? basinCol(dom, g) : '#4a8fd0', k = w + '|' + col + '|' + lit;
@@ -1090,11 +1126,13 @@ async function drawRivers() {
       const ed = byBasin ? await eachDoc(dom).catch(() => null) : null;
       for (const doc of await Promise.all(keys.map(k => linkDoc(dom, k)))) {
         if (!doc) continue;
-        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if (each || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i], ed?.g ? ed.g[(doc.rid?.[i] || 1) - 1] : -1, doc.start + i); } });
+        doc.area.forEach((a, i) => { const q = doc.q?.[i]; if ((each && !quiet) || shows(a, q, z)) { const pts = decode(doc.geo[i], 1e5); if (view.intersects(L.latLngBounds(pts))) add(a, q, pts, dom, doc.col?.[i] ?? 0, doc.rid?.[i], ed?.g ? ed.g[(doc.rid?.[i] || 1) - 1] : -1, doc.start + i); } });
       }
     }
   }
   if (tk !== riverTicket) return;
+  tribs.lines = drawn; tribs.seen = quiet ? seen : null;
+  if (quiet) { flow.rebuild(); tribs.draw(); return; }
   DRAWN.lines = drawn; DRAWN.z = null; flow.rebuild(); tribs.draw();
   riverLayer.clearLayers();
   for (const { w, col, lit, lines } of [...groups.values()].sort((p, q) => p.lit - q.lit || p.w - q.w))
