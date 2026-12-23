@@ -11,8 +11,8 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.8';
-import { sourceOf, sourceOfCave } from './sources.js?v=0.6.8';
+import { t, lang } from './i18n.js?v=0.6.9';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.6.9';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -253,8 +253,9 @@ function hover() {
       html = `<b>${esc(ROCK_NAMES[r.c]?.[lang === 'es' ? 1 : 0] || r.c)}</b><span>${esc(r.d)} (IGME)</span>`;
     }
   }
-  if (r?.k !== hit) {
-    hit = r?.k ?? null;
+  const now = r?.k ?? null;   // null, not undefined: before the rocks load there is no outline to remove
+  if (now !== hit) {
+    hit = now;
     if (r) outline.setLatLngs(ROCKS[r.k].getLatLngs()).addTo(map); else outline.remove();
   }
   el.innerHTML = html;

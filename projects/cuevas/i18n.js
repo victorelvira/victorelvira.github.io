@@ -201,6 +201,7 @@ const ES = {
   'which animals are here, their kind, how they live and which rocks dissolve. Made by hand and not yet checked by a specialist.': 'qué animales salen, su tipo, cómo viven y qué rocas se disuelven. Hecho a mano y aún sin revisar por un especialista.',
   'About': 'Acerca de',
   'Other maps in this series': 'Otros mapas de esta serie',
+  'Plants of Spain': 'Plantas de España',
   'Where does the drop go?': '¿A dónde va la gota?',
   'Forests': 'Bosques',
   'Sources': 'Fuentes',
