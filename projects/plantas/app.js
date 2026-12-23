@@ -1,9 +1,9 @@
 // Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.0';
-import { track } from './counts.js?v=0.2.0';
-import './tips.js?v=0.2.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.1';
+import { track } from './counts.js?v=0.2.1';
+import './tips.js?v=0.2.1';
 
-const DATA_V = '0.2.0', BUILD_AT = '2026-12-23 17:54';
+const DATA_V = '0.2.1', BUILD_AT = '2026-12-23 17:56';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
@@ -186,7 +186,7 @@ const bestMonth = p => { const m = P[p][9]; return m && m.reduce((a, b) => a + b
 const monthName = (i, how = 'short') => new Date(2001, i, 15).toLocaleDateString(lang, { month: how });
 let tshown = 100, trows = [];
 function table() {
-  const on = state.mode === 'table'; $('#table').hidden = !on; $('main').dataset.mode = state.mode;
+  const on = state.mode === 'table'; $('#table').hidden = !on; $('main').dataset.view = state.mode;
   for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
   if (!on) return;
   const pi = PROV.indexOf(state.prov), inside = pi < 0 ? null : S.map(s => s[2].includes(pi));
@@ -338,7 +338,7 @@ function events() {
       () => say(t('Your position could not be read. Check the permission of the browser.')), { timeout: 12000, maximumAge: 60000 });
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], [data-mode], [data-by], [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
+    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], #mode button, [data-by], [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
     if (!b) return;
     if (b.dataset.mode && b.tagName === 'BUTTON') setMode(b.dataset.mode);
     else if (b.dataset.by) { state.turned = state.by === b.dataset.by && !state.turned; state.by = b.dataset.by; tshown = 100; table(); $('.twrap').scrollTop = 0; writeUrl(); }
