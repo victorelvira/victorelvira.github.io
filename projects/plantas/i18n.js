@@ -2,6 +2,12 @@
 // scripts/i18n.test.mjs refuses a missing entry. Names of plants, places and families are data.
 
 const ES = {
+  "The plants of this square, in order": "Las plantas de este cuadrado, en orden",
+  "First those noted in more squares of the area.": "Primero las anotadas en más cuadrados de la zona.",
+  "First those that stand out here: ×10 is ten times more present in the area than in the rest of Spain.": "Primero las que más destacan aquí: ×10 es diez veces más presente en la zona que en el resto de España.",
+  "The area is this square and those around it, some 50 km across:": "La zona es este cuadrado y los de alrededor, unos 50 km de lado a lado:",
+  "with a line round them on the map. One square alone only says whether a plant is there or not.": "rodeados con una línea en el mapa. Un solo cuadrado únicamente dice si la planta está o no.",
+  "in": "en",
   "The most typical of": "Las más propias de",
   "The most common in": "Las más comunes de",
   "and around": "y alrededores",
@@ -12,8 +18,6 @@ const ES = {
   "The most common": "Las más comunes",
   "The most typical": "Las más propias",
   "Too few plants noted around here to tell.": "Se han anotado muy pocas plantas por aquí para saberlo.",
-  "In how many of the squares of these 50 km each plant has been noted.": "En cuántos cuadrados de estos 50 km se ha anotado cada planta.",
-  "How many times more present they are in these 50 km than in the rest of Spain.": "Cuántas veces más presentes están en estos 50 km que en el resto de España.",
   "In how many of the squares of the zone each plant has been noted.": "En cuántos cuadrados de la zona se ha anotado cada planta.",
   "How many times more present they are in this zone than in the rest of Spain.": "Cuántas veces más presentes están en esta zona que en el resto de España.",
   "Statistics": "Estadística",

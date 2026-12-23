@@ -1,9 +1,9 @@
 // Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.1';
-import { track } from './counts.js?v=0.5.1';
-import './tips.js?v=0.5.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
+import { track } from './counts.js?v=0.6.0';
+import './tips.js?v=0.6.0';
 
-const DATA_V = '0.5.1', BUILD_AT = '2026-12-23 21:18';
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-23 21:37';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
@@ -118,6 +118,13 @@ function count() {
   for (const q of [.3, .55, .78, .93]) breaks.push(Math.max((breaks.at(-1) ?? 0) + 1, nice(v[Math.floor(v.length * q)] || 1)));
 }
 const shade = n => RAMP[breaks.filter(b => n > b).length];
+// the line round a set of squares: the sides with nothing of the set just beyond them (the two grids of Spain do not share corners where they meet)
+const inside = ([y, x], a) => a.reduce((k, p, i) => { const q = a[(i + 1) % a.length]; return (p[0] > y) !== (q[0] > y) && x < (q[1] - p[1]) * (y - p[0]) / (q[0] - p[0]) + p[1] ? !k : k; }, false);
+function rim(list) {
+  const all = list.map(s => S[s][3]);
+  return all.flatMap(a => { const c = [0, 1].map(k => a.reduce((n, p) => n + p[k], 0) / a.length);
+    return a.map((p, i) => [p, a[(i + 1) % a.length]]).filter(([p, q]) => { const m = [0, 1].map(k => (p[k] + q[k]) / 2), d = Math.hypot(m[0] - c[0], m[1] - c[1]) || 1, out = [0, 1].map(k => m[k] + (m[k] - c[k]) / d * .012); return !all.some(b => inside(out, b)); }); });
+}
 function paint() {
   const lit = state.plant != null ? new Set(where[state.plant]) : null, now = lit && state.data === 'all' && observations ? new Set(seen[state.plant]) : lit;
   const zoned = !lit && state.mode === 'zones' && Z;
@@ -132,7 +139,7 @@ function paint() {
   });
   if (marker) { marker.remove(); marker = null; }
   const mark = state.square ?? (state.tour?.kind === 'sq' ? state.tour.at : null);
-  if (mark != null) marker = L.polygon(S[mark][3], { pane: 'mark', fill: false, color: INK, weight: 3.5, interactive: false }).addTo(map);
+  if (mark != null) marker = L.layerGroup([L.polyline(rim(neighbours()[mark]), { pane: 'mark', color: INK, weight: 2, dashArray: '5 4', interactive: false }), L.polygon(S[mark][3], { pane: 'mark', fill: false, color: INK, weight: 3.5, interactive: false })]).addTo(map);
   legend();
 }
 // the colour of a square in the zones view: its zone, the blend of its first three components, or how fast its plants change
@@ -199,11 +206,11 @@ function plantList(list) {
 const ranked = (list, sp) => { const own = state.rank === 'own'; return list.map(p => ({ p, ...sp.of(p) })).filter(x => own ? x.firm && x.times > 1 : x.n).sort(own ? byTimes : byPresence); };
 const rankLine = (x, i, bar, main, sub) => `<li><button type="button" data-plant="${x.p}"><span class="pos">${i + 1}</span>${pic(x.p)}<span><b>${esc(title(x.p))}</b>${common(x.p).length ? `<i>${esc(sci(x.p))}</i>` : ''}${bar == null ? '' : `<em><i style="width:${Math.max(3, bar * 100).toFixed(0)}%"></i></em>`}</span><small><b class="times">${main}</b>${sub}</small></button></li>`;
 const rankList = (all, line) => `<ol class="plants ranking">${all.slice(0, shown).map(line).join('')}</ol>${moreBtn(all.length)}`;
-function ranking(list, sp, says) {
+function ranking(list, sp, says, area) {
   const own = state.rank === 'own', all = ranked(list, sp), long = x => own ? Math.log(Math.min(x.times, 200)) : x.n, top = all.length && long(all[0]);
   return `<div class="ranks" role="group" aria-label="${esc(t('Which ranking'))}"><button type="button" data-rank="all" aria-pressed="${!own}">${t('The most common')}</button><button type="button" data-rank="own" aria-pressed="${own}">${t('The most typical')}</button></div>
-    <p class="says">${says[+own]}</p>
-    ${all.length ? rankList(all, (x, i) => rankLine(x, i, long(x) / top, own ? times(x.times) : pct(x.n / sp.size), `${num(x.n)} ${t('of')} ${squaresN(sp.size)}`)) : `<p>${t('Too few plants noted around here to tell.')}</p>`}`;
+    <p class="says">${says[+own]}${area ? ' ' + area : ''}</p>
+    ${all.length ? rankList(all, (x, i) => rankLine(x, i, long(x) / top, own ? times(x.times) : pct(x.n / sp.size), area ? `${t('in')} ${num(x.n)} ${t('of')} ${num(sp.size)}` : `${num(x.n)} ${t('of')} ${squaresN(sp.size)}`)) : `<p>${t('Too few plants noted around here to tell.')}</p>`}`;
 }
 // walking a ranking from the card: which one it is (a square, a zone or a month) travels in the address as in=
 const TOUR = {
@@ -238,7 +245,7 @@ function intro() {
   return `<p class="phone">${t('Tap the map and see which plants grow there')}</p>
     <h2>${t('What grows here?')}</h2>
     <p>${t('Click a square of the map to see the plants cited in it, or look for a plant to see where it grows.')}</p>
-    <p class="muted">${plantsN(P.length)} · ${squaresN(counts.filter(Boolean).length)} · ${num(records)} ${t('citations')}${observations ? ` · ${num(observations)} ${t('observations since 2000')}` : ''}</p>
+    <p class="muted">${plantsN(where.filter(a => a.length).length)} · ${squaresN(counts.filter(Boolean).length)} · ${num(records)} ${t('citations')}${observations ? ` · ${num(observations)} ${t('observations since 2000')}` : ''}</p>
     <h3>${t('Where are…')}</h3>
     <ul class="chips">${['orchids', 'ferns', 'heaths', 'bulbs', 'oaks', 'gentians'].map(k => (g => `<li><button type="button" class="chip" data-group="${k}">${esc(g[lang === 'es' ? 1 : 2])}</button></li>`)(GROUPS.find(g => g[0] === k))).join('')}
     <li><button type="button" class="chip" data-group="few">${t('Plants of very few places')} <span class="muted">${num(rare)}</span></button></li>
@@ -253,7 +260,7 @@ function squareCard(s) {
   return `${closeBtn()}${backBtn()}<h2>${esc(squareName(s))}</h2>
     <p class="sum"><b>${state.group ? `${num(list.length)} · ${esc(groupName())}` : plantsN(list.length)}</b> ${t('in these 10 km')}${few && state.group !== 'few' ? `, ${num(few)} ${t('of them in very few places of Spain')}` : ''} · ${esc(prov)}${onlyGroup()}</p>
     ${zoneLine(s)}
-    ${list.length ? ranking(list, near(s), [t('In how many of the squares of these 50 km each plant has been noted.'), t('How many times more present they are in these 50 km than in the rest of Spain.')]) : `<p>${t('Nobody has noted any here.')}</p>`}${alike(s)}`;
+    ${list.length ? `<h3>${t('The plants of this square, in order')}</h3>` + ranking(list, near(s), [t('First those noted in more squares of the area.'), t('First those that stand out here: ×10 is ten times more present in the area than in the rest of Spain.')], `${t('The area is this square and those around it, some 50 km across:')} ${squaresN(near(s).size)}, ${t('with a line round them on the map. One square alone only says whether a plant is there or not.')}`) : `<p>${t('Nobody has noted any here.')}</p>`}${alike(s)}`;
 }
 function zoneLine(s) {
   const z = Z && Z.squares[s]; if (!z) return '';
