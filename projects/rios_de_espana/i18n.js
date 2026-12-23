@@ -5,6 +5,8 @@
 // Names of real things (people, places, works) are data, never dictionary entries.
 
 const ES = {
+  'Plants': 'Plantas',
+  'which plants have been found in each place of Spain': 'qué plantas se han encontrado en cada sitio de España',
   "Where does the drop go?": "¿A dónde va la gota?",
   "Every point of Spain and Portugal, followed downhill to the sea": "Cada punto de España y Portugal, cuesta abajo hasta el mar",
   "other interactive projects": "otros proyectos interactivos",

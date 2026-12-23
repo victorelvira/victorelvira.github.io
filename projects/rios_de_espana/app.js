@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
-import { track } from './counts.js?v=0.7.0';
-import './tips.js?v=0.7.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
+import { track } from './counts.js?v=0.7.1';
+import './tips.js?v=0.7.1';
 
-const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 14:25';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 20:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -1327,7 +1327,8 @@ function showSources() {                                     // in the About box
     + row('Flows', 'SIMPA (CEDEX, MITECO), ROEA, TerraClimate') + row('Terrain', 'Copernicus DEM GLO-90') + row('Borders', 'Natural Earth');
   const sister = (page, name, what) => `<li><a href="https://victorelvira.github.io/projects/${page}.html?lang=${lang}">${t(name)}</a>: ${t(what)}</li>`;
   document.getElementById('sisters').innerHTML = sister('bosques', 'Forests', 'which tree grows where in the Basque Country and Cantabria')
-    + sister('cuevas', 'Hollow Cantabria', 'the rock that dissolves, the caves and the animals that live in the dark');
+    + sister('cuevas', 'Hollow Cantabria', 'the rock that dissolves, the caves and the animals that live in the dark')
+    + sister('plantas', 'Plants', 'which plants have been found in each place of Spain');
   document.getElementById('about-build').textContent = document.getElementById('build').textContent;
 }
 {
