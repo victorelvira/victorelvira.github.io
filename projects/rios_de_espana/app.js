@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.9';
-import { track } from './counts.js?v=0.6.9';
-import './tips.js?v=0.6.9';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.10';
+import { track } from './counts.js?v=0.6.10';
+import './tips.js?v=0.6.10';
 
-const DATA_V = '0.6.9', BUILD_AT = '2026-12-22 22:22';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.10', BUILD_AT = '2026-12-23 14:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -1248,7 +1248,8 @@ function legend() {
     });
   }
   else html = `<b>${t('Each mouth or sink, one colour')}</b><p class="muted">${t('Neighbouring basins get different colours; sinks are brown.')}</p>`;
-  el.innerHTML = gaugeLegend() + (state.dest ? html : '');
+  // on a phone the legend is a pill that opens; on a wide screen the button does not show
+  el.innerHTML = `<button type="button" class="fold" aria-expanded="${el.classList.contains('open')}">${t('Legend')}</button><div class="keys">${gaugeLegend() + (state.dest ? html : '')}</div>`;
   el.hidden = !state.dest && !state.gauges;
 }
 
@@ -1276,12 +1277,26 @@ function showSources() {                                     // in the About box
   const row = (what, who) => `<li><b>${t(what)}</b>: ${esc(who)}</li>`;
   document.getElementById('sources').innerHTML = row('Rivers', D.peninsula.idx.sources[0]) + row('Rivers of Portugal and abroad', '© OpenStreetMap (ODbL)')
     + row('Flows', 'SIMPA (CEDEX, MITECO), ROEA, TerraClimate') + row('Terrain', 'Copernicus DEM GLO-90') + row('Borders', 'Natural Earth');
+  const sister = (page, name, what) => `<li><a href="https://victorelvira.github.io/projects/${page}.html?lang=${lang}">${t(name)}</a>: ${t(what)}</li>`;
+  document.getElementById('sisters').innerHTML = sister('bosques', 'Forests', 'which tree grows where in the Basque Country and Cantabria')
+    + sister('cuevas', 'Hollow Cantabria', 'the rock that dissolves, the caves and the animals that live in the dark');
   document.getElementById('about-build').textContent = document.getElementById('build').textContent;
 }
 {
   const box = document.getElementById('about');
   document.getElementById('open-about').addEventListener('click', () => box.showModal());
-  box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close], [data-suggest]')) box.close(); });
+  box.addEventListener('click', e => {                         // the inner margin is the box too: only outside closes it
+    const r = box.getBoundingClientRect(), out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    if ((e.target === box && out) || e.target.closest('[data-close], [data-suggest]')) box.close();
+  });
+}
+{                                                            // on a phone the layers wait behind a button, over the map
+  const bar = document.getElementById('bar'), btn = document.getElementById('open-options');
+  const show = on => { bar.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
+  btn.addEventListener('click', () => show(!bar.classList.contains('open')));
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#options, #open-options')) show(false); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-go]')) show(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { e.preventDefault(); show(false); btn.focus(); } });
 }
 
 // --- start ----------------------------------------------------------------------
@@ -1301,7 +1316,7 @@ async function main() {
   applyStatic();
   readUrl();
   resizablePanel();
-  map = L.map('map', { zoomControl: true, minZoom: 4 }).setView([40.2, -3.6], 6);
+  map = L.map('map', { zoomControl: true, minZoom: 4 }).setView([40.2, -3.6], window.innerWidth <= 640 ? 5 : 6);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   map.createPane('rivers').style.zIndex = 350;
   map.createPane('mask').style.zIndex = 360;
@@ -1411,6 +1426,7 @@ async function main() {
   for (const lv of [...LEVELS, 'doubt']) for (const l of layers[lv]) l.on('load', () => prune(l));
   map.on('moveend', () => setTimeout(() => { for (const lv of [...LEVELS, 'doubt']) for (const l of layers[lv]) if (map.hasLayer(l)) prune(l); }, 1500));
   const lg = legendCtl.getContainer();
+  lg.addEventListener('click', e => { const b = e.target.closest('.fold'); if (b) b.setAttribute('aria-expanded', String(lg.classList.toggle('open'))); });
   lg.addEventListener('mouseover', e => { const li = e.target.closest('li[data-rid]'); if (li) { const [d, id] = li.dataset.rid.split(':'); setHover(d, +id); } });
   lg.addEventListener('mouseleave', () => setHover(null));
   L.DomEvent.on(lg, 'mousemove', L.DomEvent.stopPropagation);   // the map under the legend must not take the hover away

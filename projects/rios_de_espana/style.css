@@ -32,13 +32,15 @@ a { color: var(--accent); }
 .brand strong { display: block; font: 600 19px/1.2 var(--font-title); }
 .brand small { display: block; color: var(--muted); font-size: 11.5px; }
 .layers { display: flex; align-items: center; gap: 14px; font-size: 13.5px; flex-wrap: wrap; }
+#options { display: contents; }
+#open-options, .legend .fold { display: none; }
 .layers label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; }
 .go { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
 .go button { border: 0; background: var(--paper); padding: 5px 9px; font-size: 12.5px; color: var(--muted); }
 .go button + button { border-left: 1px solid var(--line); }
 .go button:hover { color: var(--ink); }
 .journey li.under { font-size: 13px; color: var(--muted); }
-#locate, #open-list { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font-size: 13px; }
+#locate, #open-list, #open-options { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font-size: 13px; }
 
 main { flex: 1; min-height: 0; display: flex; position: relative; }
 .view { flex: 1; min-width: 0; min-height: 0; position: relative; }
@@ -95,6 +97,30 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
   #note { white-space: normal; height: auto; position: static; }
   #map { bottom: 0; }
   .brand small { display: none; }
+  #bar { flex-wrap: nowrap; gap: 8px; padding: 5px 10px; position: relative; z-index: 1100; }
+  .brand { gap: 7px; flex: 1 1 0; }
+  .brand img { width: 22px; height: 22px; }
+  .brand strong { font-size: 15px; line-height: 1.1; }
+  .layers { flex: none; flex-wrap: nowrap; gap: 6px; }
+  .layers .wide { display: none; }
+  #open-options { display: inline-block; }
+  #open-options[aria-expanded=true] { background: var(--ink); color: #fff; }
+  #open-options, #open-list, #locate { min-height: 34px; min-width: 36px; padding: 0 8px; white-space: nowrap; }
+  #options { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 8px 12px 12px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 6px 12px rgba(0,0,0,.18); }
+  #bar.open #options { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+  #options label { min-height: 34px; }
+  #options #level { flex: 1 1 100%; order: -1; min-height: 34px; }
+  #options .go { flex: 1 1 100%; margin-top: 4px; }
+  #options .go button { flex: 1 1 auto; min-height: 34px; padding: 5px 4px; }
+  .legend { padding: 0; margin-bottom: 26px !important; }
+  .legend .fold { display: block; min-height: 32px; padding: 0 12px; border: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 600; }
+  .legend .fold::after { content: ' ▴'; }
+  .legend.open .fold::after { content: ' ▾'; }
+  .legend .keys { display: none; padding: 0 10px 8px; }
+  .legend.open .keys { display: block; }
+  .legend.open { max-height: 36vh; }
+  #detail { padding: 10px 14px; max-height: 42vh; }
+  #detail h2 { font-size: 18px; margin: 0 0 6px; }
 }
 
 /* each river: the legend lists the rivers in view; hovering one lights it up on the map */

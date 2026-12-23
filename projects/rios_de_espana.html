@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/rios_de_espana.html">
 <link rel="icon" href="rios_de_espana/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="rios_de_espana/vendor/leaflet.css">
-<link rel="stylesheet" href="rios_de_espana/style.css?v=0.6.9">
+<link rel="stylesheet" href="rios_de_espana/style.css?v=0.6.10">
 </head>
 <body>
 <nav id="navbar">
@@ -37,7 +37,8 @@
     <img src="rios_de_espana/favicon.svg" alt="" width="26" height="26">
     <span><strong data-i18n>Where does the drop go?</strong><small data-i18n>Every point of Spain and Portugal, followed downhill to the sea</small></span>
   </a>
-  <div class="layers" role="group" aria-label="Layers" data-i18n-label>
+  <div class="layers">
+    <div id="options" role="group" aria-label="Layers" data-i18n-label>
     <label><input type="checkbox" id="show-rivers" checked> <span data-i18n>Rivers</span></label>
     <label><input type="checkbox" id="show-dest" checked> <span data-i18n>Basins</span></label>
     <select id="level" aria-label="Colour the basins by" data-i18n-label>
@@ -52,8 +53,10 @@
     <label><input type="checkbox" id="show-gauges"> <span data-i18n>Gauges</span></label>
     <label title="Point at a river: the water runs down every river of its basin" data-i18n-title><input type="checkbox" id="show-flow"> <span data-i18n>Flow (experimental)</span></label>
     <span class="go" role="group" aria-label="Go to" data-i18n-label><button type="button" data-go="peninsula" data-i18n>Peninsula</button><button type="button" data-go="baleares" data-i18n>Balearics</button><button type="button" data-go="canarias" data-i18n>Canaries</button><button type="button" data-go="azores" data-i18n>Azores</button><button type="button" data-go="madeira" data-i18n>Madeira</button></span>
-    <button type="button" id="open-list" title="Every river, by province, length or flow" data-i18n-title>☰ <span data-i18n>List of rivers</span></button>
-    <button type="button" id="locate" title="Follow a drop from where you are" data-i18n-title>📍 <span data-i18n>From where I am</span></button>
+    </div>
+    <button type="button" id="open-options" aria-expanded="false" aria-controls="options">⚙ <span data-i18n>Options</span></button>
+    <button type="button" id="open-list" title="Every river, by province, length or flow" data-i18n-title>☰ <span class="wide" data-i18n>List of rivers</span></button>
+    <button type="button" id="locate" title="Follow a drop from where you are" data-i18n-title>📍 <span class="wide" data-i18n>From where I am</span></button>
   </div>
 </header>
 
@@ -76,13 +79,15 @@
   <p data-i18n>Every point of Spain and Portugal, followed downhill to the sea</p>
   <h3 data-i18n>Where the data comes from</h3>
   <ul id="sources"></ul>
+  <h3 data-i18n>Other maps in this series</h3>
+  <ul id="sisters"></ul>
   <p><a href="https://victorelvira.github.io" data-goatcounter-click="rios_de_espana/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a></p>
   <p><button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button></p>
   <p id="about-build" class="muted"></p>
 </dialog>
 
 <script src="rios_de_espana/vendor/leaflet.js"></script>
-<script type="module" src="rios_de_espana/app.js?v=0.6.9"></script>
+<script type="module" src="rios_de_espana/app.js?v=0.6.10"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
