@@ -4,11 +4,11 @@
 // counted as change. The page colours those bytes on a canvas; every hectare it quotes was counted
 // on the 25 m grid by scripts/build.py. For Cantabria there is also its tree cover in 1957, 2020
 // and 2023 (tc.png: 1 + a bit per year, in the order of META.tree.years), two years at a time.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
-import { track } from './counts.js?v=0.7.0';
-import './tips.js?v=0.7.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
+import { track } from './counts.js?v=0.7.1';
+import './tips.js?v=0.7.1';
 
-const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 20:35';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const $ = s => document.querySelector(s);
@@ -623,7 +623,7 @@ function showSources() {
     + row(t('Municipalities'), 'INE, © EuroGeographics');
   // the sister maps, by their full address (a relative one breaks on localhost) and in the reader's language
   const sister = (file, name) => `<li><a href="https://victorelvira.github.io/projects/${file}.html?lang=${lang}" data-goatcounter-click="bosques/series-${file}">${name}</a></li>`;
-  $('#series').innerHTML = sister('rios_de_espana', t('Where does the drop go?')) + sister('cuevas', t('Hollow Cantabria')) + sister('plantas', t('Plants of Spain'));
+  $('#series').innerHTML = sister('iberian_rivers', t('Where does each drop go in the Iberian Peninsula?')) + sister('cuevas', t('Hollow Cantabria')) + sister('plantas', t('Plants of Spain'));
   $('#about-build').textContent = $('#build').textContent;
 }
 {

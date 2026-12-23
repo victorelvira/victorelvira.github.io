@@ -5,6 +5,7 @@
 // Names of real things (people, places, works) are data, never dictionary entries.
 
 const ES = {
+  "Dotted: the water goes on down the land or underground, with no channel on the map.": "A puntos: el agua sigue por el terreno o bajo tierra, sin cauce en el mapa.",
   "Where does each drop go in the Iberian Peninsula?": "¿A dónde va cada gota en la península ibérica?",
   "Every river, as a list, a table or a tree with its tributaries": "Todos los ríos, en lista, en tabla o en árbol con sus afluentes",
   "A reliable result.": "Resultado fiable.",
@@ -243,7 +244,7 @@ const ES = {
 
 export const DICTS = { es: ES };
 export const LANGS = ['en', 'es'];
-const KEY = 'rios_de_espana.lang';
+const KEY = 'iberian_rivers.lang';
 const inBrowser = typeof document !== 'undefined';
 
 // A language asked for in the address counts as chosen, so the link keeps saying it.

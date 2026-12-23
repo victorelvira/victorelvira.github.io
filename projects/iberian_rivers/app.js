@@ -3,11 +3,11 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
-import { track } from './counts.js?v=0.9.0';
-import './tips.js?v=0.9.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.1';
+import { track } from './counts.js?v=0.9.1';
+import './tips.js?v=0.9.1';
 
-const DATA_V = '0.9.0', BUILD_AT = '2026-12-23 20:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.1', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -141,9 +141,9 @@ async function trace(lat, lon) {
   const stretches = [], meet = centre(q);
   let L = await link(q.dom, lb), from = 0, best = Infinity;
   L.coords().forEach((p, k) => { const d = km(p, meet); if (d < best) { best = d; from = k; } });
-  let end = null, total = hillKm;
+  let end = null, total = hillKm, head = null;
   for (let guard = 0; guard < 100000; guard++) {
-    const pts = L.coords().slice(from);
+    const pts = head ? fromOn(L.coords(), head) : L.coords().slice(from);
     let len = 0; for (let k = 1; k < pts.length; k++) len += km(pts[k - 1], pts[k]);
     const last = stretches[stretches.length - 1];
     if (last && sameRiver(last.name, L.name) && !last.abroad && !last.underground && !last.overland) { last.km += len; last.pts.push(...pts.slice(1)); }
@@ -151,16 +151,16 @@ async function trace(lat, lon) {
     const cur = stretches[stretches.length - 1];
     cur.q = L.q; cur.area = L.area;                         // the mean flow where the drop leaves this river
     total += len;
-    if (L.end && L.end.kind === 'underground') stretches.push({ underground: L.end, km: 0, pts: [] });
+    if (L.end && L.end.kind === 'underground') stretches.push({ underground: L.end, km: 0, pts: [], from: pts[pts.length - 1] });
     if (L.next < 0) { end = L.end || { kind: 'sink' }; break; }
-    from = 0;
+    from = 0; head = null;
     const enter = entersAt(L.end);
     if (L.end && L.end.kind === 'overland') {               // the mapped channel stops; the water goes on down the land
       stretches.push({ overland: true, km: L.end.km, pts: [pts[pts.length - 1], ...L.end.path].filter(Boolean) });
       total += L.end.km;
     }
     L = await link(q.dom, L.next);
-    if (enter) from = nearest(L.coords(), enter);           // the drawn line is simplified: its nearest point
+    if (enter) head = onto(L.coords(), enter);              // where on the drawn line, which is simplified
   }
   if (end && end.via) {                                    // down the real rivers of Portugal or France
     if (end.via.land_km > 0.05) stretches.push({ overland: true, km: end.via.land_km, pts: end.via.land });
@@ -395,7 +395,9 @@ async function render(opts = {}) {
   const way = [...j.hill];
   const parts = [`<li class="hill">${t('runs down the slope for')} <b>${fmt(j.hillKm)} km</b></li>`];
   (j.stretches || []).forEach((s, i) => {
-    if (s.underground) { parts.push(`<li class="under">${esc(loc(s.underground.text))} <span class="muted">(${esc(s.underground.source)})</span></li>`); return; }
+    if (s.underground) {
+      if (s.underground.spring) L.polyline([s.from, s.underground.spring], { color: BLUE, weight: 3, dashArray: '1 7' }).addTo(pathLayer);   // its way is not known
+      parts.push(`<li class="under">${esc(loc(s.underground.text))} <span class="muted">(${esc(s.underground.source)})</span></li>`); return; }
     way.push(...s.pts);
     if (s.overland) {
       L.polyline(s.pts, { color: '#7a4a2b', weight: 3, dashArray: '2 6' }).addTo(pathLayer);
@@ -500,6 +502,26 @@ const nearest = (line, ll) => {                             // the vertex of a l
   line.forEach((q, k) => { const d = (q[0] - ll[0]) ** 2 + ((q[1] - ll[1]) * cs) ** 2; if (d < bd) { bd = d; best = k; } });
   return best;
 };
+// where a point falls on a line, between its corners: { k, q }, the corner before it and the point. The drawn
+// lines are simplified, so the nearest corner can be kilometres away
+const onto = (line, p) => {
+  let best = { k: 0, q: line[0] }, bd = Infinity; const cs = Math.cos(p[0] * Math.PI / 180);
+  for (let k = 0; k + 1 < line.length; k++) {
+    const y = line[k][0] - p[0], x = (line[k][1] - p[1]) * cs, dy = line[k + 1][0] - line[k][0], dx = (line[k + 1][1] - line[k][1]) * cs;
+    const l = dx * dx + dy * dy, f = l ? Math.max(0, Math.min(1, -(x * dx + y * dy) / l)) : 0, d = (x + f * dx) ** 2 + (y + f * dy) ** 2;
+    if (d < bd) { bd = d; best = { k, q: [line[k][0] + f * dy, line[k][1] + f * dx / cs] }; }
+  }
+  return best;
+};
+const upTo = (line, at) => [...line.slice(0, at.k + 1), at.q], fromOn = (line, at) => [at.q, ...line.slice(at.k + 1)];
+// how a river gets to the next one when it does not touch it: [[kind, points], ...], kind 0 a stream, 1 down
+// the land with no channel on the map, 2 underground (scripts/hydro/joins.py)
+const JOINS = {};
+async function joinOf(r) {
+  const j = await (JOINS[r.dom] ??= fetch(new URL(`joins.json.gz?v=${DATA_V}`, base(r.dom))).then(x => x.ok ? gunzip(x) : null)
+    .then(b => b ? JSON.parse(new TextDecoder().decode(b)) : {}).catch(() => { JOINS[r.dom] = null; return {}; }));
+  return (j[r.k] || []).map(([kind, g]) => [kind, decode(g, 1e4)]);
+}
 // The way of a drop from a point on a river to the sea, and every river of the basin it ends in, by what it
 // is to that way (cls, per each-river id): 2 the water that passes the point, 3 the main river above the
 // junction and what joins it there, 4 what joins the way below the point; 0 is outside, greyed.
@@ -525,20 +547,21 @@ async function pointPlan(pt) {
     way = c0.slice(k);
     above = own.has(pt.id) && line0 ? line0.slice(0, nearest(line0, pt.ll) + 1) : c0.slice(0, k + 1);
     for (let j = L0.next, h = 0; j >= 0 && h < 6000; h++) {
-      const enter = entersAt(L0.end), Lj = await link(pt.dom, j), full = Lj.coords(), cj = enter ? full.slice(nearest(full, enter)) : full;
+      const enter = entersAt(L0.end), Lj = await link(pt.dom, j), full = Lj.coords(), cj = enter ? fromOn(full, onto(full, enter)) : full;
       if (!junction && seen && !own.has(Lj.rid)) { junction = cj[0]; main = R.byRid.get(Lj.rid) || main; }
       if (own.has(Lj.rid)) seen = true;
-      way = way.concat(enter ? cj : cj.slice(1)); L0 = Lj; j = Lj.next;
+      way = way.concat(enter ? [...(L0.end.kind === 'overland' ? L0.end.path : []), ...cj] : cj.slice(1)); L0 = Lj; j = Lj.next;
     }
     if (L0.end?.abroad) way = way.concat(L0.end.abroad);
-    if (junction && main) { mainLine = await riverLine(main); if (mainLine) { jv = nearest(mainLine, junction); mainAbove = mainLine.slice(0, jv + 1); } }
+    if (junction && main) { mainLine = await riverLine(main); if (mainLine) { const m = onto(mainLine, junction); jv = m.k; mainAbove = upTo(mainLine, m); } }
   } else if (line0) {
     const k = nearest(line0, pt.ll); above = line0.slice(0, k + 1); way = line0.slice(k);
     for (let r = r0, h = 0; r.down >= 0 && h < 40; h++) {
       const rn = R.rows[r.down], ln = await riverLine(rn); if (!ln) break;
-      const kj = nearest(ln, way[way.length - 1]);
-      if (!mainLine) { mainLine = ln; jv = kj; mainAbove = ln.slice(0, kj + 1); }
-      way = way.concat(ln.slice(kj)); r = rn;
+      for (const [, p] of await joinOf(r)) way = way.concat(p);
+      const at = onto(ln, way[way.length - 1]);
+      if (!mainLine) { mainLine = ln; jv = at.k; mainAbove = upTo(ln, at); }
+      way = way.concat(fromOn(ln, at)); r = rn;
     }
   }
   const cls = new Uint8Array(n), { head, nextK } = eachUp(doc);
@@ -698,15 +721,17 @@ function paintFocus() {                                      // the grey, the bl
 // The rivers a river goes on through to the sea, each cut where the one before joins it: the way below, and
 // the rest of that river above the junction. Without their other tributaries.
 async function wayOn(r, pts) {
-  const R = await rios(r.dom), below = [], above = [];
+  const R = await rios(r.dom), below = [], above = [], unseen = [];   // unseen: down the land or underground, no channel
   let at = pts[pts.length - 1];
   for (let c = r, g = 0; c.down >= 0 && g < 40; g++) {
+    for (const [kind, p] of await joinOf(c)) { (kind ? unseen : below).push(p); at = p[p.length - 1]; }
     c = R.rows[c.down];
     const ln = await riverLine(c); if (!ln) break;
-    const k = nearest(ln, at);
-    below.push([at, ...ln.slice(k)]); above.push(ln.slice(0, k + 1)); at = ln[ln.length - 1];
+    const j = onto(ln, at), gap = km(at, j.q);
+    if (gap > .3) unseen.push([at, j.q]);
+    below.push(gap > .3 ? fromOn(ln, j) : [at, ...fromOn(ln, j)]); above.push(upTo(ln, j)); at = ln[ln.length - 1];
   }
-  return { below, above };
+  return { below, above, unseen };
 }
 // Every river whose water joins that of a drop somewhere on its way: the basin of the last river it runs down
 async function feeders(dom, id) {
@@ -764,6 +789,7 @@ async function setFocus() {
     const o = { pane: 'focus', interactive: false, lineCap: 'round', lineJoin: 'round' };
     focus.line = L.layerGroup([
       L.polyline(on.above, { ...o, color: BLUE, weight: 2, opacity: .5 }),
+      L.polyline(on.unseen, { ...o, color: BLUE, weight: 2.5, opacity: .9, dashArray: '1 7' }),
       L.polyline(on.below, { ...o, color: '#fff', weight: 6, opacity: 1 }),
       L.polyline(on.below, { ...o, color: BLUE, weight: 3, opacity: 1 }),
       L.polyline(pts, { pane: 'focus', color: '#fff', weight: 9, opacity: 1, interactive: false, lineCap: 'round', lineJoin: 'round' }),
@@ -903,7 +929,7 @@ async function renderRiver(opts = {}) {
     ${kids.length ? `<h3>${t('Tributaries')} <span class="muted">(${kids.length}, ${t('by flow')})</span></h3>
       <ol class="tribs">${kids.slice(0, MAXK).map(kidLi).join('')}</ol>
       ${kids.length > MAXK ? `<p><button type="button" class="link" id="r-allkids">${t('Show all')} ${kids.length}</button></p>` : ''}` : `<p class="muted">${t('No tributary of 5 km or more.')}</p>`}
-    <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it. Thinner, the rivers it goes on through to the sea.')}</p>
+    <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it. Thinner, the rivers it goes on through to the sea.')} ${t('Dotted: the water goes on down the land or underground, with no channel on the map.')}</p>
     <p class="btns"><button type="button" class="btn" id="r-tree">${t('See it in the tree of rivers')}</button><button type="button" class="btn" id="r-src">${t('Follow a drop from its source')}</button></p>
     <p class="muted small">${t('Length along its main channel on the map, from where the name starts to its mouth. Basin and flow at the mouth; mean natural flow, without dams or withdrawals')} (${r.tc ? 'TerraClimate' : 'SIMPA, CEDEX'}).</p>
     <p><button type="button" class="link" data-suggest="${esc(r.name)}">${t('Something wrong here? Tell me')}</button></p>`;
@@ -1504,7 +1530,7 @@ function showSources() {                                     // in the About box
 
 // --- start ----------------------------------------------------------------------
 function resizablePanel() {
-  const panel = document.getElementById('detail'), grip = document.getElementById('detail-grip'), KEY = 'rios_de_espana.panel';
+  const panel = document.getElementById('detail'), grip = document.getElementById('detail-grip'), KEY = 'iberian_rivers.panel';
   try { const w = +localStorage.getItem(KEY); if (w > 240) panel.style.width = w + 'px'; } catch {}
   grip.addEventListener('pointerdown', e => {
     grip.setPointerCapture(e.pointerId);

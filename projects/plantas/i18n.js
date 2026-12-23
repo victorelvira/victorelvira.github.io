@@ -188,7 +188,7 @@ const ES = {
   "Photos": "Fotos",
   "each with its author and licence": "cada una con su autor y su licencia",
   "Towns": "Pueblos",
-  "Where does the drop go?": "¿A dónde va la gota?",
+  "Where does each drop go in the Iberian Peninsula?": "¿A dónde va cada gota en la península ibérica?",
   "every point, followed downhill to the sea": "cada punto, cuesta abajo hasta el mar",
   "Forests": "Bosques",
   "which tree grows where in the Basque Country and Cantabria": "qué árbol crece en cada sitio de Euskadi y Cantabria",

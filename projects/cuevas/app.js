@@ -1,13 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
-import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.1';
-import { marks, toggleMark } from './marks.js?v=0.7.1';
-import './tips.js?v=0.7.1';
-import './counts.js?v=0.7.1';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.2';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.2';
+import { marks, toggleMark } from './marks.js?v=0.7.2';
+import './tips.js?v=0.7.2';
+import './counts.js?v=0.7.2';
 
-const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 20:55';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.2', BUILD_AT = '2026-12-23 21:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -530,10 +530,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.7.1');
+    story = await import('./story.js?v=0.7.2');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.2'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

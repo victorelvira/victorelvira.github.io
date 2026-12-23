@@ -1,9 +1,9 @@
 // Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
-import { track } from './counts.js?v=0.5.0';
-import './tips.js?v=0.5.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.1';
+import { track } from './counts.js?v=0.5.1';
+import './tips.js?v=0.5.1';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-23 20:43';
+const DATA_V = '0.5.1', BUILD_AT = '2026-12-23 21:18';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
@@ -561,7 +561,7 @@ function about() {
     <li><b>${t('Threat')}</b>: ${a('https://www.iucnredlist.org', 'IUCN Red List')}, ${t('through')} GBIF</li>
     <li><b>${t('Common names and pages')}</b>: ${a('https://www.wikidata.org', 'Wikidata')} (CC0)</li><li><b>${t('Photos')}</b>: ${a('https://commons.wikimedia.org', 'Wikimedia Commons')}, ${t('each with its author and licence')}</li><li><b>${t('Towns')}</b>: INE, GISCO (Eurostat), Wikidata</li>`;
   const sister = (f, n, w) => `<li><a href="https://victorelvira.github.io/projects/${f}.html?lang=${lang}" data-goatcounter-click="plantas/series-${f}">${n}</a>: ${w}</li>`;
-  $('#sisters').innerHTML = sister('rios_de_espana', t('Where does the drop go?'), t('every point, followed downhill to the sea')) + sister('bosques', t('Forests'), t('which tree grows where in the Basque Country and Cantabria')) + sister('cuevas', t('Hollow Cantabria'), t('the rock that dissolves, the caves and the animals that live in the dark'));
+  $('#sisters').innerHTML = sister('iberian_rivers', t('Where does each drop go in the Iberian Peninsula?'), t('every point, followed downhill to the sea')) + sister('bosques', t('Forests'), t('which tree grows where in the Basque Country and Cantabria')) + sister('cuevas', t('Hollow Cantabria'), t('the rock that dissolves, the caves and the animals that live in the dark'));
   $('#about-build').textContent = $('#build').textContent;
 }
 

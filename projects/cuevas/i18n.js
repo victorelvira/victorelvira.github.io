@@ -203,7 +203,7 @@ const ES = {
   'About': 'Acerca de',
   'Other maps in this series': 'Otros mapas de esta serie',
   'Plants of Spain': 'Plantas de España',
-  'Where does the drop go?': '¿A dónde va la gota?',
+  'Where does each drop go in the Iberian Peninsula?': '¿A dónde va cada gota en la península ibérica?',
   'Forests': 'Bosques',
   'Sources': 'Fuentes',
   'Data built': 'Datos generados el',
