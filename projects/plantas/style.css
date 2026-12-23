@@ -219,3 +219,21 @@ figcaption { margin-top: 4px; color: var(--muted); font-size: 11.5px; overflow-w
 .no-recent .recent { display: none; }
 #legend .data.four { display: grid; grid-template-columns: 1fr 1fr; }
 #legend .data.four button { border: 1px solid var(--line); }
+.ranks { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 6px; border: 1px solid var(--accent); border-radius: 9px; overflow: hidden; }
+.ranks button { min-height: 42px; padding: 0 6px; border: 0; background: var(--paper); color: var(--accent); font-size: 14.5px; font-weight: 600; }
+.ranks button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.ranking button { gap: 9px; }
+.ranking .pos { flex: 0 0 25px !important; color: var(--muted); font: 600 15px/1 'Source Serif 4', Georgia, serif; text-align: right; font-variant-numeric: tabular-nums; }
+.ranking li:nth-child(-n+3) .pos { color: var(--accent); font-size: 21px; }
+.ranking em i { margin-left: 0; }
+.ranking small { flex-basis: 82px; }
+.ranking .times { font-size: 16px; }
+.tour { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.tour p { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.3; text-align: center; }
+.tour p b { color: var(--accent); font-size: 16px; }
+.tour p span { display: block; font-size: 12.5px; }
+.tour .link { min-height: 0; padding: 0; font-size: inherit; }
+.tour .unpin { flex: none; margin-left: 0; }
+.step { flex: none; width: 42px; height: 42px; padding: 0 0 3px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 26px; line-height: 1; }
+.step:disabled { background: #f1e8ef; color: #b9a5b5; }
+@media (max-width: 640px) { #detail[data-sheet=peek]:has(.tour) { height: 164px; } main:has(.tour) #legend { bottom: 172px; } main:has(.tour) .leaflet-bottom { bottom: 164px !important; } }

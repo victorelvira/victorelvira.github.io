@@ -1,9 +1,9 @@
 // Plants of Spain · 10 km squares, the plants cited in each one, and where each plant has been cited.
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.4.0';
-import { track } from './counts.js?v=0.4.0';
-import './tips.js?v=0.4.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
+import { track } from './counts.js?v=0.5.0';
+import './tips.js?v=0.5.0';
 
-const DATA_V = '0.4.0', BUILD_AT = '2026-12-23 20:03';
+const DATA_V = '0.5.0', BUILD_AT = '2026-12-23 20:43';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = n => n.toLocaleString(lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: 'always' });
@@ -18,7 +18,7 @@ const PEEK = 150;
 const room = () => PHONE.matches ? { paddingTopLeft: [24, 24], paddingBottomRight: [24, PEEK + 10] } : { padding: [30, 30] };
 
 // state: plant and square are positions in the data, or null. All of it travels in the address
-const state = { plant: null, square: null, group: '', sort: 'special', data: 'all', view: null, mode: 'map', prov: '', by: 'n', turned: false, zone: null, tint: 'zones', month: new Date().getMonth() };
+const state = { plant: null, square: null, tour: null, group: '', sort: 'common', rank: 'own', data: 'all', view: null, mode: 'map', prov: '', by: 'n', turned: false, zone: null, tint: 'zones', month: new Date().getMonth() };
 let Z = null, spots, most = 1, books, seen, observations = 0, map, P, S, FAM, GROUPS, GROUP_OF, PROV, where, inSquare, places, photos = null, polys = [], records = 0, marker = null, shown = 60;
 
 // --- the data ---------------------------------------------------------------------
@@ -40,16 +40,20 @@ const common = p => P[p][lang === 'es' ? 2 : 3];
 const title = p => cap(common(p)[0]) || sci(p);
 const groupOf = p => GROUP_OF[P[p][1]];
 // how much more present each plant is in some squares than in the rest of Spain: its share of the citations here over its
-// share there, so that a place with many botanists does not win for that alone. The order also counts in how many squares
+// share there, so that a place with many botanists does not win for that alone. A plant found in very few of the squares
+// (under a third of what the most common one has) is not firm: it would win any ranking by chance
 function special(squares) {
   const here = new Uint8Array(S.length); for (const s of squares) here[s] = 1;
   const a = new Uint16Array(P.length); let A = 0, all = 0;
   where.forEach((w, p) => { all += w.length; let n = 0; for (const s of w) n += here[s]; a[p] = n; A += n; });
+  const least = Math.max(2, Math.max(...a) * .3);
   return { size: squares.length, of: p => {
     const n = a[p], rest = where[p].length - n, times = rest ? (n / A) / (rest / (all - A)) : Infinity;
-    return { n, times, score: n * Math.log(Math.max(n / A / ((rest + 1) / (all - A)), 1e-3)) };
+    return { n, times, firm: n >= least, score: n * Math.log(Math.max(n / A / ((rest + 1) / (all - A)), 1e-3)) };
   } };
 }
+const byTimes = (a, b) => b.firm - a.firm || (a.times === b.times ? 0 : b.times - a.times) || b.n - a.n || where[a.p].length - where[b.p].length;
+const byPresence = (a, b) => b.n - a.n || where[b.p].length - where[a.p].length;
 let beside = null;                                          // for each square, those within 28 km
 const neighbours = () => beside ??= spots.map(c => spots.flatMap((d, i) => Math.abs(c[0] - d[0]) < .26 && Math.hypot((c[0] - d[0]) * 111, (c[1] - d[1]) * 111 * Math.cos(c[0] * Math.PI / 180)) < 28 ? [i] : []));
 let around = { s: null };                                    // the last square asked for: it and its neighbours, 50 km across
@@ -85,12 +89,12 @@ function monthOf(m) {
   const all = effort.reduce((a, b) => a + b, 0), on = new Uint8Array(P.length), list = [];
   P.forEach((_, p) => {
     const c = monthsOf(p); if (!c) return; const rate = c.map((n, i) => n / effort[i]), top = Math.max(...rate), sum = c.reduce((a, b) => a + b, 0), x = (c[m] / sum) / (effort[m] / all);
-    on[p] = rate[m] >= top / 2 ? 2 : 1; if (x > 1.2 && c[m] >= 5 && where[p].length) list.push({ p, times: x, score: c[m] * Math.log(x) });
+    on[p] = rate[m] >= top / 2 ? 2 : 1; if (x > 1.2 && c[m] >= effort[m] / 1000 && where[p].length) list.push({ p, times: x });    // at least one in a thousand of what is seen that month
   });
   const own = inSquare.map(a => { let n = 0, k = 0; for (const p of a) if (on[p]) { k++; if (on[p] === 2) n++; } return [n, k]; });
   const share = neighbours().map(l => { let n = 0, k = 0; for (const s of l) { n += own[s][0]; k += own[s][1]; } return k < 30 ? null : n / k; });     // with its neighbours: alone, a square says who went there
   const v = share.filter(x => x != null).sort((a, b) => a - b), cuts = [.1, .35, .65, .9].map(q => v[Math.floor(v.length * q)]);
-  season = { m, w: where, on, share, cuts, list: list.sort((a, b) => b.score - a.score) }; return season;
+  season = { m, w: where, on, share, cuts, list: list.sort((a, b) => b.times - a.times) }; return season;
 }
 const SPRING = ['#f4f1dc', '#d9dd9d', '#a3bf62', '#5f9440', '#2b5d2f'];
 const pct = x => (x * 100).toLocaleString(lang, { maximumFractionDigits: 0 }) + ' %';
@@ -127,7 +131,8 @@ function paint() {
     if (lit && !on) g.setStyle({ fillColor: '#fff' });
   });
   if (marker) { marker.remove(); marker = null; }
-  if (state.square != null) marker = L.polygon(S[state.square][3], { pane: 'mark', fill: false, color: INK, weight: 3.5, interactive: false }).addTo(map);
+  const mark = state.square ?? (state.tour?.kind === 'sq' ? state.tour.at : null);
+  if (mark != null) marker = L.polygon(S[mark][3], { pane: 'mark', fill: false, color: INK, weight: 3.5, interactive: false }).addTo(map);
   legend();
 }
 // the colour of a square in the zones view: its zone, the blend of its first three components, or how fast its plants change
@@ -176,20 +181,54 @@ function showPlant(p) {
 // --- the panel --------------------------------------------------------------------
 const thumb = (f, w) => 'https://upload.wikimedia.org/wikipedia/commons/' + f.replace(/\/\d+px-([^/]+)$/, `/${w}px-$1`);
 const pic = p => photos && photos[p] ? `<img src="${esc(thumb(photos[p][0], 120))}" alt="" loading="lazy" width="46" height="46">` : '<span class="nopic" aria-hidden="true">❀</span>';
-const row = (p, x) => `<li><button type="button" data-plant="${p}">${pic(p)}<span><b>${esc(title(p))}</b>${common(p).length ? `<i>${esc(sci(p))}</i>` : ''}</span><small>${x?.month ? `<b class="times">${times(x.times)}</b>${squaresN(where[p].length)}` : x?.n ? `<b class="times">${times(x.times)}</b>${num(x.n)} ${t('of')} ${squaresN(x.size)}` : `${squaresN(where[p].length)}<em><i style="width:${Math.max(3, where[p].length / most * 100).toFixed(1)}%"></i></em>`}</small></button></li>`;
-function sorted(list, sp) {
-  if (sp) { const v = new Map(list.map(p => [p, sp.of(p).score])); return [...list].sort((a, b) => v.get(b) - v.get(a)); }
-  const by = { common: (a, b) => where[b].length - where[a].length, few: (a, b) => where[a].length - where[b].length, az: (a, b) => title(a).localeCompare(title(b), lang) }[state.sort === 'special' ? 'common' : state.sort];
+const row = (p, x) => `<li><button type="button" data-plant="${p}">${pic(p)}<span><b>${esc(title(p))}</b>${common(p).length ? `<i>${esc(sci(p))}</i>` : ''}</span><small>${`${squaresN(where[p].length)}<em><i style="width:${Math.max(3, where[p].length / most * 100).toFixed(1)}%"></i></em>`}</small></button></li>`;
+function sorted(list) {
+  const by = { few: (a, b) => where[a].length - where[b].length, az: (a, b) => title(a).localeCompare(title(b), lang) }[state.sort] || ((a, b) => where[b].length - where[a].length);
   return [...list].sort(by);
 }
-function plantList(list, sp) {
+const moreBtn = n => n > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(n - shown)})</button>` : '';
+function plantList(list) {
   // one list in one order: the first button turns it round, and the line under it says which way it runs
-  const first = sp && state.sort === 'special', all = sorted(list, first && sp), az = state.sort === 'az', up = state.sort === 'few';
-  const says = first ? t('Those that tell these 50 km from the rest of Spain. ×10: ten times more present here.') : az ? t('In alphabetical order') : up ? t('From the rarest to the most common in Spain') : t('From the most common to the rarest in Spain');
-  return `<div class="sorts" role="group" aria-label="${esc(t('Order'))}">${sp ? '' : `<span>${t('Order by')}</span>`}${sp ? `<button type="button" data-sort="special" aria-pressed="${first}">${t('Characteristic')}</button>` : ''}<button type="button" data-sort="${!az && !up && !first ? 'few' : 'common'}" aria-pressed="${!az && !first}">${t('How common')} ${az || first ? '' : up ? '↑' : '↓'}</button><button type="button" data-sort="az" aria-pressed="${az}">${t('Name')}</button></div>
+  const all = sorted(list), az = state.sort === 'az', up = state.sort === 'few';
+  const says = az ? t('In alphabetical order') : up ? t('From the rarest to the most common in Spain') : t('From the most common to the rarest in Spain');
+  return `<div class="sorts" role="group" aria-label="${esc(t('Order'))}"><span>${t('Order by')}</span><button type="button" data-sort="${!az && !up ? 'few' : 'common'}" aria-pressed="${!az}">${t('How common')} ${az ? '' : up ? '↑' : '↓'}</button><button type="button" data-sort="az" aria-pressed="${az}">${t('Name')}</button></div>
     <p class="says">${says}</p>
-    <ul class="plants">${all.slice(0, shown).map(p => row(p, first && { ...sp.of(p), size: sp.size })).join('')}</ul>${all.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(all.length - shown)})</button>` : ''}`;
+    <ul class="plants">${all.slice(0, shown).map(p => row(p)).join('')}</ul>${moreBtn(all.length)}`;
 }
+// a place has two rankings: its most common plants, and those most its own against the rest of Spain
+const ranked = (list, sp) => { const own = state.rank === 'own'; return list.map(p => ({ p, ...sp.of(p) })).filter(x => own ? x.firm && x.times > 1 : x.n).sort(own ? byTimes : byPresence); };
+const rankLine = (x, i, bar, main, sub) => `<li><button type="button" data-plant="${x.p}"><span class="pos">${i + 1}</span>${pic(x.p)}<span><b>${esc(title(x.p))}</b>${common(x.p).length ? `<i>${esc(sci(x.p))}</i>` : ''}${bar == null ? '' : `<em><i style="width:${Math.max(3, bar * 100).toFixed(0)}%"></i></em>`}</span><small><b class="times">${main}</b>${sub}</small></button></li>`;
+const rankList = (all, line) => `<ol class="plants ranking">${all.slice(0, shown).map(line).join('')}</ol>${moreBtn(all.length)}`;
+function ranking(list, sp, says) {
+  const own = state.rank === 'own', all = ranked(list, sp), long = x => own ? Math.log(Math.min(x.times, 200)) : x.n, top = all.length && long(all[0]);
+  return `<div class="ranks" role="group" aria-label="${esc(t('Which ranking'))}"><button type="button" data-rank="all" aria-pressed="${!own}">${t('The most common')}</button><button type="button" data-rank="own" aria-pressed="${own}">${t('The most typical')}</button></div>
+    <p class="says">${says[+own]}</p>
+    ${all.length ? rankList(all, (x, i) => rankLine(x, i, long(x) / top, own ? times(x.times) : pct(x.n / sp.size), `${num(x.n)} ${t('of')} ${squaresN(sp.size)}`)) : `<p>${t('Too few plants noted around here to tell.')}</p>`}`;
+}
+// walking a ranking from the card: which one it is (a square, a zone or a month) travels in the address as in=
+const TOUR = {
+  sq: { list: s => ranked(inSquare[s].filter(inGroup), near(s)), id: s => S[s][0], find: x => S.findIndex(s => s[0] === x), link: s => `data-square="${s}"`, name: s => `${squareName(s)} ${t('and around')}` },
+  z: { list: z => ranked(P.map((_, p) => p).filter(inGroup), special(inZone(z))), id: z => Z.zones[z][0], find: x => Z ? Z.zones.findIndex(z => z[0] === x) : -1, link: z => `data-zone="${z}"`, name: z => zoneName(z) },
+  m: { list: m => monthOf(m).list.filter(x => inGroup(x.p)), id: m => m + 1, find: x => +x >= 1 && +x <= 12 ? x - 1 : -1, link: m => `data-month="${m}"`, name: m => monthName(m, 'long') },
+};
+let walk = { key: null };
+function tourList() {
+  const { kind, at } = state.tour, key = [kind, at, state.rank, state.group].join();
+  if (walk.key !== key || walk.w !== where) walk = { key, w: where, all: TOUR[kind].list(at) };
+  return walk.all;
+}
+const tourHere = () => state.square != null ? { kind: 'sq', at: state.square } : state.mode === 'zones' && Z ? (state.zone != null ? { kind: 'z', at: state.zone } : { kind: 'm', at: state.month }) : null;
+function step(d) {
+  const all = tourList(), i = all.findIndex(x => x.p === state.plant), next = i < 0 ? all[0] : all[i + d]; if (!next) return;
+  track('step'); go({ plant: next.p, tour: state.tour }, { fit: true });
+}
+function tourBar() {
+  const { kind, at } = state.tour, all = tourList(), i = all.findIndex(x => x.p === state.plant), x = all[i], own = state.rank === 'own' || kind === 'm';
+  const arrow = (d, sign, says) => { const y = i < 0 ? d > 0 && all[0] : all[i + d]; return `<button type="button" class="step" data-step="${d}" ${y ? `title="${esc(title(y.p))}"` : 'disabled'} aria-label="${esc(says + (y ? ': ' + title(y.p) : ''))}">${sign}</button>`; };
+  const what = kind === 'm' ? t('What stands out in') : own ? t('The most typical of') : t('The most common in');
+  return `<div class="tour">${arrow(-1, '‹', t('Previous'))}<p>${x ? `<b>${num(i + 1)}</b> ${t('of')} ${num(all.length)} · <b>${own ? times(x.times) : pct(x.n / near2(kind, at))}</b>` : t('It is not in this ranking.')}<span>${what} <button type="button" class="link" ${TOUR[kind].link(at)}>${esc(TOUR[kind].name(at))}</button></span></p>${arrow(1, '›', t('Next'))}${closeBtn()}</div>`;
+}
+const near2 = (kind, at) => kind === 'z' ? inZone(at).length : near(at).size;
 const closeBtn = () => `<button type="button" class="unpin" data-unpin title="${esc(t('Close (Esc)'))}" aria-label="${esc(t('Close (Esc)'))}">×</button>`;
 const backBtn = () => trail.length ? `<p class="back"><button type="button" class="link" id="back">‹ ${esc(trail.at(-1).name)}</button></p>` : '';
 const onlyGroup = () => state.group ? ` · <button type="button" class="link" id="no-group">${t('see all the plants')}</button>` : '';
@@ -214,7 +253,7 @@ function squareCard(s) {
   return `${closeBtn()}${backBtn()}<h2>${esc(squareName(s))}</h2>
     <p class="sum"><b>${state.group ? `${num(list.length)} · ${esc(groupName())}` : plantsN(list.length)}</b> ${t('in these 10 km')}${few && state.group !== 'few' ? `, ${num(few)} ${t('of them in very few places of Spain')}` : ''} · ${esc(prov)}${onlyGroup()}</p>
     ${zoneLine(s)}
-    ${list.length ? plantList(list, near(s)) : `<p>${t('Nobody has noted any here.')}</p>`}${alike(s)}`;
+    ${list.length ? ranking(list, near(s), [t('In how many of the squares of these 50 km each plant has been noted.'), t('How many times more present they are in these 50 km than in the rest of Spain.')]) : `<p>${t('Nobody has noted any here.')}</p>`}${alike(s)}`;
 }
 function zoneLine(s) {
   const z = Z && Z.squares[s]; if (!z) return '';
@@ -223,19 +262,17 @@ function zoneLine(s) {
 }
 function zoneCard(z) {
   const list = inZone(z), sp = special(list), by = new Map(); for (const s of list) by.set(S[s][2][0], (by.get(S[s][2][0]) || 0) + 1);
-  const best = P.map((_, p) => p).filter(inGroup).map(p => ({ p, ...sp.of(p) })).filter(x => x.n >= Math.max(3, list.length * .1) && x.times > 2).sort((a, b) => b.score - a.score);
   return `${closeBtn()}<p class="back"><button type="button" class="link" data-zone="all">‹ ${t('All the zones')}</button></p><h2><i class="dot" style="background:${Z.zones[z][3]}"></i>${esc(zoneName(z))}</h2>
     <p class="sum"><b>${squaresN(list.length)}</b> · ${[...by].sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => esc(PROV[x[0]])).join(', ')}</p>
-    <h3>${t('Its most characteristic plants')}</h3><p class="says">${t('×10: ten times more present here than in the rest of Spain.')}</p>
-    <ul class="plants">${best.slice(0, shown).map(x => row(x.p, { ...x, size: list.length })).join('')}</ul>${best.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(best.length - shown)})</button>` : ''}
+    ${ranking(P.map((_, p) => p).filter(inGroup), sp, [t('In how many of the squares of the zone each plant has been noted.'), t('How many times more present they are in this zone than in the rest of Spain.')])}
     <p><button type="button" class="btn" id="zone-table">${t('All its plants in a table')}</button></p>`;
 }
 function monthsCard() {
   const m = monthOf(state.month), list = m.list.filter(x => inGroup(x.p));
   return `<h2>${t('The flora month by month')}</h2>${tints()}
     <div class="year" role="group" aria-label="${esc(t('Month'))}">${effort.map((_, i) => `<button type="button" data-month="${i}" aria-pressed="${i === state.month}">${monthName(i)}</button>`).join('')}</div>
-    <h3>${t('What stands out in')} ${monthName(state.month, 'long')}</h3><p class="says">${t('×3: people see it three times more that month than the rest of the plants would lead you to expect.')}</p>
-    <ul class="plants">${list.slice(0, shown).map(x => row(x.p, { ...x, month: true })).join('')}</ul>${list.length > shown ? `<button type="button" class="btn wide-btn" id="more">${t('Show more')} (${num(list.length - shown)})</button>` : ''}
+    <h3>${t('What stands out in')} ${monthName(state.month, 'long')}</h3><p class="says">${t('×3: people see it three times more that month than the rest of the plants would lead you to expect. Only plants seen often that month.')}</p>
+    ${rankList(list, (x, i) => rankLine(x, i, null, times(x.times), squaresN(where[x.p].length)))}
     <p class="muted small">${t('The map adds up the plants of each square with the calendar of all of Spain: it does not measure the calendar of each place.')}</p>`;
 }
 function zonesCard() {
@@ -281,7 +318,7 @@ function plantCard(p) {
   const provs = [...by].sort((a, b) => b[1] - a[1]), wiki = [['es', d[4]], ['en', d[5]]].filter(w => w[1]).sort(a => a[0] === lang ? -1 : 1)[0];
   const pages = `<p class="links">${wiki ? `<a href="https://${wiki[0]}.wikipedia.org/wiki/${encodeURIComponent(wiki[1])}" target="_blank" rel="noopener">Wikipedia${wiki[0] !== lang ? ` (${wiki[0]})` : ''}</a> · ` : ''}<a href="https://www.gbif.org/species/search?q=${encodeURIComponent(sci(p))}" target="_blank" rel="noopener">GBIF</a></p>`;
   const mates = company(p);
-  return `${closeBtn()}${backBtn()}<h2>${esc(title(p))}</h2>
+  return `${state.tour ? tourBar() : closeBtn() + backBtn()}<h2>${esc(title(p))}</h2>
     ${state.mode === 'table' ? `<p class="back"><button type="button" class="btn" id="on-map">${t('See it on the map')}</button></p>` : ''}<p class="sum">${common(p).length ? `<i>${esc(sci(p))}</i> · ` : ''}<b>${squaresN(n)}</b>${!n ? '' : n <= 3 ? `: ${esc([...where[p]].map(s => squareName(s)).join('; '))}` : `, ${provs.length === 1 ? `${t('all in')} ${esc(PROV[provs[0][0]])}` : `${t('above all in')} ${esc(PROV[provs[0][0]])}`}`}</p>
     ${ph ? `<figure><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ph[1].replace(/ /g, '_'))}" target="_blank" rel="noopener"><img src="${esc(thumb(ph[0], 500))}" alt="${esc(sci(p))}"></a><figcaption>${ph[2] ? esc(ph[2]) + ', ' : ''}${ph[4] ? `<a href="${esc(ph[4])}" target="_blank" rel="noopener license">${esc(ph[3])}</a>` : esc(ph[3])}, Wikimedia Commons</figcaption></figure>` : `<p class="muted">${t('No free photo of this plant yet.')}</p>`}
     ${d[8] ? `<p class="risk"><b>${riskName(d[8])}</b> ${t('in the world, says the Red List')}</p>` : ''}
@@ -319,8 +356,8 @@ function table() {
   trows = P.map((_, p) => p).filter(inGroup).map(p => ({ p, n: number(where[p]), seen: number(seen[p]), odd: !!inside && !!P[p][10] && [...where[p]].every(s => !inside[s] || P[p][10].includes(s)) })).filter(r => r.n);
   // each order runs its natural way first: the most squares, January, the most threatened, A to Z; what has no datum goes last
   const order = { name: (a, b) => title(a.p).localeCompare(title(b.p), lang), family: (a, b) => FAM[P[a.p][1]].localeCompare(FAM[P[b.p][1]]) || b.n - a.n, n: (a, b) => b.n - a.n, seen: (a, b) => b.seen - a.seen || b.n - a.n,
-    month: (a, b) => a.m - b.m || b.n - a.n, risk: (a, b) => a.r - b.r || a.n - b.n, lq: (a, b) => b.lq.score - a.lq.score }[state.by], none = r => state.by === 'month' ? r.m < 0 : state.by === 'risk' ? r.r == null : false;
-  for (const r of trows) { r.m = bestMonth(r.p); r.r = RISK[P[r.p][8]]; r.lq = sp && sp.of(r.p); }
+    month: (a, b) => a.m - b.m || b.n - a.n, risk: (a, b) => a.r - b.r || a.n - b.n, lq: (a, b) => byTimes(a.lq, b.lq) }[state.by], none = r => state.by === 'month' ? r.m < 0 : state.by === 'risk' ? r.r == null : false;
+  for (const r of trows) { r.m = bestMonth(r.p); r.r = RISK[P[r.p][8]]; r.lq = sp && { p: r.p, ...sp.of(r.p) }; }
   trows.sort((a, b) => none(a) - none(b) || (state.turned ? -1 : 1) * order(a, b));
   $('#prov').innerHTML = `<option value="">${t('All Spain')}</option>${Z ? `<optgroup label="${esc(t('Zones'))}">${Z.zones.map((z, i) => `<option value="z:${z[0]}"${i === zi ? ' selected' : ''}>${esc(zoneName(i))}</option>`).join('')}</optgroup>` : ''}<optgroup label="${esc(t('Provinces'))}">` + [...PROV].sort((a, b) => a.localeCompare(b, 'es')).map(p => `<option${p === state.prov ? ' selected' : ''}>${esc(p)}</option>`).join('') + '</optgroup>';
   $('#prov').classList.toggle('on', !!state.prov);
@@ -341,7 +378,11 @@ const sheet = {
   sync() {
     const kind = state.plant != null ? 'plant' : state.square != null ? 'square'  : state.mode === 'zones' && Z ? (state.zone != null ? 'zone' : 'zones') : state.group ? 'group' : 'intro', key = kind + (state.plant ?? '') + (kind === 'square' ? state.square : '') + (kind === 'zone' ? state.zone : '') + state.group;
     if (key === this.key) return;
-    this.key = key; shown = 60; this.el.dataset.kind = kind; this.el.scrollTop = 0; this.set('peek');
+    const el = this.el, on = !!state.tour;
+    if (on && !this.on) this.left = { key: this.key, size: el.dataset.sheet, top: el.scrollTop, shown };      // the ranking as it was left, to come back to it
+    const again = this.on && !on && this.left.key === key, walking = this.on && on;
+    this.key = key; this.on = on; el.dataset.kind = kind; shown = again ? this.left.shown : 60;
+    if (again) { this.set(this.left.size || 'peek'); this.top = this.left.top; } else { el.scrollTop = 0; if (!walking) this.set('peek'); }
   },
 };
 {
@@ -367,7 +408,7 @@ const sheet = {
 }
 function render() {
   sheet.sync(); table();
-  $('#detail-body').innerHTML = state.plant != null ? plantCard(state.plant) : state.square != null ? squareCard(state.square) : state.mode === 'zones' && Z ? (state.zone != null ? zoneCard(state.zone) : state.tint === 'months' ? monthsCard() : zonesCard()) : state.group ? groupCard() : intro(); scatter();
+  $('#detail-body').innerHTML = state.plant != null ? plantCard(state.plant) : state.square != null ? squareCard(state.square) : state.mode === 'zones' && Z ? (state.zone != null ? zoneCard(state.zone) : state.tint === 'months' ? monthsCard() : zonesCard()) : state.group ? groupCard() : intro(); scatter(); if (sheet.top != null) { sheet.el.scrollTop = sheet.top; sheet.top = null; }
   const sel = $('#group');
   sel.innerHTML = `<option value="">${PHONE.matches ? t('All') : t('All the plants')}</option><option value="few">${t('Plants of very few places')}</option><option value="red">${t('Threatened plants')}</option>` + GROUPS.map(g => `<option value="${g[0]}">${esc(g[lang === 'es' ? 1 : 2])}</option>`).join('');
   sel.value = state.group; sel.classList.toggle('on', !!state.group);
@@ -375,16 +416,16 @@ function render() {
 
 // --- going from one thing to another, with a way back ------------------------------
 let trail = [];
-const here = () => ({ plant: state.plant, square: state.square, town: state.town, name: state.plant != null ? title(state.plant) : squareName(state.square) });
+const here = () => ({ plant: state.plant, square: state.square, town: state.town, tour: state.tour, name: state.plant != null ? title(state.plant) : squareName(state.square) });
 function go(next, { push = true, fit = false, keep = false } = {}) {
   if (keep && (state.plant != null || state.square != null)) trail.push(here()); else if (!keep) trail = [];
-  const g = state.group; Object.assign(state, { plant: null, square: null, town: null }, next);
+  const g = state.group; Object.assign(state, { plant: null, square: null, town: null, tour: null }, next);
   if (g !== state.group) count();
   $('#hover').hidden = true; render(); paint(); writeUrl(push);
   if (fit && state.plant != null) showPlant(state.plant);
   if (fit && state.plant == null && state.square != null) showSquare(state.square, fit === 'zoom');
 }
-function back() { const b = trail.pop(); if (!b) return; const rest = trail; go({ plant: b.plant, square: b.square, town: b.town }, { fit: true }); trail = rest; render(); }
+function back() { const b = trail.pop(); if (!b) return; const rest = trail; go({ plant: b.plant, square: b.square, town: b.town, tour: b.tour }, { fit: true }); trail = rest; render(); }
 function close() { if (state.plant != null || state.square != null) go({}); else if (state.mode === 'zones' && state.zone != null) go({ zone: null }); else if (state.group) go({ group: '' }); }
 
 function setMode(m) {
@@ -393,12 +434,12 @@ function setMode(m) {
 }
 function writeUrl(push) {
   const q = new URLSearchParams();
-  if (state.plant != null) q.set('p', slug(state.plant)); if (state.square != null) q.set('sq', S[state.square][0]); if (state.group) q.set('g', state.group); if (state.data !== 'all') q.set('d', state.data);
+  if (state.plant != null) q.set('p', slug(state.plant)); if (state.square != null) q.set('sq', S[state.square][0]); if (state.group) q.set('g', state.group); if (state.data !== 'all') q.set('d', state.data); if (state.tour) q.set('in', `${state.tour.kind}:${TOUR[state.tour.kind].id(state.tour.at)}`); if (state.rank === 'all' && (state.square != null || state.zone != null || state.tour)) q.set('rank', 'all');
   if (state.mode === 'table') { q.set('view', 'table'); if (state.prov) q.set('prov', state.prov); if (state.by !== 'n' || state.turned) q.set('by', state.by + (state.turned ? '-' : '')); }
   if (state.mode === 'zones') { q.set('view', 'stats'); if (state.tint === 'months') q.set('m', state.month + 1); if (state.zone != null) q.set('z', Z.zones[state.zone][0]); if (state.tint !== 'zones') q.set('tint', state.tint); }
   const c = map.getCenter(); if (state.moved) q.set('v', `${c.lat.toFixed(2)},${c.lng.toFixed(2)},${map.getZoom()}`);
   if (chosen()) q.set('lang', lang);
-  const url = location.pathname + (String(q) ? '?' + String(q).replace(/%2C/g, ',') : '');
+  const url = location.pathname + (String(q) ? '?' + String(q).replace(/%2C/g, ',').replace(/%3A/g, ':') : '');
   if (url !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
 function readUrl() {
@@ -406,6 +447,8 @@ function readUrl() {
   state.plant = i < 0 ? null : i; state.square = s < 0 ? null : s; state.group = g === 'few' || g === 'red' || GROUPS.some(x => x[0] === g) ? g : '';
   state.mode = q.get('view') === 'table' ? 'table' : ['stats', 'zones'].includes(q.get('view')) && Z ? 'zones' : 'map'; const pr = q.get('prov') || ''; state.prov = PROV.includes(pr) || (Z && Z.zones.some(z => 'z:' + z[0] === pr)) ? pr : '';
   const zi = Z ? Z.zones.findIndex(z => z[0] === q.get('z')) : -1; state.zone = zi < 0 ? null : zi; state.tint = ['blend', 'border', 'months'].includes(q.get('tint')) ? q.get('tint') : 'zones'; if (+q.get('m') >= 1 && +q.get('m') <= 12) state.month = q.get('m') - 1;
+  state.rank = q.get('rank') === 'all' ? 'all' : 'own';
+  const [kind, id] = (q.get('in') || '').split(':'), at = state.plant != null && Object.hasOwn(TOUR, kind) ? TOUR[kind].find(id) : -1; state.tour = at < 0 || (kind === 'z' && !Z) ? null : { kind, at };
   const by = q.get('by') || 'n'; state.turned = by.endsWith('-'); state.by = COLUMNS.some(c => c[0] === by.replace('-', '')) ? by.replace('-', '') : 'n';
   const was = state.data; state.data = observations && ['books', 'seen'].includes(q.get('d')) ? q.get('d') : 'all'; if (was !== state.data && where) use();
   const v = (q.get('v') || '').split(',').map(Number); state.view = v.length === 3 && v.every(Number.isFinite) ? v : null;
@@ -465,11 +508,13 @@ function events() {
       () => say(t('Your position could not be read. Check the permission of the browser.')), { timeout: 12000, maximumAge: 60000 });
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], #mode button, [data-by], [data-zone], [data-tint], [data-month], #zone-table, [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
+    const b = e.target.closest('[data-plant], [data-group], [data-sort], [data-data], #mode button, [data-by], [data-zone], [data-tint], [data-month], [data-rank], [data-step], #zone-table, [data-square], #tmore, #on-map, [data-unpin], #more, #back, #no-group, .fold');
     if (!b) return;
     if (b.dataset.mode && b.tagName === 'BUTTON') setMode(b.dataset.mode);
     else if (b.dataset.by) { state.turned = state.by === b.dataset.by && !state.turned; state.by = b.dataset.by; tshown = 100; table(); $('.twrap').scrollTop = 0; writeUrl(); }
-    else if (b.dataset.zone) { const z = b.dataset.zone === 'all' || +b.dataset.zone === state.zone && state.square == null ? null : +b.dataset.zone; track('filter'); if (state.mode !== 'zones') { state.mode = 'zones'; } go({ zone: z }); map.invalidateSize({ animate: false }); }
+    else if (b.dataset.zone) { const z = b.dataset.zone === 'all' || +b.dataset.zone === state.zone && state.square == null && state.plant == null ? null : +b.dataset.zone; track('filter'); if (state.mode !== 'zones') { state.mode = 'zones'; } go({ zone: z }); map.invalidateSize({ animate: false }); }
+    else if (b.dataset.step) { const d = b.dataset.step; step(+d); document.querySelector(`.tour [data-step="${d}"]:enabled`)?.focus({ preventScroll: true }); }
+    else if (b.dataset.month && state.plant != null) { state.mode = 'zones'; state.tint = 'months'; state.month = +b.dataset.month; go({ zone: null }); map.invalidateSize({ animate: false }); }
     else if (b.dataset.month) { state.month = +b.dataset.month; shown = 60; track('filter'); render(); paint(); writeUrl(); }
     else if (b.dataset.tint) { state.tint = b.dataset.tint; shown = 60; if (state.tint === 'months') state.zone = null; track('filter'); render(); paint(); writeUrl(); }
     else if (b.id === 'zone-table') { state.prov = 'z:' + Z.zones[state.zone][0]; state.by = 'lq'; state.turned = false; tshown = 100; setMode('table'); }
@@ -477,9 +522,10 @@ function events() {
     else if (b.id === 'on-map') setMode('map');
     else if (b.dataset.square) go({ square: +b.dataset.square });
     else if (b.dataset.plant && b.tagName === 'TR') { track('card'); go({ plant: +b.dataset.plant }); }
-    else if (b.dataset.plant) { track('card'); go({ plant: +b.dataset.plant }, { fit: true, keep: true }); }
+    else if (b.dataset.plant) { track('card'); const tour = b.closest('.ranking') && tourHere(); go({ plant: +b.dataset.plant, tour }, { fit: true, keep: true }); }
     else if (b.dataset.group) { track('filter'); go({ group: b.dataset.group }); }
     else if (b.dataset.data) { track('filter'); state.data = b.dataset.data; use(); render(); paint(); writeUrl(true); }
+    else if (b.dataset.rank) { state.rank = b.dataset.rank; shown = 60; track('filter'); render(); writeUrl(); }
     else if (b.dataset.sort) { state.sort = b.dataset.sort; shown = 60; render(); }
     else if (b.id === 'more') { shown += 120; render(); }
     else if (b.id === 'back') back();
@@ -489,6 +535,10 @@ function events() {
   });
   document.addEventListener('pointerdown', e => { if (PHONE.matches && !e.target.closest('#legend')) $('#legend').classList.remove('open'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) close(); });
+  document.addEventListener('keydown', e => {                 // the arrows of the keyboard also walk it, unless they are moving the map or the cursor
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !state.tour || state.plant == null || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.target.closest?.('input, select, #map, dialog')) return;
+    e.preventDefault(); step(d);
+  });
   addEventListener('popstate', () => { const g = state.group; readUrl(); trail = []; if (g !== state.group) count(); render(); paint(); if (state.view) map.setView(state.view.slice(0, 2), state.view[2], { animate: false }); });
   for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); index = null; stamp(); about(); render(); legend(); writeUrl(); });
   $('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
