@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://victorelvira.github.io/projects/plantas.html">
 <link rel="icon" href="plantas/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="plantas/vendor/leaflet.css">
-<link rel="stylesheet" href="plantas/style.css?v=0.2.1">
+<link rel="stylesheet" href="plantas/style.css?v=0.3.0">
 </head>
 <body>
 <nav id="navbar">
@@ -56,7 +56,7 @@
       <div class="tbar"><select id="prov" aria-label="Province" data-i18n-label></select><p id="tcount" aria-live="polite"></p></div>
       <div class="twrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table><button type="button" class="btn wide-btn" id="tmore" hidden></button></div>
     </div>
-    <div id="mode" role="group" aria-label="Map or table" data-i18n-label><button type="button" data-mode="map" data-i18n>Map</button><button type="button" data-mode="table" data-i18n>Table</button></div>
+    <div id="mode" role="group" aria-label="Map, zones or table" data-i18n-label><button type="button" data-mode="map" data-i18n>Map</button><button type="button" data-mode="zones" data-i18n>Zones</button><button type="button" data-mode="table" data-i18n>Table</button></div>
   </section>
   <aside id="detail" data-kind="intro" data-sheet="peek">
     <div id="detail-grip" title="Drag to resize" data-i18n-title></div>
@@ -75,6 +75,9 @@
   <p class="recent" data-i18n>Since 2000 are the observations that people share in iNaturalist, Observation.org and Pl@ntNet.</p>
   <p data-i18n>A plant missing from a square may well grow there: it only means that nobody cited it. Pale squares are often places that few botanists have visited.</p>
   <p data-i18n>Subspecies are counted within their species.</p>
+  <h3 data-i18n>How the zones are made</h3>
+  <p data-i18n>Nobody has drawn them. A computer compares the plants of every square, read together with its neighbours, and puts the most alike together. That there are twelve, and their names, is our choice; the Canary Islands are kept apart.</p>
+  <p data-i18n>A plant is characteristic of a place when its share of the citations there is much larger than in the rest of Spain. So a place with many botanists does not win for that alone.</p>
   <h3 data-i18n>Where the data comes from</h3>
   <ul id="sources"></ul>
   <h3 data-i18n>Other maps in this series</h3>
@@ -85,7 +88,7 @@
 </dialog>
 
 <script src="plantas/vendor/leaflet.js"></script>
-<script type="module" src="plantas/app.js?v=0.2.1"></script>
+<script type="module" src="plantas/app.js?v=0.3.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
