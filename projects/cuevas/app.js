@@ -1,13 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.7';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.7';
-import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.6.7';
-import { marks, toggleMark } from './marks.js?v=0.6.7';
-import './tips.js?v=0.6.7';
-import './counts.js?v=0.6.7';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.8';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.8';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.6.8';
+import { marks, toggleMark } from './marks.js?v=0.6.8';
+import './tips.js?v=0.6.8';
+import './counts.js?v=0.6.8';
 
-const DATA_V = '0.6.7', BUILD_AT = '2026-12-22 23:01';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.8', BUILD_AT = '2026-12-23 14:08';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -37,8 +37,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // A view with nothing to show (a map with no coordinates, a tree with no hierarchy) hides itself
 // once the data is in, so one page serves every shape of project.
 // Two versions. Diego's, the default: the reportaje skin, the same data dressed like his posters.
-// Víctor's (?skin=victor): the atlas as it was, blue rock, table and numbers. Diego's opens on a
-// story (story.js), its map lies on the aerial photo, and the table and the numbers step aside.
+// Víctor's (?skin=victor): the atlas as it was, blue rock, table and numbers. Diego's opens on
+// the map, over the aerial photo, has a story (story.js, ?view=story), and no table or numbers.
 // In Víctor's the story is not there at all.
 const SKIN = new URLSearchParams(location.search).get('skin') === 'victor' ? '' : 'reportaje';
 document.documentElement.classList.toggle('skin-reportaje', !!SKIN);
@@ -106,6 +106,9 @@ function render({ fit = false } = {}) {
   const list = visible();
   $('#count').textContent = list.length;
   $('#total').textContent = items.length;
+  const some = $('#filters-open small');
+  some.hidden = list.length === items.length;
+  some.textContent = `${list.length} ${t('of')} ${items.length}`;
   renderFacets();
   let note = '';
   for (const f of FACETS.filter(f => f.kind === 'range')) {
@@ -452,11 +455,26 @@ const showSources = () => {
   // the version too: a phone has no room for its stamp in the bar
   $('#built').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`, $('#build').textContent].filter(Boolean).join(' · ');
   $('#sources').innerHTML = aboutSources(meta.sources || []);
+  for (const a of document.querySelectorAll('#series a')) a.search = `?lang=${lang}`;      // the sister maps open in the same language
 };
 const about = $('#about');
 $('#about-open').addEventListener('click', () => about.showModal());
 // Out by the ×, by a click outside, by Esc (the browser's own), or into the suggestions form.
 about.addEventListener('click', e => { if (e.target === about || e.target.closest('.close, [data-suggest]')) about.close(); });
+// On a phone the filters are a panel over the view, closed until the button opens it. Closing it by
+// the button, by Esc, by touching what is under it, or by the search key of the keyboard.
+const filters = $('#filters'), filtersOpen = $('#filters-open');
+const openFilters = on => { filters.classList.toggle('open', on); filtersOpen.setAttribute('aria-expanded', String(on)); if (!on && filters.contains(document.activeElement)) document.activeElement.blur(); };
+const underBar = () => filters.style.setProperty('--under-bar', `${$('#bar').getBoundingClientRect().bottom}px`);
+new ResizeObserver(underBar).observe($('#bar'));
+window.addEventListener('resize', underBar);
+filtersOpen.addEventListener('click', () => { underBar(); openFilters(!filters.classList.contains('open')); });
+$('main').addEventListener('pointerdown', () => openFilters(false));
+document.addEventListener('keydown', e => {
+  if (!filters.classList.contains('open') || about.open) return;
+  if (e.key === 'Escape') { e.preventDefault(); openFilters(false); filtersOpen.focus(); }
+  else if (e.key === 'Enter' && e.target.id === 'q') openFilters(false);
+});
 applyStatic();
 try {
   const response = await fetch(new URL(`./data/items.json?v=${DATA_V}`, import.meta.url));
@@ -496,10 +514,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.6.7');
+    story = await import('./story.js?v=0.6.8');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.7'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.8'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.
@@ -508,4 +526,5 @@ try {
 } catch (err) {
   console.error(err);
   $('#note').textContent = t('The data could not be loaded. Check your connection and reload the page.');
+  openFilters(true);      // the note lives there, and a phone would not show it
 }

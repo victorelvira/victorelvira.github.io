@@ -11,8 +11,8 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.6.7';
-import { sourceOf, sourceOfCave } from './sources.js?v=0.6.7';
+import { t, lang } from './i18n.js?v=0.6.8';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.6.8';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -23,6 +23,19 @@ let moved = false, pendingView = null, at = null, wanted = new Set(USUAL), CHANG
 let LAT = null, LON = null, X0 = null, Y0 = null, SPECIES = {}, SIDE = 10000, ready = null, META = {}, STATS = null;
 let picture = { sel: null, color: '#b5542b', value: null };   // what is drawn now
 let shown = new Map();                                        // id -> animal, for the popup and the picker
+const PHONE = matchMedia('(max-width: 640px)');
+// A note of the map. On a phone it keeps to the free part: under the legend and the button, over the
+// credits and over the card of an animal, and what does not fit scrolls inside it.
+const Note = L.Popup.extend({
+  _updateLayout() {
+    if (PHONE.matches) {
+      const box = document.getElementById('map').getBoundingClientRect(), card = document.getElementById('detail');
+      const under = 38 + (card.hidden ? 0 : Math.max(0, box.bottom - card.getBoundingClientRect().top));
+      Object.assign(this.options, { autoPanPaddingTopLeft: [8, 52], autoPanPaddingBottomRight: [8, under], maxHeight: Math.max(90, box.height - 52 - under - 62) });
+    }
+    L.Popup.prototype._updateLayout.call(this);
+  },
+});
 const layers = {};                                            // rock, caves, karst
 const EARTH = 40075016.7;
 const CANTABRIA = L.latLngBounds([42.76, -4.85], [43.51, -3.15]);
@@ -75,7 +88,10 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   legend.addEventListener('change', e => {
     const box = e.target.closest('[data-layer]');
     if (box) { wanted[box.checked ? 'add' : 'delete'](box.dataset.layer); showLayers(); CHANGED(); }
-    if (e.target.id === 'pick-animal') PICK(e.target.value || null);
+    if (e.target.id === 'pick-animal') {
+      if (PHONE.matches) { legend.classList.add('folded'); map.closePopup(); }      // the card comes up from below: leave the map in sight
+      PICK(e.target.value || null);
+    }
   });
   legend.addEventListener('click', e => {
     const fold = e.target.closest('#legend-fold');
@@ -98,7 +114,7 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
   });
   map.on('mousemove', e => { hoverAt = e; if (!hoverFrame) hoverFrame = requestAnimationFrame(hover); });
   map.on('mouseout movestart', () => { hoverAt = null; hover(); });
-  if (matchMedia('(max-width: 640px)').matches) legend.classList.add('folded');
+  if (PHONE.matches) legend.classList.add('folded');
   L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend);
   meState();
   const load = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -145,7 +161,7 @@ function drawLayers({ stats, rocks, rock_names, caves, karst, border }) {
   outline = L.polygon([], { renderer: L.svg({ pane: 'rock' }), fill: false, color: SKIN ? '#fff6dc' : '#0d3d66', weight: 2, interactive: false, className: 'rock-outline' });
   CAVE_DOTS = caves.map(c => L.circleMarker([c.lat, c.lon], {
     pane: 'caves', radius: c.unesco || c.open ? 7 : 5.5, weight: 2, color: '#fff', fillColor: CAVE[caveKind(c)], fillOpacity: 1,
-  }).bindPopup(() => cavePopup(c), { maxWidth: 260 })
+  }).bindPopup(new Note({ maxWidth: 260 }).setContent(() => cavePopup(c)))
     .on('mouseover', e => { caveOver = c; e.target.setRadius(e.target.options.radius + 3); hover(); })
     .on('mouseout', e => { caveOver = null; e.target.setRadius(c.unesco || c.open ? 7 : 5.5); hover(); })
     .bindTooltip(() => esc(caveName(c)), { permanent: true, direction: 'right', offset: [7, 0], className: 'cave-name', pane: 'caves' }));
@@ -155,7 +171,7 @@ function drawLayers({ stats, rocks, rock_names, caves, karst, border }) {
   // they start hidden.
   layers.karst = L.layerGroup(karst.map(k => L.circleMarker([k.lat, k.lon], {
     pane: 'caves', radius: 3.5, weight: 1, color: '#5b4636', fillColor: k.kind.startsWith('surgencia') ? '#6fa8d6' : '#fff', fillOpacity: 1,
-  }).bindPopup(() => karstPopup(k))));
+  }).bindPopup(new Note().setContent(() => karstPopup(k)))));
   showLayers();
 }
 
@@ -444,9 +460,11 @@ function applyFit() {
   // The card covers the right of the map on a wide screen, the legend its left: fit into what is left.
   const card = document.getElementById('detail'), mapBox = document.getElementById('map').getBoundingClientRect();
   const covered = card && !card.hidden && card.getBoundingClientRect().left > mapBox.left + 200 ? Math.max(0, mapBox.right - card.getBoundingClientRect().left) : 0;
+  // On a phone the card is a sheet over the bottom of the map.
+  const under = PHONE.matches && card && !card.hidden ? Math.max(0, mapBox.bottom - card.getBoundingClientRect().top) : 0, over = PHONE.matches ? 46 : 0;
   const legend = document.getElementById('legend'), left = legend && !legend.classList.contains('folded') && mapBox.width > 2 * legend.offsetWidth ? legend.offsetWidth + 12 : 0;
   fitting = true;
-  map.fitBounds(pendingFit, { animate: false, paddingTopLeft: [left, 0], paddingBottomRight: [covered, 0], maxZoom: 11 });
+  map.fitBounds(pendingFit, { animate: false, paddingTopLeft: [left, over], paddingBottomRight: [covered, under], maxZoom: 11 });
   fitting = false;
   lastFit = pendingFit; pendingFit = pendingView = null; moved = false;
   if (at) { at = null; CHANGED(); }          // fitted again: the place in the address is an old one
@@ -466,7 +484,7 @@ function whatLivesHere(latlng) {
   const side = Math.max(3, 256 * z * SIDE / (EARTH * Math.cos(latlng.lat * Math.PI / 180)));
   if (best < 0 || dist > Math.max(side / 2, 8) || !picture.value[best]) return;
   const here = [...shown.values()].filter(it => (SPECIES[it.id] || []).includes(best));
-  L.popup({ maxWidth: 300 }).setLatLng(latlng).setContent(
+  new Note({ maxWidth: 300 }).setLatLng(latlng).setContent(
     `<p class="pop-head">${t('Also recorded in this area of about 10 km')}</p>
      <ul class="pop-list">${here.map(it => `<li><button type="button" class="link" data-id="${esc(it.id)}">${esc(nameOf(it))}</button>${nameOf(it) !== it.sci ? ` <em>${esc(it.sci)}</em>` : ''}</li>`).join('')}</ul>`).openOn(map);
 }

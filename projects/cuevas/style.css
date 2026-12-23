@@ -226,7 +226,7 @@ button.bar:hover { background: #faf4e9; }
 #legend i.sw.dot { border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #0003; }
 #legend .animal { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 #legend .animal select { width: 100%; margin: 4px 0; font-size: 13px; padding: 4px; }
-#legend .aside { color: var(--muted); font-size: 11.5px; }
+#legend .aside { padding: 0; margin: 4px 0; color: var(--muted); font-size: 11.5px; }
 #legend details { font-size: 11.5px; margin-top: 8px; color: var(--muted); }
 #legend details ul { margin: 4px 0 0; padding-left: 16px; max-height: 8rem; overflow: auto; }
 #legend button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
@@ -298,6 +298,7 @@ button.bar:hover { background: #faf4e9; }
 .skin-reportaje #legend select { background: #120d08; color: var(--ink); border-color: #4a3a29; }
 .skin-reportaje .leaflet-control-attribution { background: #120d08cc !important; color: var(--muted); }
 .skin-reportaje .leaflet-control-attribution a { color: var(--gold); }
+.skin-reportaje .leaflet-popup-content a { color: var(--gold); }
 .skin-reportaje .leaflet-popup-content-wrapper, .skin-reportaje .leaflet-popup-tip { background: #1c150e; color: var(--ink); }
 
 /* --- the story ----------------------------------------------------------------------------------- */
@@ -414,3 +415,58 @@ button.bar:hover { background: #faf4e9; }
 .card-src { margin: 10px 0; font-size: 12px; color: var(--muted); }
 .card-src ul { margin: 3px 0 0; padding-left: 16px; }
 @media (max-width: 640px) { body:has(#q:focus) #chips-src { display: none; } }
+
+/* A phone, 0.6.8: two thin rows on top and the view gets the rest. The filters are a panel that the
+   button opens over the view, and the folded legend is a small pill. A desktop never sees any of it. */
+#filters-open { display: none; }
+@media (max-width: 640px) {
+  #navbar { padding: 2px 10px; }
+  #navbar .wordmark, #navbar .nav-home { line-height: 32px; }
+  #navbar .langs button, #about-open { min-height: 32px; }
+  #bar { gap: 4px 6px; padding: 4px 10px; }
+  #bar .switches { display: contents; }
+  #bar::after { content: ''; order: 2; flex: 1 0 100%; height: 0; margin: -2px 0; }     /* the break between the two rows */
+  .brand { flex: 1 1 0; gap: 7px; min-height: 32px; }
+  .brand img { width: 22px; height: 22px; }
+  .brand strong, .skin-reportaje .brand strong { font-size: 17px; white-space: nowrap; }
+  .skins, .views { padding: 0; overflow: hidden; }
+  .skins { flex-shrink: 0; gap: 0; }
+  .skins button { min-height: 32px; padding: 0 10px; }
+  .views { order: 3; flex: 1 1 0; min-width: 0; gap: 0; }
+  .views button { min-height: 34px; padding: 0 3px; font-size: 12.5px; }
+  .views .ico { font-size: 12px; }
+  #filters-open { order: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 62px; height: 36px; padding: 0 8px;
+    border: 1px solid var(--accent); border-radius: 6px; background: var(--paper); color: var(--accent); font-size: 12.5px; font-weight: 600; line-height: 1.15; }
+  #filters-open small { font-size: 10.5px; white-space: nowrap; }
+  #filters-open[aria-expanded=true], #filters-open:has(small:not([hidden])) { background: var(--accent); color: #fff; }
+  .skin-reportaje #filters-open[aria-expanded=true], .skin-reportaje #filters-open:has(small:not([hidden])) { color: #1a120a; }
+  .skin-reportaje[data-view=story] #filters-open { display: none; }
+  #filters { display: none; }
+  #filters.open { display: flex; position: fixed; top: var(--under-bar, 114px); left: 0; right: 0; z-index: 1001; max-height: calc(100dvh - var(--under-bar, 114px) - 70px);
+    overflow-y: auto; overscroll-behavior: contain; padding: 9px 10px; background: var(--bg); box-shadow: 0 10px 24px #0005; }
+  #chips { min-height: 36px; }
+  #more summary { min-height: 32px; line-height: 28px; }
+  #reset { min-height: 32px; }
+  #note:empty { display: none; }
+  #legend .fold { min-height: 32px; }
+  #legend .layer, #legend .keys [data-key] { min-height: 32px; display: flex; align-items: center; gap: 0 4px; margin-top: 0; margin-bottom: 0; }
+  #legend .layer input { width: 18px; height: 18px; margin: 0 4px 0 0; }
+  #legend .animal select { min-height: 34px; }
+  #legend .keys small { white-space: nowrap; }
+  #legend:not(.folded) { max-height: calc(100% - 60px); }      /* clear of the credits of the map */
+  .leaflet-popup-content p { margin: 6px 0; }
+  .leaflet-popup-content .pop-img { height: 90px; }
+  /* An animal on the map: its card is a low sheet, and the lit places, the zoom and the credits stay above it. */
+  [data-view=map] #detail { height: 38dvh; max-height: none; padding-top: 10px; }
+  [data-view=map] #detail img { max-height: 150px; width: auto; }
+  [data-view=map] main:has(#detail:not([hidden])) #map .leaflet-bottom { bottom: 38dvh; }
+  [data-view=map] main:has(#detail:not([hidden])) #legend:not(.folded) { max-height: calc(100% - 38dvh - 60px); }
+  #legend:not(.folded) ~ #locate { display: none; }      /* the open legend needs its corner */
+  .facet.range label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+  #q { max-width: none; flex-basis: 100%; }
+  #legend:not(.folded) { right: auto; padding-top: 0; }
+  #legend.folded { right: auto; width: auto; padding: 0 12px; border-radius: 17px; }
+  #legend.folded .fold { width: auto; }
+  #locate { min-height: 34px; padding: 0 12px; border-radius: 17px; }
+  #map .leaflet-bar a { width: 34px; height: 34px; line-height: 34px; }
+}
