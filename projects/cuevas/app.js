@@ -1,13 +1,13 @@
 // Hollow Cantabria · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
-import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.0';
-import { marks, toggleMark } from './marks.js?v=0.7.0';
-import './tips.js?v=0.7.0';
-import './counts.js?v=0.7.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.7.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.1';
+import { sourceOf, cardSources, aboutSources } from './sources.js?v=0.7.1';
+import { marks, toggleMark } from './marks.js?v=0.7.1';
+import './tips.js?v=0.7.1';
+import './counts.js?v=0.7.1';
 
-const DATA_V = '0.7.0', BUILD_AT = '2026-12-23 18:18';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.1', BUILD_AT = '2026-12-23 20:55';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their Spanish in i18n.js; the
@@ -122,7 +122,7 @@ function render({ fit = false } = {}) {
     $(`#view-${v}`).hidden = state.view !== v;
     $(`#bar [data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
   }
-  if (state.view === 'map' && mapApi) mapApi.drawMap(list, byId.get(state.sel) || null, colorOf, fit);
+  if (state.view === 'map' && mapApi) mapApi.drawMap(items, byId.get(state.sel) || null, colorOf, fit);
   const pin = $('#pin');
   pin.hidden = !state.pin;
   if (state.pin) pin.textContent = `${roleLabel(state.pin.role)}: ${thingName(state.pin.id)} ✕`;
@@ -368,7 +368,7 @@ function select(id, push = true, fit = true) {
   writeURL(push);
   // On the map, choosing an animal is what the map shows: its squares, fitted; closing the card
   // brings back every shown animal.
-  if (state.view === 'map' && mapApi) mapApi.drawMap(visible(), it || null, colorOf, fit && !!it);
+  if (state.view === 'map' && mapApi) mapApi.drawMap(items, it || null, colorOf, fit && !!it);
 }
 
 // --- the address bar ------------------------------------------------------------
@@ -530,10 +530,10 @@ try {
   groups.forEach((g, i) => colors.set(g, g === '' ? '#867d70' : CONFIG.palette[i % CONFIG.palette.length]));
   showSources();
   if (VIEWS.includes('story')) {
-    story = await import('./story.js?v=0.7.0');
+    story = await import('./story.js?v=0.7.1');
     storyStats = (await fetch(new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url)).then(r => r.json())).stats || {};
   }
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.0'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.7.1'); mapApi.initMap(id => select(id), new URL(`./data/cells.json?v=${DATA_V}`, import.meta.url), new URL(`./data/layers.json?v=${DATA_V}`, import.meta.url), meta, () => writeURL()); }
   buildFacets();
   const placed = readURL();
   // Folded unless one of its filters is on: here the map needs the height more than the filters do.

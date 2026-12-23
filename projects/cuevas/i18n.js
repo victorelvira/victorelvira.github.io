@@ -101,7 +101,6 @@ const ES = {
   "≈ is the photo of a close relative: we found no open photo of that animal.": "≈ es la foto de un pariente cercano: de ese animal no hemos encontrado foto abierta.",
   "Caves protected by Europe": "Cuevas protegidas por Europa",
   "Where does an animal live?": "¿Dónde vive un animal?",
-  "Pick one of the": "Elige uno de los",
   "animals": "animales",
   "Clear": "Quitar",
   "The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.": "El mapa se oscurece y se enciende la roca donde se ha registrado el animal, con unos 10 km de margen y nunca la cueva exacta. Algunos viven en una sola cueva y en ningún otro sitio.",

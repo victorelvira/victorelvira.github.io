@@ -11,8 +11,8 @@
 // Spanish inventory of species. There is no map of every animal at once on purpose: summed up, the
 // squares show where biologists have searched, not where the animals live.
 
-import { t, lang } from './i18n.js?v=0.7.0';
-import { sourceOf, sourceOfCave } from './sources.js?v=0.7.0';
+import { t, lang } from './i18n.js?v=0.7.1';
+import { sourceOf, sourceOfCave } from './sources.js?v=0.7.1';
 
 let map = null, torch = null, pendingFit = null, PICK = () => {};
 let lastFit = null, fitting = false;   // the last fit, made again when the map changes size until the reader moves it
@@ -103,7 +103,8 @@ export function initMap(pick, cellsUrl, layersUrl, meta = {}, changed = () => {}
     });
     box.addEventListener('click', e => { if (e.target.closest('#drop-animal')) PICK(null); });
   }
-  PHONE.addEventListener('change', () => { if (drawn) drawLegend(...drawn); });      // the animals move in or out of the legend
+  // The legend starts under the animals, however many lines their note takes.
+  new ResizeObserver(() => document.getElementById('view-map').style.setProperty('--animal', `${animal.offsetHeight}px`)).observe(animal);
   legend.addEventListener('click', e => {
     const fold = e.target.closest('#legend-fold');
     if (fold) {
@@ -376,7 +377,7 @@ const Torch = L.Layer.extend({
   },
 });
 
-// items: the animals that pass the filters (they fill the picker). sel: the animal picked, or null.
+// items: every animal, for the picker; the filters belong to the lists and the map ignores them. sel: the animal picked, or null.
 export function drawMap(items, sel, colorOf, fit = false) {
   if (!LAT) { ready?.then(() => drawMap(items, sel, colorOf, fit)); return 0; }
   shown = new Map(items.map(it => [it.id, it]));
@@ -392,7 +393,6 @@ export function drawMap(items, sel, colorOf, fit = false) {
 }
 
 const nameOf = it => (lang === 'es' && it.name_es) || it.name;
-let drawn = null;                            // what the legend was last drawn with
 export function openLegend() {
   const box = document.getElementById('legend');
   map.closePopup();
@@ -404,8 +404,6 @@ const groupOf = it => (lang === 'es' && it.group_es) || it.group;
 function drawLegend(items, sel, n) {
   const box = document.getElementById('legend');
   if (!box) return;
-  drawn = [items, sel, n];
-  const phone = PHONE.matches;
   const on = key => map.hasLayer(layers[key]) ? ' checked' : '';
   const open = box.querySelector('details')?.open ? ' open' : '';
   const pct = x => num(100 * x / STATS.km2);
@@ -420,9 +418,9 @@ function drawLegend(items, sel, n) {
   const swatch = (color, alpha = 1, round = false) => `<i class="sw${round ? ' dot' : ''}" style="background:${color};opacity:${alpha}"></i>`;
   const clear = `<button type="button" id="drop-animal" class="link">${t('Clear')}</button>`;
   const recorded = n ? `${t('Recorded in')} ${num(n)} ${n === 1 ? t('area of about 10 km') : t('areas of about 10 km')}.` : t('No record of it is placed to within 5 km, so it is not on the map.');
-  document.getElementById('animal').innerHTML = phone ? `
+  document.getElementById('animal').innerHTML = `
     <select id="pick-animal" aria-label="${t('Where does an animal live?')}"><option value="">🔦 ${t('Where does an animal live?')}</option>${options}</select>
-    ${sel ? `<p>${recorded} ${clear}</p>` : ''}` : '';
+    ${sel ? `<p>${n ? swatch(`rgb(${TORCH.glow})`) : ''}${recorded} ${clear}</p>` : ''}`;
   box.innerHTML = `
     <button type="button" id="legend-fold" class="fold" aria-expanded="${!box.classList.contains('folded')}">${t('Legend')} <span aria-hidden="true">${box.classList.contains('folded') ? '▸' : '▾'}</span></button>
     <div class="legend-body">
@@ -439,10 +437,8 @@ function drawLegend(items, sel, n) {
       <label class="layer"><input type="checkbox" data-layer="karst"${on('karst')}> ${t('Big caves and shafts with no name')}</label>
       ${sourceOf('karst')}
       <div class="animal">
-        ${phone ? `<b>${t('Where does an animal live?')}</b>` : `<label for="pick-animal"><b>${t('Where does an animal live?')}</b></label>`}
-        ${phone ? '' : `<select id="pick-animal"><option value="">${t('Pick one of the')} ${num(shown.size)} ${t('animals')}…</option>${options}</select>`}
-        ${sel && !phone ? `<p>${n ? swatch(`rgb(${TORCH.glow})`) : ''}${recorded}${n ? ` ${clear}` : ''}</p>`
-        : `<p class="aside">${t('The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.')}</p>`}
+        <b>${t('Where does an animal live?')}</b>
+        <p class="aside">${t('The map goes dark and the rock lights up where the animal was recorded, to within about 10 km and never the cave itself. Some live in one cave and nowhere else.')}</p>
         ${sourceOf('animal')}
       </div>
       <details${open}><summary>${t('Where the records come from')}</summary>
