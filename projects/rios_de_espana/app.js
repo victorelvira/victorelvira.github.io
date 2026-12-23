@@ -1,13 +1,13 @@
-// Where does the drop go? Click a point: the drop runs down the slope (elevation model) to the first
+// Where does each drop go in the Iberian Peninsula? Click a point: the drop runs down the slope (elevation model) to the first
 // river, then follows the IGN river network to the sea, a sink, or across the border.
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
-import { track } from './counts.js?v=0.8.0';
-import './tips.js?v=0.8.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
+import { track } from './counts.js?v=0.9.0';
+import './tips.js?v=0.9.0';
 
-const DATA_V = '0.8.0', BUILD_AT = '2026-12-23 20:50';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.0', BUILD_AT = '2026-12-23 20:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -19,7 +19,7 @@ let map, pathLayer, picked = null, hl = null, basinOverlay = null;
 const D = {};                                     // domain name -> { idx, ranges, grids: Map, links: Map }
 const LEVELS = ['river', 'riverc', 'each', 'sea', 'dest', 'change'];
 const state = { at: null, basin: false, dest: true, doubt: true, rivers: true, level: 'riverc',
-  river: null, riverAt: null, list: false, prov: '', sort: 'km', lq: '', lsea: '' };
+  river: null, riverAt: null, list: false, as: 'list', asc: false, prov: '', sort: 'km', lq: '', lsea: '' };
 const layers = { dest: [], river: [], riverc: [], each: [], sea: [], change: [], doubt: [] };
 let legendCtl = null, riverLayer = null;
 
@@ -368,6 +368,7 @@ function clearMap() {
 async function render(opts = {}) {
   if (state.riverAt) await riverFromUrl();
   sheet.sync();
+  if (document.body.classList.toggle('wide', wide()) === false) map.invalidateSize({ animate: false });   // the window may have changed under the table
   if (state.river) return renderRiver(opts);
   if (focus.card || focus.pin) { focus.card = focus.pin = null; setFocus(); }
   if (state.list) return renderList();
@@ -412,11 +413,11 @@ async function render(opts = {}) {
   focus.pin = { dom: j.dom, way, hillN: j.hill.length, link: j.link }; focus.pt = null; setFocus();
   parts.push(`<li class="end ${j.end?.kind || j.end}">${endWords(j)}${j.stretches ? ` <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span>` : ''}</li>`);
   const d = j.doubt, runs = D[j.dom].idx.runs;
-  let doubtText = `${t('In all')} ${runs} ${t('simulations with the terrain perturbed by its own error, the drop ends in the same place.')}`;
+  let doubtText = `<b>${t('A reliable result.')}</b> ${t('Heights on the map have small errors. We repeated the calculation')} ${runs} ${t('times, changing them a little, and the drop always ended in the same place.')}`;
   if (d.p < 0.995) {
     const alt = d.alt ? await describeAlt(j.dom, d.alt[0]) : '?';
     const pa = d.alt ? Math.round(d.alt[1] / 255 * runs) : 0;
-    doubtText = `${t('In')} <b>${Math.round(d.p * runs)} ${t('of')} ${runs}</b> ${t('simulations with the terrain perturbed by its own error, the drop ends as shown. In')} <b>${pa}</b> ${t('it would end')}: ${alt}.`;
+    doubtText = `<b>${t('A doubtful result.')}</b> ${t('Heights on the map have small errors. We repeated the calculation')} ${runs} ${t('times, changing them a little: the drop ended here in')} <b>${Math.round(d.p * runs)}</b> ${t('and in')} <b>${pa}</b> ${t('it went elsewhere')}: ${alt}.`;
   }
   if (ticket !== render.ticket) return null;
   const abroadNote = j.end?.via ? `<p class="muted">${t('Beyond the border the drop follows the rivers mapped in OpenStreetMap.')}</p>`
@@ -425,8 +426,8 @@ async function render(opts = {}) {
   body.innerHTML = head + `<p class="phone sum">${j.lastName ? `<b>${esc(j.lastName)}</b> → ` : ''}${end}</p><ol class="journey">${parts.join('')}</ol>
     ${j.lastName ? `<p>${t('Its last river in Spain or Portugal is the')} <b>${esc(j.lastName)}</b>.</p>` : ''}${flowNote(j)}${j.link != null ? `<p class="muted small">${t('On the map, in pale blue: the rivers whose water joins this drop on its way.')}</p>` : ''}${abroadNote}
     <p class="doubt ${d.p >= 0.995 ? 'sure' : 'unsure'}">${doubtText}</p>
-    <p><button type="button" id="basin-btn" aria-pressed="${state.basin}">${state.basin ? t('Hide the land that drains here') : t('Show the land that drains here')}</button></p>
-    <p id="basin-note" class="muted"></p>
+    <p><button type="button" id="basin-btn" aria-pressed="${state.basin}">${state.basin ? t('Hide the basin of this point') : t('See the basin of this point')}</button></p>
+    <p id="basin-note" class="muted">${t('Its basin is all the land whose rain ends up passing by here.')}</p>
     <p><button type="button" class="link" data-suggest="${fmt(lat, 4)}, ${fmt(lon, 4)} · ${esc(j.lastName || '')}">${t('Something wrong here? Tell me')}</button></p>`;
   for (const li of body.querySelectorAll('li[data-step]')) {
     const s = j.stretches[+li.dataset.step];
@@ -452,7 +453,7 @@ async function render(opts = {}) {
 // rios.json.gz (export_web.py): one row per river 5 km long or more, with its main stem from the source
 // of its name to its mouth, its basin and mean flow at the mouth, the provinces it crosses and what it
 // flows into. A river that crosses the border under another name (Duero, Douro) is one row.
-const SORTS = ['km', 'q', 'km2', 'name'];
+const SORTS = ['km', 'q', 'km2', 'name', 'hi', 'lo', 'peak', 'kids', 'all', 'allKm'];
 const RIOS = {}, RIOS_GEO = {};
 function rios(dom) {
   if (!D[dom]) return Promise.resolve(null);
@@ -686,7 +687,7 @@ const tribs = { layer: null, lines: [], seen: null, draw() {
   }
   this.rend ??= L.canvas({ pane: 'tribs' });
   this.layer = L.layerGroup([...groups.values()].sort((a, b) => b.c - a.c || a.w - b.w).map(g =>
-    L.polyline(g.lines, { renderer: this.rend, pane: 'tribs', color: drop ? TRIB[3] : TRIB[g.c], weight: drop ? Math.max(.8, g.w * .7) : g.w + 1, opacity: drop ? Math.min(1, .2 + .25 * g.w) : 1,   // a drop's streams fade the smaller they are
+    L.polyline(g.lines, { renderer: this.rend, pane: 'tribs', color: drop ? '#62a2d3' : TRIB[g.c], weight: drop ? Math.max(.8, g.w * .7) : g.w + 1, opacity: drop ? Math.min(1, .4 + .25 * g.w) : 1,   // a drop's streams fade the smaller they are
       interactive: false, lineCap: 'round', lineJoin: 'round' }))).addTo(map);
 } };
 function paintFocus() {                                      // the grey, the blues and the flow, once focus.cls is set
@@ -875,6 +876,7 @@ async function renderRiver(opts = {}) {
   const body = document.getElementById('detail-body'), ticket = (render.ticket = (render.ticket || 0) + 1);
   clearMap();
   const R = await rios(state.river.dom), r = R?.rows[state.river.k];
+  await measured();
   if (ticket !== render.ticket) return null;
   if (!r) { state.river = null; return render(); }
   focus.card = r; focus.hover = focus.pt = focus.pin = null; setFocus();
@@ -894,6 +896,7 @@ async function renderRiver(opts = {}) {
       ${pct != null && r.q >= 0.001 ? `<li><span>${t('Since 1980')}</span><b>${flowText(r.q80)}</b> <span class="muted">(${pct > 0 ? '+' : ''}${pct} %)</span></li>` : ''}
       <li><span>${t('Flows into')}</span>${r.down >= 0 ? riverBtn(R.rows[r.down]) : `<b>${endText(r)}</b>`}</li>
     </ul>
+    ${measuredCard(r)}
     <p class="way"><span class="muted">${t('On to the sea')}:</span> ${[r, ...way].map(x => x === r ? `<b>${esc(x.name)}</b>` : riverBtn(x)).join(' → ')} → ${endText(last)}</p>
     <h3>${t('Passes through')}</h3>
     <ul class="chips">${here.map(h => `<li><button type="button" class="chip" data-prov="${esc(h.name)}" title="${esc(t('Rivers of this province'))}">${esc(h.name)} <span class="muted">${kmText(h.km)}</span></button></li>`).join('') || `<li class="muted">${t('outside the provinces of Spain and Portugal')}</li>`}</ul>
@@ -901,11 +904,12 @@ async function renderRiver(opts = {}) {
       <ol class="tribs">${kids.slice(0, MAXK).map(kidLi).join('')}</ol>
       ${kids.length > MAXK ? `<p><button type="button" class="link" id="r-allkids">${t('Show all')} ${kids.length}</button></p>` : ''}` : `<p class="muted">${t('No tributary of 5 km or more.')}</p>`}
     <p class="muted small">${t('On the map, in blue: the river, its tributaries and the land that drains into it. Thinner, the rivers it goes on through to the sea.')}</p>
-    <p class="btns"><button type="button" class="btn" id="r-src">${t('Follow a drop from its source')}</button></p>
+    <p class="btns"><button type="button" class="btn" id="r-tree">${t('See it in the tree of rivers')}</button><button type="button" class="btn" id="r-src">${t('Follow a drop from its source')}</button></p>
     <p class="muted small">${t('Length along its main channel on the map, from where the name starts to its mouth. Basin and flow at the mouth; mean natural flow, without dams or withdrawals')} (${r.tc ? 'TerraClimate' : 'SIMPA, CEDEX'}).</p>
     <p><button type="button" class="link" data-suggest="${esc(r.name)}">${t('Something wrong here? Tell me')}</button></p>`;
   document.getElementById('r-back')?.addEventListener('click', () => { state.river = null; render(); writeUrl(); });
   document.getElementById('r-allkids')?.addEventListener('click', e => { body.querySelector('.tribs').innerHTML = kids.map(kidLi).join(''); e.target.remove(); });
+  document.getElementById('r-tree').addEventListener('click', () => showInTree(R, r));
   document.getElementById('r-src').addEventListener('click', () => {
     state.at = [...r.src]; state.river = null; state.list = false; track('drop-source');
     render().then(() => { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() && map.fitBounds(b.pad(0.1), room()); }); writeUrl();
@@ -923,55 +927,160 @@ async function renderRiver(opts = {}) {
   return null;
 }
 
+// Three ways to see the rivers: a list beside the map; a table, and a tree from each river that reaches the
+// sea to the tributaries of its tributaries, both over the map. They share the filters and the order.
+const VIEWS = ['list', 'table', 'tree'];
+const wide = () => state.list && !state.river && state.as !== 'list';
+const tree = { open: new Set(), show: null };                // rows unfolded, and one to bring into view
+const idOf = r => `${r.dom}:${r.k}`;
+let wideTop = 0;                                             // where the table was, to come back to it from a card
+// what a river gathers: its tributaries and theirs (5 km or more), and the kilometres of them all
+function gather(R) {
+  if (R.gathered) return;
+  const of = r => {
+    if (r.all != null) return;
+    r.all = 0; r.allKm = 0; r.kids = R.kids[r.k].length;
+    for (const c of R.kids[r.k]) { of(c); r.all += 1 + c.all; r.allKm += c.km + c.allKm; }
+  };
+  R.rows.forEach(of); R.gathered = true;
+}
+// The highest and lowest flow measured at a gauge of the river (scripts/hydro/extremes.py), as r.m
+let MEASURED = null;
+function measured() {
+  return MEASURED ??= Promise.all([fetch(new URL(`measured.json?v=${DATA_V}`, base('peninsula'))).then(r => r.ok ? r.json() : null), rios('peninsula')]).then(([doc, R]) => {
+    for (const row of doc?.rows || []) { const m = Object.fromEntries(doc.cols.map((c, i) => [c, row[i]])), r = R?.byRid.get(m.river); if (r) r.m = m; }
+  }).catch(() => { MEASURED = null; });
+}
+const monthName = k => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long' }).format(new Date(2001, k - 1, 1));
+const dateText = d => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'long' }).format(new Date(d[0], d[1] - 1, d[2]));
+const m3 = q => q == null ? '' : q >= 10 || q === 0 ? fmt(q, 0) : q >= 1 ? fmt(q, 1) : q >= 0.005 ? fmt(q, 2) : '< 0' + (lang === 'es' ? ',' : '.') + '01';
+const dry = q => q > 0 ? flowText(q) : t('dry');
+function measuredCard(r) {
+  const m = r.m; if (!m) return '';
+  return `<h3>${t('Floods and low water, measured')}</h3><ul class="facts">
+      <li><span>${t('Fullest day of a typical year')}</span><b>${flowText(m.hi)}</b></li>
+      <li><span>${t('Lowest day of a typical year')}</span><b>${dry(m.lo)}</b></li>
+      <li><span>${t('Highest ever measured')}</span><span><b>${flowText(m.peak)}</b>${m.peak_date ? ` <span class="muted">${dateText(m.peak_date)}${m.instant ? '' : `, ${t('mean of the day')}`}</span>` : ''}</span></li>
+      ${m.wet ? `<li><span>${t('Fullest and lowest month')}</span><span><b>${monthName(m.wet)}</b> <span class="muted">${flowText(m.wet_q)}</span>, <b>${monthName(m.dry)}</b> <span class="muted">${dry(m.dry_q)}</span></span></li>` : ''}</ul>
+    <p class="muted small">${t('Gauge of')} ${esc(m.gauge)}: ${m.years} ${t('years of data between')} ${m.from} ${t('and')} ${m.to}. ${t('Share of the basin that passes by it:')} ${fmt(m.share * 100, 0)} %. ${t('Measured water, with the dams and withdrawals of each time; the mean flow above is the natural one, calculated.')}</p>`;
+}
+// the columns of the table, and what each orders by
+const COLS = [
+  { k: 'name', label: () => t('River') },
+  { k: 'into', label: () => t('Flows into'), plain: true },
+  { k: 'km', label: () => t('Length'), unit: 'km', get: r => r.km, show: r => fmt(r.km, 0) },
+  { k: 'km2', label: () => t('Basin'), unit: 'km²', get: r => r.km2, show: r => fmt(r.km2, 0) },
+  { k: 'q', label: () => t('Mean flow'), unit: 'm³/s', tip: () => t('Mean natural flow at the mouth, calculated: without dams or withdrawals'), get: r => r.q, show: r => m3(r.q) },
+  { k: 'hi', label: () => t('Fullest day'), unit: 'm³/s', tip: () => t('Measured at a gauge: the day with most water in a typical year'), get: r => r.m?.hi, show: r => m3(r.m?.hi) },
+  { k: 'lo', label: () => t('Lowest day'), unit: 'm³/s', tip: () => t('Measured at a gauge: the day with least water in a typical year'), get: r => r.m?.lo, show: r => m3(r.m?.lo) },
+  { k: 'peak', label: () => t('Record flood'), unit: 'm³/s', tip: () => t('The highest flow ever measured at its gauge'), get: r => r.m?.peak, show: r => r.m ? `${m3(r.m.peak)}${r.m.peak_date ? ` <span class="muted">(${r.m.peak_date[0]})</span>` : ''}` : '' },
+  { k: 'kids', label: () => t('Tributaries'), unit: () => t('direct'), get: r => r.kids, show: r => r.kids ? fmt(r.kids, 0) : '' },
+  { k: 'all', label: () => t('Tributaries'), unit: () => t('in all'), tip: () => t('Its tributaries, theirs, and so on up to the last'), get: r => r.all, show: r => r.all ? fmt(r.all, 0) : '' },
+  { k: 'allKm', label: () => t('Length of them all'), unit: 'km', get: r => r.allKm, show: r => r.all ? fmt(r.allKm, 0) : '' },
+];
 async function renderList() {
   const body = document.getElementById('detail-body'), ticket = (render.ticket = (render.ticket || 0) + 1);
   clearMap();
+  const views = `<div class="views" role="group" aria-label="${esc(t('See the rivers as'))}">${[['list', t('List')], ['table', t('Table')], ['tree', t('Tree')]].map(([v, l]) => `<button type="button" data-as="${v}" aria-pressed="${v === state.as}">${l}</button>`).join('')}</div>`;
   body.innerHTML = `<h2>${t('Rivers of Spain and Portugal')}</h2><p class="muted">${t('Loading the list of rivers…')}</p>`;
   const all = await allRios();
+  if (all.length) { await measured(); all.forEach(gather); }
   if (ticket !== render.ticket || !all.length) return null;
-  const provs = all[0].provs, groups = new Map();
+  const provs = all[0].provs, groups = new Map(), as = state.as;
   provs.forEach(([name, region, c]) => { const g = c === 'PRT' ? 'Portugal' : region; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(name); });
   const gnames = [...groups.keys()].sort((a, b) => (a === 'Portugal') - (b === 'Portugal') || a.localeCompare(b, 'es'));
   const seas = ['Atlantic Ocean', 'Cantabrian Sea', 'Mediterranean Sea'];
-  body.innerHTML = `${unpinBtn()}<h2>${t('Rivers of Spain and Portugal')}</h2>
+  const orders = [['km', t('length')], ['q', t('flow')], ['km2', t('basin')], ['name', t('name')], ...(as === 'tree' ? [['all', t('number of tributaries')]] : [])];
+  if (as !== 'table' && !orders.some(([v]) => v === state.sort)) state.sort = 'km';
+  const note = `<p class="muted small">${t('Rivers 5 km long or more, as named on the map (IGN in Spain, OpenStreetMap in Portugal). Length along the main channel; flow and basin at the mouth.')}`
+    + (as === 'table' ? ` ${t('Mean flow: natural, calculated. Fullest day, lowest day and record: measured at the gauge furthest down each river (ROEA), with its dams and withdrawals; empty where no gauge covers enough of it.')}` : '') + '</p>';
+  body.innerHTML = `${unpinBtn()}<h2>${t('Rivers of Spain and Portugal')}</h2>${views}
     <div class="lctl">
       <label>${t('Province')} <select id="l-prov"><option value="">${t('All')}</option>${gnames.map(g => `<optgroup label="${esc(g === 'Portugal' ? t('Portugal') : g)}">${groups.get(g).sort((a, b) => a.localeCompare(b, 'es')).map(p => `<option${p === state.prov ? ' selected' : ''}>${esc(p)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label>${t('Ends in')} <select id="l-sea"><option value="">${t('Any sea')}</option>${seas.map(x => `<option value="${x}"${x === state.lsea ? ' selected' : ''}>${esc(t(x))}</option>`).join('')}</select></label>
-      <label>${t('Order by')} <select id="l-sort">${[['km', 'length'], ['q', 'flow'], ['km2', 'basin'], ['name', 'name']].map(([v, l]) => `<option value="${v}"${v === state.sort ? ' selected' : ''}>${t(l)}</option>`).join('')}</select></label>
+      ${as === 'table' ? '' : `<label>${t('Order by')} <select id="l-sort">${orders.map(([v, l]) => `<option value="${v}"${v === state.sort ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}
       <input id="q" type="search" name="q" placeholder="${esc(t('Find a river'))}" value="${esc(state.lq)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore>
     </div>
     <p class="muted small" id="l-count"></p>
-    <table class="rlist"><thead><tr><th></th><th>${t('River')}</th><th>km</th><th>m³/s</th><th>km²</th></tr></thead><tbody></tbody></table>
+    ${as === 'list' ? `<table class="rlist"><thead><tr><th></th><th>${t('River')}</th><th>km</th><th>m³/s</th><th>km²</th></tr></thead><tbody></tbody></table>`
+      : `<div class="wide-box">${as === 'table' ? '<table class="rtable"><thead><tr></tr></thead><tbody></tbody></table>'
+        : `<div class="rtree"><div class="tn head"><span>${t('River')}</span><span>km</span><span>m³/s</span><span>km²</span><span class="trib">${t('Tributaries')}</span></div><ul></ul></div>`}`}
     <p><button type="button" class="link" id="l-more" hidden>${t('Show 100 more')}</button></p>
-    <p class="muted small">${t('Rivers 5 km long or more, as named on the map (IGN in Spain, OpenStreetMap in Portugal). Length along the main channel; flow and basin at the mouth.')}</p>`;
+    ${note}${as === 'list' ? '' : '</div>'}`;
   const norm = x => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  const byDom = Object.fromEntries(all.map(R => [R.dom, R]));
-  let shown = 100;
+  const byDom = Object.fromEntries(all.map(R => [R.dom, R])), box = body.querySelector('.wide-box');
+  let shown = 100, kept = null, hits = null;
+  const inOrder = rows => {
+    if (state.sort === 'name') return rows.sort((a, b) => a.name.localeCompare(b.name, 'es') * (state.asc ? -1 : 1));
+    const get = COLS.find(c => c.k === state.sort).get, sign = state.asc ? 1 : -1;
+    return rows.sort((a, b) => { const x = get(a), y = get(b); return x == null || y == null ? (x == null) - (y == null) : (x - y) * sign || b.km2 - a.km2; });
+  };
+  const into = r => r.down >= 0 ? esc(byDom[r.dom].rows[r.down].name) : endText(r);
+  // a row of the tree, and under it, once unfolded, those of its tributaries
+  const node = (r, depth) => {
+    const id = idOf(r), mine = byDom[r.dom].kids[r.k], kids = !kept || hits.has(r) ? mine : mine.filter(c => kept.has(c)), open = tree.open.has(id) && kids.length;
+    return `<li><div class="tn${hits?.has(r) ? ' hit' : ''}" data-id="${id}"><span class="tname" style="--d:${depth}">${kids.length ? `<button type="button" class="tw" data-node="${id}" aria-expanded="${!!open}" aria-label="${esc(`${t('Tributaries')}: ${r.name}`)}"></button>` : '<i class="tw"></i>'}${riverBtn(r)}${depth ? '' : ` <span class="muted small">→ ${endText(r)}</span>`}</span>
+      <span>${fmt(r.km, 0)}</span><span>${m3(r.q)}</span><span>${fmt(r.km2, 0)}</span><span class="trib">${r.all ? `${fmt(r.all, 0)} <span class="muted">(${fmt(r.allKm, 0)} km)</span>` : ''}</span></div>${open ? `<ul>${inOrder([...kids]).map(c => node(c, depth + 1)).join('')}</ul>` : ''}</li>`;
+  };
   const fill = () => {
     const pi = state.prov ? provs.findIndex(p => p[0] === state.prov) : -1, nq = norm(state.lq.trim());
     let rows = all.flatMap(R => R.rows);
     if (pi >= 0) rows = rows.filter(r => r.provs.some(([p]) => p === pi));
     if (state.lsea) rows = rows.filter(r => r.sea === state.lsea);
     if (nq) rows = rows.filter(r => norm(r.name).includes(nq));
-    const key = { km: r => -r.km, q: r => -(r.q ?? -1), km2: r => -r.km2 }[state.sort];
-    rows.sort(key ? (a, b) => key(a) - key(b) : (a, b) => a.name.localeCompare(b.name, 'es'));
     document.getElementById('l-count').textContent = `${fmt(rows.length, 0)} ${t('rivers')}${state.prov ? ` ${t('pass through')} ${state.prov}` : ''}`;
-    body.querySelector('.rlist tbody').innerHTML = rows.slice(0, shown).map((r, i) => {
-      const R = byDom[r.dom], inProv = pi >= 0 ? r.provs.find(([p]) => p === pi)?.[1] : null;
-      const sub = r.down >= 0 ? `→ ${esc(R.rows[r.down].name)}` : `→ ${endText(r)}`;
-      return `<tr data-river="${r.dom}:${r.k}" title="${esc(t('Open the card of this river'))}"><td class="muted">${i + 1}</td><td><b>${esc(r.name)}</b><br><span class="muted small">${sub}${inProv != null ? ` · ${kmText(inProv)} ${t('here')}` : ''}</span></td>`
-        + `<td>${fmt(r.km, 0)}</td><td>${r.q != null ? (r.q >= 10 ? fmt(r.q, 0) : r.q >= 1 ? fmt(r.q, 1) : fmt(r.q, 2)) : ''}</td><td>${fmt(r.km2, 0)}</td></tr>`;
+    if (as === 'tree') {
+      // what the filters let through, with the rivers it flows into, so each keeps its place in the tree
+      kept = hits = null;
+      if (pi >= 0 || state.lsea || nq) {
+        hits = nq ? new Set(rows) : new Set(); kept = new Set();
+        const unfold = nq.length > 1 && rows.length <= 60;
+        for (const r of rows) for (let c = r, g = 0; c && g < 50; c = c.down >= 0 ? byDom[c.dom].rows[c.down] : null, g++) { kept.add(c); if (unfold && c !== r) tree.open.add(idOf(c)); }
+      }
+      const roots = inOrder(all.flatMap(R => R.rows).filter(r => r.down < 0 && (!kept || kept.has(r))));
+      if (tree.show) { const top = tree.show.at(-1), at = roots.findIndex(r => idOf(r) === top); shown = Math.max(shown, at + 1); }
+      body.querySelector('.rtree > ul').innerHTML = roots.slice(0, shown).map(r => node(r, 0)).join('');
+      document.getElementById('l-more').hidden = roots.length <= shown;
+      return;
+    }
+    inOrder(rows);
+    if (as === 'table') {
+      body.querySelector('.rtable thead tr').innerHTML = COLS.map(c => { const u = typeof c.unit === 'function' ? c.unit() : c.unit, on = c.k === state.sort, l = `${c.label()}${u ? ` <small>${u}</small>` : ''}`;
+        const up = c.k === 'name' ? !state.asc : state.asc;
+        return `<th scope="col"${on ? ` aria-sort="${up ? 'ascending' : 'descending'}"` : ''}${c.tip ? ` title="${esc(c.tip())}"` : ''}>${c.plain ? l : `<button type="button" data-sort="${c.k}">${l}</button>`}</th>`; }).join('');
+      body.querySelector('.rtable tbody').innerHTML = rows.slice(0, shown).map(r => `<tr>${COLS.map(c => c.k === 'name' ? `<th scope="row">${riverBtn(r)}</th>` : `<td>${c.k === 'into' ? into(r) : c.show(r)}</td>`).join('')}</tr>`).join('');
+    } else body.querySelector('.rlist tbody').innerHTML = rows.slice(0, shown).map((r, i) => {
+      const inProv = pi >= 0 ? r.provs.find(([p]) => p === pi)?.[1] : null;
+      return `<tr data-river="${idOf(r)}" title="${esc(t('Open the card of this river'))}"><td class="muted">${i + 1}</td><td><b>${esc(r.name)}</b><br><span class="muted small">→ ${into(r)}${inProv != null ? ` · ${kmText(inProv)} ${t('here')}` : ''}</span></td>`
+        + `<td>${fmt(r.km, 0)}</td><td>${m3(r.q)}</td><td>${fmt(r.km2, 0)}</td></tr>`;
     }).join('');
-    const more = document.getElementById('l-more'); more.hidden = rows.length <= shown;
+    document.getElementById('l-more').hidden = rows.length <= shown;
   };
-  const changed = () => { shown = 100; fill(); writeUrl(false); };
+  const changed = () => { shown = 100; if (box) box.scrollTop = 0; fill(); writeUrl(false); };
+  body.querySelector('.views').addEventListener('click', e => { const b = e.target.closest('[data-as]'); if (!b || b.dataset.as === state.as) return; state.as = b.dataset.as; state.asc = false; wideTop = 0; track('rivers-' + state.as); render(); writeUrl(); });
   document.getElementById('l-prov').addEventListener('change', e => { state.prov = e.target.value; changed(); });
   document.getElementById('l-sea').addEventListener('change', e => { state.lsea = e.target.value; changed(); });
-  document.getElementById('l-sort').addEventListener('change', e => { state.sort = e.target.value; changed(); });
+  document.getElementById('l-sort')?.addEventListener('change', e => { state.sort = e.target.value; state.asc = false; changed(); });
   document.getElementById('q').addEventListener('input', e => { state.lq = e.target.value; changed(); });
   document.getElementById('l-more').addEventListener('click', () => { shown += 100; fill(); });
+  box?.addEventListener('click', e => {
+    wideTop = box.scrollTop;
+    const s = e.target.closest('[data-sort]'), n = e.target.closest('[data-node]');
+    if (s) { const k = s.dataset.sort; state.asc = k === state.sort && !state.asc; state.sort = k; changed(); box.querySelector(`[data-sort="${k}"]`).focus(); }
+    if (n) { const id = n.dataset.node; if (!tree.open.delete(id)) tree.open.add(id); fill(); box.querySelector(`[data-node="${id}"]`)?.focus({ preventScroll: true }); }
+  });
+  const top = wideTop;
   fill();
+  if (box) box.scrollTop = top;
+  if (tree.show) { const el = box?.querySelector(`.tn[data-id="${tree.show[0]}"]`); tree.show = null; if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'center' }); } }
   return null;
+}
+// from a card to its place in the tree: every river it flows into unfolded, and its own tributaries
+function showInTree(R, r) {
+  const path = []; for (let c = r, g = 0; c && g < 50; c = c.down >= 0 ? R.rows[c.down] : null, g++) path.push(idOf(c));
+  path.forEach(id => tree.open.add(id)); tree.show = path;
+  Object.assign(state, { list: true, as: 'tree', river: null, prov: '', lsea: '', lq: '', asc: false });
+  track('rivers-tree'); render(); writeUrl();
 }
 
 // --- hover: what the cursor is on (from zoom 9, where a tile is worth loading) ----
@@ -1021,6 +1130,7 @@ function readUrl() {
   state.list = p.get('list') === '1';
   state.prov = p.get('prov') || ''; state.lsea = p.get('sea') || ''; state.lq = p.get('q') || '';
   state.sort = SORTS.includes(p.get('sort')) ? p.get('sort') : 'km';
+  state.as = VIEWS.includes(p.get('as')) ? p.get('as') : 'list'; state.asc = p.get('asc') === '1';
 }
 function writeUrl(push = true) {
   const p = new URLSearchParams();
@@ -1039,6 +1149,8 @@ function writeUrl(push = true) {
     if (state.lsea) p.set('sea', state.lsea);
     if (state.lq) p.set('q', state.lq);
     if (state.sort !== 'km') p.set('sort', state.sort);
+    if (state.as !== 'list') p.set('as', state.as);
+    if (state.asc) p.set('asc', '1');
   }
   if (state.view) p.set('v', state.view.join(','));
   if (chosen()) p.set('lang', lang);
@@ -1356,7 +1468,7 @@ function syncLayers() {
 }
 function note() {
   const i = D.peninsula.idx, el = document.getElementById('note');
-  el.innerHTML = `<span class="sw doubt"></span> ${t('Orange: the destination changes when the terrain is perturbed by its own error')} (±${i.sigma_m} m, ${i.runs} ${t('simulations')}). ${t('Grid of 90 m.')}`;
+  el.innerHTML = `<span class="sw doubt"></span> ${t('Orange: a doubtful destination. An error of a few metres in the heights of the map would send the drop elsewhere.')}`;
   el.title = el.textContent;
 }
 function showSources() {                                     // in the About box
