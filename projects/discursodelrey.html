@@ -17,7 +17,7 @@
 <link rel="icon" href="discursodelrey/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="discursodelrey/vendor/leaflet.css">
 <link rel="stylesheet" href="discursodelrey/vendor/MarkerCluster.css">
-<link rel="stylesheet" href="discursodelrey/style.css?v=0.6.0">
+<link rel="stylesheet" href="discursodelrey/style.css?v=0.8.2">
 </head>
 <body>
 <nav id="navbar">
@@ -38,14 +38,16 @@
   </a>
   <div class="switches">
     <div class="views" role="group" aria-label="View" data-i18n-label>
-      <button type="button" data-view="christmas" aria-pressed="false" data-i18n>Christmas</button>
-      <button type="button" data-view="table" aria-pressed="false" data-i18n>All speeches</button>
-      <button type="button" data-view="map" aria-pressed="false" data-i18n>Map</button>
-      <button type="button" data-view="numbers" aria-pressed="false" data-i18n>Numbers</button>
+      <button type="button" data-view="stats" aria-pressed="false" data-i18n>Statistics</button>
+      <button type="button" data-view="read" aria-pressed="false" data-i18n>Read</button>
+      <button type="button" data-view="tables" aria-pressed="false" data-i18n>Tables</button>
     </div>
   </div>
 </header>
 
+<main>
+  <nav id="rail" aria-label="Sections" data-i18n-label></nav>
+  <div id="stage">
 <section id="filters" aria-label="Filters" data-i18n-label>
   <input id="q" name="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search" data-i18n-ph data-i18n-label>
   <!-- Hearts and crosses, kept in the reader's browser. Delete this span to remove them everywhere. -->
@@ -61,8 +63,7 @@
   <details id="more"><summary><span data-i18n>More filters</span> <span id="more-summary"></span></summary><div id="facets"></div></details>
   <p id="note" aria-live="polite"></p>
 </section>
-
-<main>
+  <div id="views">
   <section id="view-christmas" class="view" hidden></section>
   <section id="view-map" class="view" hidden>
     <div id="map"></div>
@@ -74,13 +75,14 @@
     <button type="button" id="detail-close" aria-label="Close" data-i18n-label>×</button>
     <div id="detail-body"></div>
   </aside>
+  </div></div>
 </main>
 
 <footer><a href="https://victorelvira.github.io" data-goatcounter-click="discursodelrey/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
 
 <script src="discursodelrey/vendor/leaflet.js"></script>
 <script src="discursodelrey/vendor/leaflet.markercluster.js"></script>
-<script type="module" src="discursodelrey/app.js?v=0.6.0"></script>
+<script type="module" src="discursodelrey/app.js?v=0.8.2"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

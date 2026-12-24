@@ -1,11 +1,12 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.6.0';
+import { t } from './i18n.js?v=0.8.2';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
 const PULSE = [['I', /^(yo|mi|mis|me|mio|mia|mios|mias|conmigo)$/], ['We', /^(nosotros|nosotras|nos|nuestr[oa]s?)$/], ['You', /^(vosotros|vosotras|os|vuestr[oa]s?)$/], ['Spain, Spaniards', /^(españa|español(es|as?)?)$/],
   ['The future', /^(futuros?|futuras?|mañana|porvenir)$/], ['No, never, nobody', /^(no|nunca|jamas|nadie|nada|ni|tampoco|ningun[oa]?)$/], ['Questions', '¿'], ['Exclamations', '¡']];
+const spot = (el, e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(el.ownerSVGElement.getScreenCTM().inverse());     // the pointer, in the units of the drawing
 const small = () => innerWidth <= 640;
 const curve = pts => pts.map(([x, y], i) => i ? `C${(pts[i - 1][0] + x) / 2} ${pts[i - 1][1]} ${(pts[i - 1][0] + x) / 2} ${y} ${x} ${y}` : `${x} ${y}`).join('');
 const smooth = (v, w) => v.map((_, i) => { let a = 0, b = 0; v.forEach((x, j) => { const k = Math.exp(-.5 * ((i - j) / w) ** 2); a += k * x; b += k; }); return a / b; });
@@ -37,7 +38,7 @@ export function river(c) {
 // --- the two times at once: years across, the message itself from top to bottom -----
 const WHERE = ['familia*', 'dios', 'paz', 'europ*', 'terrorismo', 'crisis', 'constitución', 'futuro'];
 export function woven(c) {
-  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, H = S ? 520 : 560, T = 24, B = 26, L = S ? 0 : 74, u = (W - L) / n, tall = H - T - B, word = c.state.word;
+  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 820, H = S ? 520 : 560, T = 24, B = 26, L = S ? 0 : 66, u = (W - L) / n, tall = H - T - B, word = c.state.word;
   let svg = '', dots = '';
   ms.forEach((m, i) => {
     const all = c.blocks(m), size = all.reduce((a, b) => a + b.n, 0), x = L + i * u;
@@ -47,7 +48,7 @@ export function woven(c) {
       svg += `<rect x="${x + .75}" y="${y}" width="${u - 1.5}" height="${Math.max(.5, h - 1)}" fill="${c.topicColor(b.topic)}" opacity="${c.state.topic != null && c.state.topic !== b.topic ? .1 : .8}"/>`; y += h;
     }
     svg += `<rect x="${x + .75}" y="${T - 7}" width="${u - 1.5}" height="4" fill="${c.KING[m.king]}"/>`;
-    for (const at of c.where(m, word)) dots += `<circle cx="${x + u / 2}" cy="${T + at * tall}" r="${S ? 4 : 5}" fill="#fff" stroke="#241a12" stroke-width="2"/>`;
+    for (const at of c.where(m, word)) dots += `<circle cx="${x + u / 2}" cy="${T + at * tall}" r="4" fill="#fff" stroke="#241a12" stroke-width="2"/>`;
     if (m.year % (S ? 10 : 5) === 0) svg += `<text x="${x + u / 2}" y="${H - 7}" class="tick mid">${m.year}</text>`;
     dots += `<rect x="${x}" y="${T - 8}" width="${u}" height="${tall + 8}" class="hit" data-year="${m.year}" data-plot="woven" data-i="${i}" data-top="${T}" data-tall="${tall}" data-h="${H}"/>`;
   });
@@ -61,7 +62,7 @@ export function places(c) {
 
 // --- 2. the lives of words: a mountain per word, in the order of their summits ------
 export function lives(c) {
-  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, L = S ? 118 : 130, row = S ? 24 : 21, up = S ? 44 : 46, T = up + 6, H = T + c.data.lives.length * row + 28;
+  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, L = S ? 118 : 130, row = S ? 24 : 17, up = S ? 44 : 40, T = up + 6, H = T + c.data.lives.length * row + 28;
   const x = i => L + 8 + i * (W - L - 16) / (n - 1), change = (x(ms.findIndex(m => m.king === 'Felipe VI') - 1) + x(ms.findIndex(m => m.king === 'Felipe VI'))) / 2, at = change / W;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('The life of words')}"><defs><linearGradient id="reigns" gradientUnits="userSpaceOnUse" x1="0" x2="${W}" y1="0" y2="0"><stop offset="${at}" stop-color="${c.KING['Juan Carlos I']}"/><stop offset="${at}" stop-color="${c.KING['Felipe VI']}"/></linearGradient></defs>`;
   for (const [i, m] of ms.entries()) if (m.year % 10 === 0) svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${T - up}" y2="${H - 24}" class="grid"/><text x="${x(i)}" y="${H - 7}" class="tick mid">${m.year}</text>`;
@@ -98,15 +99,24 @@ export function alike(c) {
   return svg + `<path d="M${cut} ${L}V${L + side}M${L} ${cut}H${L + side}" stroke="${c.KING['Felipe VI']}" stroke-width="2"/></svg>`;
 }
 
-// --- 5. the pulse: small things that show the tone ----------------------------------
+// --- 5. what changes and what does not ----------------------------------
 const beat = (m, what) => (typeof what === 'string' ? m.paras.join(' ').split(what).length - 1 : m.toks.filter(w => what.test(w)).length) / m.words * 1000;
-export function pulse(c) {
-  const ms = c.data.messages, W = 330, H = 96, B = 16, u = W / ms.length;
-  return `<div class="pulse">${PULSE.map(([label, what], p) => {
-    const v = ms.map(m => beat(m, what)), top = Math.max(...v), line = curve(smooth(v, 2).map((q, i) => [(i + .5) * u, H - B - q / top * (H - B - 6)]));
-    const mean = k => { const s = v.filter((_, i) => ms[i].king === k); return s.reduce((a, b) => a + b, 0) / s.length; };
-    return `<figure><figcaption><b>${t(label)}</b> <small>${Object.keys(c.KING).map(k => `<i style="background:${c.KING[k]}"></i>${c.fmt(mean(k), 1)}`).join(' ')}</small></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t(label)}">${v.map((q, i) => `<rect x="${i * u + .7}" y="${H - B - q / top * (H - B - 6)}" width="${u - 1.4}" height="${q / top * (H - B - 6)}" rx="1.5" fill="${c.KING[ms[i].king]}" opacity=".55"/>`).join('')}<path d="M${line}" fill="none" stroke="#241a12" stroke-width="1.8"/><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" class="grid"/>${[1980, 2000, 2020].map(y => `<text x="${(ms.findIndex(m => m.year === y) + .5) * u}" y="${H - 3}" class="tick mid">${y}</text>`).join('')}${ms.map((m, i) => `<rect x="${i * u}" y="0" width="${u}" height="${H}" class="hit" data-year="${m.year}" data-plot="pulse" data-i="${i}" data-j="${p}"/>`).join('')}</svg></figure>`;
-  }).join('')}</div>`;
+// Every measure asked the same two questions: does it move with the years, and does it move when the king changes?
+// With 16 measures and two questions each, only an agreement above FIRM is hard to get by chance (Bonferroni, 52 messages).
+const FIRM = .43;
+export function trends(c) {
+  const ms = c.data.messages, felipe = ms.map(m => Number(m.king === 'Felipe VI')), years = ms.map(m => m.year);
+  const rows = axes(c).filter(([k]) => k !== 'year' && k !== 'fresh').map(([key, label, value, how]) => {      // new words fall by construction: left out
+    const v = ms.map(value), y = together(years, v), k = together(felipe, v), mean = f => { const w = v.filter((_, i) => felipe[i] === f); return w.reduce((p, q) => p + q, 0) / w.length; };
+    return { key, label, how, v, r: Math.abs(k) > Math.abs(y) ? k : y, king: Math.abs(k) > Math.abs(y), a: mean(0), b: mean(1) };
+  }).sort((p, q) => Math.abs(q.r) - Math.abs(p.r));
+  const W = 330, H = 92, B = 16, u = W / ms.length;
+  const draw = ({ key, v, label }, h, foot) => { const top = Math.max(...v) || 1, base = h - foot, line = curve(smooth(v, 3).map((q, i) => [(i + .5) * u, base - q / top * (base - 4)]));
+    return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${c.esc(label)}">${v.map((q, i) => `<rect x="${i * u + .7}" y="${base - q / top * (base - 4)}" width="${u - 1.4}" height="${q / top * (base - 4)}" rx="1.5" fill="${c.KING[ms[i].king]}" opacity=".5"/>`).join('')}<path d="M${line}" fill="none" stroke="#241a12" stroke-width="1.8"/>${foot ? [1980, 2000, 2020].map(y => `<text x="${(ms.findIndex(m => m.year === y) + .5) * u}" y="${h - 3}" class="tick mid">${y}</text>`).join('') : ''}${ms.map((m, i) => `<rect x="${i * u}" y="0" width="${u}" height="${h}" class="hit" data-year="${m.year}" data-plot="trend" data-i="${i}" data-key="${key}"/>`).join('')}</svg>`; };
+  const means = r => `<small><i style="background:${c.KING['Juan Carlos I']}"></i>${write(c, r.a, r.how)} → <i style="background:${c.KING['Felipe VI']}"></i>${write(c, r.b, r.how)}</small>`;
+  const firm = rows.filter(r => Math.abs(r.r) >= FIRM), flat = rows.filter(r => Math.abs(r.r) < FIRM);
+  return `<div class="pulse">${firm.map(r => `<figure><figcaption><b>${c.esc(r.label)}</b><br><span class="way">${r.r > 0 ? '▲' : '▼'} ${r.king ? r.r > 0 ? t('more with Felipe VI') : t('less with Felipe VI') : r.r > 0 ? t('rises with the years') : t('falls with the years')}</span> ${means(r)}</figcaption>${draw(r, H, B)}</figure>`).join('')}</div>
+    <h3>${t('No clear change')}</h3><div class="flat">${flat.map(r => `<figure><figcaption>${c.esc(r.label)} ${means(r)}</figcaption>${draw(r, 30, 0)}</figure>`).join('')}</div>`;
 }
 
 // --- 6. the arc: what comes first and what comes last inside a message --------------
@@ -149,19 +159,19 @@ export function tip(c, el, e) {
   }
   if (d.plot === 'plane') return planeTip(c, i);
   if (d.plot === 'woven') {
-    const box = el.ownerSVGElement.getBoundingClientRect(), at = ((e.clientY - box.top) / box.height * d.h - d.top) / d.tall, all = c.pieces(m), size = all.reduce((a, s) => a + s.n, 0);
+    const at = (spot(el, e).y - d.top) / d.tall, all = c.pieces(m), size = all.reduce((a, s) => a + s.n, 0);
     let n = 0, s = all[0]; for (const x of all) { if (n / size > at) break; s = x; n += x.n; }
     const said = m.paras[s.para].slice(s.from, s.end).trim();
     return `<b>${m.year}</b> · <i style="background:${c.topicColor(s.topic)}"></i>${c.esc(c.topicName(s.topic))}<br>${c.esc(said.length > 200 ? said.slice(0, 200) + '…' : said)}`;
   }
   if (d.plot === 'lives') {
-    const w = c.data.lives[i], box = el.ownerSVGElement.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * d.w;
+    const w = c.data.lives[i], px = spot(el, e).x;
     const at = Math.max(0, Math.min(ms.length - 1, Math.round((px - d.from) / (d.to - d.from) * (ms.length - 1)))), n = c.count(ms[at], w.word);
     return `<b>${c.esc(w.word)}</b> · ${ms[at].year}: ${n} ${n === 1 ? t('time') : t('times')}<br>${t('Summit:')} ${ms[w.peak].year}`;
   }
   if (d.plot === 'journey') return `<b>${m.year}</b> · ${m.king}<br>${t('Most alike:')} ${m.like.map(l => l.year).join(', ')}<br>${c.esc(m.own.slice(0, 4).join(', '))}`;
   if (d.plot === 'alike') return i === Number(d.j) ? `<b>${m.year}</b>` : `<b>${m.year}</b> ${t('and')} <b>${ms[d.j].year}</b><br>${t('Likeness:')} ${c.fmt(c.data.near.like[i][d.j] * 100)} / 100`;
-  if (d.plot === 'pulse') return `<b>${t(PULSE[d.j][0])}</b> · ${m.year}<br>${c.fmt(beat(m, PULSE[d.j][1]), 1)} ${t('per 1,000 words')}`;
+  if (d.plot === 'trend') { const a = axes(c).find(([k]) => k === d.key); return `<b>${m.year}</b> · ${m.king}<br>${c.esc(a[1])}: ${write(c, a[2](m), a[3])}`; }
   const v = arcOf(c, d.king)[i].get(Number(d.j)) || 0;
   return `<b>${c.esc(c.topicName(Number(d.j)))}</b> · ${d.king}<br>${pct(v)} ${t('of what is said between')} ${i * 5} % ${t('and')} ${i * 5 + 5} %`;
 }
@@ -194,7 +204,7 @@ export const timeLegend = c => { const ms = c.data.messages, icon = i => `<svg v
 
 export function plane(c) {
   const ms = c.data.messages, A = axes(c), X = A.find(a => a[0] === c.state.x) || A[1], Y = A.find(a => a[0] === c.state.y) || A[6], S = small();
-  const W = S ? 500 : 1160, H = S ? 480 : 500, L = 58, B = 48, T = 14, R = 26, a = ms.map(X[2]), b = ms.map(Y[2]);
+  const W = S ? 500 : 820, H = S ? 480 : 470, L = 58, B = 48, T = 14, R = 26, a = ms.map(X[2]), b = ms.map(Y[2]);
   const range = v => { const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo || 1) * .05; return [lo - pad, hi + pad]; }, [x0, x1] = range(a), [y0, y1] = range(b);
   const x = v => L + (v - x0) / (x1 - x0) * (W - L - R), y = v => H - B - (v - y0) / (y1 - y0) * (H - B - T);
   let svg = nice(x0, x1).map(v => `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H - B}" class="grid"/><text x="${x(v)}" y="${H - B + 18}" class="tick mid">${write(c, v, X[3])}</text>`).join('')
@@ -214,12 +224,4 @@ export function plane(c) {
   return `<p class="yname">↑ ${c.esc(Y[1])}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.esc(Y[1])} / ${c.esc(X[1])}">${svg}</svg><p class="say">${said} <small>${t('Rank correlation:')} ${c.fmt(r, 2)}</small></p>`;
 }
 
-// Length against the space of each topic, all at once.
-export function lengths(c) {
-  const ms = c.data.messages, A = axes(c), W = 260, H = 150, len = ms.map(m => m.words), lo = Math.min(...len), hi = Math.max(...len);
-  return A.filter(a => /^t\d/.test(a[0])).map(([key, , value], k) => {
-    const v = ms.map(value), top = Math.max(...v), r = together(len, v);
-    return `<button type="button" data-plane="words,${key}" aria-pressed="${c.state.x === 'words' && c.state.y === key}"><b><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</b><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#f7f4ee"/>${ms.map((m, i) => mark(c, i, 10 + (len[i] - lo) / (hi - lo) * (W - 20), H - 10 - v[i] / top * (H - 20), 4.5)).join('')}</svg><small>${Math.abs(r) < CLEAR ? t('no clear relation') : r > 0 ? t('more space in the long ones') : t('more space in the short ones')} (${c.fmt(r, 2)})</small></button>`;
-  }).join('');
-}
 export const planeTip = (c, i) => { const A = axes(c), m = c.data.messages[i]; return `<b>${m.year}</b> · ${m.king}<br>${[c.state.x, c.state.y].map(k => A.find(a => a[0] === k)).map(a => `${c.esc(a[1])}: ${write(c, a[2](m), a[3])}`).join('<br>')}`; };

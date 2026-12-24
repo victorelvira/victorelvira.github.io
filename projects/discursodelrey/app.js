@@ -1,12 +1,14 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
-import { marks, toggleMark } from './marks.js?v=0.6.0';
-import './tips.js?v=0.6.0';
-import './counts.js?v=0.6.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.8.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.2';
+import { marks, toggleMark } from './marks.js?v=0.8.2';
+import { find, parts, acronym } from './fulltext.mjs?v=0.8.2';
+import { spots, tokens } from './search.mjs?v=0.8.2';
+import './tips.js?v=0.8.2';
+import './counts.js?v=0.8.2';
 
-const DATA_V = '0.6.0', BUILD_AT = '2026-12-24 23:49';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.2', BUILD_AT = '2026-12-25 00:09';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -33,7 +35,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // add both, plus a render function below, to add one. The map module loads only if there is a map.
 // A view with nothing to show (a map with no coordinates, a tree with no hierarchy) hides itself
 // once the data is in, so one page serves every shape of project.
-let VIEWS = [...document.querySelectorAll('[data-view]')].map(b => b.dataset.view);
+let VIEWS = ['stats', 'read', 'tables', 'table', 'map', 'numbers'];
+const XMAS = ['stats', 'read', 'tables'];                       // drawn by christmas.js, in one section
+const EXTRA = [['table', 'All speeches'], ['map', 'Map'], ['numbers', 'Archive in figures']];   // the rest are entries of the rail of Tables
 const NEEDS = { map: 'lat' };
 let mapApi = null, xmas = null;
 // Hearts and crosses exist if the page has #marks. Without it nothing is drawn and nothing is hidden.
@@ -77,6 +81,48 @@ function nameOf(facet, value) {
   return facet.many ? twin[hit[1]] ?? value : twin;
 }
 const groupName = g => nameOf(MAIN || { field: 'group' }, g);
+// --- the texts: the index for the search, and the text of the speech that is open ----
+const files = new Map();
+const load = path => { if (!files.has(path)) files.set(path, fetch(new URL(`./data/${path}.json?v=${DATA_V}`, import.meta.url)).then(r => r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(r.status))).catch(err => { files.delete(path); throw err; })); return files.get(path); };
+async function searchTexts() {
+  const q = state.q;
+  let hits = null;
+  try { hits = q ? await find(q, name => load(`idx/${name}`)) : null; } catch (err) { console.error(err); }
+  if (q !== state.q) return false;                 // the reader kept typing: a later search answers
+  state.hits = hits;
+  for (const it of items) it.times = hits?.get(it.id);
+  return true;
+}
+// How many of the speeches of each year say it, over the ones whose text we have.
+function wordByYear() {
+  if (!state.hits) return '';
+  const years = new Map(), have = new Map();
+  for (const it of items) if (it.year) { const h = have.get(it.year) || have.set(it.year, [0, 0]).get(it.year); h[0]++; if (it.read) h[1]++; }
+  const whole = y => have.get(y)[1] / have.get(y)[0] >= .98;       // a year read by halves would draw a false bar
+  for (const it of items) if (it.read && it.year && passes(it, { ...state, q: '' }, state.view)) { const y = years.get(it.year) || years.set(it.year, { all: 0, said: 0 }).get(it.year); y.all++; if (it.times) y.said++; }
+  if (!years.size) return '';
+  const from = Math.min(...years.keys()), to = Math.max(...years.keys()), n = to - from + 1, W = innerWidth <= 640 ? 500 : 1100, H = 150, B = 20, T = 16, u = W / n;
+  const share = y => years.get(y)?.said / years.get(y)?.all || 0, full = [...years].filter(([y]) => whole(y)), top = Math.max(0, ...full.map(([y]) => share(y))), said = [...years.values()].reduce((a, y) => a + y.said, 0), all = [...years.values()].reduce((a, y) => a + y.all, 0);
+  if (!said) return `<p class="found">${t('No speech says it, among the')} ${all} ${t('we have the text of.')}</p>`;
+  const bars = full.filter(([, v]) => v.said).map(([y, v]) => `<rect x="${((y - from) * u + 1).toFixed(1)}" y="${(H - B - share(y) / top * (H - B - T)).toFixed(1)}" width="${(u - 2).toFixed(1)}" height="${(share(y) / top * (H - B - T)).toFixed(1)}" rx="2" fill="var(--accent)"><title>${y}: ${v.said} / ${v.all}</title></rect>`).join('');
+  const ticks = [...Array(n).keys()].map(i => from + i).filter(y => n < 12 || y % 5 === 0).map(y => `<text x="${(y - from + .5) * u}" y="${H - 4}" text-anchor="middle">${y}</text>`).join('');
+  return `<div class="found"><p><b>${esc(state.q)}</b>: ${t('in')} ${said} ${t('of the')} ${all} ${t('speeches with text')} (${(said / all * 100).toFixed(said / all < .1 ? 1 : 0)} %).${top ? ` ${t('Each bar, the share of that year; the highest is')} ${Math.round(top * 100)} %.` : ''}${full.length < have.size ? ` ${t('Years still without all their texts have no bar.')}` : ''}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Share of the speeches of each year')}">${bars}${ticks}</svg></div>`;
+}
+async function showText(it) {
+  const box = $('#speech');
+  if (!box || !it.read) return;
+  let text;
+  try { text = (await load(`text/${it.year ?? 'none'}`))?.[it.id]; } catch (err) { box.textContent = t('The text could not be loaded.'); return; }
+  if (!text || state.sel !== it.id) return;
+  const wanted = state.hits ? parts(state.q) : [];
+  const paint = para => {                          // a word at a time, keeping the original spelling
+    if (!wanted.length) return esc(para);
+    return para.split(/(\p{L}+)/u).map((w, i) => i % 2 && wanted.some(p => acronym(p) ? w === p : spots(tokens(w), p).length) ? `<mark>${esc(w)}</mark>` : esc(w)).join('');
+  };
+  box.innerHTML = text.split('\n').map(p => `<p>${paint(p)}</p>`).join('');
+  const first = box.querySelector('mark');
+  if (first) box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top - 60;
+}
 const visible = () => items.filter(it => passes(it, state, state.view));
 
 // --- render ---------------------------------------------------------------------
@@ -84,17 +130,17 @@ function render({ fit = false } = {}) {
   const list = visible();
   $('#count').textContent = list.length;
   $('#total').textContent = items.length;
-  $('#filters').hidden = state.view === 'christmas';
+  $('#filters').hidden = XMAS.includes(state.view);
   renderFacets();
   let note = '';
   for (const f of FACETS.filter(f => f.kind === 'range')) {
     const r = state.f[f.field], gaps = list.filter(it => it[f.field] == null).length;
     if ((r.min != null || r.max != null) && gaps && !r.known) note += ` ${gaps} ${t('with no')} “${t(f.label)}” ${t('pass that filter.')}`;
   }
-  for (const v of VIEWS) {
-    $(`#view-${v}`).hidden = state.view !== v;
-    $(`[data-view=${v}]`).setAttribute('aria-pressed', String(state.view === v));
-  }
+  $('#view-christmas').hidden = !XMAS.includes(state.view);
+  for (const [v] of EXTRA) $(`#view-${v}`).hidden = state.view !== v;
+  const top = EXTRA.some(([v]) => v === state.view) ? 'tables' : state.view;
+  for (const b of document.querySelectorAll('.views [data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === top));
   if (state.view === 'map' && mapApi) {
     const placed = mapApi.drawMap(list, colorOf, fit, markOf);
     if (placed < list.length) note += ` ${list.length - placed} ${t('have no coordinates and are only in the table.')}`;
@@ -103,7 +149,13 @@ function render({ fit = false } = {}) {
   pin.hidden = !state.pin;
   if (state.pin) pin.textContent = `${roleLabel(state.pin.role)}: ${thingName(state.pin.id)} ✕`;
   if (state.view === 'table') renderTable(list);
-  if (state.view === 'christmas' && xmas) xmas.renderChristmas();
+  if (xmas) {
+    const extra = EXTRA.filter(([v]) => VIEWS.includes(v)).map(([v, label]) => `<button type="button" data-view="${v}" aria-pressed="${state.view === v}">${t(label)}</button>`).join('');
+    $('#rail').innerHTML = xmas.railOf(state.view, state.view === 'stats' ? '' : extra);
+    $('#rail').className = state.view;
+    if (XMAS.includes(state.view)) xmas.renderChristmas(state.view);
+    $('#rail [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
   if (state.view === 'numbers') renderNumbers(list);
   $('#note').textContent = note.trim();
 }
@@ -185,17 +237,14 @@ function sorted(list) {
   });
 }
 function renderTable(list) {
-  const all = sorted(list), rows = all.slice(0, state.rows);
-  const head = CONFIG.columns.map(([key, label]) => `<th><button type="button" data-sort="${key}">${t(label)}${state.sort === key ? (state.asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
-  const body = rows.map(it => `<tr data-id="${esc(it.id)}" class="${markOf(it)}" tabindex="0">${CONFIG.columns.map(([key]) => `<td>${esc(display(it, key) ?? '')}</td>`).join('')}${MARKS ? `<td class="mk">${markButtons(it)}</td>` : ''}</tr>`).join('');
-  $('#view-table').innerHTML = list.length
+  const all = sorted(list), rows = all.slice(0, state.rows), cols = state.hits ? [...CONFIG.columns, ['times', 'Times']] : CONFIG.columns;
+  const head = cols.map(([key, label]) => `<th><button type="button" data-sort="${key}">${t(label)}${state.sort === key ? (state.asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
+  const body = rows.map(it => `<tr data-id="${esc(it.id)}" class="${markOf(it)}" tabindex="0">${cols.map(([key]) => `<td>${esc(display(it, key) ?? '')}</td>`).join('')}${MARKS ? `<td class="mk">${markButtons(it)}</td>` : ''}</tr>`).join('');
+  $('#view-table').innerHTML = wordByYear() + (list.length
     ? `<table><thead><tr>${head}${MARKS ? `<th class="mk" aria-label="${t('Your marks')}"></th>` : ''}</tr></thead><tbody>${body}</tbody></table>`
       + (all.length > rows.length ? `<p class="aside"><button type="button" id="more-rows">${t('Show more')}</button> ${rows.length} / ${all.length}</p>` : '')
-    : `<p class="empty">${t('Nothing matches these filters.')} <button type="button" id="clear">${t('Show everything')}</button></p>`;
+    : `<p class="empty">${t('Nothing matches these filters.')} <button type="button" id="clear">${t('Show everything')}</button></p>`);
 }
-
-
-
 
 // The same selection as numbers: one block of bars per facet, then how complete the data is.
 // A bar is a filter: clicking it does what its chip would do.
@@ -262,6 +311,7 @@ function select(id, push = true) {
       ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       ${loc(it, 'desc') ? `<p>${esc(loc(it, 'desc'))}</p>` : ''}
       <dl>${CONFIG.details.filter(([key]) => loc(it, key) != null && loc(it, key) !== '').map(([key, label]) => `<dt>${t(label)}</dt><dd>${esc(display(it, key))}</dd>`).join('')}</dl>
+      ${it.read ? `<div id="speech">${t('Loading the text...')}</div>` : ''}
       ${links ? `<dl>${links}</dl>` : ''}
       ${from.length ? `<p class="prov">${from.join(' ')}</p>` : ''}
       <p class="prov"><button type="button" class="link" data-suggest="${esc(`${it.id} · ${it.name}`)}">${t('Suggest a correction')}</button></p>
@@ -272,6 +322,7 @@ function select(id, push = true) {
       </p>
       ${at < 0 ? '' : `<p class="walk"><button type="button" data-go="${esc(order[at - 1] ?? '')}"${at ? '' : ' disabled'} aria-label="${t('Previous')}">◀</button>
         <span>${at + 1} / ${order.length}</span><button type="button" data-go="${esc(order[at + 1] ?? '')}"${at < order.length - 1 ? '' : ' disabled'} aria-label="${t('Next')}">▶</button></p>`}`;
+    showText(it);
   }
   writeURL(push);
 }
@@ -284,7 +335,7 @@ function writeURL(push = false) {
   if (state.view !== VIEWS[0]) p.set('view', state.view);
   if (state.q) p.set('q', state.q);
   writeFacets(state, p);
-  if (state.view === 'christmas') xmas?.writeChristmas(p);
+  if (XMAS.includes(state.view)) xmas?.writeChristmas(p);
   if (state.sel) p.set('w', state.sel);
   if (chosen()) p.set('lang', lang);        // a language the reader picked travels with the link
   const url = location.pathname + (p.size ? `?${p}` : '');
@@ -295,15 +346,16 @@ function readURL() {
   state.view = VIEWS.includes(p.get('view')) ? p.get('view') : VIEWS[0];
   state.q = p.get('q') || '';
   readFacets(state, p);
-  xmas?.readChristmas(p);
+  xmas?.readChristmas(p, state.view);
   syncInputs();
   select(p.get('w'), false);
+  searchTexts().then(ok => { if (ok && state.q) { render(); select(state.sel, false); } });
 }
 
 // --- events ---------------------------------------------------------------------
 let typing = null;
 const refine = () => { render(); writeURL(); };
-$('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); refine(); }, 140); });
+$('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); state.hits = null; refine(); searchTexts().then(ok => ok && render()); }, 180); });
 $('#filters').addEventListener('change', e => {
   const box = e.target.closest('[data-facet]');
   if (!box) return;
@@ -346,7 +398,7 @@ document.addEventListener('click', e => {
   else if (e.target.id === 'clear' || e.target.id === 'reset') reset();
 });
 function reset() {
-  Object.assign(state, blank(), { marks: state.marks });     // the marks themselves stay: they are the reader's
+  Object.assign(state, blank(), { marks: state.marks, hits: null });     // the marks themselves stay: they are the reader's
   syncInputs();
   render({ fit: true }); writeURL();
 }
@@ -365,8 +417,7 @@ try {
   byId = new Map(items.map(it => [it.id, it]));
   TREE = meta.tree || null;
   NEEDS.tree = TREE || 'no hierarchy';
-  for (const view of VIEWS) if (NEEDS[view] && !items.some(it => it[NEEDS[view]] != null)) $(`[data-view=${view}]`).hidden = true;
-  VIEWS = VIEWS.filter(view => !$(`[data-view=${view}]`).hidden);
+  VIEWS = VIEWS.filter(view => !NEEDS[view] || items.some(it => it[NEEDS[view]] != null));
   if (TREE) {
     // everything above each item, at any depth, so a pin on a war finds the battles of its campaigns
     const climb = start => { const seen = new Set(), todo = [...start]; while (todo.length) { const n = todo.pop(); if (!seen.has(n)) { seen.add(n); todo.push(...above(n)); } } return [...seen]; };
@@ -376,6 +427,8 @@ try {
   // Searching "verdi" must find his operas: the names of what an item points to, in every
   // language we hold, are words of that item too.
   const everyName = id => byId.has(id) ? [byId.get(id).name, byId.get(id).name_es] : names[id] || [];
+  for (const it of items) it.read = it.words != null;       // we have its text
+  numeric.add('times');
   for (const it of items) it.words = [...LINKED, TREE].flatMap(role => [].concat(it[role] ?? []).flatMap(everyName)).filter(Boolean).join(' ');
   for (const [role] of [...CONFIG.links, ...(TREE ? [[TREE]] : [])]) for (const it of items) for (const id of [].concat(it[role] ?? [])) {
     const key = `${role}\n${id}`;
@@ -397,8 +450,9 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.0'); mapApi.initMap(id => select(id)); }
-  if (VIEWS.includes('christmas')) { xmas = await import('./christmas.js?v=0.6.0'); await xmas.initChristmas($('#view-christmas'), push => writeURL(push)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.2'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.8.2');
+  await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.

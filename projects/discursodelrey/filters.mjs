@@ -61,7 +61,9 @@ export const DIMENSIONS = [
   // to with the levels above included; the app fills it at load for the hierarchy.
   { id: 'pin', test: (it, s) => !s.pin || (it.reach?.[s.pin.role] || [].concat(it[s.pin.role] ?? [])).includes(s.pin.id) },
   { id: 'q', test: (it, s) => {
-      if (!s.q) return true;
+      if (!s.q || s.hits?.has(it.id)) return true;
+      if (s.hits && it.read) return false;                 // its text was searched, and it is not there: a piece of a word in the title does not count
+               // hits: the speeches that say it, from the index of the texts
       // every language twin of a text field is searched: "cuarzo" finds quartz in English too
       // `words` is filled by the app: the names of the things this item points to (its composer)
       const hay = fold(Object.keys(it).filter(k => SEARCHED.has(k.replace(/_[a-z]{2}$/, ''))).map(k => [].concat(it[k]).join(' ')).concat(it.year ?? '', it.words ?? '').join(' '));

@@ -1,6 +1,6 @@
 // What stands out in the Christmas messages. The sentences are ours; every figure in them is counted here from the texts,
 // so it stays true when a message is added. If a new message breaks a sentence, `holds` fails and the card is not shown.
-import { t } from './i18n.js?v=0.6.0';
+import { t } from './i18n.js?v=0.8.2';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 
@@ -24,9 +24,9 @@ export function findings(c) {
       text: fill(t('Felipe VI mentions Juan Carlos I in his first message, {first}, to speak of the abdication. In the following {n}, not once.'), { first: years(father)[0], n: felipe.length - 1 }) },
     { holds: !sum(of(cat, juan)) && years(cat).length < 6, title: t('Catalonia, in very few years'), rows: [cat], go: 'data-word="cataluña"',
       text: fill(t('The word “Cataluña” is only in {list}. Juan Carlos I never says it in {n} Christmas messages.'), { list: list(cat), n: juan.length }) },
-    { holds: mean(of(law, felipe)) > 1.5 * mean(of(law, juan)), title: t('More and more Constitution'), rows: [law], go: 'data-go="s-river"',
+    { holds: mean(of(law, felipe)) > 1.5 * mean(of(law, juan)), title: t('More and more Constitution'), rows: [law], go: 'data-page="river"',
       text: fill(t('The Constitution and living together take {a} % of the messages of Juan Carlos I and {b} % of those of Felipe VI.'), { a: pct(mean(of(law, juan))), b: pct(mean(of(law, felipe))) }) },
-    { holds: true, title: t('A king who says “I” less'), rows: [ms.map(m => m.toks.filter(x => I.test(x)).length / m.words)], names: [t('I, my, me')], go: 'data-plane="year,p0" data-jump="1"',
+    { holds: true, title: t('A king who says “I” less'), rows: [ms.map(m => m.toks.filter(x => I.test(x)).length / m.words)], names: [t('I, my, me')], go: 'data-page="trends"',
       text: fill(t('“I”, “my” and “me” go from {a} to {b} times per 1,000 words when the king changes.'), { a: rate(juan, I), b: rate(felipe, I) }) },
     { holds: money[top] > .45, title: fill(t('{year}, the year of the economy'), { year: ms[top].year }), rows: [money], go: `data-year="${ms[top].year}"`,
       text: fill(t('{a} % of that message is about the economy, jobs and the crisis. The average is {b} %.'), { a: pct(money[top]), b: pct(mean(money)) }) },
