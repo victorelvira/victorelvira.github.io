@@ -1,12 +1,12 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.5.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
-import { marks, toggleMark } from './marks.js?v=0.5.0';
-import './tips.js?v=0.5.0';
-import './counts.js?v=0.5.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.6.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
+import { marks, toggleMark } from './marks.js?v=0.6.0';
+import './tips.js?v=0.6.0';
+import './counts.js?v=0.6.0';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-24 23:47';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-24 23:49';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -397,8 +397,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.5.0'); mapApi.initMap(id => select(id)); }
-  if (VIEWS.includes('christmas')) { xmas = await import('./christmas.js?v=0.5.0'); await xmas.initChristmas($('#view-christmas'), push => writeURL(push)); }
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.6.0'); mapApi.initMap(id => select(id)); }
+  if (VIEWS.includes('christmas')) { xmas = await import('./christmas.js?v=0.6.0'); await xmas.initChristmas($('#view-christmas'), push => writeURL(push)); }
   buildFacets();
   readURL();
   // On a wide screen the extra filters start open; on a phone, folded, unless one of them is in use.

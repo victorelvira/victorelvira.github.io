@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.5.0';
+import { t } from './i18n.js?v=0.6.0';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -185,6 +185,13 @@ function together(a, b) {                          // Spearman: do the two order
 const CLEAR = .27;                                 // with 52 messages, chance alone passes this one time in twenty
 const nice = (low, high) => { const raw = (high - low) / 5, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * p).find(s => s >= raw), out = []; for (let v = Math.ceil(low / step) * step; v <= high + 1e-9; v += step) out.push(v || 0); return out; };
 
+// Colour is time, the stronger the later; the shape is the king.
+const age = (c, i) => `color-mix(in oklab, #17104f ${Math.round(i / (c.data.messages.length - 1) * 100)}%, #cdc7f2)`;
+const mark = (c, i, x, y, r) => c.data.messages[i].king === 'Felipe VI'
+  ? `<rect x="${x - r * .9}" y="${y - r * .9}" width="${r * 1.8}" height="${r * 1.8}" transform="rotate(45 ${x} ${y})" fill="${age(c, i)}" stroke="#fffdf9" stroke-width="1.5"/>`
+  : `<circle cx="${x}" cy="${y}" r="${r}" fill="${age(c, i)}" stroke="#fffdf9" stroke-width="1.5"/>`;
+export const timeLegend = c => { const ms = c.data.messages, icon = i => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${mark(c, i, 8, 8, 6)}</svg>`; return `<p class="timekey"><span>${ms[0].year} <i></i> ${ms.at(-1).year}</span><span>${icon(24)} Juan Carlos I</span><span>${icon(ms.length - 6)} Felipe VI</span></p>`; };
+
 export function plane(c) {
   const ms = c.data.messages, A = axes(c), X = A.find(a => a[0] === c.state.x) || A[1], Y = A.find(a => a[0] === c.state.y) || A[6], S = small();
   const W = S ? 500 : 1160, H = S ? 480 : 500, L = 58, B = 48, T = 14, R = 26, a = ms.map(X[2]), b = ms.map(Y[2]);
@@ -201,7 +208,7 @@ export function plane(c) {
     const at = [[px + 8, py - 7, w, 14], [px - 8 - w, py - 7, w, 14], [px - w / 2, py - 22, w, 14], [px - w / 2, py + 8, w, 14]].find(q => q[0] > L && q[0] + w < W && q[1] > 0 && !taken.some(o => hit(q, o)));
     if (at) { taken.push(at); names += `<text x="${at[0] + w / 2}" y="${at[1] + 12}" class="tick mid">${m.year}</text>`; }
   });
-  svg += ms.map((m, i) => `<circle cx="${x(a[i])}" cy="${y(b[i])}" r="6.5" fill="${c.KING[m.king]}" stroke="#fffdf9" stroke-width="2"/>`).join('') + names
+  svg += ms.map((m, i) => mark(c, i, x(a[i]), y(b[i]), 7.5)).join('') + names
     + ms.map((m, i) => `<circle cx="${x(a[i])}" cy="${y(b[i])}" r="13" class="hit" data-year="${m.year}" data-plot="plane" data-i="${i}"/>`).join('');
   const r = together(a, b), said = X[0] === Y[0] ? '' : Math.abs(r) < CLEAR ? t('No clear relation: the points are spread out.') : r > 0 ? t('They tend to go up together.') : t('When one goes up, the other tends to go down.');
   return `<p class="yname">↑ ${c.esc(Y[1])}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.esc(Y[1])} / ${c.esc(X[1])}">${svg}</svg><p class="say">${said} <small>${t('Rank correlation:')} ${c.fmt(r, 2)}</small></p>`;
@@ -212,7 +219,7 @@ export function lengths(c) {
   const ms = c.data.messages, A = axes(c), W = 260, H = 150, len = ms.map(m => m.words), lo = Math.min(...len), hi = Math.max(...len);
   return A.filter(a => /^t\d/.test(a[0])).map(([key, , value], k) => {
     const v = ms.map(value), top = Math.max(...v), r = together(len, v);
-    return `<button type="button" data-plane="words,${key}" aria-pressed="${c.state.x === 'words' && c.state.y === key}"><b><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</b><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#f7f4ee"/>${ms.map((m, i) => `<circle cx="${10 + (len[i] - lo) / (hi - lo) * (W - 20)}" cy="${H - 10 - v[i] / top * (H - 20)}" r="4" fill="${c.KING[m.king]}" fill-opacity=".7"/>`).join('')}</svg><small>${Math.abs(r) < CLEAR ? t('no clear relation') : r > 0 ? t('more space in the long ones') : t('more space in the short ones')} (${c.fmt(r, 2)})</small></button>`;
+    return `<button type="button" data-plane="words,${key}" aria-pressed="${c.state.x === 'words' && c.state.y === key}"><b><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</b><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#f7f4ee"/>${ms.map((m, i) => mark(c, i, 10 + (len[i] - lo) / (hi - lo) * (W - 20), H - 10 - v[i] / top * (H - 20), 4.5)).join('')}</svg><small>${Math.abs(r) < CLEAR ? t('no clear relation') : r > 0 ? t('more space in the long ones') : t('more space in the short ones')} (${c.fmt(r, 2)})</small></button>`;
   }).join('');
 }
 export const planeTip = (c, i) => { const A = axes(c), m = c.data.messages[i]; return `<b>${m.year}</b> · ${m.king}<br>${[c.state.x, c.state.y].map(k => A.find(a => a[0] === k)).map(a => `${c.esc(a[1])}: ${write(c, a[2](m), a[3])}`).join('<br>')}`; };

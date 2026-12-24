@@ -1,8 +1,9 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.5.0';
-import { tokens, spots } from './search.mjs?v=0.5.0';
-import * as plots from './timeplots.js?v=0.5.0';
+import { t, lang } from './i18n.js?v=0.6.0';
+import { tokens, spots } from './search.mjs?v=0.6.0';
+import { findings } from './findings.js?v=0.6.0';
+import * as plots from './timeplots.js?v=0.6.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -24,7 +25,7 @@ const $ = s => box.querySelector(s);
 
 export async function initChristmas(element, onChange) {
   box = element; changed = onChange;
-  const response = await fetch(new URL('./data/navidad.json?v=0.5.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.6.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
@@ -64,7 +65,7 @@ const topicName = i => i === -2 ? t('Greetings') : (lang === 'es' ? data.topics[
 const topicColor = i => i === -2 ? GREETING : TOPIC[i];
 const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const ctx = { get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
-const JUMPS = [['s-river', 'Topics'], ['s-woven', 'Inside each message'], ['s-table', 'Table'], ['s-lives', 'Words'], ['s-names', 'Subjects, countries, people'], ['s-near', 'Likeness'], ['s-pulse', 'Tone'], ['s-arc', 'Order'], ['s-plane', 'Two measures'], ['s-word', 'Search'], ['s-ends', 'Start and end'], ['s-changes', 'Changes'], ['s-copies', 'Repeated']];
+const JUMPS = [['s-find', 'What stands out'], ['s-river', 'Topics'], ['s-woven', 'Inside each message'], ['s-table', 'Table'], ['s-lives', 'Words'], ['s-names', 'Subjects, countries, people'], ['s-near', 'Likeness'], ['s-pulse', 'Tone'], ['s-arc', 'Order'], ['s-plane', 'Two measures'], ['s-word', 'Search'], ['s-ends', 'Start and end'], ['s-changes', 'Changes'], ['s-copies', 'Repeated']];
 const CROSSES = [['words', 't2', 'Length and economy'], ['words', 'turns', 'Length and changes of topic'], ['year', 'p0', 'Years and “I”'], ['p0', 'p1', '“I” and “We”'], ['year', 'sentence', 'Years and length of sentences'], ['t0', 't4', 'Constitution and nation'], ['t2', 'p5', 'Economy and “no”']];
 const kings = () => [...new Set(data.messages.map(m => m.king))];
 const legend = () => `<p class="legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}</p>`;
@@ -77,6 +78,9 @@ export function renderChristmas() {
     <header class="lead"><h1>${t('The Christmas messages')}</h1>
       <p>${ms.length} ${t('messages')}, ${first}–${last}, ${fmt(total)} ${t('words')}.${missing.length ? ` ${t('Not in the official archive:')} ${missing.join(', ')}.` : ''} ${t('Click any year to read it.')}</p>
       <div class="jumps">${JUMPS.map(([id, label]) => `<button type="button" class="link" data-go="${id}">${t(label)}</button>`).join('')}</div></header>
+
+    <section id="s-find"><h2>${t('What stands out')}</h2><div class="finds">${findings(ctx)}</div>
+      <p class="aside">${t('Counted over the 52 official texts, one bar per year. We say what is there and what is not, not why.').replace('52', data.messages.length)}</p></section>
 
     <section id="s-river"><h2>${t('The river of topics')}</h2>
       <p class="say">${t('Fifty years of messages. The wider a colour, the more words that topic takes. Touch a year to see its mixture, click it to read it.')}</p>
@@ -120,9 +124,9 @@ export function renderChristmas() {
       <p class="say">${t('A whole message from left to right, averaged for each king. The colours are the topics above.')}</p><div id="p-arc"></div></section>
 
     <section id="s-plane"><h2>${t('One measure against another')}</h2>
-      <p class="say">${t('Each point is a message. Choose what goes across and what goes up.')}</p>
+      <p class="say">${t('Each point is a message. Choose what goes across and what goes up. The stronger the colour, the more recent.')}</p>
       <div class="ask">${CROSSES.map(([x, y, label]) => `<button type="button" class="chip" data-plane="${x},${y}">${t(label)}</button>`).join('')}</div>
-      <div class="ask" id="p-axes"></div>${legend()}<div id="p-plane"></div>
+      <div class="ask" id="p-axes"></div>${plots.timeLegend(ctx)}<div id="p-plane"></div>
       <h3>${t('Do long messages talk about other things?')}</h3><p class="say">${t('Across, the length. Up, the share of the message each topic takes. Click one to see it large.')}</p>
       <div class="ask wordgrid three" id="p-lengths"></div>
       <p class="aside">${t('A relation is not a cause: both things may change with the years, or with the king. With so many pairs to try, some will look related by chance.')}</p></section>
@@ -366,7 +370,7 @@ function onClick(e) {
   const d = b.dataset;
   if ('close' in d) return open(null);
   if (d.go) return $('#' + d.go).scrollIntoView({ behavior: 'smooth' });
-  if (d.plane) { [state.x, state.y] = d.plane.split(','); drawPlane(); if (b.closest('#p-lengths')) $('#p-axes').scrollIntoView({ block: 'center', behavior: 'smooth' }); return changed(); }
+  if (d.plane) { [state.x, state.y] = d.plane.split(','); drawPlane(); if (b.closest('#p-lengths') || d.jump) $('#p-axes').scrollIntoView({ block: 'center', behavior: 'smooth' }); return changed(); }
   if (d.table) { state.table = d.table; state.about = null; drawSubjects(); return changed(); }
   if (d.arrange) { state.order = d.arrange; return drawSubjects(); }
   if (d.about) { state.about = state.about === d.about ? null : d.about; drawSubjects(); if (state.about) $('#cs-detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return changed(); }
