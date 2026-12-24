@@ -1,9 +1,9 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.2';
-import { tokens, spots } from './search.mjs?v=0.8.2';
-import { findings } from './findings.js?v=0.8.2';
-import * as plots from './timeplots.js?v=0.8.2';
+import { t, lang } from './i18n.js?v=0.8.3';
+import { tokens, spots } from './search.mjs?v=0.8.3';
+import { findings } from './findings.js?v=0.8.3';
+import * as plots from './timeplots.js?v=0.8.3';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -26,10 +26,10 @@ const $ = s => box.querySelector(s);
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.2', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.3', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.2', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.3', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -132,7 +132,7 @@ export function renderChristmas(view = mode) {
       ${word}<p class="say" id="cw-say"></p><div class="fit" id="cw-chart"></div>
       ${data.versus[0].length ? `<div class="versus">${kings().map((k, i) => `<div><h3><i style="background:${KING[k]}"></i>${t('Typical of')} ${k}</h3>${data.versus[i].map(w => `<button type="button" class="chip" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : ''}</section>
 
-    <section data-section="lives">${head(t('The life of words'), t('Each mountain is a word, in the order of their summits. Click one to follow it.'))}
+    <section data-section="lives">${head(t('The life of words'), t('Each mountain is a word. Above, those that peaked longest ago; below, the most recent. Click one to follow it.'))}
       <div class="fit" id="p-lives">${plots.lives(ctx)}</div>
       ${note(t('Every mountain is drawn to its own height, so compare when, not how much. We chose the words among those most gathered in one period.'))}</section>
 

@@ -300,7 +300,7 @@ const ES = {
   "Each column is a message, from its first words, at the top, to its last. The dots mark a word:": "Cada columna es un mensaje, de sus primeras palabras, arriba, a las últimas. Los puntos marcan una palabra:",
   "A whole message from left to right, the average of each king. The colours are the topics.": "Un mensaje entero de izquierda a derecha, en promedio para cada rey. Los colores son los temas.",
   "Times per 1,000 words. End with * to catch every ending: democra*.": "Veces por cada 1.000 palabras. Termina en * para cualquier final: democra*.",
-  "Each mountain is a word, in the order of their summits. Click one to follow it.": "Cada montaña es una palabra, en el orden de sus cimas. Pulsa una para seguirla.",
+  "Each mountain is a word. Above, those that peaked longest ago; below, the most recent. Click one to follow it.": "Cada montaña es una palabra. Arriba, las que tuvieron su cima hace más tiempo; abajo, las más recientes. Pulsa una para seguirla.",
   "The filled dot is Christmas, the empty one the other speeches of the same king. Click a row to see some of them.": "El punto lleno es la Navidad; el vacío, los demás discursos del mismo rey. Pulsa una fila para ver algunos.",
   "Every year against every year. The darker, the more alike: the dark squares are periods.": "Cada año frente a cada año. Cuanto más oscuro, más parecidos: los cuadrados oscuros son épocas.",
   "Each point is a message. The stronger the colour, the more recent.": "Cada punto es un mensaje. Cuanto más fuerte el color, más reciente.",

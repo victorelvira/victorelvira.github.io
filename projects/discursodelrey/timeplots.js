@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.8.2';
+import { t } from './i18n.js?v=0.8.3';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -62,15 +62,15 @@ export function places(c) {
 
 // --- 2. the lives of words: a mountain per word, in the order of their summits ------
 export function lives(c) {
-  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, L = S ? 118 : 130, row = S ? 24 : 17, up = S ? 44 : 40, T = up + 6, H = T + c.data.lives.length * row + 28;
+  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, L = S ? 118 : 130, row = S ? 36 : 34, up = S ? 40 : 38, T = up + 22, H = T + c.data.lives.length * row + 28;
   const x = i => L + 8 + i * (W - L - 16) / (n - 1), change = (x(ms.findIndex(m => m.king === 'Felipe VI') - 1) + x(ms.findIndex(m => m.king === 'Felipe VI'))) / 2, at = change / W;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('The life of words')}"><defs><linearGradient id="reigns" gradientUnits="userSpaceOnUse" x1="0" x2="${W}" y1="0" y2="0"><stop offset="${at}" stop-color="${c.KING['Juan Carlos I']}"/><stop offset="${at}" stop-color="${c.KING['Felipe VI']}"/></linearGradient></defs>`;
-  for (const [i, m] of ms.entries()) if (m.year % 10 === 0) svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${T - up}" y2="${H - 24}" class="grid"/><text x="${x(i)}" y="${H - 7}" class="tick mid">${m.year}</text>`;
+  for (const [i, m] of ms.entries()) if (m.year % 10 === 0) svg += `<line x1="${x(i)}" x2="${x(i)}" y1="${T - up}" y2="${H - 24}" class="grid"/>${[14, H - 7].map(y => `<text x="${x(i)}" y="${y}" class="tick mid">${m.year}</text>`).join('')}`;
   c.data.lives.forEach((w, r) => {
     const y = T + r * row, top = Math.max(...w.rate), line = curve(w.rate.map((v, i) => [x(i), y - v / top * up]));
     svg += `<path d="M${line}L${x(n - 1)} ${y}L${x(0)} ${y}Z" fill="url(#reigns)" fill-opacity=".78"/><path d="M${line}" fill="none" stroke="#fffdf9" stroke-width="1.6"/><text x="${L}" y="${y}" class="word end">${c.esc(w.word)}</text>`;
   });
-  c.data.lives.forEach((w, r) => { svg += `<rect x="0" y="${T + (r - 1) * row + 3}" width="${W}" height="${row}" class="hit" data-word="${c.esc(w.word)}" data-plot="lives" data-i="${r}" data-from="${x(0)}" data-to="${x(n - 1)}" data-w="${W}"/>`; });
+  c.data.lives.forEach((w, r) => { svg += `<rect x="0" y="${T + (r - 1) * row + 2}" width="${W}" height="${row}" class="hit" data-word="${c.esc(w.word)}" data-plot="lives" data-i="${r}" data-from="${x(0)}" data-to="${x(n - 1)}" data-w="${W}"/>`; });
   return svg + '</svg>';
 }
 
