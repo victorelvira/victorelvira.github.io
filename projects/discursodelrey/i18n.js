@@ -115,7 +115,7 @@ const ES = {
   "Arrives:": "Llega:",
   "No year stands out more than chance would.": "Ningún año destaca más de lo que lo haría el azar.",
   "Repeated sentences": "Frases repetidas",
-  "Eight words or more in a row, the same in two messages.": "Ocho palabras seguidas o más, iguales en dos mensajes.",
+  "Eight words or more in a row, the same in two messages or more. The most repeated first.": "Ocho palabras seguidas o más, iguales en dos mensajes o más. Las más repetidas, primero.",
   "include greetings and family": "incluir saludos y familia",
   "both kings": "los dos reyes",
   "None.": "Ninguna.",

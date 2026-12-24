@@ -1,9 +1,9 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.4';
-import { tokens, spots } from './search.mjs?v=0.8.4';
-import { findings } from './findings.js?v=0.8.4';
-import * as plots from './timeplots.js?v=0.8.4';
+import { t, lang } from './i18n.js?v=0.8.5';
+import { tokens, spots } from './search.mjs?v=0.8.5';
+import { findings } from './findings.js?v=0.8.5';
+import * as plots from './timeplots.js?v=0.8.5';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -19,17 +19,17 @@ const HELP = {
 };
 
 let data = null, box = null, rail = null, mode = 'stats', changed = () => {}, rest = [];
-const state = { pages: { stats: 'find', tables: 'messages' }, reading: null, word: 'crisis', measure: 'words', open: null, topic: null, formulas: false, sort: 'year', asc: false, about: null, order: 'group', table: 'subjects', x: 'year', y: 't0' };
+const state = { pages: { stats: 'find', tables: 'messages' }, reading: null, word: 'crisis', measure: 'words', open: null, topic: null, formulas: true, sort: 'year', asc: false, about: null, order: 'group', table: 'subjects', x: 'year', y: 't0' };
 const TABLES = [['subjects', 'Subjects'], ['places', 'Countries and places'], ['people', 'People'], ['formulas', 'Formulas']];
 const $ = s => box.querySelector(s);
 
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.4', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.5', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.4', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.5', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -172,7 +172,7 @@ export function renderChristmas(view = mode) {
 
     <section data-section="ends" class="wide">${head(t('Start and end'))}<div class="scroll"><table class="ends"><thead><tr><th></th><th>${t('Starts')}</th><th>${t('Ends')}</th></tr></thead><tbody>${[...ms].reverse().map(m => `<tr data-year="${m.year}"><th scope="row"><button type="button" data-year="${m.year}"><i style="background:${KING[m.king]}"></i>${m.year}</button></th><td>${esc(edge(m, 1))}</td><td>${esc(edge(m, -1))}</td></tr>`).join('')}</tbody></table></div></section>
 
-    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words or more in a row, the same in two messages.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
+    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words or more in a row, the same in two messages or more. The most repeated first.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
   drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawReader(); turn();
 }
@@ -322,11 +322,11 @@ function drawChanges() {
 }
 
 function drawCopies() {
-  const rows = data.repeated.filter(r => state.formulas || !r.formula);
-  $('#cr').innerHTML = rows.length ? `<ol class="copies">${rows.slice(0, 40).map(r => {
+  const rows = data.repeated.filter(r => state.formulas || !r.formula).sort((a, b) => b.in.length - a.in.length || b.n - a.n);
+  $('#cr').innerHTML = rows.length ? `<ol class="copies">${rows.map(r => {
     const both = new Set(r.in.map(i => data.messages[i].king)).size > 1;
-    return `<li><q>${esc(r.text)}</q><small>${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small></li>`;
-  }).join('')}</ol>${rows.length > 40 ? `<p class="aside">+${rows.length - 40} ${t('more')}</p>` : ''}` : `<p class="say">${t('None.')}</p>`;
+    return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('messages')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small></li>`;
+  }).join('')}</ol>` : `<p class="say">${t('None.')}</p>`;
 }
 
 // --- reading one message -------------------------------------------------------------
