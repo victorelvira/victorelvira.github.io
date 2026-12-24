@@ -196,8 +196,6 @@ const ES = {
   "every point, followed downhill to the sea": "cada punto, cuesta abajo hasta el mar",
   "Forests": "Bosques",
   "which tree grows where in the Basque Country and Cantabria": "qué árbol crece en cada sitio de Euskadi y Cantabria",
-  "Hollow Cantabria": "Cantabria hueca",
-  "the rock that dissolves, the caves and the animals that live in the dark": "la roca que se disuelve, las cuevas y los animales que viven a oscuras",
   "Loading the plants…": "Cargando las plantas…",
   "The data could not be loaded. Check your connection and reload the page.": "No se han podido cargar los datos. Revisa la conexión y recarga la página.",
 };

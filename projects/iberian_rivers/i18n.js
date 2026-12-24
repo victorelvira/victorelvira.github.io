@@ -68,8 +68,6 @@ const ES = {
   "Other maps in this series": "Otros mapas de esta serie",
   "Forests": "Bosques",
   "which tree grows where in the Basque Country and Cantabria": "qué árbol crece en cada sitio de Euskadi y Cantabria",
-  "Hollow Cantabria": "Cantabria hueca",
-  "the rock that dissolves, the caves and the animals that live in the dark": "la roca que se disuelve, las cuevas y los animales que viven a oscuras",
   "Legend": "Leyenda",
   "Close": "Cerrar",
   "Go to": "Ir a",

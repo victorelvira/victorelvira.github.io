@@ -20,7 +20,6 @@ const ES = {
   'Other maps in this series': 'Otros mapas de esta serie',
   'Plants of Spain': 'Plantas de España',
   'Where does each drop go in the Iberian Peninsula?': '¿A dónde va cada gota en la península ibérica?',
-  'Hollow Cantabria': 'Cantabria hueca',
   // the bar
   'Region': 'Región',
   'Everything': 'Todo',

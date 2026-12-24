@@ -1,6 +1,6 @@
 // The search box for a municipality, over the map: it goes to it and draws its outline. The markup is #towns
-// in the page, the data comes from scripts/towns.py. The same file in iberian_rivers, bosques and cuevas.
-import { t } from './i18n.js?v=0.10.0';
+// in the page, the data comes from scripts/towns.py. The same file in each map of the series.
+import { t } from './i18n.js?v=0.10.1';
 
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-\/'’]/g, ' ');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
