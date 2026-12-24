@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.8.3';
+import { t } from './i18n.js?v=0.8.4';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -119,6 +119,46 @@ export function trends(c) {
     <h3>${t('No clear change')}</h3><div class="flat">${flat.map(r => `<figure><figcaption>${c.esc(r.label)} ${means(r)}</figcaption>${draw(r, 30, 0)}</figure>`).join('')}</div>`;
 }
 
+// --- the vocabulary: a line per message, and the messages of each king one after another ---
+// Up go the different words, across the words read. Two ramps, one per king, and the darker the later.
+const RAMP = { 'Juan Carlos I': ['#b5d2f7', '#0b3673'], 'Felipe VI': ['#fbc9a8', '#9c3503'] };
+const tone = (c, i) => { const ms = c.data.messages, mine = ms.filter(m => m.king === ms[i].king), [from, to] = RAMP[ms[i].king]; return `color-mix(in oklab, ${to} ${Math.round(mine.indexOf(ms[i]) / (mine.length - 1) * 100)}%, ${from})`; };
+let grown = null;                                  // {each: a curve per message, all: a curve per king, with the message every point belongs to}
+function growth(c) {
+  if (grown) return grown;
+  const ms = c.data.messages, walk = (toks, seen, n0, step) => { const out = []; toks.forEach((w, k) => { seen.add(w); if ((k + 1) % step === 0 || k === toks.length - 1) out.push([n0 + k + 1, seen.size]); }); return out; };
+  const each = ms.map(m => [[0, 0], ...walk(m.toks, new Set(), 0, 12)]), all = {};
+  for (const king of Object.keys(c.KING)) { const seen = new Set(); let n = 0; all[king] = [[0, 0, ms.findIndex(m => m.king === king)]]; ms.forEach((m, i) => { if (m.king !== king) return; all[king].push(...walk(m.toks, seen, n, 60).map(p => [...p, i])); n += m.toks.length; }); }
+  return grown = { each, all };
+}
+const field = (kind, top) => { const S = small(), W = S ? 500 : kind === 'each' ? 700 : 460, H = S ? 420 : 480, L = 46, B = 28, T = 10, R = S ? 40 : 34; return { W, H, L, B, T, R, x: v => L + v / top[0] * (W - L - R), y: v => H - B - v / top[1] * (H - B - T) }; };
+const tops = lines => [Math.max(...lines.map(l => l.at(-1)[0])), Math.max(...lines.map(l => l.at(-1)[1]))];
+const trace = (l, f) => `M${l.map(p => `${f.x(p[0]).toFixed(1)} ${f.y(p[1]).toFixed(1)}`).join('L')}`;
+export function vocabulary(c) {
+  const { each, all } = growth(c), ms = c.data.messages, kings = Object.keys(c.KING);
+  const frame = (f, top) => nice(0, top[1]).map(v => `<line x1="${f.L}" x2="${f.W - f.R}" y1="${f.y(v)}" y2="${f.y(v)}" class="grid"/><text x="${f.L - 6}" y="${f.y(v) + 4}" class="tick end">${c.fmt(v)}</text>`).join('') + nice(0, top[0]).filter(Boolean).map(v => `<text x="${f.x(v)}" y="${f.H - 8}" class="tick mid">${c.fmt(v)}</text>`).join('');
+  const over = (f, kind) => `<g class="lit"></g><rect x="${f.L}" y="0" width="${f.W - f.L}" height="${f.H - f.B}" class="hit" data-year="" data-plot="vocab" data-kind="${kind}"/>`;
+  const a = tops(each), f = field('each', a), b = tops(Object.values(all)), g = field('all', b);
+  const at = 800, mean = king => { const v = ms.map((m, i) => m.king === king && m.toks.length >= at ? new Set(m.toks.slice(0, at)).size : 0).filter(Boolean); return v.reduce((p, q) => p + q, 0) / v.length; };
+  return `<div class="split two"><div><h3>${t('Each message')}</h3><p class="say">${kings.map(k => `<span class="ramp"><i style="background:linear-gradient(90deg in oklab, ${RAMP[k]})"></i>${k}, ${ms.find(m => m.king === k).year}–${ms.findLast(m => m.king === k).year}</span>`).join(' ')}</p>
+    <svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${t('Each message')}">${frame(f, a)}<g class="lines">${each.map((l, i) => `<path d="${trace(l, f)}" fill="none" stroke="${tone(c, i)}" stroke-width="1.7"/>`).join('')}</g>${over(f, 'each')}</svg>
+    <p class="say">${t('In their first 800 words, the average of different words is')} ${kings.map(k => `${c.fmt(mean(k))} (${k})`).join(` ${t('and')} `)}.</p></div>
+    <div><h3>${t('All of them, one after another')}</h3><p class="say">${t('The steeper the line, the more new words still appear.')}</p>
+    <svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${t('All of them, one after another')}">${frame(g, b)}<g class="lines">${kings.map(k => all[k].slice(1).reduce((runs, p, j) => { if (!runs.length || runs.at(-1).i !== p[2]) runs.push({ i: p[2], l: [all[k][j]] }); runs.at(-1).l.push(p); return runs; }, []).map(r => `<path d="${trace(r.l, g)}" fill="none" stroke="${tone(c, r.i)}" stroke-width="3"/>`).join('')).join('')}</g>${over(g, 'all')}</svg></div></div>`;
+}
+// The curve nearest to the pointer: it is drawn again on top, with its year, and a click opens that message.
+export function nearest(c, el, e) {
+  const { each, all } = growth(c), ms = c.data.messages, one = el.dataset.kind === 'each', lines = one ? each : Object.values(all), f = field(el.dataset.kind, tops(lines)), p = spot(el, e);
+  let best = null;
+  lines.forEach((l, k) => l.forEach(q => { const d = Math.hypot(f.x(q[0]) - p.x, f.y(q[1]) - p.y); if (!best || d < best.d) best = { d, k, q }; }));
+  const i = one ? best.k : best.q[2], x = f.x(best.q[0]), y = f.y(best.q[1]), end = each[i].at(-1), svg = el.ownerSVGElement;
+  svg.classList.add('on'); el.dataset.year = ms[i].year;
+  const line = one ? each[i] : all[ms[i].king].filter(q => q[2] === i);
+  svg.querySelector('.lit').innerHTML = `<path d="${trace(line, f)}" fill="none" stroke="${tone(c, i)}" stroke-width="${one ? 3.5 : 6}" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${tone(c, i)}" stroke="#fffdf9" stroke-width="2"/>${one ? `<text x="${f.x(end[0]) + 4}" y="${f.y(end[1]) + 4}" class="name">${ms[i].year}</text>` : ''}`;
+  return `<b>${ms[i].year}</b> · ${ms[i].king}<br>${c.fmt(best.q[0])} ${t('words read')}, ${c.fmt(best.q[1])} ${t('different')}${one ? `<br>${t('The whole message:')} ${c.fmt(end[0])}, ${c.fmt(end[1])} ${t('different')}` : ''}`;
+}
+export const unlight = box => { for (const s of box.querySelectorAll('svg.on')) { s.classList.remove('on'); s.querySelector('.lit').innerHTML = ''; } };
+
 // --- 6. the arc: what comes first and what comes last inside a message --------------
 const BINS = 20;
 function arcOf(c, king) {
@@ -142,7 +182,7 @@ export function arc(c) {
       let y = 0;
       for (const topic of order) {
         const h = (b.get(topic) || 0) * (H - B); if (!h) continue;
-        svg += `<rect x="${k * u + .75}" y="${y}" width="${u - 1.5}" height="${Math.max(0, h - 1)}" fill="${c.topicColor(topic)}" opacity="${c.state.topic != null && c.state.topic !== topic ? .12 : 1}" data-plot="arc" data-king="${king}" data-i="${k}" data-j="${topic}"/>`; y += h;
+        svg += `<rect x="${k * u + .75}" y="${y}" width="${u - 1.5}" height="${Math.max(0, h - 1)}" fill="${c.topicColor(topic)}" opacity="${c.state.topic != null && c.state.topic !== topic ? .12 : 1}" data-plot="arc" data-topic="${topic}" data-king="${king}" data-i="${k}" data-j="${topic}"/>`; y += h;
       }
     });
     return `<figure><figcaption><i style="background:${c.KING[king]}"></i><b>${king}</b></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${king}">${svg}<text x="0" y="${H - 6}" class="tick">${t('first words')}</text><text x="${W}" y="${H - 6}" class="tick end">${t('last words')}</text></svg></figure>`;
@@ -157,6 +197,8 @@ export function tip(c, el, e) {
     for (const b of c.blocks(m)) space.set(b.topic, (space.get(b.topic) || 0) + b.n);
     return `<b>${m.year}</b> · ${m.king}<br>${[...space].filter(([k]) => k >= 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))} ${pct(v / size)}`).join('<br>')}`;
   }
+  if (d.plot === 'vocab') return nearest(c, el, e);
+  if (d.plot === 'find') return `<b>${m.year}</b> · ${m.king}<br>${d.name ? `${c.esc(d.name)}: ` : ''}${d.said}`;
   if (d.plot === 'plane') return planeTip(c, i);
   if (d.plot === 'woven') {
     const at = (spot(el, e).y - d.top) / d.tall, all = c.pieces(m), size = all.reduce((a, s) => a + s.n, 0);

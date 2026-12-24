@@ -325,6 +325,14 @@ const ES = {
   "The same question to 16 measures of each message. Above, only those that change more than chance would easily give; the figures are the average of each king.": "La misma pregunta a 16 medidas de cada mensaje. Arriba, solo las que cambian más de lo que daría fácilmente el azar; las cifras son la media de cada rey.",
   "We compare the order of the messages by each measure with their order in time, and one king with the other. As we ask many times, we only accept a rank correlation of 0.43 or more. Neighbouring years resemble each other, so even this is somewhat generous. The king and the years change together: we cannot tell which of the two is the cause.": "Comparamos el orden de los mensajes según cada medida con su orden en el tiempo, y un rey con el otro. Como preguntamos muchas veces, solo aceptamos una correlación de rangos de 0,43 o más. Los años vecinos se parecen, así que incluso esto es algo generoso. El rey y los años cambian a la vez: no podemos saber cuál de los dos es la causa.",
   "To play with. Discounting the years, almost no pair of measures is related. The stronger the colour, the more recent.": "Para curiosear. Si se descuenta el paso de los años, casi ninguna pareja de medidas guarda relación. Cuanto más fuerte el color, más reciente.",
+  "Measures of each message": "Medidas de cada mensaje",
+  "Each message": "Cada mensaje",
+  "All of them, one after another": "Todos seguidos, uno tras otro",
+  "The steeper the line, the more new words still appear.": "Cuanto más empinada la línea, más palabras nuevas siguen apareciendo.",
+  "words read": "palabras leídas",
+  "The whole message:": "El mensaje entero:",
+  "In their first 800 words, the average of different words is": "En sus primeras 800 palabras, la media de palabras distintas es",
+  "The more words are read, the fewer new ones appear. Across, words read; up, different words. The darker, the more recent.": "Cuantas más palabras se leen, menos nuevas aparecen. En horizontal, palabras leídas; en vertical, palabras distintas. Cuanto más oscuro, más reciente.",
 };
 
 export const DICTS = { es: ES };

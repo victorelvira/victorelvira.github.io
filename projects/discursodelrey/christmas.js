@@ -1,9 +1,9 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.3';
-import { tokens, spots } from './search.mjs?v=0.8.3';
-import { findings } from './findings.js?v=0.8.3';
-import * as plots from './timeplots.js?v=0.8.3';
+import { t, lang } from './i18n.js?v=0.8.4';
+import { tokens, spots } from './search.mjs?v=0.8.4';
+import { findings } from './findings.js?v=0.8.4';
+import * as plots from './timeplots.js?v=0.8.4';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -26,10 +26,10 @@ const $ = s => box.querySelector(s);
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.3', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.4', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.3', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.4', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -40,7 +40,7 @@ export async function initChristmas(element, side, onChange) {
   box.addEventListener('change', e => { if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
   box.addEventListener('pointermove', hover);
   box.addEventListener('scroll', () => { const tip = $('#ctip'); if (tip) tip.hidden = true; }, true);
-  box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; });
+  box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; plots.unlight(box); });
 }
 
 // --- the address bar: what this screen adds to it ---------------------------------
@@ -72,7 +72,7 @@ const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, min
 const ctx = { get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
-  stats: [['find', 'What stands out'], ['trends', 'What changes and what does not'], ['river', 'Topics over the years'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['rest', 'What Christmas leaves out'], ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['measure', 'Length and vocabulary'], ['plane', 'Compare two measures']],
+  stats: [['find', 'What stands out'], ['trends', 'What changes and what does not'], ['river', 'Topics over the years'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['rest', 'What Christmas leaves out'], ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['vocab', 'Does the vocabulary run out?'], ['measure', 'Measures of each message'], ['plane', 'Compare two measures']],
   tables: [['messages', 'Christmas messages'], ['subjects', 'Subjects'], ['places', 'Countries and places'], ['people', 'People'], ['formulas', 'Formulas'], ['ends', 'Start and end'], ['copies', 'Repeated sentences']],
 };
 const EXPLORE = 'woven';                 // from here on the rail: things to play with, that prove no trend
@@ -152,10 +152,12 @@ export function renderChristmas(view = mode) {
       <div class="ask">${CROSSES.map(([x, y, label]) => `<button type="button" class="chip" data-plane="${x},${y}">${t(label)}</button>`).join('')}</div>
       <div class="ask" id="p-axes"></div>${plots.timeLegend(ctx)}<div class="fit" id="p-plane"></div></section>
 
-    <section data-section="measure">${head(t('Length and vocabulary'))}
+    <section data-section="measure">${head(t('Measures of each message'))}
       <div class="ask">${MEASURES.map(([k, label]) => `<button type="button" class="chip" data-measure="${k}" aria-pressed="${state.measure === k}">${t(label)}</button>`).join('')}</div>
       <p class="say" id="cm-say"></p><div class="fit" id="cm-chart"></div>
-      <h3>${t('Does the vocabulary run out?')}</h3><div class="fit low" id="ch"></div>
+    </section>
+
+    <section data-section="vocab">${head(t('Does the vocabulary run out?'), t('The more words are read, the fewer new ones appear. Across, words read; up, different words. The darker, the more recent.'))}<div id="ch">${plots.vocabulary(ctx)}</div>
       ${note(`${t('Heaps’ law: the more you read, the fewer new words appear. The number is the exponent, higher when the vocabulary keeps renewing itself, with its margin over 50 random orders.')} ${kings().map(k => `${k}: ${fmt(data.heaps[k].beta[1], 2)} (${data.heaps[k].beta.filter((_, i) => i !== 1).map(b => fmt(b, 2)).join(' – ')})`).join(' · ')}`)}</section>
 
     <section data-section="changes">${head(t('When it changes'), t('The years that best split the vocabulary in two. Read each one as “around that year”.'))}<div id="cc"></div>
@@ -172,7 +174,7 @@ export function renderChristmas(view = mode) {
 
     <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words or more in a row, the same in two messages.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
-  drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawHeaps(); drawReader(); turn();
+  drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawReader(); turn();
 }
 
 // Columns by year: a missing message leaves its gap. Used for the word and for the measure.
@@ -327,18 +329,6 @@ function drawCopies() {
   }).join('')}</ol>${rows.length > 40 ? `<p class="aside">+${rows.length - 40} ${t('more')}</p>` : ''}` : `<p class="say">${t('None.')}</p>`;
 }
 
-function drawHeaps() {
-  const W = innerWidth <= 640 ? 500 : 1000, H = 260, L = 50, B = 30, T = 12, curves = kings().map(k => [k, [[0, 0], ...data.heaps[k].curve]]);
-  const X = Math.max(...curves.map(([, c]) => c.at(-1)[0])), Y = Math.max(...curves.map(([, c]) => c.at(-1)[1]));
-  const x = v => L + v / X * (W - L - 10), y = v => H - B - v / Y * (H - B - T);
-  const stepOf = top => [1, 2, 5].flatMap(k => [k * 1e2, k * 1e3, k * 1e4]).sort((a, b) => a - b).find(s => top / s <= 5);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Does the vocabulary run out?')}">`;
-  for (let v = 0; v <= Y; v += stepOf(Y)) svg += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" class="tick end">${fmt(v)}</text>`;
-  for (let v = stepOf(X); v <= X; v += stepOf(X)) svg += `<text x="${x(v)}" y="${H - 8}" class="tick mid">${fmt(v)}</text>`;
-  for (const [k, c] of curves) svg += `<path d="M${c.map(([n, v]) => `${x(n).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}" fill="none" stroke="${KING[k]}" stroke-width="2.5"/>`;
-  $('#ch').innerHTML = svg + `</svg><p class="aside">${t('Across: words read. Up: different words found.')}</p>`;
-}
-
 // --- reading one message -------------------------------------------------------------
 let jump = null;                         // a paragraph, or a run of words, to land on
 function found(text, find) {
@@ -395,6 +385,7 @@ function open(year, to = null) {
 function onClick(e) {
   const b = e.target.closest('[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
+  if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);
   if (d.page) return show(d.page);
@@ -420,6 +411,7 @@ function onClick(e) {
 }
 
 function hover(e) {
+  if (e.target.dataset?.plot !== 'vocab') plots.unlight(box);
   const plot = e.target.closest?.('[data-plot]');
   if (plot) { $('#ctip').innerHTML = plots.tip(ctx, plot, e); return place(e); }
   const tip = $('#ctip'), hit = e.target.closest?.('[data-tip],[data-block],.matrix [data-subject],#creader [data-s]');

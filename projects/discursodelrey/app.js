@@ -1,14 +1,14 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.8.3';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.3';
-import { marks, toggleMark } from './marks.js?v=0.8.3';
-import { find, parts, acronym } from './fulltext.mjs?v=0.8.3';
-import { spots, tokens } from './search.mjs?v=0.8.3';
-import './tips.js?v=0.8.3';
-import './counts.js?v=0.8.3';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.8.4';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.4';
+import { marks, toggleMark } from './marks.js?v=0.8.4';
+import { find, parts, acronym } from './fulltext.mjs?v=0.8.4';
+import { spots, tokens } from './search.mjs?v=0.8.4';
+import './tips.js?v=0.8.4';
+import './counts.js?v=0.8.4';
 
-const DATA_V = '0.8.3', BUILD_AT = '2026-12-25 00:16';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.4', BUILD_AT = '2026-12-25 00:21';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -104,7 +104,7 @@ function wordByYear() {
   const from = Math.min(...years.keys()), to = Math.max(...years.keys()), n = to - from + 1, W = innerWidth <= 640 ? 500 : 1100, H = 150, B = 20, T = 16, u = W / n;
   const share = y => years.get(y)?.said / years.get(y)?.all || 0, full = [...years].filter(([y]) => whole(y)), top = Math.max(0, ...full.map(([y]) => share(y))), said = [...years.values()].reduce((a, y) => a + y.said, 0), all = [...years.values()].reduce((a, y) => a + y.all, 0);
   if (!said) return `<p class="found">${t('No speech says it, among the')} ${all} ${t('we have the text of.')}</p>`;
-  const bars = full.filter(([, v]) => v.said).map(([y, v]) => `<rect x="${((y - from) * u + 1).toFixed(1)}" y="${(H - B - share(y) / top * (H - B - T)).toFixed(1)}" width="${(u - 2).toFixed(1)}" height="${(share(y) / top * (H - B - T)).toFixed(1)}" rx="2" fill="var(--accent)"><title>${y}: ${v.said} / ${v.all}</title></rect>`).join('');
+  const bars = full.filter(([, v]) => v.said).map(([y, v]) => `<rect x="${((y - from) * u + 1).toFixed(1)}" y="${(H - B - share(y) / top * (H - B - T)).toFixed(1)}" width="${(u - 2).toFixed(1)}" height="${(share(y) / top * (H - B - T)).toFixed(1)}" rx="2" fill="var(--accent)"/>`).join('') + [...years].map(([y, v]) => `<rect x="${((y - from) * u).toFixed(1)}" y="0" width="${u.toFixed(1)}" height="${H}" class="hit" data-facet="year" data-min="${y}" data-max="${y}"><title>${y}: ${v.said} / ${v.all}</title></rect>`).join('');
   const ticks = [...Array(n).keys()].map(i => from + i).filter(y => n < 12 || y % 5 === 0).map(y => `<text x="${(y - from + .5) * u}" y="${H - 4}" text-anchor="middle">${y}</text>`).join('');
   return `<div class="found"><p><b>${esc(state.q)}</b>: ${t('in')} ${said} ${t('of the')} ${all} ${t('speeches with text')} (${(said / all * 100).toFixed(said / all < .1 ? 1 : 0)} %).${top ? ` ${t('Each bar, the share of that year; the highest is')} ${Math.round(top * 100)} %.` : ''}${full.length < have.size ? ` ${t('Years still without all their texts have no bar.')}` : ''}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Share of the speeches of each year')}">${bars}${ticks}</svg></div>`;
 }
@@ -450,8 +450,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.3'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.8.3');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.4'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.8.4');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();
