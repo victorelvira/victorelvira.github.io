@@ -1,13 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.22.1';
-import { tokens, spots } from './search.mjs?v=0.22.1';
-import * as flow from './flow.js?v=0.22.1';
-import { profile, THAN } from './profile.js?v=0.22.1';
-import { says } from './words.js?v=0.22.1';
-import * as plots from './timeplots.js?v=0.22.1';
-import * as more from './more.js?v=0.22.1';
-import * as story from './story.js?v=0.22.1';
+import { t, lang } from './i18n.js?v=0.23.0';
+import { tokens, spots } from './search.mjs?v=0.23.0';
+import * as flow from './flow.js?v=0.23.0';
+import { profile, THAN } from './profile.js?v=0.23.0';
+import { says } from './words.js?v=0.23.0';
+import * as plots from './timeplots.js?v=0.23.0';
+import * as more from './more.js?v=0.23.0';
+import * as story from './story.js?v=0.23.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -36,10 +36,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.22.1', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.23.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.22.1', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.23.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);

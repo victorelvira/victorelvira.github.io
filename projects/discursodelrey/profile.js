@@ -1,10 +1,10 @@
 // The folded part of a message, for whoever wants all the figures: what is out of the ordinary in it, every measure with its place
 // among the 52 and among those of its king, and the same message against another year, the five before, its king or all the rest.
 // Everything is counted here from the text; `c` is the context of christmas.js, so this file keeps no state.
-import { t, lang } from './i18n.js?v=0.22.1';
-import { axes } from './timeplots.js?v=0.22.1';
-import { tokens } from './search.mjs?v=0.22.1';
-import { says } from './words.js?v=0.22.1';
+import { t, lang } from './i18n.js?v=0.23.0';
+import { axes } from './timeplots.js?v=0.23.0';
+import { tokens } from './search.mjs?v=0.23.0';
+import { says } from './words.js?v=0.23.0';
 
 export const THAN = [['before', 'the year before'], ['after', 'the year after'], ['five', 'the 5 before'], ['king', 'its king'], ['all', 'all the rest']];
 const mean = v => v.reduce((a, b) => a + b, 0) / v.length;

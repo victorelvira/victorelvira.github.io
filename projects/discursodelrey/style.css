@@ -576,7 +576,7 @@ html { touch-action: manipulation; }
   .flow-stage header .flow-dots { grid-area: 1 / 2; padding-right: 10px; } .flow-dots .tour { width: auto; min-height: 34px; margin-right: 10px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font: 600 13.5px var(--font-text); } .flow-dots .tour:hover { background: var(--hover); } }
 @media (min-width: 761px) { .flow-topics { gap: 5px; } .flow-topics .chip { padding: 2px .65em; gap: 5px; font-size: var(--chip, 13px); } }
 @media (min-width: 761px) { .flow-tight .flow-topics { flex-wrap: wrap; overflow: visible; gap: 4px; } .flow-tight .flow-topics .chip { min-height: 25px; padding: 1px 8px; font-size: 11.5px; } .flow-ways { flex-wrap: nowrap; } .flow-ways .way { flex: none; } .flow-tight .flow-dots .tour { padding: 0 12px; margin-right: 4px; } .flow-tight .flow-dots button:not(.tour) { width: 18px; } }
-@media (max-width: 760px) { .flow-dots button { width: 13px; } }
+@media (max-width: 760px) { .flow-dots { gap: 1px; } .flow-dots button { width: 11px; } .flow-dots button::before { width: 7px; height: 7px; } .flow-dots .tour::before { content: none; } .flow-dots .tour { width: 26px; } }
 /* the start of the animation: scroll, explore or play, in that order */
 .flow-start { display: none; } .flow-first .flow-start { display: block; pointer-events: auto; } .flow-first .flow-dots .tour { visibility: hidden; }
 .flow-start button { cursor: pointer; font-family: var(--font-text); } .flow-cue { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--ink); font-size: 18px; font-weight: 600; text-align: left; }
