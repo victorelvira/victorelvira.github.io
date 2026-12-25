@@ -1,7 +1,7 @@
 // The map view: Leaflet, clustering, and the three-state "where I am" button.
 // It draws whatever list app.js hands it; it never decides what passes a filter.
 
-import { t } from './i18n.js?v=0.12.2';
+import { t } from './i18n.js?v=0.12.3';
 
 let map = null, layer = null, markers = new Map(), onPick = () => {}, pendingFit = null;
 
