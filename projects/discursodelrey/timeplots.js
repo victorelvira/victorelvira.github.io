@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.18.0';
+import { t } from './i18n.js?v=0.19.0';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -83,7 +83,7 @@ function range(c, list, W, row, id) {
 // --- 3. the journey: every message a point, near when they share words --------------
 export function journey(c) {
   const ms = c.data.messages, { at, way } = c.data.near, W = 560, H = 520, x = v => W / 2 + v * (W / 2 - 34), y = v => H / 2 - v * (H / 2 - 30);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('The journey of the message')}">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('The journey of the speech')}">`;
   for (let i = 1; i < way.length; i++) svg += `<line x1="${x(way[i - 1][0])}" y1="${y(way[i - 1][1])}" x2="${x(way[i][0])}" y2="${y(way[i][1])}" stroke="${c.KING[ms[i].king]}" stroke-width="${3 + 5 * i / way.length}" stroke-linecap="round" opacity=".45"/>`;
   at.forEach(([a, b], i) => { svg += `<circle cx="${x(a)}" cy="${y(b)}" r="6" fill="${c.KING[ms[i].king]}" stroke="var(--paper)" stroke-width="2"/>`; });
   way.forEach(([a, b], i) => { if (ms[i].year % 5 === 0 || i === way.length - 1 && ms[i].year % 5 > 2) svg += `<text x="${x(a)}" y="${y(b) + 5}" class="name mid">${ms[i].year}</text>`; });
@@ -168,8 +168,8 @@ export function vocabulary(c) {
   const over = (f, kind) => `<g class="lit"></g><rect x="${f.L}" y="0" width="${f.W - f.L}" height="${f.H - f.B}" class="hit" data-year="" data-plot="vocab" data-kind="${kind}"/>`;
   const a = tops(each), f = field('each', a), b = tops(Object.values(all)), g = field('all', b);
   const at = 800, mean = king => { const v = ms.map((m, i) => m.king === king && m.toks.length >= at ? new Set(m.toks.slice(0, at)).size : 0).filter(Boolean); return v.reduce((p, q) => p + q, 0) / v.length; };
-  return `<div class="split two"><div><h3>${t('Each message')}</h3><p class="say">${kings.map(k => `<span class="ramp"><i style="background:linear-gradient(90deg in oklab, ${RAMP[k]})"></i>${k}, ${ms.find(m => m.king === k).year}–${ms.findLast(m => m.king === k).year}</span>`).join(' ')}</p>
-    <svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${t('Each message')}">${frame(f, a)}<g class="lines">${each.map((l, i) => `<path d="${trace(l, f)}" fill="none" stroke="${tone(c, i)}" stroke-width="1.7"/>`).join('')}</g>${over(f, 'each')}</svg>
+  return `<div class="split two"><div><h3>${t('Each speech')}</h3><p class="say">${kings.map(k => `<span class="ramp"><i style="background:linear-gradient(90deg in oklab, ${RAMP[k]})"></i>${k}, ${ms.find(m => m.king === k).year}–${ms.findLast(m => m.king === k).year}</span>`).join(' ')}</p>
+    <svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="${t('Each speech')}">${frame(f, a)}<g class="lines">${each.map((l, i) => `<path d="${trace(l, f)}" fill="none" stroke="${tone(c, i)}" stroke-width="1.7"/>`).join('')}</g>${over(f, 'each')}</svg>
     <p class="say">${t('In their first 800 words, the average of different words is')} ${kings.map(k => `${c.fmt(mean(k))} (${k})`).join(` ${t('and')} `)}.</p></div>
     <div><h3>${t('All of them, one after another')}</h3><p class="say">${t('The steeper the line, the more new words still appear.')}</p>
     <svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${t('All of them, one after another')}">${frame(g, b)}<g class="lines">${kings.map(k => all[k].slice(1).reduce((runs, p, j) => { if (!runs.length || runs.at(-1).i !== p[2]) runs.push({ i: p[2], l: [all[k][j]] }); runs.at(-1).l.push(p); return runs; }, []).map(r => `<path d="${trace(r.l, g)}" fill="none" stroke="${tone(c, r.i)}" stroke-width="3"/>`).join('')).join('')}</g>${over(g, 'all')}</svg></div></div>`;
@@ -183,7 +183,7 @@ export function nearest(c, el, e) {
   svg.classList.add('on'); el.dataset.year = ms[i].year;
   const line = one ? each[i] : all[ms[i].king].filter(q => q[2] === i);
   svg.querySelector('.lit').innerHTML = `<path d="${trace(line, f)}" fill="none" stroke="${tone(c, i)}" stroke-width="${one ? 3.5 : 6}" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5" fill="${tone(c, i)}" stroke="var(--paper)" stroke-width="2"/>${one ? `<text x="${f.x(end[0]) + 4}" y="${f.y(end[1]) + 4}" class="name">${ms[i].year}</text>` : ''}`;
-  return `<b>${ms[i].year}</b> · ${ms[i].king}<br>${c.fmt(best.q[0])} ${t('words read')}, ${c.fmt(best.q[1])} ${t('different')}${one ? `<br>${t('The whole message:')} ${c.fmt(end[0])}, ${c.fmt(end[1])} ${t('different')}` : ''}`;
+  return `<b>${ms[i].year}</b> · ${ms[i].king}<br>${c.fmt(best.q[0])} ${t('words read')}, ${c.fmt(best.q[1])} ${t('different')}${one ? `<br>${t('The whole speech:')} ${c.fmt(end[0])}, ${c.fmt(end[1])} ${t('different')}` : ''}`;
 }
 export const unlight = box => { for (const s of box.querySelectorAll('svg.on')) { s.classList.remove('on'); s.querySelector('.lit').innerHTML = ''; } };
 

@@ -47,7 +47,6 @@ a { color: var(--accent); }
 #more { flex-basis: 100%; font-size: 13px; }
 #more summary { cursor: pointer; color: var(--muted); padding: 2px 0; }
 #more summary:hover { color: var(--ink); }
-#more-summary { color: var(--ink); }
 #facets { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 8px 0 2px; }
 .facet { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); }
 .facet-label { font-weight: 600; color: var(--ink); white-space: nowrap; }
@@ -586,3 +585,9 @@ html { touch-action: manipulation; }
 @media (min-width: 761px) { .flow-cue { margin: 22px 0 20px; } }
 @media (max-width: 760px) { .flow-auto span { display: none; } .flow-auto b { display: inline; font-weight: 400; } .flow-cue { position: absolute; left: 0; top: var(--cue, 60px); font-size: 15px; } .flow-stage .flow-cue i { width: 26px; height: 26px; } .flow-or { position: absolute; left: 0; right: 0; bottom: 0; justify-content: center; gap: 18px; flex-wrap: nowrap; } .flow-own { min-height: 36px; padding: 2px 18px; font-size: 15px; white-space: nowrap; } .flow-auto { font-size: 13.5px; white-space: nowrap; } }
 @media (prefers-reduced-motion: reduce) { .flow-stage .flow-cue i { animation: none; } }
+.flow-line { display: block; white-space: nowrap; } @media (min-width: 761px) { .flow-line + .flow-line { margin-top: 10px; } .flow-line > span { display: block; padding-left: calc(.7em + 8px); } }
+/* what is filtering, and how to take it away */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; } .filters:empty { display: none; } .xmas .filters { margin: 0 0 8px; } #active { flex-basis: 100%; }
+.chip.filter { border-color: var(--fill); background: var(--fill); color: #fff; font-weight: 600; cursor: pointer; } .chip.filter:hover { filter: brightness(1.1); } .xmas .filters .chip { min-height: 32px; padding: 4px 13px; font-size: 14px; }
+.chip.filter::after, .chip:is([data-topic], [data-scene], [data-facet])[aria-pressed=true]::after { content: "✕"; font-size: .85em; font-weight: 400; }
+.unlit { width: 30px; height: 30px; margin-left: 4px; padding: 0; border: 1px solid var(--n-line); border-radius: 50%; background: none; color: var(--n-ink); font: 400 14px/1 var(--font-text); vertical-align: middle; cursor: pointer; } .unlit:hover { background: var(--fill); color: #fff; }

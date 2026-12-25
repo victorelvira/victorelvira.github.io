@@ -1,14 +1,14 @@
 // The King's Christmas Speech · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.18.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.18.0';
-import { marks, toggleMark } from './marks.js?v=0.18.0';
-import { find, parts, acronym } from './fulltext.mjs?v=0.18.0';
-import { spots, tokens } from './search.mjs?v=0.18.0';
-import './tips.js?v=0.18.0';
-import './counts.js?v=0.18.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.19.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.19.0';
+import { marks, toggleMark } from './marks.js?v=0.19.0';
+import { find, parts, acronym } from './fulltext.mjs?v=0.19.0';
+import { spots, tokens } from './search.mjs?v=0.19.0';
+import './tips.js?v=0.19.0';
+import './counts.js?v=0.19.0';
 
-const DATA_V = '0.18.0', BUILD_AT = '2026-12-25 17:48';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.19.0', BUILD_AT = '2026-12-25 18:10';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -197,22 +197,22 @@ function chipsOf(f, main) {
 }
 function renderFacets() {
   if (MAIN) $('#chips').innerHTML = chipsOf(MAIN, true);
-  const summary = [];
+  const on = [], drop = (what, name) => on.push(`<button type="button" class="chip filter" ${what} title="${t('Remove this filter')}">${esc(name)}</button>`);      // each filter in force, by name: a click takes it away
   for (const f of OTHERS) {
     const picked = state.f[f.field];
     if (f.kind === 'range') {
       const text = picked.min != null && picked.max != null ? span(picked.min, picked.max) : picked.min != null ? `≥ ${picked.min}` : picked.max != null ? `≤ ${picked.max}` : '';
-      if (text || picked.known) summary.push(`${t(f.label)} ${text || t('known only')}`);
+      if (text || picked.known) drop(`data-unrange="${f.field}"`, `${t(f.label)} ${text || t('known only')}`);
       continue;
     }
-    if (picked.size) summary.push(`${t(f.label)}: ${[...picked].slice(0, 2).map(v => nameOf(f, v)).join(', ')}${picked.size > 2 ? ` +${picked.size - 2}` : ''}`);
+    for (const v of picked) drop(`data-facet="${f.field}" data-value="${esc(v)}"`, `${t(f.label)}: ${nameOf(f, v)}`);
     if (f.kind === 'chips') { $(`#facet-${f.field}`).innerHTML = chipsOf(f, false); continue; }
     const c = counts(items, state, f, state.view);
     $(`#facet-${f.field}`).innerHTML = `<select data-facet="${f.field}" aria-label="${t(f.label)}"><option value="*">${t('All')}</option>${
       (universe.get(f.field) || []).map(v => `<option value="=${esc(v)}"${picked.has(v) ? ' selected' : ''}>${esc(nameOf(f, v))} (${c.get(v) || 0})</option>`).join('')}</select>`;
   }
-  // Folded, the block still says what it is doing: a filter you cannot see must not surprise you.
-  $('#more-summary').textContent = summary.length ? `· ${summary.join(' · ')}` : '';
+  // Folded or not, what is filtering is in sight: a filter you cannot see must not surprise you.
+  $('#active').innerHTML = on.join('');
   if (MARKS) {
     const all = [...state.marks.values()];
     $('#only-hearts').setAttribute('aria-pressed', String(state.onlyHearts));
@@ -409,6 +409,7 @@ document.addEventListener('click', e => {
     syncInputs(); refine();
   }
   else if (pinIt) { e.preventDefault(); state.pin = { role: pinIt.dataset.pinRole, id: pinIt.dataset.pinId }; render({ fit: true }); writeURL(true); }
+  else if (e.target.dataset.unrange) { Object.assign(state.f[e.target.dataset.unrange], { min: null, max: null, known: false }); syncInputs(); refine(); }
   else if (e.target.id === 'pin') { state.pin = null; render({ fit: true }); writeURL(true); }
   else if (go) select(go.dataset.go, false);
   else if (open) { e.preventDefault(); select(open.dataset.id); }
@@ -481,8 +482,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.18.0'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.18.0');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.19.0'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.19.0');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();

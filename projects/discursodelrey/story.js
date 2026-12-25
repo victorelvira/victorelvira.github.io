@@ -1,9 +1,9 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.18.0';
-import { tokens, spots } from './search.mjs?v=0.18.0';
-import { says } from './words.js?v=0.18.0';
-import { findings } from './findings.js?v=0.18.0';
+import { t, lang } from './i18n.js?v=0.19.0';
+import { tokens, spots } from './search.mjs?v=0.19.0';
+import { says } from './words.js?v=0.19.0';
+import { findings } from './findings.js?v=0.19.0';
 
 const JUAN = 'Juan Carlos I';
 const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen
@@ -16,7 +16,7 @@ const small = () => innerWidth <= 760;
 // --- the city: a building per message, a window per sentence -------------------------
 // A scene lights the windows that say something: `word` as in the search box, or `about`, a row of our tables.
 const SCENES = [
-  { id: 'all', title: 'The 52 Christmas messages, sentence by sentence', text: 'Each column is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.' },
+  { id: 'all', title: 'The 52 Christmas speeches, sentence by sentence', text: 'Each column is a speech and each bar, a sentence. Pick a subject below or search for a word to see where it is said.' },
 ];
 const FOUND = ['god', 'patria', 'law', 'eta', 'father', 'catalonia', 'self', 'money', 'housing', 'peace', 'democracy'];      // the findings, in findings.js
 export const isScene = id => FOUND.includes(id) || SCENES.some(s => s.id === id);
@@ -25,7 +25,7 @@ const finds = c => told?.lang === lang ? told.list : (told = { lang, list: findi
 // On a phone, a row per message from the first year down, all from the same edge on the left, so their lengths can be compared.
 function rows(c) {
   const ms = c.data.messages, W = 380, L = 36, step = 7.6, most = Math.max(...ms.map(m => c.pieces(m).length)), u = (W - L) / most;
-  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per message, a bar per sentence')}">${ms.map((m, i) => {
+  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per speech, a bar per sentence')}">${ms.map((m, i) => {
     const all = c.pieces(m), y = i * step + 2, x = L;
     return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>`;
   }).join('')}</svg>`;
@@ -39,7 +39,7 @@ export function city(c, wide, high) {
   const roof = (x, y) => `<path d="M${x - 1.5} ${y}q0 -5 5 -5h${body - 7}q5 0 5 5v1.5q-2.5 2.5 -5 0t-5 0t-5 0t-5 0z" class="snow"/>`;
   const last = ms.length - 1, sx = last * step + step / 2, sy = tall - c.pieces(ms[last]).length * h - 22, star = [...Array(10)].map((_, k) => { const r = k % 2 ? 4.6 : 11, a = Math.PI * (k / 5 - .5); return `${(sx + r * Math.cos(a)).toFixed(1)} ${(sy + r * Math.sin(a)).toFixed(1)}`; }).join('L');
   const ground = `<path d="M0 ${tall + 9}V${tall + 4}${[...Array(12)].map((_, k) => `Q${k * W / 12 + W / 24} ${tall - 3 - (k % 3)} ${(k + 1) * W / 12} ${tall + 4}`).join('')}V${tall + 9}Z" class="snow"/>`;
-  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per message, a bar per sentence')}"><path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest message')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
+  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per speech, a bar per sentence')}"><path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest speech')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
     const all = c.pieces(m), x = i * step + (step - body) / 2, top = tall - all.length * h + 2;
     return `<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>${roof(x, top)}`
       + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
@@ -64,8 +64,8 @@ export function light(c, box, { scene, word }) {
   for (const w of box.querySelectorAll('.win')) w.classList.toggle('on', all || on.has(`${w.dataset.i} ${w.dataset.piece}`));
   box.classList.toggle('few', !all && on.size < 160);
   const years = [...new Set([...on].map(x => Number(x.split(' ')[0])))].sort((a, b) => a - b), n = k => [...on].filter(x => ms[x.split(' ')[0]].king === k).length;
-  const count = !on.size ? t('Never said in a Christmas message.')
-    : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'message' : 'messages')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
+  const count = !on.size ? t('Never said in a Christmas speech.')
+    : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'speech' : 'speeches')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
   const found = scene === 'word' && s.word.endsWith('*') ? forms(c, s.word) : [], also = found.length > 1 ? ` ${t('It includes:')} ${found.slice(0, 6).map(c.esc).join(', ')}${found.length > 6 ? '…' : '.'}` : '';
   const next = k => list[(k + list.length) % list.length].id;
   // Two ways to look: on one's own, or led through the findings. The switch says which, and one click goes to the other.
@@ -73,7 +73,7 @@ export function light(c, box, { scene, word }) {
   box.querySelector('.steps').innerHTML = `<span class="way" role="group" aria-label="${t('How to look')}"><button type="button" data-scene="all" aria-pressed="${!f}">${t('Explore')}</button><button type="button" data-scene="${f ? f.id : list[0].id}" aria-pressed="${!!f}">${t('{n} findings').replace('{n}', list.length)}</button></span>`
     + (f ? `<button type="button" data-scene="${next(at - 1)}" aria-label="${t('Previous finding')}">‹</button><span class="at">${at + 1} / ${list.length}</span><button type="button" data-scene="${next(at + 1)}" aria-label="${t('Next finding')}">›</button>`
       : `<button type="button" class="tour latest" data-year="${ms.at(-1).year}">★ ${t('Read {year}').replace('{year}', ms.at(-1).year)}</button>`);
-  box.querySelector('.caption').innerHTML = `<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence.') : t(s.text)) : count + also}</p>${all ? `<button type="button" class="motion" data-tour>${t('Topics in motion')}</button>` : ''}`;
+  box.querySelector('.caption').innerHTML = `<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}${all ? '' : ` <button type="button" class="unlit" data-scene="all" aria-label="${t('Remove this filter')}" title="${t('Remove this filter')}">✕</button>`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a speech and each bar, a sentence.') : t(s.text)) : count + also}</p>${all ? `<button type="button" class="motion" data-tour>${t('Topics in motion')}</button>` : ''}`;
   for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: all ? 0 : b.offsetLeft - 40 }); }
 }
 export const scenes = c => finds(c).map(f => [f.id, f.title]).map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
@@ -109,7 +109,7 @@ export function echo(c) {
 }
 function verdict(c) {
   const e = c.data.events[c.state.event], m = c.data.messages[e.i], p = c.pieces(m);
-  return `<h3><i style="background:${c.KING[m.king]}"></i>${m.year}. ${c.esc(nameOf(e))}</h3>${e.how === 'silent' ? `<p>${t('That message does not mention it.')} <button type="button" class="link" data-year="${m.year}">${t('Read the whole message')}</button></p>`
+  return `<h3><i style="background:${c.KING[m.king]}"></i>${m.year}. ${c.esc(nameOf(e))}</h3>${e.how === 'silent' ? `<p>${t('That speech does not mention it.')} <button type="button" class="link" data-year="${m.year}">${t('Read the whole speech')}</button></p>`
     : `<p class="how">${e.how === 'named' ? t('He says it') : t('He hints at it')}: ${spent(c, e)} ${t('words of')} ${c.fmt(m.words)}.</p><blockquote>${e.at.slice(0, 2).map(k => c.esc(short(say(m, p[k])))).join(' … ')} <button type="button" class="link" data-year="${m.year}" data-piece="${e.at[0]}">${t('Read it in its place')}</button></blockquote>`}`;
 }
 
@@ -174,7 +174,7 @@ export function drawMap(c, box) {
     dot.bindTooltip(`<b>${c.esc(name)}</b><br>${years.join(', ')}`); dot.on('click', () => c.go(s.id));
   }
   box.querySelector('#map-say').innerHTML = `<b>${until}</b> ${names.length ? c.esc(names.join(', ')) : t('No place named.')}`;
-  box.querySelector('#map-year').value = until;
+  box.querySelector('#map-year').value = until; box.querySelector('#map-until').innerHTML = clock || until >= ms.at(-1).year ? '' : `<button type="button" class="chip filter" data-untop title="${t('Remove this filter')}">${t('Up to {year}').replace('{year}', until)}</button>`;
   box.querySelector('[data-run]').textContent = clock ? t('Stop') : t('Play the years');
   for (const b of box.querySelectorAll('[data-zone]')) b.setAttribute('aria-pressed', String(b.dataset.zone === c.state.zone));
 }

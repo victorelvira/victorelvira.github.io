@@ -1,13 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.18.0';
-import { tokens, spots } from './search.mjs?v=0.18.0';
-import * as flow from './flow.js?v=0.18.0';
-import { profile, THAN } from './profile.js?v=0.18.0';
-import { says } from './words.js?v=0.18.0';
-import * as plots from './timeplots.js?v=0.18.0';
-import * as more from './more.js?v=0.18.0';
-import * as story from './story.js?v=0.18.0';
+import { t, lang } from './i18n.js?v=0.19.0';
+import { tokens, spots } from './search.mjs?v=0.19.0';
+import * as flow from './flow.js?v=0.19.0';
+import { profile, THAN } from './profile.js?v=0.19.0';
+import { says } from './words.js?v=0.19.0';
+import * as plots from './timeplots.js?v=0.19.0';
+import * as more from './more.js?v=0.19.0';
+import * as story from './story.js?v=0.19.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -15,11 +15,11 @@ const TOPIC = [0, 1, 2, 3, 4, 5].map(i => `var(--t${i})`);
 const GREETING = '#a9a49b';
 const MEASURES = [['words', 'Length in words'], ['minutes', 'Estimated minutes'], ['mattr', 'Variety of vocabulary'], ['sentence', 'Words per sentence'], ['fresh', 'Words never said before']];
 const HELP = {
-  words: 'How many words each message has.',
+  words: 'How many words each speech has.',
   minutes: 'Estimated at 120 words a minute. It is not the real duration.',
-  mattr: 'Of every 100 words in a row, how many are different. It can be compared between long and short messages.',
+  mattr: 'Of every 100 words in a row, how many are different. It can be compared between long and short speeches.',
   sentence: 'Average length of a sentence.',
-  fresh: 'Words that no earlier message had used. The first years are high because everything is new.',
+  fresh: 'Words that no earlier speech had used. The first years are high because everything is new.',
 };
 
 let data = null, box = null, rail = null, mode = 'stats', changed = () => {}, rest = [], from = null;      // from: where a click took the reader away from
@@ -36,10 +36,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.18.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.19.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.18.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.19.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -107,15 +107,15 @@ const ctx = { tall: {}, go: id => { const s = data.subjects.find(x => x.id === i
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
   stats: [['home', 'Explore and findings'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
-    ['face', 'Compare messages'], ['xmap', 'Places'], ['woven', 'Structure of the messages'], ['trends', 'Measures of the language'], ['play', 'Game: who said it?']],
-  tables: [['messages', 'Christmas messages'], ['people', 'Proper names'], ['subjects', 'Subjects and values'], ['formulas', 'Formulas and sentences']],
+    ['face', 'Compare speeches'], ['xmap', 'Places'], ['woven', 'Structure of the speeches'], ['trends', 'Measures of the language'], ['play', 'Game: who said it?']],
+  tables: [['messages', 'Christmas speeches'], ['people', 'Proper names'], ['subjects', 'Subjects and values'], ['formulas', 'Formulas and sentences']],
 };
 // A page may hold several views, one tab each. The first is the page itself, so its id is the same; every id still works in the address (?page=).
 const TABS = {
   river: [['river', 'Over the years'], ['flow', 'Topics in motion']],
   comings: [['comings', 'They come and go'], ['word', 'Follow a word'], ['lives', 'The life of words'], ['changes', 'When it changes']],
-  face: [['face', 'Two messages'], ['near', 'Which years sound alike']],
-  woven: [['woven', 'Inside each message'], ['arc', 'Beginning and end']],
+  face: [['face', 'Two speeches'], ['near', 'Which years sound alike']],
+  woven: [['woven', 'Inside each speech'], ['arc', 'Beginning and end']],
   trends: [['trends', 'What changes and what does not'], ['sent', 'Words per sentence'], ['measure', 'Year by year'], ['vocab', 'Vocabulary'], ['plane', 'Compare two measures']],
   people: [['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events']],
   subjects: [['subjects', 'Subjects'], ['words', 'Values, feelings and more']],
@@ -142,7 +142,7 @@ export function dress(view = mode) {
   const at = view === 'stats' ? list.findIndex(([id]) => id === group) : -1, step = (k, way) => { const p = list[k]; return p ? `<button type="button" class="${way}" data-page="${p[0]}">${way === 'prev' ? '←' : ''} <span>${t(p[1])}</span> ${way === 'next' ? '→' : ''}</button>` : '<span></span>'; };
   route.hidden = at < 0;
   const last = pagesOf('stats').findIndex(([id]) => id === 'face') - 1;       // where the walk ends
-  route.innerHTML = at < 0 ? '' : step(at - 1, 'prev') + (at <= last ? `<small>${at + 1} / ${last + 1}</small>` : '<small></small>') + (at === last ? `<button type="button" class="next" data-view="read"><span>${t('Read the messages')}</span> →</button>` : step(at + 1, 'next'));
+  route.innerHTML = at < 0 ? '' : step(at - 1, 'prev') + (at <= last ? `<small>${at + 1} / ${last + 1}</small>` : '<small></small>') + (at === last ? `<button type="button" class="next" data-view="read"><span>${t('Read the speeches')}</span> →</button>` : step(at + 1, 'next'));
   document.body.classList.toggle('tabbed', !subs.hidden); document.body.classList.toggle('routed', !route.hidden);
   const now = rail.querySelector('[aria-pressed="true"]')?.textContent || '';
   document.querySelector('#index').innerHTML = `<b>${esc(now)}</b><span>${view === 'read' ? t('All the years') : t('Index')}<svg viewBox="0 0 13 10" aria-hidden="true"><path d="M0 1h13M0 5h13M0 9h13" stroke="currentColor" stroke-width="1.6"/></svg></span>`;
@@ -189,20 +189,20 @@ export function renderChristmas(view = mode) {
       <div class="ask"><b>${t('Findings')}</b>${story.scenes(ctx)}</div></div>
       <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it, or hold your finger and slide it to see the sentences go by.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
 
-    <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
-      ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
+    <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas speech gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
+      ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the speech itself, so that year has no silences.'))}</section>
 
-    <section data-section="xmap">${head(t('Map of places named'), t('Each arc goes from Madrid to a place he named, up to the year you choose. Bright, that same year; larger, in more messages.'))}
-      <div class="ask"><button type="button" class="chip" data-run="1">${t('Play the years')}</button><input id="map-year" type="range" min="${first}" max="${last}" value="${last}" aria-label="${t('Year')}"><button type="button" class="chip" data-zone="world">${t('The world')}</button><button type="button" class="chip" data-zone="spain">${t('Spain')}</button></div><p class="say" id="map-say"></p><div id="xmap"></div></section>
+    <section data-section="xmap">${head(t('Map of places named'), t('Each arc goes from Madrid to a place he named, up to the year you choose. Bright, that same year; larger, in more speeches.'))}
+      <div class="ask"><button type="button" class="chip" data-run="1">${t('Play the years')}</button><input id="map-year" type="range" min="${first}" max="${last}" value="${last}" aria-label="${t('Year')}"><button type="button" class="chip" data-zone="world">${t('The world')}</button><button type="button" class="chip" data-zone="spain">${t('Spain')}</button><span id="map-until"></span></div><p class="say" id="map-say"></p><div id="xmap"></div></section>
 
-    <section data-section="face">${head(t('Two messages face to face'), t('Each bar is a sentence, from the first to the last, in the colour of its topic. A thread joins two that resemble each other: hover to read both.'))}<div id="p-face">${story.face(ctx)}</div>
+    <section data-section="face">${head(t('Two speeches face to face'), t('Each bar is a sentence, from the first to the last, in the colour of its topic. A thread joins two that resemble each other: hover to read both.'))}<div id="p-face">${story.face(ctx)}</div>
       ${note(t('Two sentences resemble each other when they share uncommon words. We draw at most nine threads, thicker the closer they are. Without the greetings.'))}</section>
 
     <section data-section="versus">${head(t('The two kings'), t('Of every 100 sentences, how many mention each thing: blue, Juan Carlos I; orange, Felipe VI. Only clear differences. Click one to read the sentences.'))}<div id="p-versus">${more.versus(ctx)}</div>
-      ${note(t('The average of the messages of each king, over our lists of subjects, values, institutions and countries. The scale is stretched at the low end so that small figures can be seen. Each king spoke in a different time, so a difference is not always a matter of character.'))}</section>
+      ${note(t('The average of the speeches of each king, over our lists of subjects, values, institutions and countries. The scale is stretched at the low end so that small figures can be seen. Each king spoke in a different time, so a difference is not always a matter of character.'))}</section>
 
     <section data-section="comings">${head(t('Words that come and go'), t('Each dot is a year that says the word, larger if it says it more. Click a word to follow it, a dot to read it.'))}<div id="p-comings">${more.comings(ctx)}</div>
-      ${note(t('They leave: said in 7 messages or more and never in the last 13. They arrive: never in the first 15 messages, in 7 or more since then, and still said in the last 6. Only words that say something on their own, chosen by hand: no names of the family, no greetings, no filler.'))}</section>
+      ${note(t('They leave: said in 7 speeches or more and never in the last 13. They arrive: never in the first 15 speeches, in 7 or more since then, and still said in the last 6. Only words that say something on their own, chosen by hand: no names of the family, no greetings, no filler.'))}</section>
 
     <section data-section="river">${head(t('Topics over the years'), t('The wider a colour, the more words that topic takes. Click a year to read it.'))}
       <div class="ask" id="ct-legend"></div><div class="fit" id="p-river"></div>
@@ -211,10 +211,10 @@ export function renderChristmas(view = mode) {
     <section data-section="flow">${flow.shell()}
       ${note(t('One square for each sentence, with the topic our model gives it; a third of them have a second topic, and then the square is shared out in proportion to both. Our own calculation, not a classification by the Casa Real.'))}</section>
 
-    <section data-section="woven">${head(t('Inside each message'), `${t('Each column is a message, from its first words, at the top, to its last. The dots mark a word:')} <b id="pw-say"></b>`)}
+    <section data-section="woven">${head(t('Inside each speech'), `${t('Each column is a speech, from its first words, at the top, to its last. The dots mark a word:')} <b id="pw-say"></b>`)}
       <div class="split"><div class="fit" id="p-woven"></div><div class="wordgrid" id="p-places"></div></div></section>
 
-    <section data-section="arc">${head(t('Beginning and end'), t('A whole message from left to right, the average of each king. The colours are the topics.'))}
+    <section data-section="arc">${head(t('Beginning and end'), t('A whole speech from left to right, the average of each king. The colours are the topics.'))}
       <div class="ask legend-topics"></div><div id="p-arc"></div></section>
 
     <section data-section="word">${head(t('Follow a word'), t('Times per 1,000 words. End with * to catch every ending: democra*.'))}
@@ -230,43 +230,43 @@ export function renderChristmas(view = mode) {
       ${note(t('Share of speeches that name each subject at least once, only in Spanish and in the years we have complete. The speeches of the rest are for one occasion each, so a low share is to be expected.'))}</section>` : ''}
 
     <section data-section="near">${head(t('Which years sound alike'))}<div class="pair">
-      <div><p class="say">${t('Each point is a message. Two are close when they share words. The path follows the years.')}</p><div class="fit">${plots.journey(ctx)}</div></div>
+      <div><p class="say">${t('Each point is a speech. Two are close when they share words. The path follows the years.')}</p><div class="fit">${plots.journey(ctx)}</div></div>
       <div><p class="say">${t('Every year against every year. The stronger the colour, the more alike: the strong squares are periods.')}</p><div class="fit">${plots.alike(ctx)}</div></div></div>
       ${note(`${t('Without the greetings. The axes of the journey have no meaning of their own, and a flat drawing keeps only a small part of the differences:')} ${fmt(data.near.kept * 100)} %.`)}</section>
 
-    <section data-section="trends">${head(t('What changes and what does not'), t('The same question to 16 measures of each message. Above, only those that change more than chance would easily give; the figures are the average of each king.'))}<div id="p-trends">${plots.trends(ctx)}</div>
-      ${note(t('We compare the order of the messages by each measure with their order in time, and one king with the other. As we ask many times, we only accept a rank correlation of 0.43 or more. Neighbouring years resemble each other, so even this is somewhat generous. The king and the years change together: we cannot tell which of the two is the cause.'))}</section>
+    <section data-section="trends">${head(t('What changes and what does not'), t('The same question to 16 measures of each speech. Above, only those that change more than chance would easily give; the figures are the average of each king.'))}<div id="p-trends">${plots.trends(ctx)}</div>
+      ${note(t('We compare the order of the speeches by each measure with their order in time, and one king with the other. As we ask many times, we only accept a rank correlation of 0.43 or more. Neighbouring years resemble each other, so even this is somewhat generous. The king and the years change together: we cannot tell which of the two is the cause.'))}</section>
 
     <section data-section="plane">${head(t('Compare two measures'), t('To play with. Discounting the years, almost no pair of measures is related. The stronger the colour, the more recent.'))}
       <div class="ask">${CROSSES.map(([x, y, label]) => `<button type="button" class="chip" data-plane="${x},${y}">${t(label)}</button>`).join('')}</div>
       <div class="ask" id="p-axes"></div>${plots.timeLegend(ctx)}<div class="fit" id="p-plane"></div></section>
 
-    <section data-section="play">${head(t('Who said it?'), t('A sentence from a Christmas message, without the names that would give it away.'))}<div id="p-play">${more.play(ctx)}</div></section>
+    <section data-section="play">${head(t('Who said it?'), t('A sentence from a Christmas speech, without the names that would give it away.'))}<div id="p-play">${more.play(ctx)}</div></section>
 
-    <section data-section="measure">${head(t('Measures of each message'))}
+    <section data-section="measure">${head(t('Measures of each speech'))}
       <div class="ask">${MEASURES.map(([k, label]) => `<button type="button" class="chip" data-measure="${k}" aria-pressed="${state.measure === k}">${t(label)}</button>`).join('')}</div>
       <p class="say" id="cm-say"></p><div class="fit" id="cm-chart"></div>
     </section>
 
-    <section data-section="sent">${head(t('Words per sentence'), t('Each dot is a sentence, higher the longer it is, and in each year they go from the first to the last. The line is the middle sentence of each message, and the band holds the half around it. Click a dot to read it.'))}${plots.sentencesSay(ctx)}<div class="fit" id="p-sent">${plots.sentences(ctx)}</div>
+    <section data-section="sent">${head(t('Words per sentence'), t('Each dot is a sentence, higher the longer it is, and in each year they go from the first to the last. The line is the middle sentence of each speech, and the band holds the half around it. Click a dot to read it.'))}${plots.sentencesSay(ctx)}<div class="fit" id="p-sent">${plots.sentences(ctx)}</div>
       ${note(t('A sentence ends at a full stop, a question mark or an exclamation mark in the text of the Casa Real. A long list with semicolons counts as one sentence.'))}</section>
 
     <section data-section="vocab">${head(t('Does the vocabulary run out?'), t('The more words are read, the fewer new ones appear. Across, words read; up, different words. The stronger the colour, the more recent.'))}<div id="ch">${plots.vocabulary(ctx)}</div>
       ${note(`${t('Heaps’ law: the more you read, the fewer new words appear. The number is the exponent, higher when the vocabulary keeps renewing itself, with its margin over 50 random orders.')} ${kings().map(k => `${k}: ${fmt(data.heaps[k].beta[1], 2)} (${data.heaps[k].beta.filter((_, i) => i !== 1).map(b => fmt(b, 2)).join(' – ')})`).join(' · ')}`)}</section>
 
     <section data-section="changes">${head(t('When it changes'), t('The years that best split the vocabulary in two. Read each one as “around that year”.'))}<div id="cc"></div>
-      ${note(t('We look for the year that best splits the vocabulary in two and compare it with thousands of random orders of the same messages. Only the splits chance almost never matches are shown. A slow drift also produces splits, so read each one as “around that year”.'))}</section>
+      ${note(t('We look for the year that best splits the vocabulary in two and compare it with thousands of random orders of the same speeches. Only the splits chance almost never matches are shown. A slow drift also produces splits, so read each one as “around that year”.'))}</section>
 
-    <section data-section="messages" class="wide">${head(t('Christmas messages'), t('Click a heading to sort, a row to read. The colours are the topics, in order.'))}<div class="ask legend-topics"></div><div id="ct-chart"></div></section>
+    <section data-section="messages" class="wide">${head(t('Christmas speeches'), t('Click a heading to sort, a row to read. The colours are the topics, in order.'))}<div class="ask legend-topics"></div><div id="ct-chart"></div></section>
 
     <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, small() ? t('Choose an area and tap a row to read its sentences.') : t('The stronger the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
-      <div class="ask" id="cs-order">${[['group', 'By area'], ['first', 'By first mention'], ['most', 'Most repeated first']].map(([k, label]) => `<button type="button" class="chip" data-arrange="${k}">${t(label)}</button>`).join('')}</div>
+      <div class="filters" id="cs-on"></div><div class="ask" id="cs-order">${[['group', 'By area'], ['first', 'By first mention'], ['most', 'Most repeated first']].map(([k, label]) => `<button type="button" class="chip" data-arrange="${k}">${t(label)}</button>`).join('')}</div>
       <div id="cs-detail"></div><div id="cs"></div>
       ${note(t('We look for the words of each subject, sentence by sentence. A mention made with other words is missed, so an empty cell means the words are not there.'))}</section>
 
     <section data-section="ends" class="wide">${head(t('Start and end'))}<div class="scroll" id="p-ends"><table class="ends"><thead><tr><th></th><th>${t('Starts')}</th><th>${t('Ends')}</th></tr></thead><tbody>${[...ms].reverse().map(m => `<tr data-year="${m.year}"><th scope="row"><button type="button" data-year="${m.year}"><i style="background:${KING[m.king]}"></i>${m.year}</button></th><td>${esc(edge(m, 1))}</td><td>${esc(edge(m, -1))}</td></tr>`).join('')}</tbody></table></div></section>
 
-    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
+    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words in a row, the same in two speeches, or six in three. Those that say almost the same go together.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
   drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawEnds(); drawReader(); turn();
 }
@@ -350,7 +350,7 @@ function drawWord() {
   const ms = data.messages;
   hits = ms.map(m => spots(m.toks, state.word).length);
   const total = hits.reduce((a, b) => a + b, 0), years = hits.filter(Boolean).length, i = hits.findIndex(Boolean);
-  $('#cw-say').textContent = !state.word ? '' : total ? `“${state.word}”: ${total} ${total === 1 ? t('time') : t('times')}, ${t('in')} ${years} ${t('of')} ${ms.length} ${t('messages')}. ${t('First time:')} ${ms[i].year}.` : `“${state.word}”: ${t('never said in a Christmas message.')}`;
+  $('#cw-say').textContent = !state.word ? '' : total ? `“${state.word}”: ${total} ${total === 1 ? t('time') : t('times')}, ${t('in')} ${years} ${t('of')} ${ms.length} ${t('speeches')}. ${t('First time:')} ${ms[i].year}.` : `“${state.word}”: ${t('never said in a Christmas speech.')}`;
   $('#cw-chart').innerHTML = total ? legend() + columns(ms.map((m, k) => hits[k] / m.words * 1000), state.word) : '';
   $('#cw-chart').dataset.kind = 'word';
   drawWoven();
@@ -372,7 +372,7 @@ function drawRest() {
     const rows = k.rows.map(r => ({ ...r, a: r.xmas / k.xmas, b: r.rest / k.rest })).sort((p, q) => (p.a - p.b) - (q.a - q.b)), half = small() ? 6 : 11;
     const list = (title, some) => some.length ? `<h4>${title}</h4>${some.map(r => `<details><summary><span>${esc(lang === 'es' ? r.name_es : r.name)}</span><svg viewBox="0 0 300 18" aria-hidden="true"><line x1="8" x2="292" y1="9" y2="9" class="grid"/><line x1="${8 + r.a * 284}" x2="${8 + r.b * 284}" y1="9" y2="9" stroke="${KING[k.king]}" stroke-width="3" opacity=".45"/><circle cx="${8 + r.b * 284}" cy="9" r="5" fill="var(--paper)" stroke="${KING[k.king]}" stroke-width="2"/><circle cx="${8 + r.a * 284}" cy="9" r="5.5" fill="${KING[k.king]}"/></svg><small>${r.xmas}/${k.xmas} · ${r.rest}/${k.rest}</small></summary><ul>${r.see.map(([id, date, title]) => `<li><a href="?view=table&w=${id}&lang=${lang}">${date.slice(0, 4)}</a> ${esc(title)}</li>`).join('')}</ul></details>`).join('')}` : '';
     const never = rows.filter(r => !r.xmas).sort((p, q) => q.rest - p.rest).slice(0, half), more = rows.filter(r => r.xmas).slice(-half).reverse();
-    return `<div class="rest"><h3><i style="background:${KING[k.king]}"></i>${k.king}</h3><p class="aside">${k.years.join('–')} · ${k.xmas} ${t('messages')} · ${fmt(k.rest)} ${t('other speeches')}</p>${list(t('Above all at Christmas'), more)}${list(t('Never at Christmas, but said elsewhere'), never)}<p class="aside">${t('With {n} messages, what is in fewer than {p} % of the other speeches may be missing here just by chance.').replace('{n}', k.xmas).replace('{p}', fmt(300 / k.xmas))}</p></div>`;
+    return `<div class="rest"><h3><i style="background:${KING[k.king]}"></i>${k.king}</h3><p class="aside">${k.years.join('–')} · ${k.xmas} ${t('speeches')} · ${fmt(k.rest)} ${t('other speeches')}</p>${list(t('Above all at Christmas'), more)}${list(t('Never at Christmas, but said elsewhere'), never)}<p class="aside">${t('With {n} speeches, what is in fewer than {p} % of the other speeches may be missing here just by chance.').replace('{n}', k.xmas).replace('{p}', fmt(300 / k.xmas))}</p></div>`;
   }).join('')}</div>`;
 }
 function drawMeasure() {
@@ -438,11 +438,14 @@ function edge(m, way) {
 }
 const subjectName = s => lang === 'es' ? s.name_es : s.name;
 const sentencesOf = (s, i) => s.at.filter(([m]) => m === i).map(([, k]) => k);
+// Whatever narrows down what is on the screen has its name on a chip, and the chip takes it away without leaving the page.
+const off = (what, name) => `<button type="button" class="chip filter" ${what} title="${t('Remove this filter')}">${name}</button>`;
 function drawSubjects() {
   const ms = data.messages, years = s => new Set(s.at.map(([i]) => i)).size, first = s => s.at.length ? s.at[0][0] : 999;
   const mine = data.subjects.filter(s => s.table === state.table), rows = mine.filter(s => s.at.length), never = mine.filter(s => !s.at.length);
   if (state.order === 'first') rows.sort((a, b) => first(a) - first(b));
   if (state.order === 'most') rows.sort((a, b) => years(b) - years(a));
+  const on = mine.find(s => s.id === state.about); $('#cs-on').innerHTML = on ? off('data-unabout', esc(subjectName(on))) : '';
   $('#cs-title').textContent = t(TABLES.find(([k]) => k === state.table)[1]);
   if (small()) return drawRows(rows, never);
   let group = null;
@@ -466,12 +469,12 @@ function drawRows(rows, never) {
   $('#cs-detail').innerHTML = '';
   $('#cs').innerHTML = `${legend()}<div class="lines">${rows.filter(s => s.group === state.area).map(s => { const n = new Map(); for (const [i] of s.at) n.set(i, (n.get(i) || 0) + 1);
     return `<div class="line${open === s ? ' on' : ''}"><button type="button" data-about="${s.id}" aria-expanded="${open === s}"><span>${esc(subjectName(s))}</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="16" fill="var(--cell)"/>${[...n].map(([i, k]) => `<rect x="${(i * u).toFixed(1)}" width="${(u - .5).toFixed(1)}" height="16" fill="${KING[ms[i].king]}" opacity="${[0, .45, .65, .85][k] || 1}"/>`).join('')}</svg><small>${n.size}</small></button>${open === s ? evidence(s) : ''}</div>`; }).join('')}</div>
-    <p class="aside">${t('From 1975, on the left, to today. The number is how many messages name it.')}${never.length ? ` ${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.` : ''}</p>`;
+    <p class="aside">${t('From 1975, on the left, to today. The number is how many speeches name it.')}${never.length ? ` ${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.` : ''}</p>`;
 }
 const evidence = s => `<ol class="evidence">${s.at.map(([i, k]) => { const m = data.messages[i], p = pieces(m)[k]; return `<li><button type="button" class="link" data-year="${m.year}" data-piece="${k}">${m.year}</button> ${esc(m.paras[p.para].slice(p.from, p.end))}</li>`; }).join('')}</ol>`;
 function drawEvidence() {
   const s = data.subjects.find(x => x.id === state.about);
-  $('#cs-detail').innerHTML = !s ? '' : `<h3>${esc(subjectName(s))}: ${s.at.length} ${t('sentences')}</h3>${s.at.length ? evidence(s) : `<p class="say">${t('Never in a Christmas message, with these words.')}</p>`}`;
+  $('#cs-detail').innerHTML = !s ? '' : `<h3>${esc(subjectName(s))}: ${s.at.length} ${t(s.at.length === 1 ? 'sentence' : 'sentences')}</h3>${s.at.length ? evidence(s) : `<p class="say">${t('Never in a Christmas speech, with these words.')}</p>`}`;
 }
 
 function drawChanges() {
@@ -486,7 +489,7 @@ function drawCopies() {
   const shown = small() ? rows.slice(0, state.copies) : rows;
   $('#cr').innerHTML = rows.length ? `<ol class="copies">${shown.map(r => {
     const both = new Set(r.in.map(i => data.messages[i].king)).size > 1;
-    return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('messages')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small>${r.more.length ? `<details><summary>${r.more.length} ${t(r.more.length === 1 ? 'variant' : 'variants')}</summary>${r.more.map(v => `<p>${esc(v.text)} ${v.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(v.key)}">${data.messages[i].year}</button>`).join(' ')}</p>`).join('')}</details>` : ''}</li>`;
+    return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('speeches')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small>${r.more.length ? `<details><summary>${r.more.length} ${t(r.more.length === 1 ? 'variant' : 'variants')}</summary>${r.more.map(v => `<p>${esc(v.text)} ${v.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(v.key)}">${data.messages[i].year}</button>`).join(' ')}</p>`).join('')}</details>` : ''}</li>`;
   }).join('')}</ol>${shown.length < rows.length ? `<p class="aside"><button type="button" class="chip" data-copies>${t('Show more')}</button> ${shown.length} / ${rows.length}</p>` : ''}` : `<p class="say">${t('None.')}</p>`;
 }
 
@@ -521,11 +524,11 @@ function drawReader() {
   const find = jump?.find || (full ? '' : page() === 'word' ? state.word : page() === 'home' && state.scene === 'word' ? state.lit : '');      // only what the reader is searching for
   // The year leads: it stays at the top, with its king and the arrows, while the text goes by.
   const length = `${fmt(m.words)} ${t('words')}, ${t('about')} ${fmt(m.minutes)} min`, arrow = (to, label, sign) => `<button type="button" data-year="${to?.year ?? ''}"${to ? '' : ' disabled'} aria-label="${t(label)}">${sign}</button>`;
-  panel.innerHTML = `<header class="when"><h2 aria-label="${t('Christmas message')} ${m.year}">${m.year}</h2>
+  panel.innerHTML = `<header class="when"><h2 aria-label="${t('Christmas speech')} ${m.year}">${m.year}</h2>
       <div><p class="king"><i style="background:${KING[m.king]}"></i>${m.king}</p><p class="where">${new Date(m.date + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'long' })}${full ? ` · ${length}` : ''}</p></div>
       <p class="walk">${arrow(ms[i - 1], 'Previous', '◀')}${arrow(ms[i + 1], 'Next', '▶')}</p>${full ? '' : `<button type="button" class="close" data-close aria-label="${t('Close')}">×</button>`}</header>
     ${full ? '' : `<p class="where size">${length} <button type="button" class="link" data-full="${m.year}">${t('Read it large')}</button></p>`}
-    <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}<p class="read">${t('<span>Background</span>: what the sentence is about. <u>Underline</u>: a second topic in the same sentence.')}</p></div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this message')}</summary>
+    <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}<p class="read">${t('<span>Background</span>: what the sentence is about. <u>Underline</u>: a second topic in the same sentence.')}</p></div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this speech')}</summary>
       <p class="where">${t('What only this one says:')} ${m.own.map(w => `<button type="button" class="link" data-word="${esc(w)}">${esc(w)}</button>`).join(' ')}</p>
       <p class="where">${t('Most alike:')} ${m.like.map(l => `<button type="button" class="link" data-year="${l.year}">${l.year}</button>`).join(' ')}</p>
       ${[['subjects', 'Subjects:'], ['places', 'Places:'], ['cities', 'Cities and towns:'], ['names', 'Institutions and events:'], ['people', 'People:']].map(([table, label]) => [label, data.subjects.filter(s => s.table === table && sentencesOf(s, i).length)]).filter(([, list]) => list.length).map(([label, list]) => `<p class="where">${t(label)} ${list.map(s => `<button type="button" class="link" data-year="${m.year}" data-subject="${s.id}" data-msg="${i}">${esc(subjectName(s))}</button>`).join(' ')}</p>`).join('')}
@@ -562,14 +565,16 @@ function act(e) {
   if (e.target.closest('[data-tour]')) { show('flow'); return flow.tour(); }
   if (flow.press(e)) return changed();
   const than = e.target.closest('[data-than]'); if (than) { state.than = than.dataset.than; deepen(); $(`[data-than="${state.than}"]`)?.focus({ preventScroll: true }); return changed(); }
-  const b = e.target.closest('[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
+  const b = e.target.closest('[data-unabout],[data-untop],[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { const s = e.target.closest('#creader [data-s]'); if (s) { jump = { pieces: [Number(s.dataset.s)] }; for (const x of box.querySelectorAll('#creader .here')) x.classList.remove('here'); s.classList.add('here'); link(); hover(e); } return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
-  if ('close' in d) return open(null);
+  if ('unabout' in d) { state.about = null; drawSubjects(); box.scrollTop = 0; return changed(); }
+  if ('untop' in d) { state.until = null; return story.drawMap(ctx, box); }
+  if ('close' in d) { if (page() === 'home' && state.topic != null) { state.topic = null; drawTopics(); } return open(null); }      // the chips of the topics go away with the panel
   if ('copies' in d) { state.copies += 20; return drawCopies(); }
   if (d.area) { state.area = d.area; state.about = null; drawSubjects(); return changed(); }
-  if (d.scene) { state.scene = d.scene; state.topic = null; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: d.scene }); link(); return changed(); }
+  if (d.scene) { if (d.scene === state.scene && b.classList.contains('chip')) d.scene === 'all' || (b.blur(), state.scene = 'all'); else state.scene = d.scene; state.topic = null; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: state.scene }); link(); return changed(); }
   if ('how' in d) { state.how = d.how; const first = data.events.findIndex(x => x.how === d.how); if (d.how && data.events[state.event].how !== d.how) state.event = first; $('#p-echo').innerHTML = story.echo(ctx); return; }
   if (d.event) { state.event = Number(d.event); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
   if (d.pair) { state.pair = d.pair.split('-').map(Number); drawFace(); return changed(); }
