@@ -1,14 +1,14 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.11.2';
-import { tokens, spots } from './search.mjs?v=0.11.2';
-import * as plots from './timeplots.js?v=0.11.2';
-import * as more from './more.js?v=0.11.2';
-import * as story from './story.js?v=0.11.2';
+import { t, lang } from './i18n.js?v=0.12.0';
+import { tokens, spots } from './search.mjs?v=0.12.0';
+import * as plots from './timeplots.js?v=0.12.0';
+import * as more from './more.js?v=0.12.0';
+import * as story from './story.js?v=0.12.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
-const TOPIC = ['#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+const TOPIC = [0, 1, 2, 3, 4, 5].map(i => `var(--t${i})`);
 const GREETING = '#a9a49b';
 const MEASURES = [['words', 'Length in words'], ['minutes', 'Estimated minutes'], ['mattr', 'Variety of vocabulary'], ['sentence', 'Words per sentence'], ['fresh', 'Words never said before']];
 const HELP = {
@@ -33,10 +33,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.11.2', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.12.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.11.2', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.12.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -130,7 +130,7 @@ export function dress(view = mode) {
   route.innerHTML = at < 0 ? '' : step(at - 1, 'prev') + (at <= last ? `<small>${at + 1} / ${last + 1}</small>` : '<small></small>') + (at === last ? `<button type="button" class="next" data-view="read"><span>${t('Read the messages')}</span> →</button>` : step(at + 1, 'next'));
   document.body.classList.toggle('tabbed', !subs.hidden); document.body.classList.toggle('routed', !route.hidden);
   const now = rail.querySelector('[aria-pressed="true"]')?.textContent || '';
-  document.querySelector('#index').innerHTML = `<b>${esc(now)}</b><span>${view === 'read' ? t('All the years') : t('Index')} ☰</span>`;
+  document.querySelector('#index').innerHTML = `<b>${esc(now)}</b><span>${view === 'read' ? t('All the years') : t('Index')}<svg viewBox="0 0 13 10" aria-hidden="true"><path d="M0 1h13M0 5h13M0 9h13" stroke="currentColor" stroke-width="1.6"/></svg></span>`;
 }
 export const forget = () => { from = null; state.open = null; };
 const here = () => { const [, label] = [...Object.values(TABS), ...Object.values(PAGES)].flat().find(([id]) => id === page()) || ['', 'Read']; return t(label) + (mode === 'read' ? ` ${current()}` : page() === 'word' ? `: ${state.word}` : ''); };
@@ -171,7 +171,7 @@ export function renderChristmas(view = mode) {
   box.innerHTML = `<div class="xmas">
     <section data-section="home"><div class="night"><div class="top"><input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><p class="steps"></p></div><div class="caption" aria-live="polite"></div><div id="city"></div>
       <div class="ask">${story.scenes(ctx)}</div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span><button type="button" class="flakes" data-snow>${t(document.body.classList.contains('still') ? 'Let it snow' : 'Stop the snow')}</button></p></section>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
 
     <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
@@ -212,7 +212,7 @@ export function renderChristmas(view = mode) {
 
     <section data-section="near">${head(t('Which years sound alike'))}<div class="pair">
       <div><p class="say">${t('Each point is a message. Two are close when they share words. The path follows the years.')}</p><div class="fit">${plots.journey(ctx)}</div></div>
-      <div><p class="say">${t('Every year against every year. The darker, the more alike: the dark squares are periods.')}</p><div class="fit">${plots.alike(ctx)}</div></div></div>
+      <div><p class="say">${t('Every year against every year. The stronger the colour, the more alike: the strong squares are periods.')}</p><div class="fit">${plots.alike(ctx)}</div></div></div>
       ${note(`${t('Without the greetings. The axes of the journey have no meaning of their own, and a flat drawing keeps only a small part of the differences:')} ${fmt(data.near.kept * 100)} %.`)}</section>
 
     <section data-section="trends">${head(t('What changes and what does not'), t('The same question to 16 measures of each message. Above, only those that change more than chance would easily give; the figures are the average of each king.'))}<div id="p-trends">${plots.trends(ctx)}</div>
@@ -232,7 +232,7 @@ export function renderChristmas(view = mode) {
     <section data-section="sent">${head(t('Words per sentence'), t('Each dot is a sentence, higher the longer it is, and in each year they go from the first to the last. The line is the middle sentence of each message, and the band holds the half around it. Click a dot to read it.'))}${plots.sentencesSay(ctx)}<div class="fit" id="p-sent">${plots.sentences(ctx)}</div>
       ${note(t('A sentence ends at a full stop, a question mark or an exclamation mark in the text of the Casa Real. A long list with semicolons counts as one sentence.'))}</section>
 
-    <section data-section="vocab">${head(t('Does the vocabulary run out?'), t('The more words are read, the fewer new ones appear. Across, words read; up, different words. The darker, the more recent.'))}<div id="ch">${plots.vocabulary(ctx)}</div>
+    <section data-section="vocab">${head(t('Does the vocabulary run out?'), t('The more words are read, the fewer new ones appear. Across, words read; up, different words. The stronger the colour, the more recent.'))}<div id="ch">${plots.vocabulary(ctx)}</div>
       ${note(`${t('Heaps’ law: the more you read, the fewer new words appear. The number is the exponent, higher when the vocabulary keeps renewing itself, with its margin over 50 random orders.')} ${kings().map(k => `${k}: ${fmt(data.heaps[k].beta[1], 2)} (${data.heaps[k].beta.filter((_, i) => i !== 1).map(b => fmt(b, 2)).join(' – ')})`).join(' · ')}`)}</section>
 
     <section data-section="changes">${head(t('When it changes'), t('The years that best split the vocabulary in two. Read each one as “around that year”.'))}<div id="cc"></div>
@@ -240,7 +240,7 @@ export function renderChristmas(view = mode) {
 
     <section data-section="messages" class="wide">${head(t('Christmas messages'), t('Click a heading to sort, a row to read. The colours are the topics, in order.'))}<div class="ask legend-topics"></div><div id="ct-chart"></div></section>
 
-    <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, small() ? t('Choose an area and tap a row to read its sentences.') : t('The darker the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
+    <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, small() ? t('Choose an area and tap a row to read its sentences.') : t('The stronger the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
       <div class="ask" id="cs-order">${[['group', 'By area'], ['first', 'By first mention'], ['most', 'Most repeated first']].map(([k, label]) => `<button type="button" class="chip" data-arrange="${k}">${t(label)}</button>`).join('')}</div>
       <div id="cs-detail"></div><div id="cs"></div>
       ${note(t('We look for the words of each subject, sentence by sentence. A mention made with other words is missed, so an empty cell means the words are not there.'))}</section>
@@ -344,7 +344,7 @@ function drawRest() {
   if (!rest.length) return;
   $('#p-rest').innerHTML = `<div class="pair">${rest.map(k => {
     const rows = k.rows.map(r => ({ ...r, a: r.xmas / k.xmas, b: r.rest / k.rest })).sort((p, q) => (p.a - p.b) - (q.a - q.b)), half = small() ? 6 : 11;
-    const list = (title, some) => some.length ? `<h4>${title}</h4>${some.map(r => `<details><summary><span>${esc(lang === 'es' ? r.name_es : r.name)}</span><svg viewBox="0 0 300 18" aria-hidden="true"><line x1="8" x2="292" y1="9" y2="9" class="grid"/><line x1="${8 + r.a * 284}" x2="${8 + r.b * 284}" y1="9" y2="9" stroke="${KING[k.king]}" stroke-width="3" opacity=".45"/><circle cx="${8 + r.b * 284}" cy="9" r="5" fill="#fffdf9" stroke="${KING[k.king]}" stroke-width="2"/><circle cx="${8 + r.a * 284}" cy="9" r="5.5" fill="${KING[k.king]}"/></svg><small>${r.xmas}/${k.xmas} · ${r.rest}/${k.rest}</small></summary><ul>${r.see.map(([id, date, title]) => `<li><a href="?view=table&w=${id}&lang=${lang}">${date.slice(0, 4)}</a> ${esc(title)}</li>`).join('')}</ul></details>`).join('')}` : '';
+    const list = (title, some) => some.length ? `<h4>${title}</h4>${some.map(r => `<details><summary><span>${esc(lang === 'es' ? r.name_es : r.name)}</span><svg viewBox="0 0 300 18" aria-hidden="true"><line x1="8" x2="292" y1="9" y2="9" class="grid"/><line x1="${8 + r.a * 284}" x2="${8 + r.b * 284}" y1="9" y2="9" stroke="${KING[k.king]}" stroke-width="3" opacity=".45"/><circle cx="${8 + r.b * 284}" cy="9" r="5" fill="var(--paper)" stroke="${KING[k.king]}" stroke-width="2"/><circle cx="${8 + r.a * 284}" cy="9" r="5.5" fill="${KING[k.king]}"/></svg><small>${r.xmas}/${k.xmas} · ${r.rest}/${k.rest}</small></summary><ul>${r.see.map(([id, date, title]) => `<li><a href="?view=table&w=${id}&lang=${lang}">${date.slice(0, 4)}</a> ${esc(title)}</li>`).join('')}</ul></details>`).join('')}` : '';
     const never = rows.filter(r => !r.xmas).sort((p, q) => q.rest - p.rest).slice(0, half), more = rows.filter(r => r.xmas).slice(-half).reverse();
     return `<div class="rest"><h3><i style="background:${KING[k.king]}"></i>${k.king}</h3><p class="aside">${k.years.join('–')} · ${k.xmas} ${t('messages')} · ${fmt(k.rest)} ${t('other speeches')}</p>${list(t('Above all at Christmas'), more)}${list(t('Never at Christmas, but said elsewhere'), never)}<p class="aside">${t('With {n} messages, what is in fewer than {p} % of the other speeches may be missing here just by chance.').replace('{n}', k.xmas).replace('{p}', fmt(300 / k.xmas))}</p></div>`;
   }).join('')}</div>`;
@@ -439,7 +439,7 @@ function drawRows(rows, never) {
   $('#cs-order').innerHTML = areas.map(([k, name]) => `<button type="button" class="chip" data-area="${esc(k)}" aria-pressed="${state.area === k}">${esc(name)}</button>`).join('');
   $('#cs-detail').innerHTML = '';
   $('#cs').innerHTML = `${legend()}<div class="lines">${rows.filter(s => s.group === state.area).map(s => { const n = new Map(); for (const [i] of s.at) n.set(i, (n.get(i) || 0) + 1);
-    return `<div class="line${open === s ? ' on' : ''}"><button type="button" data-about="${s.id}" aria-expanded="${open === s}"><span>${esc(subjectName(s))}</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="16" fill="#f1ede5"/>${[...n].map(([i, k]) => `<rect x="${(i * u).toFixed(1)}" width="${(u - .5).toFixed(1)}" height="16" fill="${KING[ms[i].king]}" opacity="${[0, .45, .65, .85][k] || 1}"/>`).join('')}</svg><small>${n.size}</small></button>${open === s ? evidence(s) : ''}</div>`; }).join('')}</div>
+    return `<div class="line${open === s ? ' on' : ''}"><button type="button" data-about="${s.id}" aria-expanded="${open === s}"><span>${esc(subjectName(s))}</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="16" fill="var(--cell)"/>${[...n].map(([i, k]) => `<rect x="${(i * u).toFixed(1)}" width="${(u - .5).toFixed(1)}" height="16" fill="${KING[ms[i].king]}" opacity="${[0, .45, .65, .85][k] || 1}"/>`).join('')}</svg><small>${n.size}</small></button>${open === s ? evidence(s) : ''}</div>`; }).join('')}</div>
     <p class="aside">${t('From 1975, on the left, to today. The number is how many messages name it.')}${never.length ? ` ${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.` : ''}</p>`;
 }
 const evidence = s => `<ol class="evidence">${s.at.map(([i, k]) => { const m = data.messages[i], p = pieces(m)[k]; return `<li><button type="button" class="link" data-year="${m.year}" data-piece="${k}">${m.year}</button> ${esc(m.paras[p.para].slice(p.from, p.end))}</li>`; }).join('')}</ol>`;
@@ -530,12 +530,11 @@ function onClick(e) {
   if (inside && was.at !== `${mode} ${page()}`) { from = was; dress(); }
 }
 function act(e) {
-  const b = e.target.closest('[data-snow],[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
+  const b = e.target.closest('[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);
-  if ('snow' in d) { b.textContent = document.body.classList.toggle('still') ? t('Let it snow') : t('Stop the snow'); return; }
   if ('copies' in d) { state.copies += 20; return drawCopies(); }
   if (d.area) { state.area = d.area; state.about = null; drawSubjects(); return changed(); }
   if (d.scene) { state.scene = d.scene; state.topic = null; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: d.scene }); link(); return changed(); }

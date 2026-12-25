@@ -1,11 +1,11 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.11.2';
-import { tokens, spots } from './search.mjs?v=0.11.2';
-import { findings } from './findings.js?v=0.11.2';
+import { t, lang } from './i18n.js?v=0.12.0';
+import { tokens, spots } from './search.mjs?v=0.12.0';
+import { findings } from './findings.js?v=0.12.0';
 
 const JUAN = 'Juan Carlos I';
-const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
+const LIT = { 'Juan Carlos I': 'var(--jc)', 'Felipe VI': 'var(--fvi)' };              // the colours of the kings, lighter for the night
 const say = (m, s) => m.paras[s.para].slice(s.from, s.end).trim();
 const toksOf = (c, m) => m.said ||= c.pieces(m).map(s => tokens(say(m, s)));
 const short = (text, n = 260) => text.length > n ? text.slice(0, text.lastIndexOf(' ', n)) + '…' : text;

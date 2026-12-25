@@ -1,14 +1,14 @@
 // The King's Christmas Speech · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.11.2';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.2';
-import { marks, toggleMark } from './marks.js?v=0.11.2';
-import { find, parts, acronym } from './fulltext.mjs?v=0.11.2';
-import { spots, tokens } from './search.mjs?v=0.11.2';
-import './tips.js?v=0.11.2';
-import './counts.js?v=0.11.2';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.12.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.12.0';
+import { marks, toggleMark } from './marks.js?v=0.12.0';
+import { find, parts, acronym } from './fulltext.mjs?v=0.12.0';
+import { spots, tokens } from './search.mjs?v=0.12.0';
+import './tips.js?v=0.12.0';
+import './counts.js?v=0.12.0';
 
-const DATA_V = '0.11.2', BUILD_AT = '2026-12-25 12:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.12.0', BUILD_AT = '2026-12-25 13:07';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -435,6 +435,10 @@ $('.brand').addEventListener('click', e => { e.preventDefault(); history.replace
 const showSources = () => { $('#sources').textContent = [meta.generated && `${t('Data built')} ${meta.generated}`,
   ...(meta.sources || []).map(s => `${s.name}, ${t('retrieved')} ${s.retrieved}`)].filter(Boolean).join(' · '); };
 applyStatic();
+// Light or dark is remembered; the first time, the device says. The snow is a joke: it lasts until the page is closed.
+const root = document.documentElement;
+$('#look').onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('discursodelrey-theme', root.dataset.theme); } catch {} };
+$('#flake').onclick = e => e.currentTarget.setAttribute('aria-pressed', String(document.body.classList.toggle('snowing')));
 try {
   const response = await fetch(new URL(`./data/items.json?v=${DATA_V}`, import.meta.url));
   if (!response.ok) throw new Error(response.status);
@@ -475,8 +479,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.11.2'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.11.2');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.12.0'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.12.0');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();

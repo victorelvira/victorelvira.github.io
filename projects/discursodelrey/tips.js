@@ -21,16 +21,16 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const style = document.createElement('style');
 // Not connected: on the published page the doors stay hidden, so nobody writes into a void.
 style.textContent = `${ENDPOINT || local ? '' : '[data-suggest] { display: none !important; }'}
-#tips { width: min(520px, calc(100vw - 24px)); box-sizing: border-box; max-height: 88dvh; border: 1px solid #dcd4c7; border-radius: 8px; padding: 16px 20px; background: var(--paper, #fff); color: var(--ink, #241a12); font-size: 14px; line-height: 1.45; }
+#tips { width: min(520px, calc(100vw - 24px)); box-sizing: border-box; max-height: 88dvh; border: 1px solid var(--edge, #dcd4c7); border-radius: 8px; padding: 16px 20px; background: var(--paper, #fff); color: var(--ink, #241a12); font-size: 14px; line-height: 1.45; }
 #tips::backdrop { background: rgba(40, 32, 24, .45); }
 #tips h2 { margin: 0 30px 8px 0; font-size: 18px; }
 #tips p { margin: 0 0 9px; font-size: 12.5px; color: var(--muted, #6d6256); }
 #tips label { display: block; margin: 0 0 9px; font-size: 13px; }
-#tips :is(input, select, textarea) { display: block; width: 100%; max-width: none; height: auto; box-sizing: border-box; margin-top: 3px; padding: 7px 9px; border: 1px solid #dcd4c7; border-radius: 5px; background: #fff; color: #241a12; font: inherit; font-size: 16px; }
+#tips :is(input, select, textarea) { display: block; width: 100%; max-width: none; height: auto; box-sizing: border-box; margin-top: 3px; padding: 7px 9px; border: 1px solid var(--edge, #dcd4c7); border-radius: 5px; background: var(--paper, #fff); color: var(--ink, #241a12); font: inherit; font-size: 16px; }
 #tips textarea { resize: vertical; }
 #tips .trap { position: absolute; left: -9999px; width: 1px; }
 #tips .close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 24px; line-height: 1; color: inherit; cursor: pointer; }
-#tips .send { border: 0; border-radius: 5px; padding: 8px 18px; background: var(--ink, #241a12); color: #fff; font-size: 14px; cursor: pointer; }
+#tips .send { border: 0; border-radius: 5px; padding: 8px 18px; background: var(--ink, #241a12); color: var(--paper, #fff); font-size: 14px; cursor: pointer; }
 #tips .send:disabled { opacity: .5; }`;
 document.head.append(style);
 

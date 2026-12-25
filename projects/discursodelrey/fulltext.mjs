@@ -1,5 +1,5 @@
 // Search in the text of every speech. The index is cut by the first two letters of the word, so a search asks for one small file.
-import { foldWord } from './search.mjs?v=0.11.2';
+import { foldWord } from './search.mjs?v=0.12.0';
 
 export const shard = word => { const key = word.slice(0, 2).replace(/ñ/g, '1'); return /^[a-z1]{2}$/.test(key) ? key : 'other'; };
 // A word in capitals stays in capitals: ETA is not the Basque "eta", which means "and". The index has an entry for each.

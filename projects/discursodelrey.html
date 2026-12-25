@@ -14,10 +14,11 @@
 <meta property="og:url" content="https://victorelvira.github.io/projects/discursodelrey.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/discursodelrey.html">
+<script>(d => { let t; try { t = localStorage.getItem('discursodelrey-theme'); } catch {} d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement);</script>
 <link rel="icon" href="discursodelrey/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="discursodelrey/vendor/leaflet.css">
 <link rel="stylesheet" href="discursodelrey/vendor/MarkerCluster.css">
-<link rel="stylesheet" href="discursodelrey/style.css?v=0.11.2">
+<link rel="stylesheet" href="discursodelrey/style.css?v=0.12.0">
 </head>
 <body>
 <nav id="navbar">
@@ -37,6 +38,10 @@
     <span><strong data-i18n>The King&#x27;s Christmas Speech</strong><small data-i18n>The 52 messages of Christmas Eve, from 1975 to today</small></span>
   </a>
   <div class="switches">
+    <div class="looks">
+      <button type="button" id="flake" aria-pressed="false" title="Snow" aria-label="Snow" data-i18n-title data-i18n-label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.8l3 2.7 3-2.7M9 20.200l3-2.700 3 2.700M3.400 10.700l3.800-1.200-.900-3.900M20.600 13.300l-3.800 1.200.900 3.900M20.600 10.700l-3.800-1.200.900-3.900M3.400 13.300l3.800 1.200-.900 3.900"/></svg></button>
+      <button type="button" id="look" title="Light or dark" aria-label="Light or dark" data-i18n-title data-i18n-label><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/></svg></button>
+    </div>
     <div class="views" role="group" aria-label="View" data-i18n-label>
       <button type="button" data-view="stats" aria-pressed="false" data-i18n>Statistics</button>
       <button type="button" data-view="read" aria-pressed="false" data-i18n>Read</button>
@@ -87,7 +92,7 @@
 
 <script src="discursodelrey/vendor/leaflet.js"></script>
 <script src="discursodelrey/vendor/leaflet.markercluster.js"></script>
-<script type="module" src="discursodelrey/app.js?v=0.11.2"></script>
+<script type="module" src="discursodelrey/app.js?v=0.12.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
