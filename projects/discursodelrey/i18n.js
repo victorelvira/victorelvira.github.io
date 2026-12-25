@@ -546,7 +546,7 @@ const ES = {
   "speech": "discurso",
   "The last time, in": "La última vez, en",
   "Search for a word": "Busca una palabra",
-  "The first sentence is at the top. Click a bar to read it.": "La primera frase está arriba. Pulsa una barra para leerla.",
+  "The first sentence is at the bottom. Click a bar to read it.": "La primera frase está abajo. Pulsa una barra para leerla.",
   "He says it": "Lo dice",
   "He hints at it": "Lo insinúa",
   "He does not say it": "No lo dice",

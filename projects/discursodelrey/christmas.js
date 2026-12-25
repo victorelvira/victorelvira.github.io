@@ -1,13 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.24.4';
-import { tokens, spots } from './search.mjs?v=0.24.4';
-import * as flow from './flow.js?v=0.24.4';
-import { profile, THAN } from './profile.js?v=0.24.4';
-import { says } from './words.js?v=0.24.4';
-import * as plots from './timeplots.js?v=0.24.4';
-import * as more from './more.js?v=0.24.4';
-import * as story from './story.js?v=0.24.4';
+import { t, lang } from './i18n.js?v=0.24.5';
+import { tokens, spots } from './search.mjs?v=0.24.5';
+import * as flow from './flow.js?v=0.24.5';
+import { profile, THAN } from './profile.js?v=0.24.5';
+import { says } from './words.js?v=0.24.5';
+import * as plots from './timeplots.js?v=0.24.5';
+import * as more from './more.js?v=0.24.5';
+import * as story from './story.js?v=0.24.5';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -36,10 +36,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.24.4', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.24.5', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.24.4', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.24.5', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -187,7 +187,7 @@ export function renderChristmas(view = mode) {
   box.innerHTML = `<div class="xmas">
     <section data-section="home"><div class="night"><div class="top"><span class="find"><input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><button type="button" class="wipe" aria-label="${t('Clear the search')}" title="${t('Clear the search')}">×</button></span><p class="steps"></p></div><div class="caption" aria-live="polite"></div><div id="city"></div>
       <div class="ask"><b>${t('Findings')}</b>${story.scenes(ctx)}</div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it, or hold your finger and slide it to see the sentences go by.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it, or hold your finger and slide it to see the sentences go by.') : t('The first sentence is at the bottom. Click a bar to read it.')}</span></p></section>
 
     <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas speech gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the speech itself, so that year has no silences.'))}</section>
