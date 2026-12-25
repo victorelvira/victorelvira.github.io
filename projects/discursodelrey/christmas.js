@@ -1,10 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.11.1';
-import { tokens, spots } from './search.mjs?v=0.11.1';
-import * as plots from './timeplots.js?v=0.11.1';
-import * as more from './more.js?v=0.11.1';
-import * as story from './story.js?v=0.11.1';
+import { t, lang } from './i18n.js?v=0.11.2';
+import { tokens, spots } from './search.mjs?v=0.11.2';
+import * as plots from './timeplots.js?v=0.11.2';
+import * as more from './more.js?v=0.11.2';
+import * as story from './story.js?v=0.11.2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -33,10 +33,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.11.1', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.11.2', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.11.1', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.11.2', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -493,11 +493,12 @@ function drawReader() {
   panel.hidden = !m;
   if (!m) return;
   const find = jump?.find || (full ? '' : state.word);
-  const walk = `<p class="walk"><button type="button" data-year="${ms[i - 1]?.year ?? ''}"${i ? '' : ' disabled'} aria-label="${t('Previous')}">◀</button><span>${m.year}</span>
-      <button type="button" data-year="${ms[i + 1]?.year ?? ''}"${i < ms.length - 1 ? '' : ' disabled'} aria-label="${t('Next')}">▶</button></p>`;
-  panel.innerHTML = `${full ? '' : `<button type="button" class="close" data-close aria-label="${t('Close')}">×</button>`}
-    <header><p class="kicker"><i style="background:${KING[m.king]}"></i>${m.king} · ${new Date(m.date + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-      <h2>${full ? `${t('Christmas message')} ${m.year}` : esc(m.title)}</h2><p class="where">${fmt(m.words)} ${t('words')}, ${t('about')} ${fmt(m.minutes)} min</p>${walk}${full ? '' : `<button type="button" class="link" data-full="${m.year}">${t('Read it large')}</button>`}</header>
+  // The year leads: it stays at the top, with its king and the arrows, while the text goes by.
+  const length = `${fmt(m.words)} ${t('words')}, ${t('about')} ${fmt(m.minutes)} min`, arrow = (to, label, sign) => `<button type="button" data-year="${to?.year ?? ''}"${to ? '' : ' disabled'} aria-label="${t(label)}">${sign}</button>`;
+  panel.innerHTML = `<header class="when"><h2 aria-label="${t('Christmas message')} ${m.year}">${m.year}</h2>
+      <div><p class="king"><i style="background:${KING[m.king]}"></i>${m.king}</p><p class="where">${new Date(m.date + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'long' })}${full ? ` · ${length}` : ''}</p></div>
+      <p class="walk">${arrow(ms[i - 1], 'Previous', '◀')}${arrow(ms[i + 1], 'Next', '▶')}</p>${full ? '' : `<button type="button" class="close" data-close aria-label="${t('Close')}">×</button>`}</header>
+    ${full ? '' : `<p class="where size">${length} <button type="button" class="link" data-full="${m.year}">${t('Read it large')}</button></p>`}
     <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}<p class="read">${t('<span>Background</span>: what the sentence is about. <u>Underline</u>: a second topic in the same sentence.')}</p></div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this message')}</summary>
       <p class="where">${t('What only this one says:')} ${m.own.map(w => `<button type="button" class="link" data-word="${esc(w)}">${esc(w)}</button>`).join(' ')}</p>
       <p class="where">${t('Most alike:')} ${m.like.map(l => `<button type="button" class="link" data-year="${l.year}">${l.year}</button>`).join(' ')}</p>
