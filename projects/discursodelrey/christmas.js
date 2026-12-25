@@ -1,10 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.10.0';
-import { tokens, spots } from './search.mjs?v=0.10.0';
-import * as plots from './timeplots.js?v=0.10.0';
-import * as more from './more.js?v=0.10.0';
-import * as story from './story.js?v=0.10.0';
+import { t, lang } from './i18n.js?v=0.10.1';
+import { tokens, spots } from './search.mjs?v=0.10.1';
+import * as plots from './timeplots.js?v=0.10.1';
+import * as more from './more.js?v=0.10.1';
+import * as story from './story.js?v=0.10.1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -21,9 +21,10 @@ const HELP = {
 
 let data = null, box = null, rail = null, mode = 'stats', changed = () => {}, rest = [], from = null;      // from: where a click took the reader away from
 const state = { pages: { stats: 'home', tables: 'messages' }, reading: null, word: 'crisis', measure: 'words', open: null, topic: null, formulas: true, sort: 'year', asc: false, about: null, order: 'group', table: 'subjects', x: 'year', y: 't0',
-  scene: 'god', lit: '', how: '', event: 6, pair: [2013, 2014], until: null, zone: 'world' };
+  scene: 'god', lit: '', how: '', area: '', copies: 10, event: 6, pair: [2013, 2014], until: null, zone: 'world' };
 const TABLES = [['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events'], ['subjects', 'Subjects'], ['words', 'Values, feelings and more'], ['formulas', 'Formulas']];
 const $ = s => box.querySelector(s);
+const small = () => innerWidth <= 760;            // a phone: rows to open instead of wide tables, one event at a time
 
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
@@ -32,10 +33,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.10.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.10.1', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.10.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.10.1', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -45,7 +46,10 @@ export async function initChristmas(element, side, onChange) {
     if (e.target.id !== 'cw') return;
     clearTimeout(typing); typing = setTimeout(() => { state.word = e.target.value.trim(); drawWord(); changed(); }, 160);
   });
-  box.addEventListener('change', e => { if (e.target.id === 'fa' || e.target.id === 'fb') { state.pair = [Number($('#fa').value), Number($('#fb').value)]; drawFace(); return changed(); } if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
+  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (['stats', 'read', 'tables'].includes(mode) && !box.hidden) renderChristmas(mode); });
+  box.addEventListener('change', e => { if (e.target.id === 'ev') { state.event = Number(e.target.value); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
+    if (e.target.id === 'ea' || e.target.id === 'eb') { state.pair = [Number($('#ea').value), Number($('#eb').value)]; drawEnds(); drawFace(); return; }
+    if (e.target.id === 'fa' || e.target.id === 'fb') { state.pair = [Number($('#fa').value), Number($('#fb').value)]; drawFace(); return changed(); } if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
   box.addEventListener('pointermove', hover);
   box.addEventListener('scroll', () => { const tip = $('#ctip'); if (tip) tip.hidden = true; }, true);
   box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; plots.unlight(box); });
@@ -163,7 +167,7 @@ export function renderChristmas(view = mode) {
   box.innerHTML = `<div class="xmas">
     <section data-section="home"><div class="night"><div class="caption" aria-live="polite"></div>${story.city(ctx)}
       <div class="ask">${story.scenes(ctx)}<input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore></div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${t('The first sentence is at the top. Click a square to read it.')}</span></p></section>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
 
     <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
@@ -229,17 +233,23 @@ export function renderChristmas(view = mode) {
 
     <section data-section="messages" class="wide">${head(t('Christmas messages'), t('Click a heading to sort, a row to read. The colours are the topics, in order.'))}<div class="ask legend-topics"></div><div id="ct-chart"></div></section>
 
-    <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, t('The darker the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
+    <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, small() ? t('Choose an area and tap a row to read its sentences.') : t('The darker the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
       <div class="ask" id="cs-order">${[['group', 'By area'], ['first', 'By first mention'], ['most', 'Most repeated first']].map(([k, label]) => `<button type="button" class="chip" data-arrange="${k}">${t(label)}</button>`).join('')}</div>
       <div id="cs-detail"></div><div id="cs"></div>
       ${note(t('We look for the words of each subject, sentence by sentence. A mention made with other words is missed, so an empty cell means the words are not there.'))}</section>
 
-    <section data-section="ends" class="wide">${head(t('Start and end'))}<div class="scroll"><table class="ends"><thead><tr><th></th><th>${t('Starts')}</th><th>${t('Ends')}</th></tr></thead><tbody>${[...ms].reverse().map(m => `<tr data-year="${m.year}"><th scope="row"><button type="button" data-year="${m.year}"><i style="background:${KING[m.king]}"></i>${m.year}</button></th><td>${esc(edge(m, 1))}</td><td>${esc(edge(m, -1))}</td></tr>`).join('')}</tbody></table></div></section>
+    <section data-section="ends" class="wide">${head(t('Start and end'))}<div class="scroll" id="p-ends"><table class="ends"><thead><tr><th></th><th>${t('Starts')}</th><th>${t('Ends')}</th></tr></thead><tbody>${[...ms].reverse().map(m => `<tr data-year="${m.year}"><th scope="row"><button type="button" data-year="${m.year}"><i style="background:${KING[m.king]}"></i>${m.year}</button></th><td>${esc(edge(m, 1))}</td><td>${esc(edge(m, -1))}</td></tr>`).join('')}</tbody></table></div></section>
 
     <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
-  drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawReader(); turn();
+  drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawEnds(); drawReader(); turn();
   requestAnimationFrame(() => requestAnimationFrame(() => $('.night') && story.light(ctx, $('.night'), { scene: state.scene, word: state.lit })));
+}
+// On a phone, the start and the end of two messages, chosen; on a wide screen, the table of all of them.
+function drawEnds() {
+  if (!small()) return;
+  const two = state.pair.map(y => data.messages.find(m => m.year === y)), pick = (id, now) => `<select id="${id}" aria-label="${t('Year')}">${[...data.messages].reverse().map(m => `<option${m.year === now ? ' selected' : ''}>${m.year}</option>`).join('')}</select>`;
+  $('#p-ends').innerHTML = `<div class="heads">${pick('ea', state.pair[0])}${pick('eb', state.pair[1])}</div>${[['Starts', 1], ['Ends', -1]].map(([label, way]) => `<h3>${way > 0 ? t('Starts') : t('Ends')}</h3>${two.map(m => `<p class="edge" style="--c:${KING[m.king]}"><button type="button" class="link" data-year="${m.year}">${m.year}</button> ${esc(edge(m, way))}</p>`).join('')}`).join('')}`;
 }
 const drawFace = () => { $('#p-face').innerHTML = story.face(ctx); };
 
@@ -285,7 +295,7 @@ function drawPlane() {
 function drawRest() {
   if (!rest.length) return;
   $('#p-rest').innerHTML = `<div class="pair">${rest.map(k => {
-    const rows = k.rows.map(r => ({ ...r, a: r.xmas / k.xmas, b: r.rest / k.rest })).sort((p, q) => (p.a - p.b) - (q.a - q.b)), half = 11;
+    const rows = k.rows.map(r => ({ ...r, a: r.xmas / k.xmas, b: r.rest / k.rest })).sort((p, q) => (p.a - p.b) - (q.a - q.b)), half = small() ? 6 : 11;
     const list = (title, some) => some.length ? `<h4>${title}</h4>${some.map(r => `<details><summary><span>${esc(lang === 'es' ? r.name_es : r.name)}</span><svg viewBox="0 0 300 18" aria-hidden="true"><line x1="8" x2="292" y1="9" y2="9" class="grid"/><line x1="${8 + r.a * 284}" x2="${8 + r.b * 284}" y1="9" y2="9" stroke="${KING[k.king]}" stroke-width="3" opacity=".45"/><circle cx="${8 + r.b * 284}" cy="9" r="5" fill="#fffdf9" stroke="${KING[k.king]}" stroke-width="2"/><circle cx="${8 + r.a * 284}" cy="9" r="5.5" fill="${KING[k.king]}"/></svg><small>${r.xmas}/${k.xmas} · ${r.rest}/${k.rest}</small></summary><ul>${r.see.map(([id, date, title]) => `<li><a href="?view=table&w=${id}&lang=${lang}">${date.slice(0, 4)}</a> ${esc(title)}</li>`).join('')}</ul></details>`).join('')}` : '';
     const never = rows.filter(r => !r.xmas).sort((p, q) => q.rest - p.rest).slice(0, half), more = rows.filter(r => r.xmas).slice(-half).reverse();
     return `<div class="rest"><h3><i style="background:${KING[k.king]}"></i>${k.king}</h3><p class="aside">${k.years.join('–')} · ${k.xmas} ${t('messages')} · ${fmt(k.rest)} ${t('other speeches')}</p>${list(t('Above all at Christmas'), more)}${list(t('Never at Christmas, but said elsewhere'), never)}<p class="aside">${t('With {n} messages, what is in fewer than {p} % of the other speeches may be missing here just by chance.').replace('{n}', k.xmas).replace('{p}', fmt(300 / k.xmas))}</p></div>`;
@@ -360,6 +370,7 @@ function drawSubjects() {
   if (state.order === 'first') rows.sort((a, b) => first(a) - first(b));
   if (state.order === 'most') rows.sort((a, b) => years(b) - years(a));
   $('#cs-title').textContent = t(TABLES.find(([k]) => k === state.table)[1]);
+  if (small()) return drawRows(rows, never);
   let group = null;
   $('#cs').innerHTML = `${legend()}${never.length ? `<p class="say never">${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.</p>` : ''}<div class="scroll"><table class="matrix"><thead><tr><th></th>${ms.map(m => `<th><button type="button" data-year="${m.year}" title="${m.year}">${String(m.year).slice(2)}</button></th>`).join('')}<th>${t('years')}</th></tr></thead><tbody>${rows.map(s => {
     const head = state.order === 'group' && s.group !== group ? `<tr class="area"><th>${esc(lang === 'es' ? s.group_es : s.group)}</th><td colspan="${ms.length + 1}"></td></tr>` : '';
@@ -372,12 +383,21 @@ function drawSubjects() {
   for (const b of box.querySelectorAll('[data-arrange]')) b.setAttribute('aria-pressed', String(b.dataset.arrange === state.order));
   drawEvidence();
 }
+// On a phone there is no room for 52 columns: a row per subject with its years as a strip, one area at a time, and the sentences under the row that is open.
+function drawRows(rows, never) {
+  const ms = data.messages, u = 200 / ms.length, areas = [...new Map(rows.map(s => [s.group, lang === 'es' ? s.group_es : s.group]))], open = rows.find(s => s.id === state.about);
+  if (open) state.area = open.group;
+  if (!areas.some(([k]) => k === state.area)) state.area = areas[0]?.[0];
+  $('#cs-order').innerHTML = areas.map(([k, name]) => `<button type="button" class="chip" data-area="${esc(k)}" aria-pressed="${state.area === k}">${esc(name)}</button>`).join('');
+  $('#cs-detail').innerHTML = '';
+  $('#cs').innerHTML = `${legend()}<div class="lines">${rows.filter(s => s.group === state.area).map(s => { const n = new Map(); for (const [i] of s.at) n.set(i, (n.get(i) || 0) + 1);
+    return `<div class="line${open === s ? ' on' : ''}"><button type="button" data-about="${s.id}" aria-expanded="${open === s}"><span>${esc(subjectName(s))}</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="16" fill="#f1ede5"/>${[...n].map(([i, k]) => `<rect x="${(i * u).toFixed(1)}" width="${(u - .5).toFixed(1)}" height="16" fill="${KING[ms[i].king]}" opacity="${[0, .45, .65, .85][k] || 1}"/>`).join('')}</svg><small>${n.size}</small></button>${open === s ? evidence(s) : ''}</div>`; }).join('')}</div>
+    <p class="aside">${t('From 1975, on the left, to today. The number is how many messages name it.')}${never.length ? ` ${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.` : ''}</p>`;
+}
+const evidence = s => `<ol class="evidence">${s.at.map(([i, k]) => { const m = data.messages[i], p = pieces(m)[k]; return `<li><button type="button" class="link" data-year="${m.year}" data-piece="${k}">${m.year}</button> ${esc(m.paras[p.para].slice(p.from, p.end))}</li>`; }).join('')}</ol>`;
 function drawEvidence() {
   const s = data.subjects.find(x => x.id === state.about);
-  $('#cs-detail').innerHTML = !s ? '' : `<h3>${esc(subjectName(s))}: ${s.at.length} ${t('sentences')}</h3>${s.at.length ? `<ol class="evidence">${s.at.map(([i, k]) => {
-    const m = data.messages[i], p = pieces(m)[k];
-    return `<li><button type="button" class="link" data-year="${m.year}" data-piece="${k}">${m.year}</button> ${esc(m.paras[p.para].slice(p.from, p.end))}</li>`;
-  }).join('')}</ol>` : `<p class="say">${t('Never in a Christmas message, with these words.')}</p>`}`;
+  $('#cs-detail').innerHTML = !s ? '' : `<h3>${esc(subjectName(s))}: ${s.at.length} ${t('sentences')}</h3>${s.at.length ? evidence(s) : `<p class="say">${t('Never in a Christmas message, with these words.')}</p>`}`;
 }
 
 function drawChanges() {
@@ -389,10 +409,11 @@ function drawChanges() {
 
 function drawCopies() {
   const rows = data.repeated.filter(r => state.formulas || !r.formula).sort((a, b) => b.in.length - a.in.length || b.n - a.n);
-  $('#cr').innerHTML = rows.length ? `<ol class="copies">${rows.map(r => {
+  const shown = small() ? rows.slice(0, state.copies) : rows;
+  $('#cr').innerHTML = rows.length ? `<ol class="copies">${shown.map(r => {
     const both = new Set(r.in.map(i => data.messages[i].king)).size > 1;
     return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('messages')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small>${r.more.length ? `<details><summary>${r.more.length} ${t(r.more.length === 1 ? 'variant' : 'variants')}</summary>${r.more.map(v => `<p>${esc(v.text)} ${v.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(v.key)}">${data.messages[i].year}</button>`).join(' ')}</p>`).join('')}</details>` : ''}</li>`;
-  }).join('')}</ol>` : `<p class="say">${t('None.')}</p>`;
+  }).join('')}</ol>${shown.length < rows.length ? `<p class="aside"><button type="button" class="chip" data-copies>${t('Show more')}</button> ${shown.length} / ${rows.length}</p>` : ''}` : `<p class="say">${t('None.')}</p>`;
 }
 
 // --- reading one message -------------------------------------------------------------
@@ -460,11 +481,13 @@ function onClick(e) {
   if (inside && was.at !== `${mode} ${page()}`) { from = was; dress(); }
 }
 function act(e) {
-  const b = e.target.closest('[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
+  const b = e.target.closest('[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);
+  if ('copies' in d) { state.copies += 20; return drawCopies(); }
+  if (d.area) { state.area = d.area; state.about = null; drawSubjects(); return changed(); }
   if (d.scene) { state.scene = d.scene; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: d.scene }); return changed(); }
   if ('how' in d) { state.how = d.how; const first = data.events.findIndex(x => x.how === d.how); if (d.how && data.events[state.event].how !== d.how) state.event = first; $('#p-echo').innerHTML = story.echo(ctx); return; }
   if (d.event) { state.event = Number(d.event); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }

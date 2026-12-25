@@ -1,7 +1,7 @@
 // Three more pages of the Christmas view: the two kings against each other, the words that come and go, and a game.
 // Like timeplots.js, everything arrives in `c`; only the game keeps its score here.
-import { t, lang } from './i18n.js?v=0.10.0';
-import { tokens } from './search.mjs?v=0.10.0';
+import { t, lang } from './i18n.js?v=0.10.1';
+import { tokens } from './search.mjs?v=0.10.1';
 
 const JUAN = 'Juan Carlos I', FELIPE = 'Felipe VI';
 const avg = v => v.reduce((a, b) => a + b, 0) / v.length;

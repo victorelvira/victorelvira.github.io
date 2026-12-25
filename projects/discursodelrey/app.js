@@ -1,14 +1,14 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.10.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
-import { marks, toggleMark } from './marks.js?v=0.10.0';
-import { find, parts, acronym } from './fulltext.mjs?v=0.10.0';
-import { spots, tokens } from './search.mjs?v=0.10.0';
-import './tips.js?v=0.10.0';
-import './counts.js?v=0.10.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.10.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.1';
+import { marks, toggleMark } from './marks.js?v=0.10.1';
+import { find, parts, acronym } from './fulltext.mjs?v=0.10.1';
+import { spots, tokens } from './search.mjs?v=0.10.1';
+import './tips.js?v=0.10.1';
+import './counts.js?v=0.10.1';
 
-const DATA_V = '0.10.0', BUILD_AT = '2026-12-25 11:46';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.1', BUILD_AT = '2026-12-25 11:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -238,6 +238,7 @@ function sorted(list) {
 }
 function renderTable(list) {
   const all = sorted(list), rows = all.slice(0, state.rows), cols = state.hits ? [...CONFIG.columns, ['times', 'Times']] : CONFIG.columns;
+  if (innerWidth <= 640) return renderResults(all, rows);
   const head = cols.map(([key, label]) => `<th><button type="button" data-sort="${key}">${t(label)}${state.sort === key ? (state.asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
   const body = rows.map(it => `<tr data-id="${esc(it.id)}" class="${markOf(it)}" tabindex="0">${cols.map(([key]) => `<td>${esc(display(it, key) ?? '')}</td>`).join('')}${MARKS ? `<td class="mk">${markButtons(it)}</td>` : ''}</tr>`).join('');
   $('#view-table').innerHTML = wordByYear() + (list.length
@@ -245,6 +246,30 @@ function renderTable(list) {
       + (all.length > rows.length ? `<p class="aside"><button type="button" id="more-rows">${t('Show more')}</button> ${rows.length} / ${all.length}</p>` : '')
     : `<p class="empty">${t('Nothing matches these filters.')} <button type="button" id="clear">${t('Show everything')}</button></p>`);
 }
+
+// On a phone a table does not fit: each speech is its title, who and when, and, after a search, the words around the first hit.
+let watcher = null;
+function renderResults(all, rows) {
+  const by = (key, label) => `<button type="button" class="chip" data-sort="${key}" aria-pressed="${state.sort === key}">${t(label)}${state.sort === key ? (state.asc ? ' ▲' : ' ▼') : ''}</button>`;
+  $('#view-table').innerHTML = wordByYear() + (all.length
+    ? `<p class="order">${by('date', 'Date')}${state.hits ? by('times', 'Times') : ''}</p>${rows.map(it => `<div class="card result ${markOf(it)}" data-id="${esc(it.id)}" tabindex="0" style="--c:${colorOf(it)}"><h3>${esc(display(it, 'name'))}</h3><p class="when">${esc([it.date && new Date(`${it.date}T12:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }), it.group && groupName(it.group), it.times && `${it.times} ${t(it.times === 1 ? 'time' : 'times')}`].filter(Boolean).join(' · '))}</p>${state.hits ? '<p class="bit"></p>' : ''}${markButtons(it)}</div>`).join('')}`
+      + (all.length > rows.length ? `<p class="aside"><button type="button" id="more-rows">${t('Show more')}</button> ${rows.length} / ${all.length}</p>` : '')
+    : `<p class="empty">${t('Nothing matches these filters.')} <button type="button" id="clear">${t('Show everything')}</button></p>`);
+  watcher?.disconnect();
+  if (!state.hits) return;
+  watcher = new IntersectionObserver(seen => { for (const x of seen) if (x.isIntersecting) { watcher.unobserve(x.target); excerpt(x.target); } }, { rootMargin: '80px' });    // the texts of a year are asked for when one of them is on the screen
+  for (const row of document.querySelectorAll('#view-table .result')) watcher.observe(row);
+}
+async function excerpt(row) {
+  const it = byId.get(row.dataset.id), wanted = parts(state.q);
+  let text; try { text = (await load(`text/${it.year ?? 'none'}`))?.[it.id]; } catch { return; }
+  if (!text) return;
+  const words = text.replace(/\n/g, ' ').split(/(\p{L}+)/u), is = w => wanted.some(p => acronym(p) ? w === p : spots(tokens(w), p).length), at = words.findIndex((w, i) => i % 2 && is(w));
+  if (at < 0) return;
+  const from = Math.max(0, at - 16), to = at + 34;
+  row.querySelector('.bit').innerHTML = `${from ? '…' : ''}${words.slice(from, to).map((w, i) => (from + i) % 2 && is(w) ? `<mark>${esc(w)}</mark>` : esc(w)).join('')}${to < words.length ? '…' : ''}`;
+}
+matchMedia('(max-width: 640px)').addEventListener('change', () => { if (state.view === 'table' && items.length) render(); });
 
 // The same selection as numbers: one block of bars per facet, then how complete the data is.
 // A bar is a filter: clicking it does what its chip would do.
@@ -450,8 +475,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.0'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.10.0');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.1'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.10.1');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();

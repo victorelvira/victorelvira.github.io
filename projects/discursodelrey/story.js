@@ -1,8 +1,8 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.10.0';
-import { tokens, spots } from './search.mjs?v=0.10.0';
-import { findings } from './findings.js?v=0.10.0';
+import { t, lang } from './i18n.js?v=0.10.1';
+import { tokens, spots } from './search.mjs?v=0.10.1';
+import { findings } from './findings.js?v=0.10.1';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
@@ -14,7 +14,7 @@ const small = () => innerWidth <= 760;
 // --- the city: a building per message, a window per sentence -------------------------
 // A scene lights the windows that say something: `word` as in the search box, or `about`, a row of our tables.
 const SCENES = [
-  { id: 'all', title: 'The 52 messages, sentence by sentence', text: 'Each column is a message and each square, a sentence. Pick a subject below or search for a word to see where it is said.' },
+  { id: 'all', title: 'The 52 messages, sentence by sentence', text: 'Each column is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.' },
   { id: 'peace', chip: 'Peace', title: 'Peace', about: 'v-paz' },
   { id: 'democracy', chip: 'Democracy', title: 'Democracy', about: 'v-democracia' },
 ];
@@ -22,16 +22,24 @@ const FOUND = ['god', 'patria', 'law', 'eta', 'father', 'catalonia', 'self', 'mo
 export const isScene = id => FOUND.includes(id) || SCENES.some(s => s.id === id);
 let told = null;
 const finds = c => told?.lang === lang ? told.list : (told = { lang, list: findings(c) }).list;
+// On a phone, a row per message from the first year down, ending at the same edge: the farewells make a column.
+function rows(c) {
+  const ms = c.data.messages, W = 380, L = 36, step = 7.6, most = Math.max(...ms.map(m => c.pieces(m).length)), u = (W - L) / most;
+  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per message, a bar per sentence')}">${ms.map((m, i) => {
+    const all = c.pieces(m), y = i * step + 2, x = W - all.length * u;
+    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g style="--k:${LIT[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`).join('')}</g>`;
+  }).join('')}</svg>`;
+}
+// On a wide screen, a column per message, one sentence on top of another: the first above, the last on the ground. The gap between
+// sentences is the outline of each one, so there is no dead space between them to miss with the pointer.
 export function city(c) {
-  const ms = c.data.messages, rows = small() ? 2 : 1, per = Math.ceil(ms.length / rows), W = small() ? 380 : 1200, step = W / per;
-  const w = small() ? 3.4 : 5, h = small() ? 4.6 : 8.6, gx = small() ? 1 : 1.6, gy = small() ? 1.5 : 2.1, tall = Math.ceil(Math.max(...ms.map(m => c.pieces(m).length)) / 3) * (h + gy) + 6, row = tall + 26;
-  const body = 3 * w + 4 * gx, out = [];
-  ms.forEach((m, i) => {
-    const all = c.pieces(m), x = (i % per) * step + (step - body) / 2, ground = Math.floor(i / per) * row + tall, floors = Math.ceil(all.length / 3), gap = floors * 3 - all.length, top = ground - floors * (h + gy) - 4;
-    out.push(`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${body.toFixed(1)}" height="${(ground - top).toFixed(1)}" class="wall"/><g style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => { const at = k + gap; return `<rect x="${(x + gx + at % 3 * (w + gx)).toFixed(1)}" y="${(top + 3 + Math.floor(at / 3) * (h + gy)).toFixed(1)}" width="${w}" height="${h}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`; }).join('')}</g>`);
-    if (small() ? m.year % 5 === 0 : (m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1) out.push(`<text x="${(x + body / 2).toFixed(1)}" y="${ground + 16}" class="mid">${m.year}</text>`);
-  });
-  return `<svg viewBox="0 0 ${W} ${rows * row}" role="img" aria-label="${t('A column per message, a square per sentence')}">${out.join('')}</svg>`;
+  if (small()) return rows(c);
+  const ms = c.data.messages, W = 1200, step = W / ms.length, body = 18, most = Math.max(...ms.map(m => c.pieces(m).length)), tall = 330, h = tall / most;
+  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per message, a bar per sentence')}">${ms.map((m, i) => {
+    const all = c.pieces(m), x = i * step + (step - body) / 2, top = tall - all.length * h + 2;
+    return `<g style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`).join('')}</g>`
+      + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
+  }).join('')}</svg>`;
 }
 export function light(c, box, { scene, word }) {
   const ms = c.data.messages, list = finds(c), at = list.findIndex(x => x.id === scene), f = list[at], s = f || (scene === 'word' ? { word, title: word } : SCENES.find(x => x.id === scene) || SCENES[0]), on = new Set();
@@ -45,7 +53,7 @@ export function light(c, box, { scene, word }) {
   const count = !on.size ? t('Never said in a Christmas message.')
     : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'message' : 'messages')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
   const next = k => list[(k + list.length) % list.length].id;
-  box.querySelector('.caption').innerHTML = `${list.length ? `<p class="steps"><button type="button" data-scene="${next(f ? at - 1 : -1)}" aria-label="${t('Previous finding')}">‹</button><span>${f ? `${at + 1} / ${list.length}` : t('Findings')}</span><button type="button" data-scene="${next(f ? at + 1 : 0)}" aria-label="${t('Next finding')}">›</button></p>` : ''}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? t(s.text) : count}</p>`;
+  box.querySelector('.caption').innerHTML = `${list.length ? `<p class="steps"><button type="button" data-scene="${next(f ? at - 1 : -1)}" aria-label="${t('Previous finding')}">‹</button><span>${f ? `${at + 1} / ${list.length}` : t('Findings')}</span><button type="button" data-scene="${next(f ? at + 1 : 0)}" aria-label="${t('Next finding')}">›</button></p>` : ''}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.') : t(s.text)) : count}</p>`;
   for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: b.offsetLeft - 40 }); }
 }
 export const scenes = c => [...finds(c).map(f => [f.id, f.title]), ...SCENES.slice(1).map(s => [s.id, t(s.chip)]), ['all', t('All the sentences')]].map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
@@ -61,12 +69,16 @@ export function echo(c) {
   const mark = (e, j, x, y, bar) => `${bar}${e.how === 'silent' ? `<circle cx="${x}" cy="${y}" r="4.5" class="mute"/>` : `<circle cx="${x}" cy="${y}" r="4.5" fill="${c.KING[ms[e.i].king]}"/>`}`;
   const tone = e => e.how === 'alluded' ? `fill="${c.KING[ms[e.i].king]}" fill-opacity=".22" stroke="${c.KING[ms[e.i].king]}" stroke-width="1.2"` : `fill="${c.KING[ms[e.i].king]}"`;
   const chips = `<div class="ask"><button type="button" class="chip" data-how="" aria-pressed="${!pick}">${t('Everything')} <small>${es.length}</small></button>${HOW.map(([k, label]) => `<button type="button" class="chip" data-how="${k}" aria-pressed="${pick === k}"><i class="${k}"></i>${t(label)} <small>${es.filter(e => e.how === k).length}</small></button>`).join('')}</div>`;
-  let svg;
   if (small()) {
-    const row = 23, W = 380, L = 226, H = es.length * row + 6; let year = null;
-    svg = `<svg viewBox="0 0 ${W} ${H}">${es.map((e, j) => { const y = j * row + 14, m = ms[e.i], len = Math.max(3, spent(c, e) / top * (W - L - 12)), head = m.year !== year; year = m.year;
-      return `<g class="ev${off(e)}${now === j ? ' on' : ''}" data-event="${j}">${head ? `<text x="0" y="${y + 4}" class="yr">${m.year}</text>` : ''}<text x="${L - 12}" y="${y + 4}" class="end nm">${c.esc(short(nameOf(e), 29))}</text>${mark(e, j, L, y, e.how === 'silent' ? '' : `<rect x="${L}" y="${y - 5}" width="${len}" height="10" rx="3" ${tone(e)}/>`)}<rect x="0" y="${y - row / 2}" width="${W}" height="${row}" class="hit"/></g>`; }).join('')}</svg>`;
-  } else {
+    const W = 380, u = W / es.length, base = 12, deep = 74, list = [...es.keys()].filter(j => !pick || es[j].how === pick), at = list.indexOf(now), go = (j, sign, label) => `<button type="button" data-event="${j ?? ''}"${j == null ? ' disabled' : ''} aria-label="${label}">${sign}</button>`;
+    let year = null;
+    const options = list.map(j => { const y = ms[es[j].i].year, head = y !== year ? `${year ? '</optgroup>' : ''}<optgroup label="${y}">` : ''; year = y; return `${head}<option value="${j}"${j === now ? ' selected' : ''}>${c.esc(nameOf(es[j]))}</option>`; }).join('') + '</optgroup>';
+    const ticks = es.map((e, j) => { const y = ms[e.i].year; return j && Math.floor(ms[es[j - 1].i].year / 10) !== Math.floor(y / 10) ? `<text x="${(j + .5) * u}" y="${base + deep + 16}" class="mid yr">${y}</text>` : ''; }).join('');      // the first event of each decade
+    const bars = es.map((e, j) => { const x = (j + .5) * u; return `<g class="ev${off(e)}${now === j ? ' on' : ''}" data-event="${j}">${e.how === 'silent' ? `<circle cx="${x}" cy="${base}" r="2" class="mute small"/>` : `<rect x="${x - 1.7}" y="${base}" width="3.4" height="${Math.max(3, spent(c, e) / top * deep)}" rx="1" ${tone(e)}/>`}${now === j ? `<path d="M${x - 5} 0h10l-5 7z" class="here"/>` : ''}<rect x="${x - u / 2}" y="0" width="${u}" height="${base + deep}" class="hit"/></g>`; }).join('');
+    return `${chips}<div class="echo"><svg viewBox="0 0 ${W} ${base + deep + 20}">${bars}${ticks}</svg></div><div class="one">${go(list[at - 1], '‹', t('Previous'))}<select id="ev" aria-label="${t('Events')}">${options}</select>${go(list[at + 1], '›', t('Next'))}</div><p class="aside mid">${at + 1} / ${list.length}</p><div id="echo-say">${verdict(c)}</div>`;
+  }
+  let svg;
+  {
     const W = 1240, L = 12, R = 120, step = (W - L - R) / es.length, base = 212, deep = 150; let year = null, from = 0; const marks = [];
     es.forEach((e, j) => { const y = ms[e.i].year; if (y !== year) { marks.push([y, j]); year = y; } });
     const names = marks.map(([y, a], k) => { const b = marks[k + 1]?.[1] ?? es.length, x = L + (a + b) / 2 * step; const show = y % 5 === 0 || k === 0; from = b; return `<line x1="${L + a * step + 2}" x2="${L + b * step - 2}" y1="${base}" y2="${base}" class="ground"/>${show ? `<text x="${x}" y="${base + deep + 28}" class="mid yr">${y}</text>` : ''}`; });
