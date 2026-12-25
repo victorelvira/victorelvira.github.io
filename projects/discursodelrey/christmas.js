@@ -1,11 +1,11 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.9';
-import { tokens, spots } from './search.mjs?v=0.8.9';
-import { findings } from './findings.js?v=0.8.9';
-import * as plots from './timeplots.js?v=0.8.9';
-import * as more from './more.js?v=0.8.9';
-import * as story from './story.js?v=0.8.9';
+import { t, lang } from './i18n.js?v=0.9.0';
+import { tokens, spots } from './search.mjs?v=0.9.0';
+import { findings } from './findings.js?v=0.9.0';
+import * as plots from './timeplots.js?v=0.9.0';
+import * as more from './more.js?v=0.9.0';
+import * as story from './story.js?v=0.9.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -29,10 +29,10 @@ const $ = s => box.querySelector(s);
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.9', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.9.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.9', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.9.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;

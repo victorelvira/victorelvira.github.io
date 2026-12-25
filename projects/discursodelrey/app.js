@@ -1,14 +1,14 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.8.9';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.9';
-import { marks, toggleMark } from './marks.js?v=0.8.9';
-import { find, parts, acronym } from './fulltext.mjs?v=0.8.9';
-import { spots, tokens } from './search.mjs?v=0.8.9';
-import './tips.js?v=0.8.9';
-import './counts.js?v=0.8.9';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.9.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
+import { marks, toggleMark } from './marks.js?v=0.9.0';
+import { find, parts, acronym } from './fulltext.mjs?v=0.9.0';
+import { spots, tokens } from './search.mjs?v=0.9.0';
+import './tips.js?v=0.9.0';
+import './counts.js?v=0.9.0';
 
-const DATA_V = '0.8.9', BUILD_AT = '2026-12-25 10:03';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.0', BUILD_AT = '2026-12-25 10:36';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -427,7 +427,7 @@ try {
   // Searching "verdi" must find his operas: the names of what an item points to, in every
   // language we hold, are words of that item too.
   const everyName = id => byId.has(id) ? [byId.get(id).name, byId.get(id).name_es] : names[id] || [];
-  for (const it of items) it.read = it.words != null;       // we have its text
+  for (const it of items) { it.read = it.words != null; it.size = it.words; }       // we have its text, and its length; `words` is what the search box reads
   numeric.add('times');
   for (const it of items) it.words = [...LINKED, TREE].flatMap(role => [].concat(it[role] ?? []).flatMap(everyName)).filter(Boolean).join(' ');
   for (const [role] of [...CONFIG.links, ...(TREE ? [[TREE]] : [])]) for (const it of items) for (const id of [].concat(it[role] ?? [])) {
@@ -450,8 +450,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.8.9'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.8.9');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.9.0'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.9.0');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();

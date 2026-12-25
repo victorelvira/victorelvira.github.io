@@ -1,7 +1,7 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.8.9';
-import { tokens, spots } from './search.mjs?v=0.8.9';
+import { t, lang } from './i18n.js?v=0.9.0';
+import { tokens, spots } from './search.mjs?v=0.9.0';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night

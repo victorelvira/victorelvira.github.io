@@ -13,10 +13,10 @@ export const FACETS = [
   { field: 'year', kind: 'range', label: 'Year', param: 'y' },
   { field: 'kinds', kind: 'chips', many: true, label: 'Subject', param: 'k' },
   { field: 'role', kind: 'chips', label: 'Role', param: 'r' },
-  { field: 'town', kind: 'select', label: 'Town', param: 't' },
-  // to come back when the texts of all the speeches are downloaded:
-  // { field: 'lang', kind: 'chips', label: 'Language of the speech', param: 'l' },
-  // { field: 'words', kind: 'range', label: 'Words', param: 'n' },
+  // to come back with the map, when the places are looked up:
+  // { field: 'town', kind: 'select', label: 'Town', param: 't' },
+  { field: 'lang', kind: 'chips', label: 'Language of the speech', param: 'l' },
+  { field: 'size', kind: 'range', label: 'Words', param: 'n' },
 ];
 
 export const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
