@@ -1,9 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.6';
-import { tokens, spots } from './search.mjs?v=0.8.6';
-import { findings } from './findings.js?v=0.8.6';
-import * as plots from './timeplots.js?v=0.8.6';
+import { t, lang } from './i18n.js?v=0.8.7';
+import { tokens, spots } from './search.mjs?v=0.8.7';
+import { findings } from './findings.js?v=0.8.7';
+import * as plots from './timeplots.js?v=0.8.7';
+import * as more from './more.js?v=0.8.7';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -26,10 +27,10 @@ const $ = s => box.querySelector(s);
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.6', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.7', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.6', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.7', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -72,7 +73,7 @@ const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, min
 const ctx = { get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
-  stats: [['find', 'What stands out'], ['trends', 'What changes and what does not'], ['river', 'Topics over the years'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['rest', 'What Christmas leaves out'], ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['vocab', 'Does the vocabulary run out?'], ['measure', 'Measures of each message'], ['plane', 'Compare two measures']],
+  stats: [['find', 'What stands out'], ['trends', 'What changes and what does not'], ['versus', 'The two kings'], ['river', 'Topics over the years'], ['comings', 'Words that come and go'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['rest', 'What Christmas leaves out'], ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['vocab', 'Does the vocabulary run out?'], ['measure', 'Measures of each message'], ['plane', 'Compare two measures'], ['play', 'Who said it?']],
   tables: [['messages', 'Christmas messages'], ['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events'], ['subjects', 'Subjects'], ['words', 'Values, feelings and more'], ['formulas', 'Formulas'], ['ends', 'Start and end'], ['copies', 'Repeated sentences']],
 };
 const HEADS = { woven: 'To explore', people: 'Proper names', subjects: 'What they talk about', formulas: 'Sentences' };   // a title over that page of the rail; what is under 'To explore' proves no trend
@@ -118,6 +119,12 @@ export function renderChristmas(view = mode) {
     <section data-section="find">${head(t('What stands out'), `${ms.length} ${t('Christmas messages')}, ${first}–${last}. ${t('One bar per year.')} ${kings().map(k => `<i class="dot" style="background:${KING[k]}"></i>${k}`).join(' ')}${missing.length ? ` ${t('Not in the official archive:')} ${missing.join(', ')}.` : ''}`)}
       <div class="finds">${findings(ctx)}</div></section>
 
+    <section data-section="versus">${head(t('The two kings'), t('Of every 100 sentences, how many mention each thing: blue, Juan Carlos I; orange, Felipe VI. Only clear differences. Click one to read the sentences.'))}<div id="p-versus">${more.versus(ctx)}</div>
+      ${note(t('The average of the messages of each king, over our lists of subjects, values, institutions and countries. The scale is stretched at the low end so that small figures can be seen. Each king spoke in a different time, so a difference is not always a matter of character.'))}</section>
+
+    <section data-section="comings">${head(t('Words that come and go'), t('Each dot is a year that says the word, larger if it says it more. Click a word to follow it, a dot to read it.'))}<div id="p-comings">${more.comings(ctx)}</div>
+      ${note(t('They leave: said in 7 messages or more and never in the last 13. They arrive: never in the first 15 messages, in 7 or more since then, and still said in the last 6. Without the names of the family, the greetings and a few words that say nothing on their own.'))}</section>
+
     <section data-section="river">${head(t('Topics over the years'), t('The wider a colour, the more words that topic takes. Click a year to read it.'))}
       <div class="ask" id="ct-legend"></div><div class="fit" id="p-river"></div>
       ${note(`${t('Smoothed with the neighbouring years. The marks above are there to find your bearings, not to explain the changes.')} ${t('Our own calculation: a model finds words that go together, we name each group, and every sentence is read with its neighbours to form blocks. It is not a classification by the Casa Real.')}`)}</section>
@@ -151,6 +158,8 @@ export function renderChristmas(view = mode) {
     <section data-section="plane">${head(t('Compare two measures'), t('To play with. Discounting the years, almost no pair of measures is related. The stronger the colour, the more recent.'))}
       <div class="ask">${CROSSES.map(([x, y, label]) => `<button type="button" class="chip" data-plane="${x},${y}">${t(label)}</button>`).join('')}</div>
       <div class="ask" id="p-axes"></div>${plots.timeLegend(ctx)}<div class="fit" id="p-plane"></div></section>
+
+    <section data-section="play">${head(t('Who said it?'), t('A sentence from a Christmas message, without the names that would give it away.'))}<div id="p-play">${more.play(ctx)}</div></section>
 
     <section data-section="measure">${head(t('Measures of each message'))}
       <div class="ask">${MEASURES.map(([k, label]) => `<button type="button" class="chip" data-measure="${k}" aria-pressed="${state.measure === k}">${t(label)}</button>`).join('')}</div>
@@ -383,11 +392,13 @@ function open(year, to = null) {
   drawReader(); drawWord(); drawMeasure(); changed(true);
 }
 function onClick(e) {
-  const b = e.target.closest('[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
+  const b = e.target.closest('[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);
+  if (d.play) { $('#p-play').innerHTML = more.play(ctx, d.play); return; }
+  if (d.thing) { const s = data.subjects.find(x => x.id === d.thing); state.table = s.table; state.about = s.id; return show(s.table); }
   if (d.page) return show(d.page);
   if (d.full) { state.reading = Number(d.full); state.open = null; return changed(true, 'read'); }
   if (d.plane) { [state.x, state.y] = d.plane.split(','); drawPlane(); return page() === 'plane' ? changed() : show('plane'); }

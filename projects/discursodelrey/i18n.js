@@ -346,6 +346,23 @@ const ES = {
   "variants": "variantes",
   "Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.": "Ocho palabras seguidas iguales en dos mensajes, o seis en tres. Las que dicen casi lo mismo van juntas.",
   "Never named at Christmas:": "Nunca se nombran en Navidad:",
+  "The two kings": "Los dos reyes",
+  "Words that come and go": "Palabras que llegan y se van",
+  "Who said it?": "¿Quién lo dijo?",
+  "More with": "Más con",
+  "They leave": "Se van",
+  "They arrive": "Llegan",
+  "In the order of their last time.": "En el orden de su última vez.",
+  "In the order of their first time.": "En el orden de su primera vez.",
+  "Right.": "Sí.",
+  "No.": "No.",
+  "Read it in its place": "Leerla en su sitio",
+  "Another one": "Otra",
+  "Of every 100 sentences, how many mention each thing: blue, Juan Carlos I; orange, Felipe VI. Only clear differences. Click one to read the sentences.": "De cada 100 frases, cuántas mencionan cada cosa: azul, Juan Carlos I; naranja, Felipe VI. Solo las diferencias claras. Pulsa una para leer las frases.",
+  "The average of the messages of each king, over our lists of subjects, values, institutions and countries. The scale is stretched at the low end so that small figures can be seen. Each king spoke in a different time, so a difference is not always a matter of character.": "La media de los mensajes de cada rey, sobre nuestras listas de asuntos, valores, instituciones y países. La escala está estirada por abajo para que se vean las cifras pequeñas. Cada rey habló en una época distinta, así que una diferencia no siempre es cosa de carácter.",
+  "Each dot is a year that says the word, larger if it says it more. Click a word to follow it, a dot to read it.": "Cada punto es un año que dice la palabra, más grande si la dice más. Pulsa una palabra para seguirla y un punto para leerla.",
+  "They leave: said in 7 messages or more and never in the last 13. They arrive: never in the first 15 messages, in 7 or more since then, and still said in the last 6. Without the names of the family, the greetings and a few words that say nothing on their own.": "Se van: dichas en 7 mensajes o más y nunca en los 13 últimos. Llegan: nunca en los 15 primeros mensajes, en 7 o más desde entonces y todavía en los 6 últimos. Sin los nombres de la familia, los saludos ni unas pocas palabras que solas no dicen nada.",
+  "A sentence from a Christmas message, without the names that would give it away.": "Una frase de un mensaje de Navidad, sin los nombres que la delatarían.",
 };
 
 export const DICTS = { es: ES };
