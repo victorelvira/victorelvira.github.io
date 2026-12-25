@@ -474,18 +474,18 @@ const inBrowser = typeof document !== 'undefined';
 // A language asked for in the address counts as chosen, so the link keeps saying it.
 let asked = null;
 export function chosen() { try { return localStorage.getItem(KEY) || asked; } catch { return asked; } }
-// The address wins, then what this reader chose before, then the browser, then English.
+// The address wins, then what this reader chose before, then Spanish: the speeches are in Spanish.
 function pick() {
   if (!inBrowser) return 'en';
   const inAddress = new URLSearchParams(location.search).get('lang');
   asked = LANGS.includes(inAddress) ? inAddress : null;
-  return [asked, chosen(), (navigator.language || 'en').slice(0, 2)].find(l => LANGS.includes(l)) || 'en';
+  return [asked, chosen()].find(l => LANGS.includes(l)) || 'es';
 }
 export let lang = pick();
 export const t = s => (DICTS[lang] && DICTS[lang][s]) || s;
 
 export function setLang(next) {
-  lang = LANGS.includes(next) ? next : 'en';
+  lang = LANGS.includes(next) ? next : 'es';
   try { localStorage.setItem(KEY, lang); } catch {}
   applyStatic();
 }
@@ -494,6 +494,7 @@ export function setLang(next) {
 // switching back and forth needs no reload.
 export function applyStatic() {
   document.documentElement.lang = lang;
+  document.documentElement.classList.remove('wait');
   for (const el of document.querySelectorAll('[data-i18n]')) { el.__en ??= el.textContent; el.textContent = t(el.__en); }
   for (const [mark, attr] of [['data-i18n-ph', 'placeholder'], ['data-i18n-title', 'title'], ['data-i18n-label', 'aria-label']])
     for (const el of document.querySelectorAll(`[${mark}]`)) { el[`__en_${attr}`] ??= el.getAttribute(attr); el.setAttribute(attr, t(el[`__en_${attr}`])); }

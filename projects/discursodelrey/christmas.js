@@ -1,10 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.12.0';
-import { tokens, spots } from './search.mjs?v=0.12.0';
-import * as plots from './timeplots.js?v=0.12.0';
-import * as more from './more.js?v=0.12.0';
-import * as story from './story.js?v=0.12.0';
+import { t, lang } from './i18n.js?v=0.12.2';
+import { tokens, spots } from './search.mjs?v=0.12.2';
+import * as plots from './timeplots.js?v=0.12.2';
+import * as more from './more.js?v=0.12.2';
+import * as story from './story.js?v=0.12.2';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -33,10 +33,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.12.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.12.2', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.12.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.12.2', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -266,16 +266,23 @@ function dock() {
   box.classList.toggle('docked', on); drawCity(true); fill();
 }
 // What is under the pointer lights the same thing elsewhere: a topic, its sentences in every drawing; a sentence, its bar; a bar, its sentence.
-let linked = '';
+let linked = '', seeking = 0;
+// A sentence lit from the drawing may be out of sight in the speech: bring it to the middle.
+function seek(s) {
+  const panel = $('#creader'), r = s.getBoundingClientRect(), p = panel.getBoundingClientRect(), under = $('#cr-legend').getBoundingClientRect().bottom;
+  if (r.top < under || r.bottom > p.bottom) panel.scrollBy({ top: (r.top + r.bottom) / 2 - (under + p.bottom) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 function link(e) {
   const el = e?.target.closest?.('[data-topic].chip,#creader [data-s],[data-plot=win]'), d = el?.dataset || {}, topic = d.topic != null ? Number(d.topic) : state.topic;
   const i = data.messages.findIndex(m => m.year === state.open), now = d.s != null ? `${i},${d.s}` : d.piece != null ? `${d.i},${d.piece}` : '';
   if (e && linked === `${topic} ${now}`) return;
   linked = `${topic} ${now}`;
-  for (const x of box.querySelectorAll('.now')) x.classList.remove('now');
+  for (const x of box.querySelectorAll('.now')) { x.classList.remove('now'); if (x.dataset.plot) { x.classList.add('was'); x.onanimationend = () => x.classList.remove('was'); } }
   if (now) { const [m, k] = now.split(',');
-    for (const x of box.querySelectorAll(`section:not([hidden]) [data-plot=win][data-i="${m}"][data-piece="${k}"]`)) { x.classList.add('now'); if (d.s != null) x.parentNode.append(x); }
-    if (Number(m) === i && d.s == null) box.querySelector(`#creader [data-s="${k}"]`)?.classList.add('now'); }
+    for (const x of box.querySelectorAll(`section:not([hidden]) [data-plot=win][data-i="${m}"][data-piece="${k}"]`)) { x.classList.remove('was'); x.classList.add('now'); if (d.s != null) x.parentNode.append(x); }
+    if (Number(m) === i && d.s == null) { const s = box.querySelector(`#creader [data-s="${k}"]`); s?.classList.add('now'); clearTimeout(seeking); seeking = setTimeout(() => s?.classList.contains('now') && seek(s), 140); } }
+  const kept = state.open != null && jump?.pieces ? jump.pieces.map(String) : [];
+  for (const x of box.querySelectorAll('section:not([hidden]) [data-plot=win]')) x.classList.toggle('held', kept.includes(x.dataset.piece) && Number(x.dataset.i) === i);
   for (const x of box.querySelectorAll('section:not([hidden]) [data-t]')) { const on = topic != null && Number(x.dataset.t) === topic; x.classList.toggle('pick', on); x.classList.toggle('dim', topic != null && !on); }
   for (const x of box.querySelectorAll('#creader [data-t]')) x.classList.toggle('off', topic != null && Number(x.dataset.t) !== topic);
   const city = $('#city'); if (city) { city.style.setProperty('--p', topic != null ? topicColor(topic) : ''); for (const g of city.querySelectorAll('[data-g]')) g.classList.toggle('open', Number(g.dataset.g) === state.open); city.classList.toggle('one', state.open != null && box.classList.contains('docked') && topic == null); }
@@ -531,7 +538,7 @@ function onClick(e) {
 }
 function act(e) {
   const b = e.target.closest('[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
-  if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
+  if (!b) { const s = e.target.closest('#creader [data-s]'); if (s) { jump = { pieces: [Number(s.dataset.s)] }; for (const x of box.querySelectorAll('#creader .here')) x.classList.remove('here'); s.classList.add('here'); link(); hover(e); } return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);

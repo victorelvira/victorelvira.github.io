@@ -5,10 +5,10 @@
         font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); }
 /* Every colour of the page is here, twice: off-white and pastels, or night blue */
 :root { color-scheme: light; --bg: #f8f4ed; --paper: #fffdf8; --ink: #2a2530; --muted: #6f6870; --line: #e9e2d7; --accent: #a3243b; --fill: #a3243b; --soft: #faf6ef; --edge: #ddd4c8; --hover: #f6eee8; --pick: #f6dfe0; --pick-edge: #c79a9f; --cell: #f3eee6; --grid: #ebe5da; --faint: #a59e92;
-  --night: #e8eff8; --n-ink: #22304a; --n-soft: #4f607d; --n-chip: #f8fafd; --n-line: #b9c8dd; --n-off: #bccbe0; --n-field: #fffdf8; --jc: #5b9be8; --fvi: #f3925c; --old: #cdc7f2; --new: #17104f; --jc-old: #b5d2f7; --jc-new: #0b3673; --fvi-old: #fbc9a8; --fvi-new: #9c3503;
+  --night: #e8eff8; --n-ink: #22304a; --n-soft: #4f607d; --n-chip: #f8fafd; --n-line: #b9c8dd; --n-off: #bccbe0; --n-field: #fffdf8; --jc: #5b9be8; --fvi: #f3925c; --jc-deep: #0f55b5; --fvi-deep: #c44708; --old: #cdc7f2; --new: #17104f; --jc-old: #b5d2f7; --jc-new: #0b3673; --fvi-old: #fbc9a8; --fvi-new: #9c3503;
   --t0: #00b894; --t1: #f2a600; --t2: #ee7fac; --t3: #008a17; --t4: #6a4ce2; --t5: #ec4647; --flake: #8fb2dc; --flake-2: #a9c4e480; --cap: #a9c0dd; }
 :root[data-theme=dark] { color-scheme: dark; --bg: #0c1728; --paper: #111f36; --ink: #edf2fa; --muted: #a3b2ca; --line: #26385a; --accent: #ff9dab; --fill: #b32c45; --soft: #0e1a2f; --edge: #3a4f75; --hover: #1a2c4b; --pick: #263d66; --pick-edge: #6f8fc4; --cell: #1a2a46; --grid: #243656; --faint: #7486a3;
-  --night: #0f1f3c; --n-ink: #edf2fa; --n-soft: #b9c8e0; --n-chip: #17294d; --n-line: #46608f; --n-off: #294268; --n-field: #17294d; --jc: #7fb8ff; --fvi: #ffa15c; --old: #4a4a86; --new: #ddd8ff; --jc-old: #2c4d7d; --jc-new: #c3deff; --fvi-old: #7a4630; --fvi-new: #ffd2b0;
+  --night: #0f1f3c; --n-ink: #edf2fa; --n-soft: #b9c8e0; --n-chip: #17294d; --n-line: #46608f; --n-off: #294268; --n-field: #17294d; --jc: #7fb8ff; --fvi: #ffa15c; --jc-deep: #2a83ff; --fvi-deep: #ff6512; --old: #4a4a86; --new: #ddd8ff; --jc-old: #2c4d7d; --jc-new: #c3deff; --fvi-old: #7a4630; --fvi-new: #ffd2b0;
   --t0: #18c7a2; --t1: #f5b52e; --t2: #f190b8; --t3: #3da952; --t4: #927df3; --t5: #f56667; --flake: #fff; --flake-2: #ffffff55; --cap: #fff; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }   /* an id-bearing display rule would otherwise win over [hidden] */
@@ -228,7 +228,6 @@ footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 
 #creader .body p { margin: 0 0 14px; font: 400 17px/1.75 var(--font-title); }
 #creader .body .s { padding: 2px 0; background: color-mix(in oklab, var(--c) var(--w), var(--paper)); box-shadow: inset 0 -2px var(--u, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: opacity .15s; }
 #creader .body .s.off { background: none; box-shadow: none; opacity: .45; }
-#creader .body .s.here { outline: 2px solid var(--ink); outline-offset: 1px; }
 #creader .key { margin: 0 0 14px; padding: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 #cr-legend { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0 8px; }
 #creader mark { background: #ffe14d; box-shadow: 0 0 0 1px #b58900; color: #241a12; border-radius: 2px; }
@@ -472,7 +471,7 @@ svg .lines { transition: opacity .12s; } svg.on .lines { opacity: .22; } .xmas s
 #city .win.dim { fill: var(--n-off); } #city .win.pick { fill: color-mix(in oklab, var(--p) 72%, var(--n-ink)); } #city.one g:not(.open) { opacity: .5; } #city .win.now, #city .win.now:hover { fill: var(--n-ink); stroke: var(--n-ink); stroke-width: 3; stroke-opacity: 1; transition: none; }
 section :is(path, rect, circle)[data-t].dim:not(.win) { opacity: .1; } section :is(path, rect, circle)[data-t].pick:not(.win) { opacity: 1; }
 .dot { opacity: .5; cursor: pointer; } .dot:hover, section .dot.now { opacity: 1; stroke: var(--ink); stroke-width: 2; r: 5px; } .mid-line { fill: none; stroke: var(--ink); stroke-width: 2.2; pointer-events: none; } .brief { opacity: .75; cursor: pointer; }
-#creader .body .s { cursor: default; } #creader .body .s.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+#creader .body .s { cursor: default; }
 /* the colours of the speech, always in sight */
 #creader .read { flex-basis: 100%; margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); } #creader .read span { padding: 0 3px; background: color-mix(in oklab, var(--t4) 30%, var(--paper)); color: var(--ink); } #creader .read u { text-decoration: none; box-shadow: inset 0 -2px var(--t0); color: var(--ink); }
 #creader:not(.reading *) { padding-top: 0; } #creader:not(.reading *) header { padding-top: 16px; } #creader:not(.reading *) .close { top: 4px; z-index: 3; } #creader:not(.reading *) .meta { display: contents; }
@@ -510,3 +509,12 @@ section :is(path, rect, circle)[data-t].dim:not(.win) { opacity: .1; } section :
 @media (max-width: 760px) { #creader:not(.reading *) #cr-legend, .reading #creader #cr-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #creader #cr-legend .chip { flex: none; } #creader #cr-legend .read { display: none; } .reading #creader .when .where { max-width: 150px; font-size: 11.5px; } }
 .night.few #city.one g:not(.open) { opacity: 1; } [data-theme=dark] #navbar { background: #0a1322; }
 :root:not([data-theme=dark]) #xmap { --jc: #1c66c9; --fvi: #dd5a14; }
+/* Ink is only for what is under the pointer. What was chosen keeps its own colour, stronger; what the pointer leaves fades from that same colour */
+#city .win { --strong: var(--n-soft); } #city .win.on { --strong: var(--deep); } #city .win.pick { --strong: var(--p); }
+#city .win.held { fill: var(--strong); stroke: var(--strong); stroke-width: 2.6; stroke-opacity: 1; transition: none; } #city .win.was { transition: none; animation: was 1.1s ease-out; } @keyframes was { from { fill: var(--strong); } }
+.dot.held { opacity: 1; r: 6px; } #city .win.now, #city .win.now:hover { fill: var(--n-ink); stroke: var(--n-ink); }
+#creader .body:has(.here, .now) .s:not(.here, .now) { background: color-mix(in oklab, var(--c) calc(var(--w) * .3), var(--paper)); }
+#creader .body .s.here { opacity: 1; background: color-mix(in oklab, var(--c) 55%, var(--paper)); outline: 3px solid var(--c); outline-offset: 1px; }
+#creader .body .s.now { opacity: 1; background: var(--ink); color: var(--paper); outline: 3px solid var(--ink); outline-offset: 1px; box-shadow: none; }
+/* The page is written in English and opens in Spanish: its text waits for the translation, two seconds at most */
+.wait [data-i18n] { opacity: 0; animation: shown 0s 2s forwards; } @keyframes shown { to { opacity: 1; } }

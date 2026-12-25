@@ -1,10 +1,11 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.12.0';
-import { tokens, spots } from './search.mjs?v=0.12.0';
-import { findings } from './findings.js?v=0.12.0';
+import { t, lang } from './i18n.js?v=0.12.2';
+import { tokens, spots } from './search.mjs?v=0.12.2';
+import { findings } from './findings.js?v=0.12.2';
 
 const JUAN = 'Juan Carlos I';
+const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen
 const LIT = { 'Juan Carlos I': 'var(--jc)', 'Felipe VI': 'var(--fvi)' };              // the colours of the kings, lighter for the night
 const say = (m, s) => m.paras[s.para].slice(s.from, s.end).trim();
 const toksOf = (c, m) => m.said ||= c.pieces(m).map(s => tokens(say(m, s)));
@@ -27,7 +28,7 @@ function rows(c) {
   const ms = c.data.messages, W = 380, L = 36, step = 7.6, most = Math.max(...ms.map(m => c.pieces(m).length)), u = (W - L) / most;
   return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per message, a bar per sentence')}">${ms.map((m, i) => {
     const all = c.pieces(m), y = i * step + 2, x = W - all.length * u;
-    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g data-g="${m.year}" style="--k:${LIT[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>`;
+    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>`;
   }).join('')}</svg>`;
 }
 // On a wide screen, a column per message, one sentence on top of another: the first above, the last on the ground. The gap between
@@ -41,7 +42,7 @@ export function city(c, wide, high) {
   const ground = `<path d="M0 ${tall + 9}V${tall + 4}${[...Array(12)].map((_, k) => `Q${k * W / 12 + W / 24} ${tall - 3 - (k % 3)} ${(k + 1) * W / 12} ${tall + 4}`).join('')}V${tall + 9}Z" class="snow"/>`;
   return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per message, a bar per sentence')}"><path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest message')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
     const all = c.pieces(m), x = i * step + (step - body) / 2, top = tall - all.length * h + 2;
-    return `<g data-g="${m.year}" style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>${roof(x, top)}`
+    return `<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>${roof(x, top)}`
       + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
   }).join('')}${ground}</svg>`;
 }
