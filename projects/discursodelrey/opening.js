@@ -1,6 +1,6 @@
 // The front page opens with every sentence in one grey block that parts into the messages, and lands on the drawing that is already there.
 // Then the reader chooses: explore, or go on with the animation. Once per visit; any other button or a tap on the block skips it.
-import { t } from './i18n.js?v=0.15.0';
+import { t } from './i18n.js?v=0.16.0';
 
 const HOLD = 800, OPEN = 2200, KEY = 'discursodelrey-opened';
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => x * x * (3 - 2 * x), still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,10 +14,11 @@ const rgb = (value, near) => { const i = document.createElement('i'); i.style.co
 function pieces() {
   const o = city.getBoundingClientRect(), groups = [...city.querySelectorAll('[data-g]')].map(g => ({ color: rgb(getComputedStyle(g).getPropertyValue('--k'), night), list: [...g.querySelectorAll('.win')].map(r => { const b = r.getBoundingClientRect(); return [b.left - o.left, b.top - o.top, b.width, b.height]; }) }));
   const n = groups.reduce((s, g) => s + g.list.length, 0), deep = Math.ceil(n / groups.length), lying = groups[0].list.length > 1 && groups[0].list[1][0] > groups[0].list[0][0] + .1;   // a phone: a row per message
+  const square = lying ? 0 : Math.min(city.clientHeight - 30, city.clientWidth * .6), cell = square / deep, wide = square / groups.length, left = (city.clientWidth - square) / 2;      // a square on a wide screen, so that it does not tell yet that it is a line of years
   const floor = Math.max(...groups.flatMap(g => g.list.map(r => r[1] + r[3]))); let k = 0;
   return groups.flatMap((g, i) => g.list.map(to => {
     const q = Math.floor(k / deep), r = k % deep, last = Math.min(deep, n - q * deep), [x, y, w, h] = groups[q].list[0]; k++;
-    return { to, from: lying ? [x + r * w, y, w, h] : [x, floor - (last - r) * h, w, h], color: g.color, late: i / (groups.length - 1) };
+    return { to, from: lying ? [x + r * w, y, w, h] : [left + q * wide, floor - (last - r) * cell, wide, cell], color: g.color, late: i / (groups.length - 1) };
   }));
 }
 export function open(section, go) {
