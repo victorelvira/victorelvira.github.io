@@ -1,7 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
 // The state is a number from 0 to 6 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.14.0';
+import { t } from './i18n.js?v=0.14.1';
 
 const STEPS = 7, HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,6 +146,7 @@ function play() {
   playing = requestAnimationFrame(tick); shown = -1; dress();
 }
 function change(set) { const was = seen; Object.assign(opt, set); layouts(); if (was && !still()) blend = { at: performance.now(), was }; dress(); ask(); }
+export function tour() { if (playing) play(); go(0, false); at = 0; play(); }
 export function press(e) {
   const b = e.target.closest?.('[data-flow-step],[data-flow-play],[data-flow-two],[data-flow-count],[data-flow-topic]'); if (!b) return false;
   const d = b.dataset;

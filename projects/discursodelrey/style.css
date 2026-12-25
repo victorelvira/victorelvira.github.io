@@ -565,3 +565,4 @@ html { touch-action: manipulation; }
   .xmas header h2 { font-size: 18px; } .xmas header p { font-size: 13px; line-height: 1.38; }
   .flow-stage { gap: 4px; padding-top: 0; } .flow-stage header { min-height: 0; } .flow-stage header p { min-height: 2.76em; } .flow-stage header h2 { white-space: nowrap; } }
 @media (max-width: 760px) { .flow-stage header h2 { font-size: 16px; } .flow-dots .tour { width: 28px; } .flow-dots button { width: 15px; } #city { margin-top: 6px; } } @media (max-width: 640px) { .looks { top: 6px; } .looks button { width: 28px; height: 28px; } }
+.night .caption { position: relative; } .night .caption .motion { margin-top: 8px; min-height: 34px; padding: 4px 15px; border: 0; border-radius: 999px; background: var(--fill); color: #fff; font: 600 13.5px var(--font-text); cursor: pointer; } @media (max-width: 760px) { .night .caption .motion { margin-top: 5px; min-height: 32px; } }

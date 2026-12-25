@@ -1,9 +1,9 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.14.0';
-import { tokens, spots } from './search.mjs?v=0.14.0';
-import { says } from './words.js?v=0.14.0';
-import { findings } from './findings.js?v=0.14.0';
+import { t, lang } from './i18n.js?v=0.14.1';
+import { tokens, spots } from './search.mjs?v=0.14.1';
+import { says } from './words.js?v=0.14.1';
+import { findings } from './findings.js?v=0.14.1';
 
 const JUAN = 'Juan Carlos I';
 const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen
@@ -73,7 +73,7 @@ export function light(c, box, { scene, word }) {
   box.querySelector('.steps').innerHTML = `<span class="way" role="group" aria-label="${t('How to look')}"><button type="button" data-scene="all" aria-pressed="${!f}">${t('Explore')}</button><button type="button" data-scene="${f ? f.id : list[0].id}" aria-pressed="${!!f}">${t('{n} findings').replace('{n}', list.length)}</button></span>`
     + (f ? `<button type="button" data-scene="${next(at - 1)}" aria-label="${t('Previous finding')}">‹</button><span class="at">${at + 1} / ${list.length}</span><button type="button" data-scene="${next(at + 1)}" aria-label="${t('Next finding')}">›</button>`
       : `<button type="button" class="tour latest" data-year="${ms.at(-1).year}">★ ${t('Read the one of')} ${ms.at(-1).year}</button>`);
-  box.querySelector('.caption').innerHTML = `<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence.') : t(s.text)) : count + also}</p>`;
+  box.querySelector('.caption').innerHTML = `<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence.') : t(s.text)) : count + also}</p>${all ? `<button type="button" class="motion" data-tour>▶ ${t('Topics in motion')}</button>` : ''}`;
   for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: all ? 0 : b.offsetLeft - 40 }); }
 }
 export const scenes = c => finds(c).map(f => [f.id, f.title]).map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
