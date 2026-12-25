@@ -1,8 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
 // The state is a number from 0 to 8 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.17.0';
-import { cuts } from './opening.js?v=0.17.0';
+import { t } from './i18n.js?v=0.18.0';
 
 const STEPS = 9, phase = step => Math.max(0, step - 2),      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
@@ -62,6 +61,17 @@ function layouts() {
 }
 const paint = (step, p) => step === 0 ? 'plain' : step === 2 && p.i % 2 ? `${p.king} light` : step <= 3 ? p.king : p.topic;
 const strength = (step, p) => (weight(p) ? 1 : 0) * (phase(step) === 6 && p.topic !== opt.topic ? 0 : 1);
+
+// Where one message ends and the next begins inside a block that runs line after line. `place(line, n)` gives the box of a piece; `lying`: the lines are rows.
+function cuts(pen, starts, deep, place, lying) {
+  pen.beginPath();
+  for (const k of starts) {
+    if (!k) continue; const q = Math.floor(k / deep), r = k % deep, [x, y, w, h] = place(q, r), [x0, y0] = place(q, 0), [x1, y1] = place(q, deep);
+    if (lying) { pen.moveTo(x1, y); pen.lineTo(x, y); if (r) { pen.lineTo(x, y + h); pen.lineTo(x0, y + h); } }
+    else { pen.moveTo(x, y1); pen.lineTo(x, y); if (r) { pen.lineTo(x + w, y); pen.lineTo(x + w, y0); } }
+  }
+  pen.stroke();
+}
 
 // --- the drawing ----------------------------------------------------------------------
 function dye() {
@@ -143,7 +153,7 @@ function words(step) {
   const real = ORDER.filter(k => k >= 0), first = [...real].sort((a, b) => g.all.of(b) - g.all.of(a))[0], move = real.map(k => ({ k, a: g.by[0].of(k) / g.by[0].n, b: g.by[1].of(k) / g.by[1].n })).sort((x, y) => (y.b - y.a) - (x.b - x.a)), up = move[0], down = move.at(-1);
   const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), none = g.sums.filter(x => x < .005).length;
   return [
-    [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, t('Each piece is a sentence of the Christmas messages of the two kings. Scroll down to see what is inside.')],
+    [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, `${t('Each piece is a sentence of the Christmas messages of the two kings.')} ${small() ? t('Tap one to read it.') : t('Move the pointer over one to read it.')}`],
     [t('Two kings'), g.kings.map((q, n) => `${king(q)}: ${c.fmt(parts.filter(p => !p.extra && p.king === q).length)} ${t('sentences')}.`).join(small() ? ' ' : '<br>')],
     [`${ms.length} ${t('messages')}`, t('Each strip is a message, from the first to the last.')],
     [t('Each one, to its message'), !small() ? t('Each column is a message, from {a} to {b}. The taller, the more sentences.').replace('{a}', ms[0].year).replace('{b}', ms.at(-1).year) : `${ms[0].year}-${ms.at(-1).year}. ${g.kings.map(king).join(' ')}`],
@@ -156,7 +166,8 @@ function words(step) {
 }
 // Wide screens: the words sit where each drawing leaves room, beside the square, over the years or in the gap that the short bars leave.
 function seat(step) {
-  const g = places.about, say = root.querySelector('.flow-say'), chips = root.querySelector('.flow-topics'), s = stage(); s.dataset.step = step = phase(step); s.classList.toggle('flow-tight', brief()); s.style.setProperty('--z', g.z); s.style.setProperty('--chip', `${clamp(g.W / 92, 11, 14)}px`);
+  const g = places.about, say = root.querySelector('.flow-say'), chips = root.querySelector('.flow-topics'), s = stage(); s.classList.toggle('flow-first', !step); s.dataset.step = step = phase(step); s.classList.toggle('flow-tight', brief()); s.style.setProperty('--z', g.z); s.style.setProperty('--chip', `${clamp(g.W / 92, 11, 14)}px`);
+  s.style.setProperty('--cue', `${root.querySelector('.flow-ways').offsetTop}px`);
   if (g.S) { say.style.cssText = chips.style.cssText = ''; return; }
   const roof = canvas.offsetTop;
   const [x, w] = !step ? [g.left - g.beside - 40, g.beside] : step === 4 || step === 5 ? [g.L + 2 * g.slot + g.off, 5 * g.slot - g.off - 10] : [g.L, g.W - g.L - 10];
@@ -211,7 +222,7 @@ function point(e) {
   if (over == null && g && !g.S && (near === 4 || near === 5) && y > g.H - g.B) { const k = ORDER[Math.floor((x - g.L) / g.slot)]; if (k != null) d.flowTopic = k; }
   if (was !== over) ask();
 }
-export const shell = () => `<div class="flow"><div class="flow-stage"><header><div class="flow-say"><h2></h2><p></p></div><div class="flow-dots"></div></header><div class="flow-ways"></div><canvas role="img" aria-label="${t('The sentences of the messages, grouped by year and by topic')}"></canvas><div class="flow-topics"></div></div></div>`;
+export const shell = () => `<div class="flow"><div class="flow-stage"><header><div class="flow-say"><h2></h2><p></p><div class="flow-start"><button type="button" class="flow-cue" data-flow-step="1"><i aria-hidden="true">↓</i> ${t('Scroll down to see the animation')}</button><div class="flow-or"><button type="button" class="flow-own" data-page="home">${t('Explore on my own')}</button><button type="button" class="flow-auto" data-flow-play>▶ <span>${t('Play the animation')}</span><b>${t('Play')}</b></button></div></div></div><div class="flow-dots"></div></header><div class="flow-ways"></div><canvas role="img" aria-label="${t('The sentences of the messages, grouped by year and by topic')}"></canvas><div class="flow-topics"></div></div></div>`;
 function fit() {
   if (!root || root.hidden) return;
   const box = root.closest('.view'), pad = getComputedStyle(root.parentElement), free = box.clientHeight - parseFloat(pad.paddingTop) - (small() ? 6 : parseFloat(pad.paddingBottom));

@@ -1,9 +1,9 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.17.0';
-import { tokens, spots } from './search.mjs?v=0.17.0';
-import { says } from './words.js?v=0.17.0';
-import { findings } from './findings.js?v=0.17.0';
+import { t, lang } from './i18n.js?v=0.18.0';
+import { tokens, spots } from './search.mjs?v=0.18.0';
+import { says } from './words.js?v=0.18.0';
+import { findings } from './findings.js?v=0.18.0';
 
 const JUAN = 'Juan Carlos I';
 const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen

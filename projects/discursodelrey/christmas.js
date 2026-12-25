@@ -1,14 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.17.0';
-import { tokens, spots } from './search.mjs?v=0.17.0';
-import * as flow from './flow.js?v=0.17.0';
-import * as opening from './opening.js?v=0.17.0';
-import { profile, THAN } from './profile.js?v=0.17.0';
-import { says } from './words.js?v=0.17.0';
-import * as plots from './timeplots.js?v=0.17.0';
-import * as more from './more.js?v=0.17.0';
-import * as story from './story.js?v=0.17.0';
+import { t, lang } from './i18n.js?v=0.18.0';
+import { tokens, spots } from './search.mjs?v=0.18.0';
+import * as flow from './flow.js?v=0.18.0';
+import { profile, THAN } from './profile.js?v=0.18.0';
+import { says } from './words.js?v=0.18.0';
+import * as plots from './timeplots.js?v=0.18.0';
+import * as more from './more.js?v=0.18.0';
+import * as story from './story.js?v=0.18.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -32,17 +31,15 @@ const small = () => innerWidth <= 760;            // a phone: rows to open inste
 
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
-  for (const kind of ['click', 'focusin']) document.addEventListener(kind, opening.elsewhere, { capture: true });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') opening.close(); });
   for (const x of [rail, ...document.querySelectorAll('#subs, #route')]) x.addEventListener('click', onClick);
   const index = document.querySelector('#index'), fold = on => { document.body.classList.toggle('index-open', on); index.setAttribute('aria-expanded', String(on)); };
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.17.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.18.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.17.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.18.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -80,9 +77,12 @@ export function writeChristmas(p) {
   if (mode === 'stats' && page() === 'flow') flow.write(p);
   if (state.deep && ['read', 'stats'].includes(mode)) p.set('figures', state.than);
 }
+// Whoever arrives at the plain address lands on the animation, still and alive under the pointer; a reload or the back button stays where it was.
+let landing = performance.getEntriesByType?.('navigation')[0]?.type === 'navigate';
 export function readChristmas(p, view) {
   mode = view;
   for (const m of Object.keys(PAGES)) state.pages[m] = m === mode && viewsOf(m).includes(p.get('page')) ? p.get('page') : PAGES[m][0][0];
+  const landed = landing && mode === 'stats' && !/[?&](light|year|page|view|q|pair|event|figures)=/.test(location.search); landing = false; if (landed) state.pages.stats = 'flow';
   state.word = p.get('word') || 'crisis';
   state.measure = MEASURES.some(([k]) => k === p.get('measure')) ? p.get('measure') : 'words';
   state.about = data.subjects.some(s => s.id === p.get('about')) ? p.get('about') : null;
@@ -93,7 +93,7 @@ export function readChristmas(p, view) {
   state.lit = light.startsWith('“') ? light.slice(1) : ''; state.scene = state.lit ? 'word' : story.isScene(light) ? light : 'all';
   const pair = (p.get('pair') || '').split('-').map(Number); if (pair.length === 2 && pair.every(y => data.messages.some(m => m.year === y))) state.pair = pair;
   if (p.has('event') && data.events[p.get('event')]) state.event = Number(p.get('event'));
-  state.step = p.get('page') === 'flow' ? flow.read(p) : null;
+  state.step = landed || p.get('page') === 'flow' ? flow.read(p) : null;
   state.deep = THAN.some(([k]) => k === p.get('figures')); state.than = state.deep ? p.get('figures') : 'before';
   const year = data.messages.some(m => m.year === Number(p.get('year'))) ? Number(p.get('year')) : null;
   state.open = mode === 'read' ? null : year; state.reading = mode === 'read' ? year : null;
@@ -316,11 +316,9 @@ function drawCity(again) {
   city.innerHTML = ''; show();
   const free = box.clientHeight - (section.lastElementChild.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) - 12;
   city.innerHTML = story.city(ctx, city.clientWidth, Math.max(240, free));
-  if (again) { opening.redrawn(); show(); } else requestAnimationFrame(() => requestAnimationFrame(show));
-  if (!again && state.open == null && !state.lit && opening.due()) opening.open(section, () => onward());
+  if (again) show(); else requestAnimationFrame(() => requestAnimationFrame(show));
   link();
 }
-const onward = () => { show('flow'); flow.tour(); };
 // On a phone, the start and the end of two messages, chosen; on a wide screen, the table of all of them.
 function drawEnds() {
   if (!small()) return;

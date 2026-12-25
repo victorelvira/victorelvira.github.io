@@ -1,7 +1,7 @@
 // What stands out in the Christmas messages: each finding lights its sentences on the front page (story.js).
 // The sentences are ours; every figure in them is counted here from the texts, so it stays true when a message is added.
 // If a new message breaks a sentence, `holds` fails and the finding is not shown.
-import { t } from './i18n.js?v=0.17.0';
+import { t } from './i18n.js?v=0.18.0';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 
