@@ -519,3 +519,26 @@ section :is(path, rect, circle)[data-t].dim:not(.win) { opacity: .1; } section :
 #creader .body .s.now { opacity: 1; background: var(--ink); color: var(--paper); outline: 3px solid var(--ink); outline-offset: 1px; box-shadow: none; }
 /* The page is written in English and opens in Spanish: its text waits for the translation, two seconds at most */
 .wait [data-i18n] { opacity: 0; animation: shown 0s 2s forwards; } @keyframes shown { to { opacity: 1; } }
+
+/* the cross that empties a search box: there whenever there is something to delete */
+.find { position: relative; display: inline-flex; } .find input { width: 100%; padding-right: 40px !important; } .find input::-webkit-search-cancel-button { display: none; }
+.wipe { position: absolute; right: 0; top: 0; bottom: 0; width: 38px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; } .wipe:hover { color: var(--ink); } .find input:placeholder-shown + .wipe { display: none; }
+#filters .find { flex: 1 1 200px; max-width: 320px; } #filters .find #q { max-width: none; } .night .find { flex: 0 1 260px; min-width: 0; } .xmas .night .find #lit { width: 100%; flex: 1; }
+/* explore or findings: which of the two is on */
+.night .steps .way { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--n-line); border-radius: 999px; background: var(--n-chip); } .xmas .night .steps .way button { width: auto; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--n-ink); font-size: 14px; } .xmas .night .steps .way button[aria-pressed=true] { background: var(--n-ink); color: var(--night); font-weight: 600; }
+.night .ask > b { align-self: center; flex: none; margin-right: 6px; color: var(--n-soft); font-size: 13px; font-weight: 600; }
+@media (max-width: 760px) { .night .find { flex: 1 0 100%; } .wipe { width: 44px; } .night .steps { width: 100%; } .xmas .night .steps .way button { height: 38px; padding: 0 11px; font-size: 13.5px; } }
+.docked .night .top { flex-wrap: wrap; } .docked .night .find { flex: 1 0 200px; max-width: 320px; } .docked .night .steps .way button { padding: 0 10px; font-size: 13px; }
+
+/* the life of words: a band per word */
+.ranges { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .xmas .ranges > svg { width: 100%; max-height: none; } .band { fill: var(--ink); opacity: .055; } #p-lives .hit:hover { fill: var(--ink); fill-opacity: .09; } #p-lives .word { font-size: 15px; } @media (max-width: 760px) { #p-lives .word { font-size: 19px; } #p-lives .tick { font-size: 16px; } }
+#city { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* phones enlarge the page when a box with small letters gets the focus, and stay like that: 16 px avoids it. No zoom on a double tap either. */
+@media (max-width: 760px), (pointer: coarse) { input, select, textarea, #filters input[type=search], .xmas .night #lit, .heads select { font-size: 16px !important; } }
+html { touch-action: manipulation; }
+@media (max-width: 760px) { .xmas select { max-width: 100%; min-width: 0; } .xmas :has(> #px), .xmas :has(> #py) { max-width: 100%; min-width: 0; } }
+@media (min-width: 641px) and (max-width: 760px) { .brand { padding-right: 0; } #bar .looks { position: static; } }
+
+/* until the data arrive, a line that says so and nothing else */
+#loading { flex: 1; width: 100%; box-sizing: border-box; margin: 0; padding: 22vh 20px 0; text-align: center; color: var(--muted); font-size: 15px; } #views:has(> .view:not([hidden]):not(:empty)) > #loading { display: none; }

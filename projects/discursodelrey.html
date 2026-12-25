@@ -19,7 +19,10 @@
 <link rel="icon" href="discursodelrey/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="discursodelrey/vendor/leaflet.css">
 <link rel="stylesheet" href="discursodelrey/vendor/MarkerCluster.css">
-<link rel="stylesheet" href="discursodelrey/style.css?v=0.12.5">
+<link rel="stylesheet" href="discursodelrey/style.css?v=0.12.9">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/items.json?v=0.12.9">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/navidad.json?v=0.12.9">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/rest.json?v=0.12.9">
 </head>
 <body>
 <nav id="navbar">
@@ -57,8 +60,8 @@
   <nav id="rail" aria-label="Sections" data-i18n-label></nav>
   <div id="stage">
   <div id="subs" hidden></div>
-<section id="filters" aria-label="Filters" data-i18n-label>
-  <input id="q" name="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search" data-i18n-ph data-i18n-label>
+<section id="filters" aria-label="Filters" data-i18n-label hidden>
+  <span class="find"><input id="q" name="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search" data-i18n-ph data-i18n-label><button type="button" class="wipe" aria-label="Clear the search" data-i18n-label>×</button></span>
   <!-- Hearts and crosses, kept in the reader's browser. Delete this span to remove them everywhere. -->
   <span id="marks">
     <button type="button" id="only-hearts" aria-pressed="false" title="Show only what you marked with a heart" data-i18n-title><span class="heart">♥</span> <span data-i18n>only</span> <small></small></button>
@@ -73,6 +76,7 @@
   <p id="note" aria-live="polite"></p>
 </section>
   <div id="views">
+  <p id="loading" data-i18n>Loading the messages…</p>
   <section id="view-christmas" class="view" hidden></section>
   <section id="view-map" class="view" hidden>
     <div id="map"></div>
@@ -93,7 +97,7 @@
 
 <script src="discursodelrey/vendor/leaflet.js"></script>
 <script src="discursodelrey/vendor/leaflet.markercluster.js"></script>
-<script type="module" src="discursodelrey/app.js?v=0.12.5"></script>
+<script type="module" src="discursodelrey/app.js?v=0.12.9"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

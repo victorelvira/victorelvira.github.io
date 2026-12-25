@@ -1,14 +1,14 @@
 // The King's Christmas Speech · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.12.5';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.12.5';
-import { marks, toggleMark } from './marks.js?v=0.12.5';
-import { find, parts, acronym } from './fulltext.mjs?v=0.12.5';
-import { spots, tokens } from './search.mjs?v=0.12.5';
-import './tips.js?v=0.12.5';
-import './counts.js?v=0.12.5';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.12.9';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.12.9';
+import { marks, toggleMark } from './marks.js?v=0.12.9';
+import { find, parts, acronym } from './fulltext.mjs?v=0.12.9';
+import { spots, tokens } from './search.mjs?v=0.12.9';
+import './tips.js?v=0.12.9';
+import './counts.js?v=0.12.9';
 
-const DATA_V = '0.12.5', BUILD_AT = '2026-12-25 13:45';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.12.9', BUILD_AT = '2026-12-25 14:58';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -380,6 +380,8 @@ function readURL() {
 // --- events ---------------------------------------------------------------------
 let typing = null;
 const refine = () => { render(); writeURL(); };
+// The cross at the right of every search box: it empties the box, as if the reader had deleted the text.
+document.addEventListener('click', e => { const b = e.target.closest('.wipe'); if (!b) return; const box = b.previousElementSibling; box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); box.focus(); });
 $('#q').addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value.trim(); state.hits = null; refine(); searchTexts().then(ok => ok && render()); }, 180); });
 $('#filters').addEventListener('change', e => {
   const box = e.target.closest('[data-facet]');
@@ -479,8 +481,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.12.5'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.12.5');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.12.9'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.12.9');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();
@@ -489,5 +491,5 @@ try {
   render({ fit: true });
 } catch (err) {
   console.error(err);
-  $('#note').textContent = t('The data could not be loaded. Check your connection and reload the page.');
+  $('#loading').textContent = t('The data could not be loaded. Check your connection and reload the page.');
 }

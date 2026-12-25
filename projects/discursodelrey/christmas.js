@@ -1,10 +1,11 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.12.5';
-import { tokens, spots } from './search.mjs?v=0.12.5';
-import * as plots from './timeplots.js?v=0.12.5';
-import * as more from './more.js?v=0.12.5';
-import * as story from './story.js?v=0.12.5';
+import { t, lang } from './i18n.js?v=0.12.9';
+import { tokens, spots } from './search.mjs?v=0.12.9';
+import { says } from './words.js?v=0.12.9';
+import * as plots from './timeplots.js?v=0.12.9';
+import * as more from './more.js?v=0.12.9';
+import * as story from './story.js?v=0.12.9';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -33,11 +34,12 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.12.5', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.12.9', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.12.5', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.12.9', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
+  onlyTelling();
   box.addEventListener('click', onClick);
   let typing = null;
   box.addEventListener('input', e => {
@@ -51,7 +53,9 @@ export async function initChristmas(element, side, onChange) {
   box.addEventListener('change', e => { if (e.target.id === 'ev') { state.event = Number(e.target.value); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
     if (e.target.id === 'ea' || e.target.id === 'eb') { state.pair = [Number($('#ea').value), Number($('#eb').value)]; drawEnds(); drawFace(); return; }
     if (e.target.id === 'fa' || e.target.id === 'fb') { state.pair = [Number($('#fa').value), Number($('#fb').value)]; drawFace(); return changed(); } if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
-  box.addEventListener('pointermove', hover);
+  box.addEventListener('pointermove', hover); sweeping();
+  let due = 0; const soon = () => { cancelAnimationFrame(due); due = requestAnimationFrame(legible); };
+  new ResizeObserver(soon).observe(box); new MutationObserver(soon).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'open'] });
   box.addEventListener('scroll', () => { const tip = $('#ctip'); if (tip) tip.hidden = true; }, true);
   box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; plots.unlight(box); if (data && mode !== 'table') link(); });
 }
@@ -166,12 +170,12 @@ export function renderChristmas(view = mode) {
   const missing = []; for (let y = first; y <= last; y++) if (!ms.some(m => m.year === y)) missing.push(y);
   const head = (title, say = '') => `<header><h2>${title}</h2>${say ? `<p>${say}</p>` : ''}</header>`;
   const note = text => `<details class="note"><summary>${t('How it is made')}</summary><p>${text}</p></details>`;
-  const word = `<div class="ask"><input id="cw" name="q" type="search" value="${esc(state.word)}" placeholder="${t('A word or a phrase')}" aria-label="${t('A word or a phrase')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore>
+  const word = `<div class="ask"><span class="find"><input id="cw" name="q" type="search" value="${esc(state.word)}" placeholder="${t('A word or a phrase')}" aria-label="${t('A word or a phrase')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><button type="button" class="wipe" aria-label="${t('Clear the search')}" title="${t('Clear the search')}">×</button></span>
         ${['terrorismo', 'crisis', 'constitución', 'europa', 'cataluña', 'mujer*', 'paro', 'jóvenes'].map(w => `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="xmas">
-    <section data-section="home"><div class="night"><div class="top"><input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><p class="steps"></p></div><div class="caption" aria-live="polite"></div><div id="city"></div>
-      <div class="ask">${story.scenes(ctx)}</div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
+    <section data-section="home"><div class="night"><div class="top"><span class="find"><input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><button type="button" class="wipe" aria-label="${t('Clear the search')}" title="${t('Clear the search')}">×</button></span><p class="steps"></p></div><div class="caption" aria-live="polite"></div><div id="city"></div>
+      <div class="ask"><b>${t('Findings')}</b>${story.scenes(ctx)}</div></div>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it, or hold your finger and slide it to see the sentences go by.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
 
     <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
@@ -186,7 +190,7 @@ export function renderChristmas(view = mode) {
       ${note(t('The average of the messages of each king, over our lists of subjects, values, institutions and countries. The scale is stretched at the low end so that small figures can be seen. Each king spoke in a different time, so a difference is not always a matter of character.'))}</section>
 
     <section data-section="comings">${head(t('Words that come and go'), t('Each dot is a year that says the word, larger if it says it more. Click a word to follow it, a dot to read it.'))}<div id="p-comings">${more.comings(ctx)}</div>
-      ${note(t('They leave: said in 7 messages or more and never in the last 13. They arrive: never in the first 15 messages, in 7 or more since then, and still said in the last 6. Without the names of the family, the greetings and a few words that say nothing on their own.'))}</section>
+      ${note(t('They leave: said in 7 messages or more and never in the last 13. They arrive: never in the first 15 messages, in 7 or more since then, and still said in the last 6. Only words that say something on their own, chosen by hand: no names of the family, no greetings, no filler.'))}</section>
 
     <section data-section="river">${head(t('Topics over the years'), t('The wider a colour, the more words that topic takes. Click a year to read it.'))}
       <div class="ask" id="ct-legend"></div><div class="fit" id="p-river"></div>
@@ -202,7 +206,7 @@ export function renderChristmas(view = mode) {
       ${word}<p class="say" id="cw-say"></p><div class="fit" id="cw-chart"></div>
       ${data.versus[0].length ? `<div class="versus">${kings().map((k, i) => `<div><h3><i style="background:${KING[k]}"></i>${t('Typical of')} ${k}</h3>${data.versus[i].map(w => `<button type="button" class="chip" data-word="${esc(w)}">${esc(w)}</button>`).join('')}</div>`).join('')}</div>` : ''}</section>
 
-    <section data-section="lives">${head(t('The life of words'), t('Each mountain is a word. Above, those that peaked longest ago; below, the most recent. Click one to follow it.'))}
+    <section data-section="lives">${head(t('The life of words'), t('Each mountain is a word, in the order of their summits, from the oldest to the most recent. Click one to follow it.'))}
       <div class="fit" id="p-lives">${plots.lives(ctx)}</div>
       ${note(t('Every mountain is drawn to its own height, so compare when, not how much. We chose the words among those most gathered in one period.'))}</section>
 
@@ -499,7 +503,7 @@ function drawReader() {
   const panel = $('#creader'), ms = data.messages, i = ms.findIndex(m => m.year === current()), m = ms[i], full = mode === 'read';
   panel.hidden = !m;
   if (!m) return;
-  const find = jump?.find || (full ? '' : state.word);
+  const find = jump?.find || (full ? '' : page() === 'word' ? state.word : page() === 'home' && state.scene === 'word' ? state.lit : '');      // only what the reader is searching for
   // The year leads: it stays at the top, with its king and the arrows, while the text goes by.
   const length = `${fmt(m.words)} ${t('words')}, ${t('about')} ${fmt(m.minutes)} min`, arrow = (to, label, sign) => `<button type="button" data-year="${to?.year ?? ''}"${to ? '' : ' disabled'} aria-label="${t(label)}">${sign}</button>`;
   panel.innerHTML = `<header class="when"><h2 aria-label="${t('Christmas message')} ${m.year}">${m.year}</h2>
@@ -577,7 +581,58 @@ function act(e) {
     : d.subject ? { pieces: sentencesOf(data.subjects.find(s => s.id === d.subject), Number(d.msg)) } : null);
 }
 
+// The words shown are the ones that say something (words.js). What only one message says is weighed as in scripts/christmas.py.
+function onlyTelling() {
+  const ms = data.messages, stop = new Set(data.stop), df = new Map(), as = new Map();
+  for (const m of ms) { for (const w of new Set(m.toks)) df.set(w, (df.get(w) || 0) + 1); for (const w of m.paras.join(' ').match(/\p{L}+/gu) || []) as.set(tokens(w).join(''), w.toLowerCase()); }
+  for (const m of ms) {
+    const tf = new Map(); for (const w of m.toks) if (w.length > 3 && !stop.has(w) && says(w)) tf.set(w, (tf.get(w) || 0) + 1);
+    m.own = [...tf].map(([w, n]) => [w, (1 + Math.log(n)) * Math.log(ms.length / df.get(w))]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([w]) => as.get(w));
+  }
+  const telling = list => list.filter(w => says(tokens(w).join('')));
+  data.lives = data.lives.filter(w => says(tokens(w.word).join('')));
+  data.versus = data.versus.map(telling); for (const c of data.changes) { c.less = telling(c.less); c.more = telling(c.more); }
+}
+// No letter of a drawing under 11 pixels, whatever the drawing shrinks to.
+const LEAST = 11;
+function legible() {
+  for (const svg of box.querySelectorAll('section:not([hidden]) svg')) {
+    const k = svg.getScreenCTM()?.d; if (!k || !svg.clientWidth || svg.dataset.scale === k.toFixed(3)) continue;
+    svg.dataset.scale = k.toFixed(3);
+    for (const x of svg.querySelectorAll('text')) { x.style.fontSize = ''; const s = parseFloat(getComputedStyle(x).fontSize); if (s * k < LEAST) x.style.fontSize = `${(LEAST / k).toFixed(1)}px`; }
+  }
+}
+// On a touch screen, hold the finger on the drawing (or move it sideways) and slide: each sentence shows as it goes by, and lifting opens
+// that message. A quick stroke up or down still scrolls the page, and lifting outside the drawing opens nothing.
+let sweep = null;
+function sweeping() {
+  const near = (list, d) => { let best = null, least = Infinity; for (const x of list) { const v = d(x.getBoundingClientRect()); if (v < least) { least = v; best = x; } } return best; };
+  const away = (x, y) => r => Math.max(r.left - x, 0, x - r.right) + Math.max(r.top - y, 0, y - r.bottom) * 4;
+  const show = (x, y) => {
+    const g = near($('#city').querySelectorAll('[data-g]'), small() ? r => Math.abs((r.top + r.bottom) / 2 - y) : r => Math.abs((r.left + r.right) / 2 - x)), w = near(g.querySelectorAll('.win'), away(x, y)), tip = $('#ctip');
+    if (w === sweep.win) return; sweep.win = w; link({ target: w });
+    tip.innerHTML = story.tip(ctx, w.dataset); tip.hidden = false;
+    const h = tip.offsetHeight, wide = tip.offsetWidth, r = w.getBoundingClientRect(), top = r.top - h - 34;
+    tip.style.left = `${Math.max(6, Math.min(x - wide / 2, innerWidth - wide - 6))}px`; tip.style.top = `${top > 6 ? top : r.bottom + 44}px`;
+  };
+  const start = () => { sweep.on = true; show(sweep.x, sweep.y); };
+  const stop = () => { clearTimeout(sweep?.timer); const was = sweep; sweep = null; if (was?.on) { $('#ctip').hidden = true; link(); } return was; };
+  box.addEventListener('touchstart', e => { stop(); if (e.touches.length !== 1 || !e.target.closest('#city')) return; const { clientX: x, clientY: y } = e.touches[0]; sweep = { x, y, on: false, timer: setTimeout(start, 200) }; }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if (!sweep) return; const { clientX: x, clientY: y } = e.touches[0], dx = Math.abs(x - sweep.x), dy = Math.abs(y - sweep.y);
+    if (!sweep.on) { if (dy > 8 && dy >= dx) return void stop(); if (dx <= 8) return; clearTimeout(sweep.timer); sweep.on = true; }
+    if (e.cancelable) e.preventDefault(); show(x, y); sweep.at = [x, y];
+  }, { passive: false });
+  box.addEventListener('touchend', e => {
+    const was = stop(); if (!was?.on || !was.win) return; if (e.cancelable) e.preventDefault();      // no click after it
+    const { clientX: x, clientY: y } = e.changedTouches[0], r = $('#city').getBoundingClientRect(), d = was.win.dataset;
+    if (x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24) open(Number(d.year), { pieces: [Number(d.piece)] });
+  }, { passive: false });
+  box.addEventListener('touchcancel', stop);
+}
+
 function hover(e) {
+  if (sweep?.on) return;
   if (e.pointerType !== 'touch') link(e);
   if (e.target.dataset?.plot !== 'vocab') plots.unlight(box);
   const plot = e.target.closest?.('[data-plot]');

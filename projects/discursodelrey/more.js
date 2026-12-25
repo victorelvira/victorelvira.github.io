@@ -1,7 +1,8 @@
 // Three more pages of the Christmas view: the two kings against each other, the words that come and go, and a game.
 // Like timeplots.js, everything arrives in `c`; only the game keeps its score here.
-import { t, lang } from './i18n.js?v=0.12.5';
-import { tokens } from './search.mjs?v=0.12.5';
+import { says } from './words.js?v=0.12.9';
+import { t, lang } from './i18n.js?v=0.12.9';
+import { tokens } from './search.mjs?v=0.12.9';
 
 const JUAN = 'Juan Carlos I', FELIPE = 'Felipe VI';
 const avg = v => v.reduce((a, b) => a + b, 0) / v.length;
@@ -27,7 +28,7 @@ const SKIP = new Set('infanta infantas princesa princesas leonor sofia letizia h
 const LATE = 15, MANY = 7, GONE = 13;
 export function comings(c) {
   const ms = c.data.messages, n = ms.length, where = new Map(), spelling = new Map();
-  ms.forEach((m, i) => { for (const w of m.paras.join(' ').match(/\p{L}+/gu)) { const k = tokens(w).join(''); if (k.length < 5 || SKIP.has(k)) continue; if (!where.has(k)) { where.set(k, new Map()); spelling.set(k, new Map()); } where.get(k).set(i, (where.get(k).get(i) || 0) + 1); const s = spelling.get(k), low = w.toLowerCase(); s.set(low, (s.get(low) || 0) + 1); } });
+  ms.forEach((m, i) => { for (const w of m.paras.join(' ').match(/\p{L}+/gu)) { const k = tokens(w).join(''); if (k.length < 5 || SKIP.has(k) || !says(k)) continue; if (!where.has(k)) { where.set(k, new Map()); spelling.set(k, new Map()); } where.get(k).set(i, (where.get(k).get(i) || 0) + 1); const s = spelling.get(k), low = w.toLowerCase(); s.set(low, (s.get(low) || 0) + 1); } });
   const all = [...where].filter(([, at]) => at.size >= MANY).map(([k, at]) => ({ k, at, first: Math.min(...at.keys()), last: Math.max(...at.keys()), word: [...spelling.get(k)].sort((p, q) => q[1] - p[1])[0][0] }));
   const draw = (rows, title, say) => { const W = 560, row = 21, L = 128, H = rows.length * row + 24, u = (W - L - 8) / n, x = i => L + (i + .5) * u;
     return `<div><h3>${title}</h3><p class="say">${say}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${ms.map((m, i) => m.year % 10 ? '' : `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${H - 20}" class="grid"/><text x="${x(i)}" y="${H - 5}" class="tick mid">${m.year}</text>`).join('')}${rows.map((r, j) => { const y = j * row + 11; return `<text x="${L - 6}" y="${y + 4}" class="word end">${c.esc(r.word)}</text><line x1="${x(r.first)}" x2="${x(r.last)}" y1="${y}" y2="${y}" class="grid"/><rect x="0" y="${y - 10}" width="${L}" height="${row}" class="hit" data-word="${c.esc(r.word)}"/>${[...r.at].map(([i, k]) => `<circle cx="${x(i)}" cy="${y}" r="${Math.min(7, 2.6 + k)}" fill="${c.KING[ms[i].king]}" opacity=".85"/><rect x="${x(i) - u / 2}" y="${y - 10}" width="${u}" height="${row}" class="hit" data-year="${ms[i].year}" data-find="${c.esc(r.word)}" data-plot="coming" data-i="${i}" data-name="${c.esc(r.word)}" data-n="${k}"/>`).join('')}`; }).join('')}</svg></div>`; };
