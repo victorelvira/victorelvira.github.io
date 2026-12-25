@@ -209,11 +209,11 @@ h4 { margin-top: 1.25rem; margin-bottom: .6rem; }
 }
 
 /* Enlaces dentro del contenido (no navbar, botones ni tarjetas) */
-.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note) {
+.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note):not(.nyc-note) {
   color: var(--accent);
   text-underline-offset: 2px;
 }
-.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note):hover {
+.container a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand):not(.stretched-link):not(.text-reset):not(.icsds-note):not(.nyc-note):hover {
   color: var(--accent-strong);
 }
 
@@ -316,7 +316,10 @@ html[data-bs-theme="dark"] .doi-box { background: #1a252b; }
 .container .d-flex:first-of-type > h2 { margin-top: 0; }
 
 /* Transicion suave en botones; mini-botones (arXiv/DOI/PDF/Cite) como etiquetas pill */
-.btn { transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s; }
+.btn { transition: color .15s, background-color .15s, border-color .15s, box-shadow .15s, transform .15s; }
+/* Reaccion de hover en todos los botones: ligera elevacion + sombra. */
+.btn:hover { transform: translateY(-1px); box-shadow: 0 .25rem .7rem rgba(44,62,80,.16); }
+.btn:active { transform: translateY(0); box-shadow: none; }
 .btn.btn-mini { border-radius: 999px; font-weight: 500; }
 
 
@@ -542,6 +545,28 @@ html[data-bs-theme="dark"] #theme-toggle { color: #cdd6da; }
 .icsds-note i { font-size: 1rem; opacity: .9; }
 html[data-bs-theme="dark"] .icsds-note { background: #1c6a72; }
 html[data-bs-theme="dark"] .icsds-note:hover { background: #22808a; }
+
+/* New Year's Concert CTA banner (temporal, diciembre). Armonizado con el teal
+   de la web y con reaccion de hover (eleva + oscurece). */
+.nyc-note {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--accent, #0e7c86);
+  color: #fff; text-decoration: none; text-align: center;
+  border-radius: 8px;
+  padding: .7rem 1rem;
+  margin-bottom: 1.3rem;
+  font-weight: 600; font-size: .92rem;
+  box-shadow: 0 1px 3px rgba(14,124,134,.18);
+  transition: background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.nyc-note:hover {
+  background: var(--accent-strong, #0a5f67); color: #fff;
+  box-shadow: 0 .35rem 1rem rgba(14,124,134,.28);
+  transform: translateY(-1px);
+}
+.nyc-note i { font-size: 1rem; opacity: .9; }
+html[data-bs-theme="dark"] .nyc-note { background: #1c6a72; }
+html[data-bs-theme="dark"] .nyc-note:hover { background: #22808a; }
 
 .phd-box {
   background: #f4f7f8;

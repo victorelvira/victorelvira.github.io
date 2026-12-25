@@ -10,10 +10,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.0/dist/flatly/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.1/css/academicons.min.css">
-    <link href="assets/css/styles.css?v=i18n27" rel="stylesheet">
+    <link href="assets/css/styles.css?v=i18n28" rel="stylesheet">
 
     <!-- JS -->
-    <script src="assets/js/scripts.js?v=i18n27"></script>
+    <script src="assets/js/scripts.js?v=i18n28"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <style>
@@ -97,17 +97,45 @@
     <div id="pp-filters" class="pp-filters"></div>
     <span id="pp-count" class="text-muted small"></span>
 
+    <!-- ============================================================
+         ORDEN DE LOS PROYECTOS  (editable a mano por Víctor)
+         ------------------------------------------------------------
+         Un proyecto por línea, en el orden en que quieres que salgan.
+         Para reordenar: mueve las líneas (arriba = primero).
+         · Las líneas en blanco y las que empiezan por "#" se ignoran
+           (úsalas como separadores o notas).
+         · Si un proyecto no aparece en esta lista, sale AL FINAL.
+         · La clave de cada proyecto es su identificador de tarjeta
+           (el de data-goatcounter-click, p. ej. "nyc", "artatlas").
+         No hace falta tocar las tarjetas: solo esta lista.
+         ============================================================ -->
+    <script type="text/plain" id="pp-order">
+artatlas
+cultureatlas
+romechurches
+paris_jep
+batalla_de_flores
+musicatlas
+opera_seasons
+nyc
+atlas_electoral
+sportsatlas
+gentilicios
+iberian_rivers
+bosques
+plantas
+discursodelrey
+icsds2026
+    </script>
+
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mt-1" id="pp-grid-main">
         <!-- Interactive Atlas of Painting -->
         <div class="col" data-flang="es en fr it" data-theme="culture" data-type="ongoing">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#181410; background-image:url('/projects/artatlas/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Interactive Atlas of Painting
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Masterpieces of the great painters on interactive maps and timelines of works, painters, and museums.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Obras maestras de los grandes pintores en mapas y líneas de tiempo interactivos de obras, pintores y museos.</p>
+                    <p class="card-text text-muted" data-lang="en">Masterpieces of the great painters on interactive maps and timelines of works, painters, and museums. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Obras maestras de los grandes pintores en mapas y líneas de tiempo interactivos de obras, pintores y museos. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/artatlas.html" class="stretched-link" data-goatcounter-click="personal_projects/open-artatlas" data-goatcounter-title="open: artatlas" aria-label="Open the Interactive Atlas of Painting"></a>
                 </div>
             </div>
@@ -118,11 +146,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/culture/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Culture Atlas
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Interactive map and database of heritage places tied to notable people: where they were born, lived, and are buried, plus the plaques and statues that mark them.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Mapa y base de datos interactivos de lugares patrimoniales ligados a personas notables: dónde nacieron, vivieron y están enterradas, y las placas y estatuas que las recuerdan.</p>
+                    <p class="card-text text-muted" data-lang="en">Interactive map and database of heritage places tied to notable people: where they were born, lived, and are buried, plus the plaques and statues that mark them. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Mapa y base de datos interactivos de lugares patrimoniales ligados a personas notables: dónde nacieron, vivieron y están enterradas, y las placas y estatuas que las recuerdan. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/cultureatlas.html" class="stretched-link" data-goatcounter-click="personal_projects/open-cultureatlas" data-goatcounter-title="open: cultureatlas" aria-label="Open the Culture Atlas"></a>
                 </div>
             </div>
@@ -133,11 +158,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#181410; background-image:url('/projects/romechurches/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Churches of Rome
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Every church in Rome, standing or lost, and what each one holds: the art inside, the people buried there, its saint, its cardinal title.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Todas las iglesias de Roma, en pie o desaparecidas, y lo que guarda cada una: el arte que contiene, quién está enterrado, su santo, su título cardenalicio.</p>
+                    <p class="card-text text-muted" data-lang="en">Every church in Rome, standing or lost, and what each one holds: the art inside, the people buried there, its saint, its cardinal title. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Todas las iglesias de Roma, en pie o desaparecidas, y lo que guarda cada una: el arte que contiene, quién está enterrado, su santo, su título cardenalicio. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/romechurches.html" class="stretched-link" data-goatcounter-click="personal_projects/open-romechurches" data-goatcounter-title="open: romechurches" aria-label="Open Churches of Rome"></a>
                 </div>
             </div>
@@ -148,11 +170,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1a1f2b; background-image:url('/projects/paris_jep/og.png');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Journées du Patrimoine (Paris)
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">France's Heritage Days in Paris: which monuments and places open, where they are, and when you can visit.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Jornadas del Patrimonio en París: qué monumentos y lugares abren, dónde están y cuándo se pueden visitar.</p>
+                    <p class="card-text text-muted" data-lang="en">France's Heritage Days in Paris: which monuments and places open, where they are, and when you can visit. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Jornadas del Patrimonio en París: qué monumentos y lugares abren, dónde están y cuándo se pueden visitar. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/paris_jep.html" class="stretched-link" data-goatcounter-click="personal_projects/open-paris_jep" data-goatcounter-title="open: paris_jep" aria-label="Abrir Journées du Patrimoine (Paris)"></a>
                 </div>
             </div>
@@ -163,11 +182,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#221716; background-image:url('https://batalladedatos.es/batalla_de_flores/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Batalla de Flores
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Laredo's Battle of Flowers since 1908: floats, groups, and results, in interactive tables and timelines.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>La Batalla de Flores de Laredo desde 1908: carrozas, grupos y palmarés, en tablas y líneas de tiempo interactivas.</p>
+                    <p class="card-text text-muted" data-lang="en">Laredo's Battle of Flowers since 1908: floats, groups, and results, in interactive tables and timelines. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>La Batalla de Flores de Laredo desde 1908: carrozas, grupos y palmarés, en tablas y líneas de tiempo interactivas. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/batalla_de_flores.html" class="stretched-link" data-goatcounter-click="personal_projects/open-batalla_de_flores" data-goatcounter-title="open: batalla_de_flores" aria-label="Abrir Batalla de Flores"></a>
                 </div>
             </div>
@@ -178,11 +194,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/musicatlas/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Classical Music Atlas
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Interactive database of classical music: compositions and composers with timelines, keys, maps, and playable recordings, and the sources behind each fact.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Base de datos interactiva de música clásica: composiciones y compositores con líneas de tiempo, tonalidades, mapas y grabaciones que se pueden escuchar, y las fuentes detrás de cada dato.</p>
+                    <p class="card-text text-muted" data-lang="en">Interactive database of classical music: compositions and composers with timelines, keys, maps, and playable recordings, and the sources behind each fact. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Base de datos interactiva de música clásica: composiciones y compositores con líneas de tiempo, tonalidades, mapas y grabaciones que se pueden escuchar, y las fuentes detrás de cada dato. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/musicatlas.html" class="stretched-link" data-goatcounter-click="personal_projects/open-musicatlas" data-goatcounter-title="open: musicatlas" aria-label="Open the Classical Music Atlas"></a>
                 </div>
             </div>
@@ -193,11 +206,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/opera_seasons/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Opera Seasons
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Every night of four opera houses, from their own archives: Wiener Staatsoper, Metropolitan Opera, Teatro dell'Opera di Roma and ABAO Bilbao Opera. What was on, who conducted and who sang, season by season.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Todas las noches de cuatro teatros de ópera, según sus propios archivos: Wiener Staatsoper, Metropolitan Opera, Teatro dell'Opera di Roma y ABAO Bilbao Opera. Qué se dio, quién dirigió y quién cantó, temporada a temporada.</p>
+                    <p class="card-text text-muted" data-lang="en">Every night of four opera houses, from their own archives: Wiener Staatsoper, Metropolitan Opera, Teatro dell'Opera di Roma and ABAO Bilbao Opera. What was on, who conducted and who sang, season by season. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Todas las noches de cuatro teatros de ópera, según sus propios archivos: Wiener Staatsoper, Metropolitan Opera, Teatro dell'Opera di Roma y ABAO Bilbao Opera. Qué se dio, quién dirigió y quién cantó, temporada a temporada. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/opera_seasons/" class="stretched-link" data-goatcounter-click="personal_projects/open-opera_seasons" data-goatcounter-title="open: opera_seasons" aria-label="Open Opera Seasons"></a>
                 </div>
             </div>
@@ -208,11 +218,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#101626; background-image:url('/projects/nyc/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">New Year's Concert Database
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">The Vienna Philharmonic's New Year's Concerts: compositions, composers, conductors, and statistics.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Los Conciertos de Año Nuevo de la Filarmónica de Viena: composiciones, compositores, directores y estadísticas.</p>
+                    <p class="card-text text-muted" data-lang="en">The Vienna Philharmonic's New Year's Concerts: compositions, composers, conductors, and statistics. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Los Conciertos de Año Nuevo de la Filarmónica de Viena: composiciones, compositores, directores y estadísticas. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/nyc.html" class="stretched-link" data-goatcounter-click="personal_projects/open-nyc" data-goatcounter-title="open: nyc" aria-label="Open New Year's Concert Database"></a>
                 </div>
             </div>
@@ -223,11 +230,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/atlas_electoral/og/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Atlas Electoral
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Every Spanish election since 1977, municipality by municipality, and all the polls that came before the 29 November 2026 general election.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Todas las elecciones en España desde 1977, municipio a municipio, y todas las encuestas que precedieron a las generales del 29 de noviembre de 2026.</p>
+                    <p class="card-text text-muted" data-lang="en">Every Spanish election since 1977, municipality by municipality, and all the polls that came before the 29 November 2026 general election. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Todas las elecciones en España desde 1977, municipio a municipio, y todas las encuestas que precedieron a las generales del 29 de noviembre de 2026. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/atlas_electoral.html" class="stretched-link" data-goatcounter-click="personal_projects/open-atlas_electoral" data-goatcounter-title="open: atlas_electoral" aria-label="Open the Atlas Electoral"></a>
                 </div>
             </div>
@@ -238,11 +242,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/sportsatlas/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Sports Atlas
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Interactive database of major historical competitions: football World Cups, Euros, and leagues, and tennis from the Grand Slams to the Olympics.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Base de datos interactiva de grandes competiciones históricas: Mundiales, Eurocopas y ligas de fútbol, y el tenis de los Grand Slam a los Juegos Olímpicos.</p>
+                    <p class="card-text text-muted" data-lang="en">Interactive database of major historical competitions: football World Cups, Euros, and leagues, and tennis from the Grand Slams to the Olympics. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Base de datos interactiva de grandes competiciones históricas: Mundiales, Eurocopas y ligas de fútbol, y el tenis de los Grand Slam a los Juegos Olímpicos. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/sportsatlas.html" class="stretched-link" data-goatcounter-click="personal_projects/open-sportsatlas" data-goatcounter-title="open: sportsatlas" aria-label="Open the Sports Atlas"></a>
                 </div>
             </div>
@@ -253,11 +254,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#3a2317; background-image:url('/projects/gentilicios/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">Gentilicios de España
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Demonyms of Spain, on an interactive map.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Gentilicios de España, en un mapa interactivo.</p>
+                    <p class="card-text text-muted" data-lang="en">Demonyms of Spain, on an interactive map. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Gentilicios de España, en un mapa interactivo. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/gentilicios.html" class="stretched-link" data-goatcounter-click="personal_projects/open-gentilicios" data-goatcounter-title="open: gentilicios" aria-label="Abrir Gentilicios de España"></a>
                 </div>
             </div>
@@ -268,11 +266,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#14283a; background-image:url('/projects/iberian_rivers/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title"><span data-lang="en">Where does each drop go?</span><span data-lang="es" hidden>¿A dónde va cada gota?</span>
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Click anywhere in Spain or Portugal and follow the water downhill to the sea: its rivers, their basins and how much they carry.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Pulsa en cualquier punto de España o Portugal y sigue el agua cuesta abajo hasta el mar: sus ríos, sus cuencas y cuánta agua llevan.</p>
+                    <p class="card-text text-muted" data-lang="en">Click anywhere in Spain or Portugal and follow the water downhill to the sea: its rivers, their basins and how much they carry. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Pulsa en cualquier punto de España o Portugal y sigue el agua cuesta abajo hasta el mar: sus ríos, sus cuencas y cuánta agua llevan. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/iberian_rivers.html" class="stretched-link" data-goatcounter-click="personal_projects/open-iberian_rivers" data-goatcounter-title="open: iberian_rivers" aria-label="Open Where does each drop go?"></a>
                 </div>
             </div>
@@ -283,11 +278,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1f3a24; background-image:url('/projects/bosques/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title"><span data-lang="en">Forests of the Basque Country and Cantabria</span><span data-lang="es" hidden>Bosques de Euskadi y Cantabria</span>
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Which tree grows where, in squares of 50 metres, and how the Basque forests have changed since 2005.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Qué árbol crece en cada sitio, en cuadrados de 50 metros, y cómo han cambiado los bosques vascos desde 2005.</p>
+                    <p class="card-text text-muted" data-lang="en">Which tree grows where, in squares of 50 metres, and how the Basque forests have changed since 2005. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Qué árbol crece en cada sitio, en cuadrados de 50 metros, y cómo han cambiado los bosques vascos desde 2005. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/bosques.html" class="stretched-link" data-goatcounter-click="personal_projects/open-bosques" data-goatcounter-title="open: bosques" aria-label="Open Forests of the Basque Country and Cantabria"></a>
                 </div>
             </div>
@@ -298,11 +290,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#3b1f3f; background-image:url('/projects/plantas/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title"><span data-lang="en">Plants of Spain</span><span data-lang="es" hidden>Plantas de España</span>
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">More than 7,000 plants on a map: where each one has been found, and which are the most characteristic of each place.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Más de 7.000 plantas en un mapa: dónde se ha encontrado cada una y cuáles son las más propias de cada lugar.</p>
+                    <p class="card-text text-muted" data-lang="en">More than 7,000 plants on a map: where each one has been found, and which are the most characteristic of each place. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Más de 7.000 plantas en un mapa: dónde se ha encontrado cada una y cuáles son las más propias de cada lugar. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/plantas.html" class="stretched-link" data-goatcounter-click="personal_projects/open-plantas" data-goatcounter-title="open: plantas" aria-label="Open Plants of Spain"></a>
                 </div>
             </div>
@@ -313,11 +302,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/discursodelrey/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title"><span data-lang="en">The King’s Speeches</span><span data-lang="es" hidden>El discurso del rey</span>
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Fifty years of Christmas messages of the Spanish Crown: what they talk about, in what order, and how the words change year by year.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Cincuenta años de mensajes de Navidad de la Corona: de qué hablan, en qué orden y cómo cambian las palabras año a año.</p>
+                    <p class="card-text text-muted" data-lang="en">Fifty years of Christmas messages of the Spanish Crown: what they talk about, in what order, and how the words change year by year. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Cincuenta años de mensajes de Navidad de la Corona: de qué hablan, en qué orden y cómo cambian las palabras año a año. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/discursodelrey.html" class="stretched-link" data-goatcounter-click="personal_projects/open-discursodelrey" data-goatcounter-title="open: discursodelrey" aria-label="Open The King’s Speeches"></a>
                 </div>
             </div>
@@ -328,11 +314,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1b2a33; background-image:url('/projects/icsds2026/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">ICSDS 2026 · Programme
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">The programme of the IMS International Conference on Statistics and Data Science (Split, 15–18 December 2026): every session and talk, by person, topic, day and room, with your own schedule. Unofficial.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>El programa del congreso del IMS de estadística y ciencia de datos (Split, 15–18 de diciembre de 2026): cada sesión y charla, por persona, tema, día y sala, con tu propia agenda. No oficial.</p>
+                    <p class="card-text text-muted" data-lang="en">The programme of the IMS International Conference on Statistics and Data Science (Split, 15–18 December 2026): every session and talk, by person, topic, day and room, with your own schedule. Unofficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>El programa del congreso del IMS de estadística y ciencia de datos (Split, 15–18 de diciembre de 2026): cada sesión y charla, por persona, tema, día y sala, con tu propia agenda. No oficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/icsds2026.html" class="stretched-link" data-goatcounter-click="personal_projects/open-icsds2026" data-goatcounter-title="open: icsds2026" aria-label="Open the ICSDS 2026 programme"></a>
                 </div>
             </div>
@@ -351,11 +334,8 @@
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/caracol/og.jpg');"></div>
                 <div class="card-body">
-                    <h5 class="card-title">La mecánica del caracol: el archivo
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Every located episode of Radio Euskadi's daily science programme since 2010, day by day, with its sources. Unofficial.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Todos los episodios localizados del programa diario de ciencia de Radio Euskadi desde 2010, día a día, con sus fuentes. No oficial.</p>
+                    <p class="card-text text-muted" data-lang="en">Every located episode of Radio Euskadi's daily science programme since 2010, day by day, with its sources. Unofficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Todos los episodios localizados del programa diario de ciencia de Radio Euskadi desde 2010, día a día, con sus fuentes. No oficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/caracol.html" class="stretched-link" data-goatcounter-click="personal_projects/open-caracol" data-goatcounter-title="open: caracol" aria-label="Abrir La mecánica del caracol: el archivo"></a>
                 </div>
         <div class="col" data-flang="es" data-theme="cantabria" data-type="ongoing">
@@ -364,11 +344,8 @@
                     <i class="fa-solid fa-calendar-days"></i>
                 </div>
                 <div class="card-body">
-                    <h5 class="card-title">Planes de Cantabria
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Events across Cantabria: festivals, concerts, theatre, and sport.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Eventos en Cantabria: fiestas, conciertos, teatro y deporte.</p>
+                    <p class="card-text text-muted" data-lang="en">Events across Cantabria: festivals, concerts, theatre, and sport. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Eventos en Cantabria: fiestas, conciertos, teatro y deporte. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/fiestas_cantabria.html" class="stretched-link" data-goatcounter-click="personal_projects/open-fiestas_cantabria" data-goatcounter-title="open: fiestas_cantabria" aria-label="Abrir Planes de Cantabria"></a>
                 </div>
             </div>
@@ -380,11 +357,8 @@
                     <i class="fa-solid fa-table-tennis-paddle-ball"></i>
                 </div>
                 <div class="card-body">
-                    <h5 class="card-title">Frontones
-                        <span class="badge bg-secondary lang-badge align-middle"></span>
-                    </h5>
-                    <p class="card-text text-muted" data-lang="en">Map of Basque-pelota courts in Cantabria and the Basque Country.</p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Mapa de frontones en Cantabria y el País Vasco.</p>
+                    <p class="card-text text-muted" data-lang="en">Map of Basque-pelota courts in Cantabria and the Basque Country. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Mapa de frontones en Cantabria y el País Vasco. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/frontones.html" class="stretched-link" data-goatcounter-click="personal_projects/open-frontones" data-goatcounter-title="open: frontones" aria-label="Abrir Frontones"></a>
                 </div>
             </div>
@@ -430,6 +404,37 @@
   var ORDER = { lang: ["es", "en", "fr", "it", "de", "pt"],
                 theme: ["culture", "music", "sports", "cantabria", "climate", "language"],
                 type: ["ongoing", "event"] };
+
+  // ===== Orden de las tarjetas segun la lista editable #pp-order =====
+  // Reordena fisicamente las tarjetas de #pp-grid-main segun las claves
+  // (data-goatcounter-click) listadas en #pp-order. Las que falten quedan al
+  // final, en el orden del HTML. Asi el orden se edita en un unico sitio.
+  (function applyProjectOrder() {
+    var box = document.getElementById("pp-order");
+    var grid = document.getElementById("pp-grid-main");
+    if (!box || !grid) return;
+    var order = box.textContent.split("\n")
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s && s.charAt(0) !== "#"; });
+    if (!order.length) return;
+    var rank = {};
+    order.forEach(function (k, i) { rank[k] = i; });
+    function keyOf(col) {
+      var a = col.querySelector("[data-goatcounter-click]");
+      return a ? a.getAttribute("data-goatcounter-click").replace("personal_projects/open-", "") : "";
+    }
+    var cols = Array.prototype.slice.call(grid.children)
+      .filter(function (el) { return el.classList && el.classList.contains("col"); });
+    cols.map(function (c, i) { return { c: c, i: i }; })  // estable: conserva orden HTML si empatan
+      .sort(function (a, b) {
+        var ra = rank[keyOf(a.c)], rb = rank[keyOf(b.c)];
+        if (ra === undefined && rb === undefined) return a.i - b.i;
+        if (ra === undefined) return 1;
+        if (rb === undefined) return -1;
+        return ra - rb;
+      })
+      .forEach(function (o) { grid.appendChild(o.c); });
+  })();
 
   var cards = Array.prototype.slice.call(document.querySelectorAll("#pp-grid-main > .col, #pp-grid-exp > .col"));
   var selected = { lang: "all", theme: "all", type: "all" };
