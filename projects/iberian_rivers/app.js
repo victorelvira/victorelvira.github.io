@@ -3,12 +3,12 @@
 // All the heavy work is done offline (scripts/hydro/build_national.py, export_web.py); this file reads
 // the pieces it needs, a 1 degree tile at a time.
 
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.1';
-import { initTowns } from './towns.js?v=0.10.1';
-import { track } from './counts.js?v=0.10.1';
-import './tips.js?v=0.10.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.0';
+import { initTowns } from './towns.js?v=0.11.0';
+import { track } from './counts.js?v=0.11.0';
+import './tips.js?v=0.11.0';
 
-const DATA_V = '0.10.1', BUILD_AT = '2026-12-24 00:49';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.11.0', BUILD_AT = '2026-12-25 11:01';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 const DOMAINS = ['peninsula', 'canarias', 'azores', 'madeira'];
@@ -20,7 +20,7 @@ let map, pathLayer, picked = null, hl = null, basinOverlay = null;
 const D = {};                                     // domain name -> { idx, ranges, grids: Map, links: Map }
 const LEVELS = ['river', 'riverc', 'each', 'sea', 'dest', 'change'];
 const state = { at: null, basin: false, dest: true, doubt: true, rivers: true, level: 'riverc',
-  river: null, riverAt: null, list: false, as: 'list', asc: false, prov: '', sort: 'km', lq: '', lsea: '' };
+  facts: false, fact: null, river: null, riverAt: null, list: false, as: 'list', asc: false, prov: '', sort: 'km', lq: '', lsea: '' };
 const layers = { dest: [], river: [], riverc: [], each: [], sea: [], change: [], doubt: [] };
 let legendCtl = null, riverLayer = null;
 
@@ -114,10 +114,19 @@ function flowNote(j) {
 
 // --- the journey of one drop ----------------------------------------------------
 // two IGN names of one river ("Río Ebro" and "L'Ebre/Río Ebro") are one stretch; the first name stays
-const nameParts = n => new Set([n, ...n.split(/\/| - /).map(x => x.trim())]);
+const nameParts = n => new Set([n, ...n.split(/\/| - /)].map(x => x.trim().normalize('NFD').replace(/\p{M}/gu, '')));   // "Rio" in Portugal, "Río" in Spain
 const sameRiver = (a, b) => a === b || (!!a && !!b && [...nameParts(a)].some(x => nameParts(b).has(x)));
 // where the water enters the next river when it does not at its source: after a way over the land, or at a spring
 const entersAt = end => end?.kind === 'overland' ? end.path[end.path.length - 1] : end?.kind === 'underground' ? end.spring : null;
+// where the terrain says sea but the water is still in a tidal river (the Guadiana from Pomarão, and the streams
+// that enter it there): the rest of the way to the real mouth (scripts/hydro/tides.py)
+const TIDES = {};
+const tides = dom => TIDES[dom] ??= fetch(new URL(`tides.json?v=${DATA_V}`, base(dom))).then(r => r.ok ? r.json() : null)
+  .catch(() => null).then(x => x || { links: {}, rows: {} });
+async function tideOf(dom, id) {
+  const a = (await tides(dom)).links[id]; if (!a) return null;
+  return { r: (await rios(dom))?.rows[a[0]], km: a[1], pts: decode(a[2], 1e4) };
+}
 async function trace(lat, lon) {
   let q = cellAt(lat, lon);
   if (!q) return { outside: true };
@@ -142,7 +151,7 @@ async function trace(lat, lon) {
   const stretches = [], meet = centre(q);
   let L = await link(q.dom, lb), from = 0, best = Infinity;
   L.coords().forEach((p, k) => { const d = km(p, meet); if (d < best) { best = d; from = k; } });
-  let end = null, total = hillKm, head = null;
+  let end = null, total = hillKm, head = null, endLink = null;
   for (let guard = 0; guard < 100000; guard++) {
     const pts = head ? fromOn(L.coords(), head) : L.coords().slice(from);
     let len = 0; for (let k = 1; k < pts.length; k++) len += km(pts[k - 1], pts[k]);
@@ -153,7 +162,7 @@ async function trace(lat, lon) {
     cur.q = L.q; cur.area = L.area;                         // the mean flow where the drop leaves this river
     total += len;
     if (L.end && L.end.kind === 'underground') stretches.push({ underground: L.end, km: 0, pts: [], from: pts[pts.length - 1] });
-    if (L.next < 0) { end = L.end || { kind: 'sink' }; break; }
+    if (L.next < 0) { end = L.end || { kind: 'sink' }; endLink = L.id; break; }
     from = 0; head = null;
     const enter = entersAt(L.end);
     if (L.end && L.end.kind === 'overland') {               // the mapped channel stops; the water goes on down the land
@@ -171,6 +180,13 @@ async function trace(lat, lon) {
     if (end.kind === 'abroad') stretches.push({ name: end.mouth ? loc(end.mouth.river) : null, abroad: true, km: end.abroad_km, pts: end.abroad });
     else stretches.push({ overland: true, km: end.abroad_km, pts: end.abroad });
     total += end.abroad_km;
+  }
+  const tide = endLink != null ? await tideOf(q.dom, endLink) : null;
+  if (tide) {
+    const last = stretches[stretches.length - 1], own = tide.r && last && !last.overland && sameRiver(last.name, tide.r.name.replace(/ \(.*/, ''));
+    if (own) { last.km += tide.km; last.pts = [...last.pts, ...tide.pts]; }
+    else stretches.push({ name: tide.r?.name || null, km: tide.km, pts: tide.pts, rid: tide.r?.rids[0], q: tide.r?.q, area: tide.r?.km2 });
+    total += tide.km;
   }
   // OSM draws some rivers in pieces, with short unnamed bits between them: a bit under 1 km without a
   // name, between two stretches of one river, is that river; then stretches of one river run together
@@ -321,8 +337,8 @@ const sheet = {
     document.getElementById('sheet-handle').setAttribute('aria-expanded', String(s !== 'peek'));
   },
   sync() {                                                   // something new on the panel: start from its summary
-    const kind = state.river ? 'river' : state.list ? 'list' : state.at ? 'drop' : 'intro';
-    const key = kind + (state.river ? state.river.dom + state.river.k : state.at && kind === 'drop' ? state.at.join() : '');
+    const kind = state.river ? 'river' : state.fact ? 'fact' : state.facts ? 'list' : state.list ? 'list' : state.at ? 'drop' : 'intro';
+    const key = kind + (state.river ? state.river.dom + state.river.k : state.at && kind === 'drop' ? state.at.join() : kind === 'fact' ? state.fact : state.facts ? 'facts' : '');
     if (key === this.key) return;
     this.key = key; this.el.dataset.kind = kind; this.set(kind === 'list' ? 'full' : 'peek');
   },
@@ -356,8 +372,8 @@ const sheet = {
 // what a click pins, a drop or a river's card, is let go with Escape or this button
 const unpinBtn = () => `<button type="button" class="unpin" data-unpin title="${esc(t('Let go (Esc)'))}" aria-label="${esc(t('Let go (Esc)'))}">×</button>`;
 function unpin() {
-  if (!state.at && !state.river && !state.list) return;
-  state.at = state.river = null; state.list = false; state.basin = false; focus.hover = focus.pt = null;
+  if (!state.at && !state.river && !state.list && !state.facts) return;
+  state.at = state.river = state.fact = null; state.list = state.facts = false; state.basin = false; focus.hover = focus.pt = null;
   render.ticket = (render.ticket || 0) + 1;                  // an answer still on its way comes too late
   document.getElementById('hover').hidden = true;
   render(); writeUrl();
@@ -369,9 +385,11 @@ function clearMap() {
 async function render(opts = {}) {
   if (state.riverAt) await riverFromUrl();
   sheet.sync();
+  document.body.classList.toggle('fact', !!state.fact && !state.river);   // the legend would cover half of the ways
   if (document.body.classList.toggle('wide', wide()) === false) map.invalidateSize({ animate: false });   // the window may have changed under the table
   if (state.river) return renderRiver(opts);
   if (focus.card || focus.pin) { focus.card = focus.pin = null; setFocus(); }
+  if (state.facts) return state.fact ? renderFact(opts) : renderFacts();
   if (state.list) return renderList();
   const body = document.getElementById('detail-body');
   clearMap();
@@ -554,6 +572,7 @@ async function pointPlan(pt) {
       way = way.concat(enter ? [...(L0.end.kind === 'overland' ? L0.end.path : []), ...cj] : cj.slice(1)); L0 = Lj; j = Lj.next;
     }
     if (L0.end?.abroad) way = way.concat(L0.end.abroad);
+    const tide = await tideOf(pt.dom, L0.id); if (tide) way = way.concat(tide.pts);
     if (junction && main) { mainLine = await riverLine(main); if (mainLine) { const m = onto(mainLine, junction); jv = m.k; mainAbove = upTo(mainLine, m); } }
   } else if (line0) {
     const k = nearest(line0, pt.ll); above = line0.slice(0, k + 1); way = line0.slice(k);
@@ -730,8 +749,10 @@ async function wayOn(r, pts) {
     const ln = await riverLine(c); if (!ln) break;
     const j = onto(ln, at), gap = km(at, j.q);
     if (gap > .3) unseen.push([at, j.q]);
-    below.push(gap > .3 ? fromOn(ln, j) : [at, ...fromOn(ln, j)]); above.push(upTo(ln, j)); at = ln[ln.length - 1];
+    below.push(gap > .3 ? fromOn(ln, j) : [at, ...fromOn(ln, j)]); above.push(upTo(ln, j)); at = ln[ln.length - 1]; r = c;
   }
+  const into = (await tides(r.dom)).rows[r.k], tide = into != null ? await tideOf(r.dom, into) : null;   // it ends in another's tidal water
+  if (tide) below.push([at, ...tide.pts]);
   return { below, above, unseen };
 }
 // Every river whose water joins that of a drop somewhere on its way: the basin of the last river it runs down
@@ -885,7 +906,8 @@ async function riverHit(ll) {                                // the river line u
 }
 const riverAtPoint = async ll => (await riverHit(ll))?.r || null;
 async function riverFromUrl() {                              // a shared link names the river by its mouth
-  const at = state.riverAt; state.riverAt = null;
+  let at = state.riverAt; state.riverAt = null;
+  if (at.join() === '41.8841,-8.8432') at = [41.8639, -8.871];   // links from before the Miño reached its real mouth
   const dom = domainAt(...at) || 'peninsula', R = await rios(dom);
   let best = null, bd = Infinity;
   for (const r of R?.rows || []) { const d = km(r.mouth, at); if (d < bd) { bd = d; best = r; } }
@@ -914,7 +936,7 @@ async function renderRiver(opts = {}) {
   const pct = r.q80 != null && r.q ? Math.round((r.q80 / r.q - 1) * 100) : null;
   const kids = R.kids[r.k], MAXK = 15;
   const kidLi = x => `<li>${riverBtn(x)} <span class="muted">${kmText(x.km)}${x.q != null ? ' · ' + flowText(x.q) : ''}</span></li>`;
-  body.innerHTML = unpinBtn() + (state.list ? `<p class="back"><button type="button" class="link" id="r-back">← ${t('Back to the list')}</button></p>` : '')
+  body.innerHTML = unpinBtn() + (state.list || state.facts ? `<p class="back"><button type="button" class="link" id="r-back">← ${state.facts ? t('Back to the curiosities') : t('Back to the list')}</button></p>` : '')
     + `<h2>${esc(r.name)}</h2><p class="phone sum">${kmText(r.km)} · ${fmt(r.km2, r.km2 < 10 ? 1 : 0)} km²${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''} → ${r.down >= 0 ? riverBtn(R.rows[r.down]) : endText(r)}</p><p class="muted where">${t('River of')} ${where || t('Spain')}</p>
     <ul class="facts">
       <li><span>${t('Length')}</span><b>${kmText(r.km)}</b></li>
@@ -938,7 +960,7 @@ async function renderRiver(opts = {}) {
   document.getElementById('r-allkids')?.addEventListener('click', e => { body.querySelector('.tribs').innerHTML = kids.map(kidLi).join(''); e.target.remove(); });
   document.getElementById('r-tree').addEventListener('click', () => showInTree(R, r));
   document.getElementById('r-src').addEventListener('click', () => {
-    state.at = [...r.src]; state.river = null; state.list = false; track('drop-source');
+    state.at = [...r.src]; state.river = state.fact = null; state.list = state.facts = false; track('drop-source');
     render().then(() => { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() && map.fitBounds(b.pad(0.1), room()); }); writeUrl();
   });
   const pts = await riverLine(r);
@@ -957,7 +979,7 @@ async function renderRiver(opts = {}) {
 // Three ways to see the rivers: a list beside the map; a table, and a tree from each river that reaches the
 // sea to the tributaries of its tributaries, both over the map. They share the filters and the order.
 const VIEWS = ['list', 'table', 'tree'];
-const wide = () => state.list && !state.river && state.as !== 'list';
+const wide = () => state.list && !state.facts && !state.river && state.as !== 'list';
 const tree = { open: new Set(), show: null };                // rows unfolded, and one to bring into view
 const idOf = r => `${r.dom}:${r.k}`;
 let wideTop = 0;                                             // where the table was, to come back to it from a card
@@ -1104,10 +1126,90 @@ async function renderList() {
 }
 // from a card to its place in the tree: every river it flows into unfolded, and its own tributaries
 function showInTree(R, r) {
+  state.facts = false; state.fact = null;
   const path = []; for (let c = r, g = 0; c && g < 50; c = c.down >= 0 ? R.rows[c.down] : null, g++) path.push(idOf(c));
   path.forEach(id => tree.open.add(id)); tree.show = path;
   Object.assign(state, { list: true, as: 'tree', river: null, prov: '', lsea: '', lq: '', asc: false });
   track('rivers-tree'); render(); writeUrl();
+}
+
+// --- the curiosities: questions whose answer was looked for in every point (scripts/hydro/curious.py) ---------
+// state.fact is 'near.0': the question, and its place in the ranking. Its card draws the drops and their ways.
+let CURIOUS = null;
+const curious = () => CURIOUS ??= fetch(new URL(`./data/curious.json?v=${DATA_V}`, import.meta.url)).then(r => { if (!r.ok) throw new Error('curious'); return r.json(); }).catch(e => { CURIOUS = null; throw e; });
+const DROPS = ['#0b4f8a', '#c2410c', '#2f7d32'];
+const FACTS = {
+  near: { title: () => t('Neighbouring drops that end far apart'), says: () => t('Two drops fall side by side, 90 metres apart, on either side of a divide. How far from each other do they reach the sea?'),
+    value: f => kmText(f.d), card: f => `${t('Two drops that fall together, less than 100 metres apart, reach the sea')} <b>${kmText(f.d)}</b> ${t('from each other, in a straight line.')}` },
+  same: { title: () => t('Far points, one river, one mouth'), says: () => t('The two points furthest apart whose water ends in the same mouth.'),
+    value: f => kmText(f.d), card: f => `${t('Two drops that fall')} <b>${kmText(f.d)}</b> ${t('apart end in the same place: the mouth of the same river.')}` },
+  two: { title: () => t('Far points, two rivers, close mouths'), says: () => t('The two points furthest apart of two different rivers whose mouths are within 50 km. Rivers with a basin of 1,000 km² or more.'),
+    value: f => kmText(f.d), extra: f => `${t('mouths')} ${kmText(f.m)} ${t('apart')}`, card: f => `${t('Two drops that fall')} <b>${kmText(f.d)}</b> ${t('apart, in two different rivers, reach the sea only')} <b>${kmText(f.m)}</b> ${t('from each other.')}` },
+  sea: { title: () => t('Near the sea, but the long way'), says: () => t('Points close to a coast whose water goes to another one. The longest way from less than 10, 30 and 40 km from the sea.'),
+    value: f => kmText(f.km), extra: f => `${t('at')} ${kmText(f.d)} ${t('from the sea')}`, card: f => `${t('This drop falls')} <b>${kmText(f.d)}</b> ${t('from the sea, and yet it travels')} <b>${kmText(f.km)}</b> ${t('to reach it.')}` },
+  far: { title: () => t('The furthest of all'), says: () => t('The longest way to the sea, and the point furthest from any open sea.'),
+    value: f => kmText(f.km || f.d), extra: f => f.what === 'longest' ? t('the longest way') : t('furthest from the sea, in a straight line'),
+    card: f => f.what === 'longest' ? `${t('No drop in Spain or Portugal goes further: it travels')} <b>${kmText(f.km)}</b> ${t('to reach the sea.')}` : `${t('The point furthest from the sea: the nearest open sea is')} <b>${kmText(f.d)}</b> ${t('away in a straight line.')}` },
+  seas: { title: () => t('One peak, three seas'), says: () => t('The point where the land of the Atlantic, the Cantabrian Sea and the Mediterranean meets.'),
+    value: () => t('3 seas'), card: () => t('Three drops that fall on this peak, less than 200 metres apart, end in three seas: the Atlantic, the Cantabrian Sea and the Mediterranean.') },
+};
+const factRivers = f => f.r.map(x => esc(x.replace(/ \(.*/, ''))).join(' · ');
+let factsTop = 0;                                            // where the list was, to come back to it
+async function renderFacts() {
+  const body = document.getElementById('detail-body'), ticket = (render.ticket = (render.ticket || 0) + 1);
+  clearMap(); body.innerHTML = unpinBtn() + `<h2>${t('Curiosities')}</h2><p class="muted">${t('Loading…')}</p>`;
+  let C, R; try { [C, R] = await Promise.all([curious(), rios('peninsula')]); } catch { C = null; }
+  if (ticket !== render.ticket) return null;
+  if (!C || !R) { body.innerHTML = unpinBtn() + `<p>${t('The data could not be loaded. Check your connection and reload the page.')}</p>`; return null; }
+  const seas = D.peninsula.idx.legend.sea, all = seas.reduce((a, s) => a + s.km2, 0), rgb = s => `rgb(${s.rgb})`, pct = s => fmt(s.km2 / all * 100, s.km2 / all < .1 ? 1 : 0) + ' %';
+  const rank = (rows, val, what) => `<ol class="fx">${rows.map((r, i) => `<li><button type="button" data-river="${r.dom}:${r.k}"><span class="n">${i + 1}</span><span>${esc(r.name)}</span><span class="v">${val(r)}</span></button></li>`).join('')}</ol>`;
+  const top = (get, keep = () => true) => R.rows.filter(keep).sort((a, b) => get(b) - get(a)).slice(0, 5), loss = r => (r.q80 / r.q - 1) * 100;
+  body.innerHTML = unpinBtn() + `<h2>${t('Curiosities')}</h2><p class="muted">${t('We followed the water from every point of mainland Spain and Portugal, one every 90 metres. Pick one to see it on the map.')}</p>`
+    + Object.entries(FACTS).map(([k, F]) => `<h3>${F.title()}</h3><p class="muted small fx-q">${F.says()}</p><ol class="fx">${C[k].map((f, i) =>
+      `<li><button type="button" data-fact="${k}.${i}"><span class="n">${C[k].length > 1 ? i + 1 : ''}</span><span>${factRivers(f)}</span><span class="v">${F.value(f)}</span>${f.town || F.extra ? `<small>${[F.extra?.(f), f.town && esc(f.town)].filter(Boolean).join(' · ')}</small>` : ''}</button></li>`).join('')}</ol>`).join('')
+    + `<h3>${t('Which sea gets the rain')}</h3><p class="muted small fx-q">${t('Share of the land of mainland Spain and Portugal and the Balearics whose water ends in each sea.')}</p>
+      <div class="shares">${seas.map(s => `<i style="flex:${s.km2};background:${rgb(s)}"></i>`).join('')}</div>
+      <ul class="facts">${seas.map(s => `<li><span><i class="key-sw" style="background:${rgb(s)}"></i>${s.key === 'sink' ? t('Never reaches the sea') : esc(t(s.key))}</span><b>${pct(s)}</b> <span class="muted">${fmt(s.km2, 0)} km²</span></li>`).join('')}</ul>
+      <h3>${t('The longest rivers')}</h3>${rank(top(r => r.km), r => kmText(r.km))}
+      <h3>${t('The rivers with most water')}</h3><p class="muted small fx-q">${t('Mean natural flow at the mouth, tributaries too.')}</p>${rank(top(r => r.q || 0), r => flowText(r.q))}
+      <h3>${t('The rivers that have lost most water')}</h3><p class="muted small fx-q">${t('Mean since 1980 against the mean since 1940, in natural regime. Rivers of 10 m³/s or more.')}</p>${rank(top(r => -loss(r), r => r.q >= 10 && r.q80 != null && !r.tc), r => `${fmt(loss(r), 0).replace('-', '−')} %`)}
+      <p class="muted small">${t('Distances between points and between mouths are in a straight line. Only points whose end is the same in at least 36 of the 40 repetitions are counted.')}</p>`;
+  for (const b of body.querySelectorAll('[data-fact]')) b.addEventListener('click', () => { factsTop = sheet.el.scrollTop; state.fact = b.dataset.fact; track('fact'); render({ fit: true }); writeUrl(); });
+  sheet.el.scrollTop = factsTop;
+  return null;
+}
+async function renderFact(opts = {}) {
+  const body = document.getElementById('detail-body'), ticket = (render.ticket = (render.ticket || 0) + 1);
+  clearMap();
+  const C = await curious().catch(() => null), [k, n] = state.fact.split('.'), F = FACTS[k], f = C?.[k]?.[+n];
+  if (ticket !== render.ticket) return null;
+  if (!f) { state.fact = null; return render(); }
+  const many = C[k].length, go = d => { state.fact = `${k}.${(+n + d + many) % many}`; render({ fit: true }); writeUrl(); };
+  const head = `${unpinBtn()}<div class="walk"><button type="button" class="link" id="f-back">← ${t('Curiosities')}</button>${many > 1 ? `<button type="button" class="step" data-walk="-1" aria-label="${esc(t('Previous'))}">‹</button><span>${+n + 1} / ${many}</span><button type="button" class="step" data-walk="1" aria-label="${esc(t('Next'))}">›</button>` : ''}</div><h2>${F.title()}</h2><p>${F.card(f)}</p>${f.town ? `<p class="muted small">${t('Where')}: ${esc(f.town)}</p>` : ''}`;
+  const wire = () => { document.getElementById('f-back').addEventListener('click', () => { state.fact = null; render(); writeUrl(); });
+    for (const b of body.querySelectorAll('[data-walk]')) b.addEventListener('click', () => go(+b.dataset.walk)); };
+  body.innerHTML = head + `<p class="muted">${t('Following the drop…')}</p>`; wire();
+  focus.dom = 'peninsula'; focus.cls = new Uint8Array(1); focus.pinned = true; focus.feeds = null; focus.hover = focus.pt = null; paintFocus();   // the rest of the map goes grey
+  const js = await Promise.all(f.pts.map(p => trace(...p)));
+  if (ticket !== render.ticket) return null;
+  const ends = [], li = js.map((j, i) => {
+    const pts = [...j.hill], c = DROPS[i], names = [];
+    for (const s of j.stretches || []) { pts.push(...s.pts); if (s.name && s.km >= 1 && names[names.length - 1] !== s.name) names.push(s.name); }
+    L.polyline(pts, { color: '#fff', weight: 8, opacity: .9, interactive: false }).addTo(pathLayer);
+    L.polyline(pts, { color: c, weight: 4.5, opacity: 1, interactive: false }).addTo(pathLayer);
+    L.circleMarker(pts[0], { radius: 6, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1, interactive: false }).addTo(pathLayer);
+    ends.push(pts[pts.length - 1]);
+    return `<li style="--c:${c}">${endWords(j)} <span class="muted">${t('after')} ${fmt(j.total, 0)} km</span><br><span class="muted small">${names.slice(-6).map(esc).join(' → ')}</span><br><button type="button" class="link small" data-drop="${i}">${t('Follow this drop')}</button></li>`;
+  });
+  const label = (a, b, x) => { const d = map.distance(a, b) / 1000; if (d < 5) return;
+    L.polyline([a, b], { color: '#14283a', weight: 2, dashArray: '3 6', interactive: false }).addTo(pathLayer).bindTooltip(kmText(x), { permanent: true, direction: 'center', className: 'fx-label' }); };
+  if (k === 'near') label(ends[0], ends[1], f.d);
+  if (k === 'same' || k === 'two') label(f.pts[0], f.pts[1], f.d);
+  if (k === 'two') label(ends[0], ends[1], f.m);
+  body.innerHTML = head + `<ul class="drops">${li.join('')}</ul>`; wire();
+  for (const b of body.querySelectorAll('[data-drop]')) b.addEventListener('click', () => { state.at = f.pts[+b.dataset.drop]; state.facts = false; state.fact = null; render(); writeUrl(); });
+  if (opts.fit) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); map.fitBounds(b.pad(.05), room()); }
+  return js;
 }
 
 // --- hover: what the cursor is on (from zoom 9, where a tile is worth loading) ----
@@ -1155,6 +1257,7 @@ function readUrl() {
   state.riverAt = rv.length === 2 && rv.every(Number.isFinite) ? rv : null;
   if (!state.riverAt) state.river = null;
   state.list = p.get('list') === '1';
+  state.fact = /^\w+\.\d+$/.test(p.get('fact') || '') ? p.get('fact') : null; state.facts = !!state.fact || p.get('facts') === '1';
   state.prov = p.get('prov') || ''; state.lsea = p.get('sea') || ''; state.lq = p.get('q') || '';
   state.sort = SORTS.includes(p.get('sort')) ? p.get('sort') : 'km';
   state.as = VIEWS.includes(p.get('as')) ? p.get('as') : 'list'; state.asc = p.get('asc') === '1';
@@ -1171,6 +1274,7 @@ function writeUrl(push = true) {
   if (state.flow) p.set('flow', '1');
   if (state.level !== 'riverc') p.set('level', state.level);
   if (state.river) p.set('river', state.river.mouth.join(','));
+  if (state.fact) p.set('fact', state.fact); else if (state.facts) p.set('facts', '1');
   if (state.list) {
     p.set('list', '1');
     if (state.prov) p.set('prov', state.prov);
@@ -1592,12 +1696,12 @@ async function main() {
   const showView = () => map.setView(state.view.slice(0, 2), state.view[2], { animate: false });
   if (state.view) showView();
   await render({ fit: !state.view });
-  if (!state.view && state.at && !state.river && !state.list) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15), room()) : map.setView(state.at, 11); }
+  if (!state.view && state.at && !state.river && !state.list && !state.facts) { const b = L.featureGroup(pathLayer.getLayers()).getBounds(); b.isValid() ? map.fitBounds(b.pad(0.15), room()) : map.setView(state.at, 11); }
   // a click on a river opens its card; anywhere else, a drop falls
   map.on('click', async e => {
     const r = await riverAtPoint(e.latlng);
-    if (r) { state.list = false; document.getElementById('hover').hidden = true; openRiver(r); return; }
-    state.at = [e.latlng.lat, e.latlng.lng]; state.river = null; state.list = false; state.basin = false; track('drop'); render(); writeUrl();
+    if (r) { state.list = state.facts = false; state.fact = null; document.getElementById('hover').hidden = true; openRiver(r); return; }
+    state.at = [e.latlng.lat, e.latlng.lng]; state.river = state.fact = null; state.list = state.facts = false; state.basin = false; track('drop'); render(); writeUrl();
     if (PHONE.matches) map.panInside(e.latlng, room());       // not under the sheet
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) unpin(); });
@@ -1611,22 +1715,27 @@ async function main() {
     map.getContainer().classList.toggle('on-river', !!r);
     // from the map the pointer lights the drop's way from where it is to the sea
     const key = hit ? `${hit.dom}:${hit.link ?? 'e' + hit.id}` : null;
-    if (!focus.card && !focus.pin && key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
+    if (!focus.card && !focus.pin && !state.fact && key !== (focus.pt?.key ?? null)) { focus.pt = hit ? { ...hit, key, ll: [e.latlng.lat, e.latlng.lng] } : null; setFocus(); }
     const box = document.getElementById('hover');
     if (r) { const into = r.down >= 0 ? (await rios(hit.dom)).rows[r.down] : null;
       box.innerHTML = `<b>${esc(r.name)}</b> · ${kmText(r.km)}${r.q != null && r.q >= 0.001 ? ' · ' + flowText(r.q) : ''}${into ? `<br>→ ${esc(into.name)}` : ''}<br><span class="tip-hint">${esc(t('Click for its card'))}</span>`;
       box.style.left = (e.containerPoint.x + 14) + 'px'; box.style.top = (e.containerPoint.y + 12) + 'px'; box.hidden = false; }
   });
   map.on('mouseout', () => { lineTicket++; if (focus.pt) { focus.pt = null; setFocus(); } map.getContainer().classList.remove('on-river'); });
-  document.getElementById('open-list').addEventListener('click', () => { state.list = true; state.river = null; state.at = null; track('list'); render(); writeUrl(); });
+  document.getElementById('open-list').addEventListener('click', () => { state.list = true; state.facts = false; state.river = state.fact = null; state.at = null; track('list'); render(); writeUrl(); });
+  document.getElementById('open-facts').addEventListener('click', () => { state.facts = true; state.list = false; state.river = state.fact = null; state.at = null; track('facts'); render(); writeUrl(); });
+  document.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d && state.fact && !state.river && !e.target.closest('input, select, #map')) document.querySelector(`#detail-body [data-walk="${d}"]`)?.click();
+  });
   // anything that names a river opens its card; a province, the list of its rivers
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-river],[data-prov],[data-rid].click,[data-sea].click');
     if (!b || !document.body.contains(b)) return;
     if (b.dataset.river) { const [d, k] = b.dataset.river.split(':'); const R = await rios(d); if (R?.rows[+k]) openRiver(R.rows[+k]); return; }
     if (b.dataset.rid) { const [d, id] = b.dataset.rid.split(':'); const R = await rios(d), r = R?.byRid.get(+id); if (r) openRiver(r); return; }
-    if (b.dataset.prov != null) { state.list = true; state.river = null; state.prov = b.dataset.prov; state.lsea = ''; state.lq = ''; render(); writeUrl(); return; }
-    if (b.dataset.sea) { state.list = true; state.river = null; state.at = null; state.lsea = b.dataset.sea; state.prov = ''; state.lq = ''; render(); writeUrl(); }
+    if (b.dataset.prov != null) { state.list = true; state.facts = false; state.fact = null; state.river = null; state.prov = b.dataset.prov; state.lsea = ''; state.lq = ''; render(); writeUrl(); return; }
+    if (b.dataset.sea) { state.list = true; state.facts = false; state.fact = null; state.river = null; state.at = null; state.lsea = b.dataset.sea; state.prov = ''; state.lq = ''; render(); writeUrl(); }
   });
   // hovering a river named anywhere draws it on the map
   document.addEventListener('mouseover', async e => {
@@ -1668,7 +1777,7 @@ async function main() {
   document.getElementById('locate').addEventListener('click', () => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(pos => {
-      state.at = [pos.coords.latitude, pos.coords.longitude]; track('locate');
+      state.at = [pos.coords.latitude, pos.coords.longitude]; state.river = state.fact = null; state.list = state.facts = false; track('locate');
       map.setView(state.at, Math.max(map.getZoom(), 12)); render(); writeUrl();
     });
   });
