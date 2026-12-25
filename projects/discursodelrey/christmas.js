@@ -1,9 +1,9 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.5';
-import { tokens, spots } from './search.mjs?v=0.8.5';
-import { findings } from './findings.js?v=0.8.5';
-import * as plots from './timeplots.js?v=0.8.5';
+import { t, lang } from './i18n.js?v=0.8.6';
+import { tokens, spots } from './search.mjs?v=0.8.6';
+import { findings } from './findings.js?v=0.8.6';
+import * as plots from './timeplots.js?v=0.8.6';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -20,16 +20,16 @@ const HELP = {
 
 let data = null, box = null, rail = null, mode = 'stats', changed = () => {}, rest = [];
 const state = { pages: { stats: 'find', tables: 'messages' }, reading: null, word: 'crisis', measure: 'words', open: null, topic: null, formulas: true, sort: 'year', asc: false, about: null, order: 'group', table: 'subjects', x: 'year', y: 't0' };
-const TABLES = [['subjects', 'Subjects'], ['places', 'Countries and places'], ['people', 'People'], ['formulas', 'Formulas']];
+const TABLES = [['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events'], ['subjects', 'Subjects'], ['words', 'Values, feelings and more'], ['formulas', 'Formulas']];
 const $ = s => box.querySelector(s);
 
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.5', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.6', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.5', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.6', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -73,9 +73,9 @@ const ctx = { get data() { return data; }, state, KING, esc, fmt, topicName, top
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
   stats: [['find', 'What stands out'], ['trends', 'What changes and what does not'], ['river', 'Topics over the years'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['rest', 'What Christmas leaves out'], ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['vocab', 'Does the vocabulary run out?'], ['measure', 'Measures of each message'], ['plane', 'Compare two measures']],
-  tables: [['messages', 'Christmas messages'], ['subjects', 'Subjects'], ['places', 'Countries and places'], ['people', 'People'], ['formulas', 'Formulas'], ['ends', 'Start and end'], ['copies', 'Repeated sentences']],
+  tables: [['messages', 'Christmas messages'], ['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events'], ['subjects', 'Subjects'], ['words', 'Values, feelings and more'], ['formulas', 'Formulas'], ['ends', 'Start and end'], ['copies', 'Repeated sentences']],
 };
-const EXPLORE = 'woven';                 // from here on the rail: things to play with, that prove no trend
+const HEADS = { woven: 'To explore', people: 'Proper names', subjects: 'What they talk about', formulas: 'Sentences' };   // a title over that page of the rail; what is under 'To explore' proves no trend
 const pagesOf = m => (PAGES[m] || []).filter(([id]) => id !== 'rest' || rest.length);
 const page = () => state.pages[mode];
 const current = () => mode === 'read' ? state.reading ?? data.messages.at(-1).year : state.open;
@@ -83,7 +83,7 @@ const current = () => mode === 'read' ? state.reading ?? data.messages.at(-1).ye
 export function railOf(view, more = '') {
   if (view === 'read') return `<div class="years">${[...data.messages].reverse().map(m => `<button type="button" data-year="${m.year}" aria-pressed="${(state.reading ?? data.messages.at(-1).year) === m.year}"><i style="background:${KING[m.king]}"></i>${m.year}<span>${blocks(m).map(b => b.n ? `<b style="flex:${b.n};background:${topicColor(b.topic)}"></b>` : '').join('')}</span></button>`).join('')}</div>`;
   const m = PAGES[view] ? view : 'tables';
-  return pagesOf(m).map(([id, label]) => `${id === EXPLORE ? `<p>${t('To explore')}</p>` : ''}<button type="button" data-page="${id}" aria-pressed="${view === m && state.pages[m] === id}">${t(label)}</button>`).join('') + more;
+  return pagesOf(m).map(([id, label]) => `${HEADS[id] ? `<p>${t(HEADS[id])}</p>` : ''}<button type="button" data-page="${id}" aria-pressed="${view === m && state.pages[m] === id}">${t(label)}</button>`).join('') + more;
 }
 function show(id) {
   const to = Object.keys(PAGES).find(m => pagesOf(m).some(([k]) => k === id));
@@ -94,7 +94,7 @@ function show(id) {
   turn(); changed(true);
 }
 function turn() {
-  const names = TABLES.some(([k]) => k === page()) ? 'names' : page();
+  const names = TABLES.some(([k]) => k === page()) ? 'matrix' : page();
   for (const x of box.querySelectorAll('[data-section]')) x.hidden = x.dataset.section !== names;
   for (const b of rail.querySelectorAll('[data-page]')) b.setAttribute('aria-pressed', String(b.dataset.page === page()));
   rail.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -165,14 +165,14 @@ export function renderChristmas(view = mode) {
 
     <section data-section="messages" class="wide">${head(t('Christmas messages'), t('Click a heading to sort, a row to read. The colours are the topics, in order.'))}<div class="ask legend-topics"></div><div id="ct-chart"></div></section>
 
-    <section data-section="names" class="wide">${head(`<span id="cs-title"></span>`, t('The darker the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
+    <section data-section="matrix" class="wide">${head(`<span id="cs-title"></span>`, t('The darker the cell, the more sentences mention it. Click a cell to read them, or a name to see them all.'))}
       <div class="ask" id="cs-order">${[['group', 'By area'], ['first', 'By first mention'], ['most', 'Most repeated first']].map(([k, label]) => `<button type="button" class="chip" data-arrange="${k}">${t(label)}</button>`).join('')}</div>
       <div id="cs-detail"></div><div id="cs"></div>
       ${note(t('We look for the words of each subject, sentence by sentence. A mention made with other words is missed, so an empty cell means the words are not there.'))}</section>
 
     <section data-section="ends" class="wide">${head(t('Start and end'))}<div class="scroll"><table class="ends"><thead><tr><th></th><th>${t('Starts')}</th><th>${t('Ends')}</th></tr></thead><tbody>${[...ms].reverse().map(m => `<tr data-year="${m.year}"><th scope="row"><button type="button" data-year="${m.year}"><i style="background:${KING[m.king]}"></i>${m.year}</button></th><td>${esc(edge(m, 1))}</td><td>${esc(edge(m, -1))}</td></tr>`).join('')}</tbody></table></div></section>
 
-    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words or more in a row, the same in two messages or more. The most repeated first.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
+    <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
   drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawReader(); turn();
 }
@@ -290,12 +290,12 @@ const subjectName = s => lang === 'es' ? s.name_es : s.name;
 const sentencesOf = (s, i) => s.at.filter(([m]) => m === i).map(([, k]) => k);
 function drawSubjects() {
   const ms = data.messages, years = s => new Set(s.at.map(([i]) => i)).size, first = s => s.at.length ? s.at[0][0] : 999;
-  const rows = data.subjects.filter(s => s.table === state.table);
+  const mine = data.subjects.filter(s => s.table === state.table), rows = mine.filter(s => s.at.length), never = mine.filter(s => !s.at.length);
   if (state.order === 'first') rows.sort((a, b) => first(a) - first(b));
   if (state.order === 'most') rows.sort((a, b) => years(b) - years(a));
   $('#cs-title').textContent = t(TABLES.find(([k]) => k === state.table)[1]);
   let group = null;
-  $('#cs').innerHTML = `${legend()}<div class="scroll"><table class="matrix"><thead><tr><th></th>${ms.map(m => `<th><button type="button" data-year="${m.year}" title="${m.year}">${String(m.year).slice(2)}</button></th>`).join('')}<th>${t('years')}</th></tr></thead><tbody>${rows.map(s => {
+  $('#cs').innerHTML = `${legend()}${never.length ? `<p class="say never">${t('Never named at Christmas:')} ${never.map(s => esc(subjectName(s))).join(', ')}.</p>` : ''}<div class="scroll"><table class="matrix"><thead><tr><th></th>${ms.map(m => `<th><button type="button" data-year="${m.year}" title="${m.year}">${String(m.year).slice(2)}</button></th>`).join('')}<th>${t('years')}</th></tr></thead><tbody>${rows.map(s => {
     const head = state.order === 'group' && s.group !== group ? `<tr class="area"><th>${esc(lang === 'es' ? s.group_es : s.group)}</th><td colspan="${ms.length + 1}"></td></tr>` : '';
     group = s.group;
     return `${head}<tr class="${state.about === s.id ? 'on' : ''}"><th scope="row"><button type="button" data-about="${s.id}">${esc(subjectName(s))}</button></th>${ms.map((m, i) => {
@@ -325,7 +325,7 @@ function drawCopies() {
   const rows = data.repeated.filter(r => state.formulas || !r.formula).sort((a, b) => b.in.length - a.in.length || b.n - a.n);
   $('#cr').innerHTML = rows.length ? `<ol class="copies">${rows.map(r => {
     const both = new Set(r.in.map(i => data.messages[i].king)).size > 1;
-    return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('messages')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small></li>`;
+    return `<li><q>${esc(r.text)}</q><small><b>${r.in.length} ${t('messages')}</b> · ${r.n} ${t('words')} · ${r.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(r.key)}">${data.messages[i].year}</button>`).join(' ')}${both ? ` · <b>${t('both kings')}</b>` : ''}${r.quoted ? ` · <b>${t('he says he is quoting himself')}</b>` : ''}</small>${r.more.length ? `<details><summary>${r.more.length} ${t(r.more.length === 1 ? 'variant' : 'variants')}</summary>${r.more.map(v => `<p>${esc(v.text)} ${v.in.map(i => `<button type="button" class="link" data-year="${data.messages[i].year}" data-find="${esc(v.key)}">${data.messages[i].year}</button>`).join(' ')}</p>`).join('')}</details>` : ''}</li>`;
   }).join('')}</ol>` : `<p class="say">${t('None.')}</p>`;
 }
 
@@ -366,7 +366,7 @@ function drawReader() {
     <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}</div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this message')}</summary>
       <p class="where">${t('What only this one says:')} ${m.own.map(w => `<button type="button" class="link" data-word="${esc(w)}">${esc(w)}</button>`).join(' ')}</p>
       <p class="where">${t('Most alike:')} ${m.like.map(l => `<button type="button" class="link" data-year="${l.year}">${l.year}</button>`).join(' ')}</p>
-      ${[['subjects', 'Subjects:'], ['places', 'Places:'], ['people', 'People:']].map(([table, label]) => [label, data.subjects.filter(s => s.table === table && sentencesOf(s, i).length)]).filter(([, list]) => list.length).map(([label, list]) => `<p class="where">${t(label)} ${list.map(s => `<button type="button" class="link" data-year="${m.year}" data-subject="${s.id}" data-msg="${i}">${esc(subjectName(s))}</button>`).join(' ')}</p>`).join('')}
+      ${[['subjects', 'Subjects:'], ['places', 'Places:'], ['cities', 'Cities and towns:'], ['names', 'Institutions and events:'], ['people', 'People:']].map(([table, label]) => [label, data.subjects.filter(s => s.table === table && sentencesOf(s, i).length)]).filter(([, list]) => list.length).map(([label, list]) => `<p class="where">${t(label)} ${list.map(s => `<button type="button" class="link" data-year="${m.year}" data-subject="${s.id}" data-msg="${i}">${esc(subjectName(s))}</button>`).join(' ')}</p>`).join('')}
       <p class="key">${t('Background: the topic of the block, stronger the clearer it is. Line under a sentence: a second topic. Tap a sentence to see its mixture.')}</p>
       <p class="links"><a href="${esc(m.url)}" target="_blank" rel="noopener">${t('Read it at the Casa Real')} ↗</a>
         <button type="button" class="link" data-suggest="${esc(`${m.id} · ${m.title} ${m.year}`)}">${t('Suggest a correction')}</button></p></details></div>

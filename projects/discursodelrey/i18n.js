@@ -333,6 +333,19 @@ const ES = {
   "The whole message:": "El mensaje entero:",
   "In their first 800 words, the average of different words is": "En sus primeras 800 palabras, la media de palabras distintas es",
   "The more words are read, the fewer new ones appear. Across, words read; up, different words. The darker, the more recent.": "Cuantas más palabras se leen, menos nuevas aparecen. En horizontal, palabras leídas; en vertical, palabras distintas. Cuanto más oscuro, más reciente.",
+  "Countries and regions": "Países y regiones",
+  "Cities and towns": "Ciudades y pueblos",
+  "Institutions and events": "Instituciones y hechos",
+  "Values, feelings and more": "Valores, sentimientos y más",
+  "Proper names": "Nombres propios",
+  "What they talk about": "De qué hablan",
+  "Sentences": "Frases",
+  "Cities and towns:": "Ciudades y pueblos:",
+  "Institutions and events:": "Instituciones y hechos:",
+  "variant": "variante",
+  "variants": "variantes",
+  "Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.": "Ocho palabras seguidas iguales en dos mensajes, o seis en tres. Las que dicen casi lo mismo van juntas.",
+  "Never named at Christmas:": "Nunca se nombran en Navidad:",
 };
 
 export const DICTS = { es: ES };

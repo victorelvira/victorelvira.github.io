@@ -1,6 +1,6 @@
 // What stands out in the Christmas messages. The sentences are ours; every figure in them is counted here from the texts,
 // so it stays true when a message is added. If a new message breaks a sentence, `holds` fails and the card is not shown.
-import { t } from './i18n.js?v=0.8.5';
+import { t } from './i18n.js?v=0.8.6';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 
