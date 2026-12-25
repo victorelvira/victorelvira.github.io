@@ -1,10 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.10.3';
-import { tokens, spots } from './search.mjs?v=0.10.3';
-import * as plots from './timeplots.js?v=0.10.3';
-import * as more from './more.js?v=0.10.3';
-import * as story from './story.js?v=0.10.3';
+import { t, lang } from './i18n.js?v=0.11.1';
+import { tokens, spots } from './search.mjs?v=0.11.1';
+import * as plots from './timeplots.js?v=0.11.1';
+import * as more from './more.js?v=0.11.1';
+import * as story from './story.js?v=0.11.1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -33,27 +33,27 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.10.3', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.11.1', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.10.3', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.11.1', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
   box.addEventListener('input', e => {
     if (e.target.id === 'map-year') { const ys = data.messages.map(m => m.year); state.until = ys.reduce((a, y) => Math.abs(y - e.target.value) < Math.abs(a - e.target.value) ? y : a); return story.drawMap(ctx, box); }
-    if (e.target.id === 'lit') { clearTimeout(typing); typing = setTimeout(() => { state.lit = e.target.value.trim(); state.scene = state.lit ? 'word' : 'all'; story.light(ctx, $('.night'), { scene: state.scene, word: state.lit }); changed(); }, 160); return; }
+    if (e.target.id === 'lit') { clearTimeout(typing); typing = setTimeout(() => { state.lit = e.target.value.trim(); state.scene = state.lit ? 'word' : 'all'; state.topic = null; link(); story.light(ctx, $('.night'), { scene: state.scene, word: state.lit }); changed(); }, 160); return; }
     if (e.target.id !== 'cw') return;
     clearTimeout(typing); typing = setTimeout(() => { state.word = e.target.value.trim(); drawWord(); changed(); }, 160);
   });
-  let sizing = 0; addEventListener('resize', () => { frame(); clearTimeout(sizing); sizing = setTimeout(() => { if (data && !small()) { drawCity(true); fill(); } }, 150); });
+  let sizing = 0; addEventListener('resize', () => { frame(); clearTimeout(sizing); sizing = setTimeout(() => { if (data && !small()) { dock(); drawCity(true); fill(); link(); } }, 150); });
   matchMedia('(max-width: 760px)').addEventListener('change', () => { if (['stats', 'read', 'tables'].includes(mode) && !box.hidden) renderChristmas(mode); });
   box.addEventListener('change', e => { if (e.target.id === 'ev') { state.event = Number(e.target.value); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
     if (e.target.id === 'ea' || e.target.id === 'eb') { state.pair = [Number($('#ea').value), Number($('#eb').value)]; drawEnds(); drawFace(); return; }
     if (e.target.id === 'fa' || e.target.id === 'fb') { state.pair = [Number($('#fa').value), Number($('#fb').value)]; drawFace(); return changed(); } if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
   box.addEventListener('pointermove', hover);
   box.addEventListener('scroll', () => { const tip = $('#ctip'); if (tip) tip.hidden = true; }, true);
-  box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; plots.unlight(box); });
+  box.addEventListener('pointerleave', () => { $('#ctip').hidden = true; plots.unlight(box); if (data && mode !== 'table') link(); });
 }
 
 // --- the address bar: what this screen adds to it ---------------------------------
@@ -92,7 +92,7 @@ const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, min
 const ctx = { tall: {}, go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
-  stats: [['home', 'Overview and findings'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
+  stats: [['home', 'Explore and findings'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
     ['face', 'Compare messages'], ['xmap', 'Places'], ['woven', 'Structure of the messages'], ['trends', 'Measures of the language'], ['play', 'Who said it?']],
   tables: [['messages', 'Christmas messages'], ['people', 'Proper names'], ['subjects', 'Subjects and values'], ['formulas', 'Formulas and sentences']],
 };
@@ -101,7 +101,7 @@ const TABS = {
   comings: [['comings', 'They come and go'], ['word', 'Follow a word'], ['lives', 'The life of words'], ['changes', 'When it changes']],
   face: [['face', 'Two messages'], ['near', 'Which years sound alike']],
   woven: [['woven', 'Inside each message'], ['arc', 'Beginning and end']],
-  trends: [['trends', 'What changes and what does not'], ['measure', 'Year by year'], ['vocab', 'Vocabulary'], ['plane', 'Compare two measures']],
+  trends: [['trends', 'What changes and what does not'], ['sent', 'Words per sentence'], ['measure', 'Year by year'], ['vocab', 'Vocabulary'], ['plane', 'Compare two measures']],
   people: [['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events']],
   subjects: [['subjects', 'Subjects'], ['words', 'Values, feelings and more']],
   formulas: [['formulas', 'Formulas'], ['ends', 'Start and end'], ['copies', 'Repeated sentences']],
@@ -141,7 +141,7 @@ function show(id) {
   state.pages[to] = id;
   if (TABLES.some(([k]) => k === id) && state.table !== id) { state.table = id; state.about = null; drawSubjects(); }
   if (to !== mode || !rail.querySelector('[data-page]')) return changed(true, to);
-  if (!$('#creader').hidden && state.open == null) { for (const tr of box.querySelectorAll('.big tr.on')) tr.classList.remove('on'); drawReader(); drawWord(); drawMeasure(); }
+  if (!$('#creader').hidden && state.open == null) { dock(); for (const tr of box.querySelectorAll('.big tr.on')) tr.classList.remove('on'); drawReader(); drawWord(); drawMeasure(); }
   turn(); changed(true);
 }
 function turn() {
@@ -151,7 +151,7 @@ function turn() {
   dress();
   rail.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   box.scrollTop = 0;
-  frame(); drawCity(); fill();
+  frame(); dock(); drawCity(); fill(); link();
   if (page() === 'xmap') story.drawMap(ctx, box);
 }
 const CROSSES = [['year', 't0', 'Years and Constitution'], ['year', 't2', 'Years and economy'], ['words', 'turns', 'Length and changes of topic'], ['sentence', 't0', 'Long sentences and Constitution'], ['t0', 't2', 'Constitution and economy']];
@@ -169,9 +169,9 @@ export function renderChristmas(view = mode) {
   const word = `<div class="ask"><input id="cw" name="q" type="search" value="${esc(state.word)}" placeholder="${t('A word or a phrase')}" aria-label="${t('A word or a phrase')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore>
         ${['terrorismo', 'crisis', 'constitución', 'europa', 'cataluña', 'mujer*', 'paro', 'jóvenes'].map(w => `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="xmas">
-    <section data-section="home"><div class="night"><div class="caption" aria-live="polite"></div><div id="city"></div>
-      <div class="ask">${story.scenes(ctx)}<input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore></div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
+    <section data-section="home"><div class="night"><div class="top"><input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore><p class="steps"></p></div><div class="caption" aria-live="polite"></div><div id="city"></div>
+      <div class="ask">${story.scenes(ctx)}</div></div>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span><button type="button" class="flakes" data-snow>${t(document.body.classList.contains('still') ? 'Let it snow' : 'Stop the snow')}</button></p></section>
 
     <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
@@ -229,6 +229,9 @@ export function renderChristmas(view = mode) {
       <p class="say" id="cm-say"></p><div class="fit" id="cm-chart"></div>
     </section>
 
+    <section data-section="sent">${head(t('Words per sentence'), t('Each dot is a sentence, higher the longer it is, and in each year they go from the first to the last. The line is the middle sentence of each message, and the band holds the half around it. Click a dot to read it.'))}${plots.sentencesSay(ctx)}<div class="fit" id="p-sent">${plots.sentences(ctx)}</div>
+      ${note(t('A sentence ends at a full stop, a question mark or an exclamation mark in the text of the Casa Real. A long list with semicolons counts as one sentence.'))}</section>
+
     <section data-section="vocab">${head(t('Does the vocabulary run out?'), t('The more words are read, the fewer new ones appear. Across, words read; up, different words. The darker, the more recent.'))}<div id="ch">${plots.vocabulary(ctx)}</div>
       ${note(`${t('Heaps’ law: the more you read, the fewer new words appear. The number is the exponent, higher when the vocabulary keeps renewing itself, with its margin over 50 random orders.')} ${kings().map(k => `${k}: ${fmt(data.heaps[k].beta[1], 2)} (${data.heaps[k].beta.filter((_, i) => i !== 1).map(b => fmt(b, 2)).join(' – ')})`).join(' · ')}`)}</section>
 
@@ -250,11 +253,32 @@ export function renderChristmas(view = mode) {
 }
 // The charts that can be of any height take the room left under them.
 function fill() {
-  const name = page(), plot = { river: plots.river, arc: plots.arc }[name], el = plot && mode === 'stats' && $(`#p-${name}`);
+  const name = page(), plot = { river: plots.river, arc: plots.arc, sent: plots.sentences }[name], el = plot && mode === 'stats' && $(`#p-${name}`);
   if (!el || small()) return;
   ctx.tall[name] = 0; el.innerHTML = plot(ctx);
   const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), free = box.getBoundingClientRect().bottom - el.closest('section').lastElementChild.getBoundingClientRect().bottom - 14;
   if (r.width && free > 0) { ctx.tall[name] = Math.floor((r.height + free) * svg.viewBox.baseVal.width / r.width); el.innerHTML = plot(ctx); }
+}
+// On a wide screen the speech stands beside these drawings instead of over them, so that each lights the other.
+function dock() {
+  const on = mode === 'stats' && ['home', 'sent'].includes(page()) && state.open != null && innerWidth >= 1100;
+  if (box.classList.contains('docked') === on) return;
+  box.classList.toggle('docked', on); drawCity(true); fill();
+}
+// What is under the pointer lights the same thing elsewhere: a topic, its sentences in every drawing; a sentence, its bar; a bar, its sentence.
+let linked = '';
+function link(e) {
+  const el = e?.target.closest?.('[data-topic].chip,#creader [data-s],[data-plot=win]'), d = el?.dataset || {}, topic = d.topic != null ? Number(d.topic) : state.topic;
+  const i = data.messages.findIndex(m => m.year === state.open), now = d.s != null ? `${i},${d.s}` : d.piece != null ? `${d.i},${d.piece}` : '';
+  if (e && linked === `${topic} ${now}`) return;
+  linked = `${topic} ${now}`;
+  for (const x of box.querySelectorAll('.now')) x.classList.remove('now');
+  if (now) { const [m, k] = now.split(',');
+    for (const x of box.querySelectorAll(`section:not([hidden]) [data-plot=win][data-i="${m}"][data-piece="${k}"]`)) { x.classList.add('now'); if (d.s != null) x.parentNode.append(x); }
+    if (Number(m) === i && d.s == null) box.querySelector(`#creader [data-s="${k}"]`)?.classList.add('now'); }
+  for (const x of box.querySelectorAll('section:not([hidden]) [data-t]')) { const on = topic != null && Number(x.dataset.t) === topic; x.classList.toggle('pick', on); x.classList.toggle('dim', topic != null && !on); }
+  for (const x of box.querySelectorAll('#creader [data-t]')) x.classList.toggle('off', topic != null && Number(x.dataset.t) !== topic);
+  const city = $('#city'); if (city) { city.style.setProperty('--p', topic != null ? topicColor(topic) : ''); for (const g of city.querySelectorAll('[data-g]')) g.classList.toggle('open', Number(g.dataset.g) === state.open); city.classList.toggle('one', state.open != null && box.classList.contains('docked') && topic == null); }
 }
 // The speech that opens on the right keeps to the room of the page: it covers neither the bar on top nor the steps below.
 function frame() { const r = box.getBoundingClientRect(); if (r.height) { box.style.setProperty('--top', `${r.top}px`); box.style.setProperty('--foot', `${innerHeight - r.bottom}px`); } }
@@ -267,6 +291,7 @@ function drawCity(again) {
   const free = box.clientHeight - (section.lastElementChild.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) - 12;
   city.innerHTML = story.city(ctx, city.clientWidth, Math.max(240, free));
   if (again) show(); else requestAnimationFrame(() => requestAnimationFrame(show));
+  link();
 }
 // On a phone, the start and the end of two messages, chosen; on a wide screen, the table of all of them.
 function drawEnds() {
@@ -473,7 +498,7 @@ function drawReader() {
   panel.innerHTML = `${full ? '' : `<button type="button" class="close" data-close aria-label="${t('Close')}">×</button>`}
     <header><p class="kicker"><i style="background:${KING[m.king]}"></i>${m.king} · ${new Date(m.date + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
       <h2>${full ? `${t('Christmas message')} ${m.year}` : esc(m.title)}</h2><p class="where">${fmt(m.words)} ${t('words')}, ${t('about')} ${fmt(m.minutes)} min</p>${walk}${full ? '' : `<button type="button" class="link" data-full="${m.year}">${t('Read it large')}</button>`}</header>
-    <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}</div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this message')}</summary>
+    <div class="meta"><div class="ask" id="cr-legend">${topicChips(spaceOf([m]))}<p class="read">${t('<span>Background</span>: what the sentence is about. <u>Underline</u>: a second topic in the same sentence.')}</p></div><details${full && innerWidth > 760 ? ' open' : ''}><summary>${t('About this message')}</summary>
       <p class="where">${t('What only this one says:')} ${m.own.map(w => `<button type="button" class="link" data-word="${esc(w)}">${esc(w)}</button>`).join(' ')}</p>
       <p class="where">${t('Most alike:')} ${m.like.map(l => `<button type="button" class="link" data-year="${l.year}">${l.year}</button>`).join(' ')}</p>
       ${[['subjects', 'Subjects:'], ['places', 'Places:'], ['cities', 'Cities and towns:'], ['names', 'Institutions and events:'], ['people', 'People:']].map(([table, label]) => [label, data.subjects.filter(s => s.table === table && sentencesOf(s, i).length)]).filter(([, list]) => list.length).map(([label, list]) => `<p class="where">${t(label)} ${list.map(s => `<button type="button" class="link" data-year="${m.year}" data-subject="${s.id}" data-msg="${i}">${esc(subjectName(s))}</button>`).join(' ')}</p>`).join('')}
@@ -490,7 +515,7 @@ function open(year, to = null) {
   if (mode === 'read') { state.reading = year; for (const b of rail.querySelectorAll('[data-year]')) b.setAttribute('aria-pressed', String(Number(b.dataset.year) === year)); rail.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); dress(); drawReader(); return changed(true); }
   state.open = year;
   for (const tr of box.querySelectorAll('.big tr[data-year]')) tr.classList.toggle('on', Number(tr.dataset.year) === year);
-  drawReader(); drawWord(); drawMeasure(); changed(true);
+  dock(); drawReader(); drawWord(); drawMeasure(); link(); changed(true);
 }
 // A click that takes the reader to another page leaves a way back; the menu, the tabs and the steps do not.
 function onClick(e) {
@@ -504,14 +529,15 @@ function onClick(e) {
   if (inside && was.at !== `${mode} ${page()}`) { from = was; dress(); }
 }
 function act(e) {
-  const b = e.target.closest('[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
+  const b = e.target.closest('[data-snow],[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
   if (!b) { if (e.target.closest('#creader [data-s]')) hover(e); return; }
   if (b.dataset.plot === 'vocab') hover(e);            // a tap has no hover before it
   const d = b.dataset;
   if ('close' in d) return open(null);
+  if ('snow' in d) { b.textContent = document.body.classList.toggle('still') ? t('Let it snow') : t('Stop the snow'); return; }
   if ('copies' in d) { state.copies += 20; return drawCopies(); }
   if (d.area) { state.area = d.area; state.about = null; drawSubjects(); return changed(); }
-  if (d.scene) { state.scene = d.scene; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: d.scene }); return changed(); }
+  if (d.scene) { state.scene = d.scene; state.topic = null; state.lit = $('#lit').value = ''; story.light(ctx, $('.night'), { scene: d.scene }); link(); return changed(); }
   if ('how' in d) { state.how = d.how; const first = data.events.findIndex(x => x.how === d.how); if (d.how && data.events[state.event].how !== d.how) state.event = first; $('#p-echo').innerHTML = story.echo(ctx); return; }
   if (d.event) { state.event = Number(d.event); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
   if (d.pair) { state.pair = d.pair.split('-').map(Number); drawFace(); return changed(); }
@@ -519,6 +545,10 @@ function act(e) {
   if (d.run) return story.run(ctx, box);
   if (d.play) { $('#p-play').innerHTML = more.play(ctx, d.play); return; }
   if (d.thing) { const s = data.subjects.find(x => x.id === d.thing); state.table = s.table; state.about = s.id; return show(s.table); }
+  if (d.page === 'home' && rail.contains(b)) {          // the first page starts afresh
+    state.scene = 'all'; state.lit = ''; state.topic = null; state.open = null;
+    if ($('#lit')) { $('#lit').value = ''; drawTopics(); drawReader(); drawCity(true); }
+  }
   if (d.page) return show(d.page);
   if (d.full) { state.reading = Number(d.full); state.open = null; return changed(true, 'read'); }
   if (d.plane) { [state.x, state.y] = d.plane.split(','); drawPlane(); return page() === 'plane' ? changed() : show('plane'); }
@@ -534,14 +564,14 @@ function act(e) {
   if (d.measure) { state.measure = d.measure; for (const x of box.querySelectorAll('[data-measure]')) x.setAttribute('aria-pressed', String(x === b)); drawMeasure(); return changed(); }
   if (d.topic && mode === 'read') { state.topic = state.topic === Number(d.topic) ? null : Number(d.topic); return drawReader(); }
   if (d.topic) { state.topic = state.topic === Number(d.topic) ? null : Number(d.topic); state.sort = state.topic == null ? 'year' : 'topics'; state.asc = false;
-    for (const x of box.querySelectorAll('#creader [data-s]')) x.classList.toggle('off', state.topic != null && state.topic !== Number(x.dataset.t));
     for (const x of box.querySelectorAll('#creader [data-topic]')) x.setAttribute('aria-pressed', String(state.topic === Number(x.dataset.topic)));
-    return drawTopics(); }
+    drawTopics(); return link(); }
   if (d.year) open(Number(d.year), d.find ? { find: d.find } : d.block ? { pieces: [blocks(data.messages[d.msg])[d.block].first.k] } : d.piece ? { pieces: [Number(d.piece)] }
     : d.subject ? { pieces: sentencesOf(data.subjects.find(s => s.id === d.subject), Number(d.msg)) } : null);
 }
 
 function hover(e) {
+  if (e.pointerType !== 'touch') link(e);
   if (e.target.dataset?.plot !== 'vocab') plots.unlight(box);
   const plot = e.target.closest?.('[data-plot]');
   if (plot) { $('#ctip').innerHTML = story.tip(ctx, plot.dataset) ?? plots.tip(ctx, plot, e); return place(e); }

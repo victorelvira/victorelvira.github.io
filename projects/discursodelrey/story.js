@@ -1,8 +1,8 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.10.3';
-import { tokens, spots } from './search.mjs?v=0.10.3';
-import { findings } from './findings.js?v=0.10.3';
+import { t, lang } from './i18n.js?v=0.11.1';
+import { tokens, spots } from './search.mjs?v=0.11.1';
+import { findings } from './findings.js?v=0.11.1';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
@@ -14,7 +14,7 @@ const small = () => innerWidth <= 760;
 // --- the city: a building per message, a window per sentence -------------------------
 // A scene lights the windows that say something: `word` as in the search box, or `about`, a row of our tables.
 const SCENES = [
-  { id: 'all', title: 'The 52 messages, sentence by sentence', text: 'Each column is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.' },
+  { id: 'all', title: 'The 52 Christmas messages, sentence by sentence', text: 'Each column is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.' },
   { id: 'peace', chip: 'Peace', title: 'Peace', about: 'v-paz' },
   { id: 'democracy', chip: 'Democracy', title: 'Democracy', about: 'v-democracia' },
 ];
@@ -27,7 +27,7 @@ function rows(c) {
   const ms = c.data.messages, W = 380, L = 36, step = 7.6, most = Math.max(...ms.map(m => c.pieces(m).length)), u = (W - L) / most;
   return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per message, a bar per sentence')}">${ms.map((m, i) => {
     const all = c.pieces(m), y = i * step + 2, x = W - all.length * u;
-    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g style="--k:${LIT[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`).join('')}</g>`;
+    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g data-g="${m.year}" style="--k:${LIT[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>`;
   }).join('')}</svg>`;
 }
 // On a wide screen, a column per message, one sentence on top of another: the first above, the last on the ground. The gap between
@@ -35,11 +35,15 @@ function rows(c) {
 export function city(c, wide, high) {
   if (small()) return rows(c);
   const ms = c.data.messages, W = 1200, step = W / ms.length, body = 18, most = Math.max(...ms.map(m => c.pieces(m).length)), tall = Math.round(high * W / wide) - 28, h = tall / most;
-  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per message, a bar per sentence')}">${ms.map((m, i) => {
+  // Snow on the roofs and on the ground, and a star over the latest message. The snow is always of the same height: it says nothing.
+  const roof = (x, y) => `<path d="M${x - 1.5} ${y}q0 -5 5 -5h${body - 7}q5 0 5 5v1.5q-2.5 2.5 -5 0t-5 0t-5 0t-5 0z" class="snow"/>`;
+  const last = ms.length - 1, sx = last * step + step / 2, sy = tall - c.pieces(ms[last]).length * h - 22, star = [...Array(10)].map((_, k) => { const r = k % 2 ? 4.6 : 11, a = Math.PI * (k / 5 - .5); return `${(sx + r * Math.cos(a)).toFixed(1)} ${(sy + r * Math.sin(a)).toFixed(1)}`; }).join('L');
+  const ground = `<path d="M0 ${tall + 9}V${tall + 4}${[...Array(12)].map((_, k) => `Q${k * W / 12 + W / 24} ${tall - 3 - (k % 3)} ${(k + 1) * W / 12} ${tall + 4}`).join('')}V${tall + 9}Z" class="snow"/>`;
+  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per message, a bar per sentence')}"><path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest message')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
     const all = c.pieces(m), x = i * step + (step - body) / 2, top = tall - all.length * h + 2;
-    return `<g style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`).join('')}</g>`
+    return `<g data-g="${m.year}" style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + k * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>${roof(x, top)}`
       + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
-  }).join('')}</svg>`;
+  }).join('')}${ground}</svg>`;
 }
 // What the reader types on the front page also finds the words that begin like it: "democra" lights democracia and democrático.
 // Up to three letters, only the whole word (paz, rey, ETA are not pazo, reyerta, etapa); in quotation marks, only the whole words.
@@ -64,7 +68,9 @@ export function light(c, box, { scene, word }) {
     : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'message' : 'messages')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
   const found = scene === 'word' && s.word.endsWith('*') ? forms(c, s.word) : [], also = found.length > 1 ? ` ${t('It includes:')} ${found.slice(0, 6).map(c.esc).join(', ')}${found.length > 6 ? '…' : '.'}` : '';
   const next = k => list[(k + list.length) % list.length].id;
-  box.querySelector('.caption').innerHTML = `${!f ? `<p class="steps"><button type="button" class="tour" data-scene="${list[0].id}">${t('See the {n} findings').replace('{n}', list.length)} ›</button></p>` : `<p class="steps"><button type="button" data-scene="${next(at - 1)}" aria-label="${t('Previous finding')}">‹</button><span>${at + 1} / ${list.length}</span><button type="button" data-scene="${next(at + 1)}" aria-label="${t('Next finding')}">›</button></p>`}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.') : t(s.text)) : count + also}</p>`;
+  box.querySelector('.steps').innerHTML = !f ? `<button type="button" class="tour" data-scene="${list[0].id}">${t('See the {n} findings').replace('{n}', list.length)} ›</button><button type="button" class="tour latest" data-year="${ms.at(-1).year}">★ ${t('Read the one of')} ${ms.at(-1).year}</button>`
+    : `<button type="button" data-scene="${next(at - 1)}" aria-label="${t('Previous finding')}">‹</button><span>${at + 1} / ${list.length}</span><button type="button" data-scene="${next(at + 1)}" aria-label="${t('Next finding')}">›</button>`;
+  box.querySelector('.caption').innerHTML = `<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.') : t(s.text)) : count + also}</p>`;
   for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: all ? 0 : b.offsetLeft - 40 }); }
 }
 export const scenes = c => [['all', t('All the sentences')], ...finds(c).map(f => [f.id, f.title]), ...SCENES.slice(1).map(s => [s.id, t(s.chip)])].map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
@@ -179,7 +185,7 @@ export function run(c, box) {
 
 export function tip(c, d) {
   const one = (i, k) => { const m = c.data.messages[i]; return `<b>${m.year}</b> · ${m.king}<br>${c.esc(short(say(m, c.pieces(m)[k])))}`; };
-  if (d.plot === 'win') return one(d.i, d.piece);
+  if (d.plot === 'win') return `${one(d.i, d.piece)}<br><i style="background:${c.topicColor(Number(d.t))}"></i>${c.esc(c.topicName(Number(d.t)))} · ${c.pieces(c.data.messages[d.i])[d.piece].n} ${t('words')}`;
   if (d.plot === 'thread') return `${one(...d.a.split(','))}<br><br>${one(...d.b.split(','))}`;
   return null;
 }
