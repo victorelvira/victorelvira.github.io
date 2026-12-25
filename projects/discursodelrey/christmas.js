@@ -1,13 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.19.0';
-import { tokens, spots } from './search.mjs?v=0.19.0';
-import * as flow from './flow.js?v=0.19.0';
-import { profile, THAN } from './profile.js?v=0.19.0';
-import { says } from './words.js?v=0.19.0';
-import * as plots from './timeplots.js?v=0.19.0';
-import * as more from './more.js?v=0.19.0';
-import * as story from './story.js?v=0.19.0';
+import { t, lang } from './i18n.js?v=0.22.0';
+import { tokens, spots } from './search.mjs?v=0.22.0';
+import * as flow from './flow.js?v=0.22.0';
+import { profile, THAN } from './profile.js?v=0.22.0';
+import { says } from './words.js?v=0.22.0';
+import * as plots from './timeplots.js?v=0.22.0';
+import * as more from './more.js?v=0.22.0';
+import * as story from './story.js?v=0.22.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -36,10 +36,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.19.0', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.22.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.19.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.22.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -51,7 +51,7 @@ export async function initChristmas(element, side, onChange) {
     clearTimeout(typing); typing = setTimeout(() => { state.word = e.target.value.trim(); drawWord(); changed(); }, 160);
   });
   let sizing = 0; addEventListener('resize', () => { frame(); clearTimeout(sizing); sizing = setTimeout(() => { if (data && !small()) { dock(); drawCity(true); fill(); link(); } }, 150); });
-  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (['stats', 'read', 'tables'].includes(mode) && !box.hidden) renderChristmas(mode); });
+  matchMedia('(max-width: 760px)').addEventListener('change', () => { if (page() === 'flow' && mode === 'stats') state.step = flow.step(); if (['stats', 'read', 'tables'].includes(mode) && !box.hidden) renderChristmas(mode); });
   box.addEventListener('change', e => { if (e.target.id === 'ev') { state.event = Number(e.target.value); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
     if (e.target.id === 'ea' || e.target.id === 'eb') { state.pair = [Number($('#ea').value), Number($('#eb').value)]; drawEnds(); drawFace(); return; }
     if (e.target.id === 'fa' || e.target.id === 'fb') { state.pair = [Number($('#fa').value), Number($('#fb').value)]; drawFace(); return changed(); } if (e.target.id === 'px' || e.target.id === 'py') { state[e.target.id[1]] = e.target.value; drawPlane(); return changed(); } if (e.target.id === 'cf') { state.formulas = e.target.checked; drawCopies(); } });
@@ -209,7 +209,7 @@ export function renderChristmas(view = mode) {
       ${note(`${t('Smoothed with the neighbouring years. The marks above are there to find your bearings, not to explain the changes.')} ${t('Our own calculation: a model finds words that go together, we name each group, and every sentence is read with its neighbours to form blocks. It is not a classification by the Casa Real.')}`)}</section>
 
     <section data-section="flow">${flow.shell()}
-      ${note(t('One square for each sentence, with the topic our model gives it; a third of them have a second topic, and then the square is shared out in proportion to both. Our own calculation, not a classification by the Casa Real.'))}</section>
+      ${note(t('One piece for each sentence, with the topic our model gives it; a third of them have a second topic, and then the square is shared out in proportion to both. Our own calculation, not a classification by the Casa Real.'))}</section>
 
     <section data-section="woven">${head(t('Inside each speech'), `${t('Each column is a speech, from its first words, at the top, to its last. The dots mark a word:')} <b id="pw-say"></b>`)}
       <div class="split"><div class="fit" id="p-woven"></div><div class="wordgrid" id="p-places"></div></div></section>
@@ -637,9 +637,9 @@ function sweeping() {
   const show = (x, y) => {
     const g = near($('#city').querySelectorAll('[data-g]'), small() ? r => Math.abs((r.top + r.bottom) / 2 - y) : r => Math.abs((r.left + r.right) / 2 - x)), w = near(g.querySelectorAll('.win'), away(x, y)), tip = $('#ctip');
     if (w === sweep.win) return; sweep.win = w; link({ target: w });
-    tip.innerHTML = story.tip(ctx, w.dataset); tip.hidden = false;
+    tip.innerHTML = story.tip(ctx, w.dataset); roomy(tip); tip.hidden = false;
     const h = tip.offsetHeight, wide = tip.offsetWidth, r = w.getBoundingClientRect(), top = r.top - h - 34;
-    tip.style.left = `${Math.max(6, Math.min(x - wide / 2, innerWidth - wide - 6))}px`; tip.style.top = `${top > 6 ? top : r.bottom + 44}px`;
+    tip.style.left = `${Math.max(6, Math.min(x - wide / 2, innerWidth - wide - 6))}px`; tip.style.top = `${top > 6 ? top : Math.max(4, Math.min(r.bottom + 44, innerHeight - h - 4))}px`;
   };
   const start = () => { sweep.on = true; show(sweep.x, sweep.y); };
   const stop = () => { clearTimeout(sweep?.timer); const was = sweep; sweep = null; if (was?.on) { $('#ctip').hidden = true; link(); } return was; };
@@ -671,20 +671,21 @@ function hover(e) {
     tip.innerHTML = s.topic === -2 ? esc(topicName(-2)) : `<b>${esc(topicName(s.topic))}</b> ${s.share ? pct(s.share) : `<br>${t('No clue of its own: it takes the topic of its neighbours.')}`}${s.second >= 0 ? `<br>${esc(topicName(s.second))} ${pct(s.share2)}` : ''}`;
   } else if (hit.dataset.subject) {
     const s = data.subjects.find(x => x.id === hit.dataset.subject), ks = sentencesOf(s, Number(hit.dataset.msg)), p = pieces(m)[ks[0]], text = m.paras[p.para].slice(p.from, p.end);
-    tip.innerHTML = `<b>${m.year} · ${esc(subjectName(s))}</b> · ${ks.length} ${ks.length === 1 ? t('sentence') : t('sentences')}<br>${esc(text.length > 220 ? text.slice(0, 220) + '…' : text)}`;
+    tip.innerHTML = `<b>${m.year} · ${esc(subjectName(s))}</b> · ${ks.length} ${ks.length === 1 ? t('sentence') : t('sentences')}<br>${esc(text)}`;
   } else if (hit.dataset.block) {
-    const b = blocks(m)[hit.dataset.block], text = m.paras[b.first.para].slice(b.first.from);
-    tip.innerHTML = `<b>${m.year} · ${esc(topicName(b.topic))}</b> · ${b.n} ${t('words')}<br>${esc(text.length > 220 ? text.slice(0, 220) + '…' : text)}`;
+    const b = blocks(m)[hit.dataset.block], text = m.paras[b.first.para].slice(b.first.from, b.first.end);
+    tip.innerHTML = `<b>${m.year} · ${esc(topicName(b.topic))}</b> · ${b.n} ${t('words')}<br>${esc(text)}`;
   } else if (hit.closest('[data-kind]').dataset.kind === 'word') {
     const n = hits[hit.dataset.tip];
     tip.innerHTML = `<b>${m.year}</b> · ${m.king}<br>“${esc(state.word)}”: ${n} ${n === 1 ? t('time') : t('times')}, ${fmt(n / m.words * 1000, 1)} ${t('per 1,000 words')}`;
   } else tip.innerHTML = `<b>${m.year}</b> · ${m.king}<br>${t(MEASURES.find(([k]) => k === state.measure)[1])}: ${fmt(m[state.measure], 2)}<br>${esc(m.own.slice(0, 4).join(', '))}`;
   place(e);
 }
+// The whole sentence, however long: the card gets wider with it, and goes beside the pointer when it fits neither under nor over it.
+const roomy = tip => tip.style.setProperty('--wide', `${Math.min(innerWidth - 12, Math.max(330, Math.min(620, tip.textContent.length * .8)))}px`);
 function place(e) {
-  const tip = $('#ctip');
-  tip.hidden = false;
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = `${Math.max(6, Math.min(e.clientX + 14, innerWidth - w - 6))}px`;
-  tip.style.top = `${e.clientY + 18 + h > innerHeight ? e.clientY - h - 12 : e.clientY + 18}px`;
+  const tip = $('#ctip'); roomy(tip); tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight, under = e.clientY + 18, over = e.clientY - h - 12, side = under + h > innerHeight - 4 && over < 4;
+  tip.style.left = `${side && e.clientX - w - 16 > 6 && e.clientX > innerWidth / 2 ? e.clientX - w - 16 : Math.max(6, Math.min(e.clientX + 14, innerWidth - w - 6))}px`;
+  tip.style.top = `${side ? Math.max(4, Math.min(e.clientY - h / 2, innerHeight - h - 4)) : under + h > innerHeight - 4 ? over : under}px`;
 }

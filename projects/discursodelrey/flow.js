@@ -1,9 +1,9 @@
 // Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
-// The state is a number from 0 to 8 that comes from the scroll; between two whole numbers the squares are on their way.
+// The state is a number from 0 to 9 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.19.0';
+import { t } from './i18n.js?v=0.22.0';
 
-const STEPS = 9, phase = step => Math.max(0, step - 2),      // the first three steps are the same block: grey, by king, cut into messages
+const STEPS = 10, phase = step => [0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6][step],      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
 const brief = () => small() || size.W < 1060;       // a narrow gap on a wide screen, as beside an open speech: shorter labels
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +20,8 @@ function build() {
   }));
 }
 const weight = p => opt.two ? p.share : p.extra ? 0 : 1;
-export function totals(keep = () => true) { const out = new Map(ORDER.map(k => [k, 0])); let n = 0; for (const p of parts) if (keep(p)) { out.set(p.topic, out.get(p.topic) + weight(p)); n += weight(p); } return { of: k => out.get(k), n }; }
+const words = p => c.pieces(c.data.messages[p.i])[p.k].n, load = p => weight(p) * words(p);      // from the step of the words on, everything is measured in words
+export function totals(keep = () => true) { const out = new Map(ORDER.map(k => [k, 0])); let n = 0; for (const p of parts) if (keep(p)) { out.set(p.topic, out.get(p.topic) + load(p)); n += load(p); } return { of: k => out.get(k), n }; }
 
 // --- where each square goes in each step ---------------------------------------------
 // `along` runs over the categories (years, topics) and `up` over the amounts; on a phone the drawing lies on its side.
@@ -29,49 +30,59 @@ function layouts() {
   const tall = S ? W - L : Math.max(90, H - head - B), bars = S ? W - 74 : H - T - B, put = (a, da, u, du) => S ? [L + u, T + a, du, da] : [L + a, H - B - u - du, da, du], low = (a, da, u, du) => S ? [u, T + a, du, da] : put(a, da, u, du);
   const kings = [...new Set(ms.map(m => m.king))], all = totals(), by = kings.map(q => totals(p => p.king === q)), slot = room / ORDER.length, year = room / Y, one = tall / most;
   // A heap keeps the order of the years along its width, so that nobody has to cross it to get there or to leave.
-  const flow = (list, a, da, k, du) => {
-    const n = list.reduce((x, p) => x + weight(p), 0), cap = q => opt.two ? n / k : Math.floor(n / k) + (q < Math.round(n) % k ? 1 : 0), piles = Array.from({ length: k }, () => []); let q = 0, full = 0;
-    for (const p of list) { const w = weight(p); while (q < k - 1 && full + w / 2 > cap(q) + 1e-9) { full -= cap(q); q++; } piles[q].push([p, w]); full += w; }
-    return piles.flatMap((pile, c) => { const all = pile.reduce((x, y) => x + y[1], 0), unit = opt.two && all ? cap(c) / all : 1; let u = 0; return pile.map(([p, w]) => { const out = [p, low(a + c * da / k, da / k, u * du, w * unit * du)]; u += w * unit; return out; }); });
+  const flow = (list, a, da, most, unitary) => {
+    const k = Math.max(1, Math.min(most, Math.floor(list.filter(p => load(p) > 0).length / 2))), du = unitary * k / most;      // few sentences, fewer piles: none is left empty and the height is the same
+    const cap = list.reduce((x, p) => x + load(p), 0) / k, piles = Array.from({ length: k }, () => []); let q = 0, full = 0;
+    for (const p of list) { const w = load(p); if (q < k - 1 && piles[q].some(x => x[1] > 0) && w > 0 && full + w / 2 > cap + 1e-9) { full -= cap; q++; } piles[q].push([p, w]); full += w; }
+    return piles.flatMap((pile, c) => { const all = pile.reduce((x, y) => x + y[1], 0), unit = all ? cap / all : 1; let u = 0; return pile.map(([p, w]) => { const out = [p, low(a + c * da / k, da / k, u * du, w * unit * du)]; u += w * unit; return out; }); });
   };
   const from = list => { const m = new Map(list); return parts.map(p => m.get(p)); };
   // 0. one heap: the same pieces as in the messages, one after another from the first year to the last
-  const count = Math.round(parts.reduce((x, p) => x + (p.extra ? 0 : 1), 0)), even = n => Math.ceil(count / n) % 2 ? n : even(n + 1), deep = even(Math.ceil(count / Y)), snake = (q, r) => q % 2 ? deep - 1 - r : r; let turn = -1;      // back and forth, so that each speech stays together; an odd number of lines leaves the gap at the end of the last
-  // On a wide screen that heap is a square in the middle, so that it does not tell yet that it is a line of years; the words go beside it.
-  const side = S ? 0 : Math.min(H - 68, W * .42), beside = S ? 0 : Math.min(400 * z, W - side - 60), left = S ? 0 : (W - side - beside - 40) / 2 + beside + 40, cell = side / deep, wide = side / Math.ceil(count / deep);
-  const heap = parts.map(p => { if (!p.extra) turn++; const q = Math.floor(turn / deep), r = snake(q, turn % deep), w = weight(p); if (!S) return [left + q * wide + (p.extra ? (1 - w) * wide : 0), (H - side) / 2 + r * cell, w * wide, cell]; return put(q * year + (p.extra ? (1 - w) * year : 0), w * year, r * one, one); });
-  const starts = []; { let n = 0; for (const m of ms) { starts.push(n); n += c.pieces(m).length; } size.count = n; }
-  const box = S ? (q, r) => put(q * year, year, snake(q, r) * one, one) : (q, r) => [left + q * wide, (H - side) / 2 + snake(q, r) * cell, wide, cell];
+  // It reads like a page: from left to right and from top to bottom, so the last sentence is at the bottom right.
+  const count = parts.filter(p => !p.extra).length, cols = 56, rows = Math.ceil(count / cols);
+  const cell = Math.min((S ? W - 4 : Math.min(H - 68, W * .42) * 1.08) / cols, (S ? H - 6 : H - 68) / rows), broad = cell * cols, side = cell * rows;
+  // On a wide screen the words go beside it.
+  const beside = S ? 0 : Math.min(400 * z, W - broad - 60), left = S ? (W - broad) / 2 : (W - broad - beside - 40) / 2 + beside + 40, roof = S ? T : (H - side) / 2, wide = cell; let turn = -1;
+  const heap = parts.map(p => { if (!p.extra) turn++; const f = weight(p); return [left + (turn % cols + (p.extra ? 1 - f : 0)) * cell, roof + Math.floor(turn / cols) * cell, f * cell, cell]; });
+  // Then each speech on its own, all of them seven sentences wide and starting at their top left corner, thirteen to a line.
+  const grid = tiles(ms, S, W, H, T, z), tiled = parts.map(p => { const g = grid.spots[p.i], f = weight(p); return [g.x + (p.k % ACROSS + (p.extra ? 1 - f : 0)) * grid.cell, g.y + Math.floor(p.k / ACROSS) * grid.cell, f * grid.cell, grid.cell]; });
   // 1 and 2. each sentence in its message, in the order it was said
   const said = parts.map(p => { const n = c.pieces(ms[p.i]).length, w = weight(p), u = S ? p.k : n - 1 - p.k; return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * one, one); });
+  // the same columns, but each sentence is as tall as the words it has
+  const lengths = ms.map(m => c.pieces(m).map(x => x.n)), sum = v => v.reduce((a, b) => a + b, 0), totalWords = lengths.map(sum), mostWords = Math.max(...totalWords), oneWord = tall / mostWords;
+  const spoken = parts.map(p => { const v = lengths[p.i], w = weight(p), u = sum(S ? v.slice(0, p.k) : v.slice(p.k + 1)); return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * oneWord, v[p.k] * oneWord); });
+  const long = parts.reduce((b, p, j) => !p.extra && words(p) > words(parts[b]) ? j : b, 0);
   // 3. the same columns, sorted by topic
-  const column = (list, unit) => { const sum = new Array(Y).fill(0), m = new Map(); for (const k of ORDER) for (const p of list) if (p.topic === k) { const w = weight(p) * unit(p.i); m.set(p, put(p.i * year, year, sum[p.i], w)); sum[p.i] += w; } return m; };
-  const sortedAt = column(parts, () => one), sorted = parts.map(p => sortedAt.get(p));
+  const column = (list, unit) => { const sum = new Array(Y).fill(0), m = new Map(); for (const k of ORDER) for (const p of list) if (p.topic === k) { const w = load(p) * unit(p.i); m.set(p, put(p.i * year, year, sum[p.i], w)); sum[p.i] += w; } return m; };
+  const sortedAt = column(parts, () => oneWord), sorted = parts.map(p => sortedAt.get(p));
   // 4. a bar for each topic
-  const line = S ? 15 : 0, thick = S ? slot - line - 4 : slot * .74, off = S ? line : slot * .13, high = Math.max(...ORDER.map(k => all.of(k))), k1 = Math.max(1, Math.round(Math.sqrt(high * thick / bars))), du1 = bars / Math.ceil(high / k1);
+  const line = S ? 15 : 0, thick = S ? slot - line - 4 : slot * .74, off = S ? line : slot * .13, mean = sum(totalWords) / count, high = Math.max(...ORDER.map(k => all.of(k))), k1 = Math.max(1, Math.round(Math.sqrt(high / mean * thick / bars))), du1 = bars / (high / k1);
   const heaped = from(ORDER.flatMap((k, j) => flow(parts.filter(p => p.topic === k), j * slot + off, thick, k1, du1)));
   // 5. two bars for each topic, one for each king; per 100 sentences both kings add up to the same
-  const half = thick / 2 - (S ? 1 : 4), top = opt.count ? Math.max(...by.flatMap(b => ORDER.map(b.of))) : Math.max(...by.flatMap(b => ORDER.map(k => b.of(k) / b.n))), k2 = Math.max(1, Math.round(Math.sqrt(high * half / bars)));
+  const half = thick / 2 - (S ? 1 : 4), top = opt.count ? Math.max(...by.flatMap(b => ORDER.map(b.of))) : Math.max(...by.flatMap(b => ORDER.map(k => b.of(k) / b.n))), k2 = Math.max(1, Math.round(Math.sqrt(high / mean * half / bars)));
   const rise = by.map(b => bars * k2 / (opt.count ? top : top * b.n)), split = from(ORDER.flatMap((k, j) => kings.flatMap((q, g) => flow(parts.filter(p => p.topic === k && p.king === q), j * slot + off + g * (half + (S ? 2 : 8)), half, k2, rise[g]))));
   // 6. one topic, year by year
-  const mine = parts.filter(p => p.topic === opt.topic), sums = ms.map((_, i) => mine.reduce((s, p) => s + (p.i === i ? weight(p) : 0), 0)), rate = ms.map((m, i) => sums[i] / c.pieces(m).length), peak = Math.max(...(opt.count ? sums : rate)) || 1;
-  const lone = column(mine, i => tall * .96 / peak / (opt.count ? 1 : c.pieces(ms[i]).length)), alone = parts.map((p, j) => lone.get(p) || split[j]);
-  places = [heap, heap, heap, said, said, sorted, heaped, split, alone];
-  places.about = { starts, deep, box, lines: Math.ceil(count / deep), z, head, side, beside, left, cell, wide, most, one, S, W, H, L, T, B, room, year, slot, off, thick, half, k1, du1, k2, rise, all, by, kings, put, low, sums, rate, peak, tall };
+  const mine = parts.filter(p => p.topic === opt.topic), sums = ms.map((_, i) => mine.reduce((s, p) => s + (p.i === i ? load(p) : 0), 0)), rate = ms.map((m, i) => sums[i] / totalWords[i]), peak = Math.max(...(opt.count ? sums : rate)) || 1;
+  const lone = column(mine, i => tall * .96 / peak / (opt.count ? 1 : totalWords[i])), alone = parts.map((p, j) => lone.get(p) || split[j]);
+  places = [heap, heap, tiled, said, spoken, spoken, sorted, heaped, split, alone];
+  places.about = { grid, totalWords, mostWords, oneWord, long, broad, roof, z, head, side, beside, left, cell, wide, most, one, S, W, H, L, T, B, room, year, slot, off, thick, half, k1, du1, k2, rise, all, by, kings, put, low, sums, rate, peak, tall };
 }
-const paint = (step, p) => step === 0 ? 'plain' : step === 2 && p.i % 2 ? `${p.king} light` : step <= 3 ? p.king : p.topic;
+const paint = (step, p) => step === 0 ? colors.plain : step === 1 ? colors[p.king] : step <= 4 ? p.shade : colors[p.topic];      // inside a speech, from its first sentence, dark, to its last, pale
 const strength = (step, p) => (weight(p) ? 1 : 0) * (phase(step) === 6 && p.topic !== opt.topic ? 0 : 1);
 
-// Where one speech ends and the next begins inside the block: a line between two neighbours that belong to different speeches. `lying`: the lines are rows.
-function cuts(pen, starts, deep, place, lying) {
-  const whose = starts.flatMap((k, i) => new Array((starts[i + 1] ?? size.count) - k).fill(i)), lines = Math.ceil(whose.length / deep), at = (q, r) => whose[q * deep + (q % 2 ? deep - 1 - r : r)];
-  pen.beginPath();
-  for (let q = 0; q < lines; q++) for (let r = 0; r < deep; r++) {
-    const me = at(q, r), [x, y, w, h] = place(q, q % 2 ? deep - 1 - r : r), along = at(q, r + 1), next = at(q + 1, r); if (me == null) continue;
-    if (r + 1 < deep && along != null && along !== me) { if (lying) { pen.moveTo(x + w, y); pen.lineTo(x + w, y + h); } else { pen.moveTo(x, y + h); pen.lineTo(x + w, y + h); } }
-    if (next != null && next !== me) { if (lying) { pen.moveTo(x, y + h); pen.lineTo(x + w, y + h); } else { pen.moveTo(x + w, y); pen.lineTo(x + w, y + h); } }
-  }
-  pen.stroke();
+// The 52 speeches, one by one: where each starts, with room for its year on top.
+const ACROSS = 7, LINE = 13;
+function tiles(ms, S, W, H, T, z) {
+  const deep = ms.map(m => Math.ceil(c.pieces(m).length / ACROSS)), lines = Math.ceil(ms.length / LINE), tall = Array.from({ length: lines }, (_, l) => Math.max(...deep.slice(l * LINE, (l + 1) * LINE))), sum = tall.reduce((a, b) => a + b, 0), span = LINE * (ACROSS + 1) - 1;
+  const beside = S ? 0 : Math.min(300 * z, W * .3), head = S ? 14 : 20, gap = S ? 5 : 10, cell = Math.min((S ? W - 2 : W - beside - 60) / span, ((S ? H - 4 : H - 40) - lines * head - (lines - 1) * gap) / sum), broad = span * cell, high = sum * cell + lines * head + (lines - 1) * gap;
+  const left = S ? (W - broad) / 2 : (W - broad - beside - 30) / 2 + beside + 30; let y = S ? T : (H - high) / 2; const tops = tall.map(n => { const at = y + head; y = at + n * cell + gap; return at; });
+  return { cell, beside, left, broad, head, spots: ms.map((_, i) => ({ x: left + i % LINE * (ACROSS + 1) * cell, y: tops[Math.floor(i / LINE)] })) };
+}
+// Each year over its speech, and a thin line that goes from one to the next, as in a line of text.
+function years(g, ms, alpha) {
+  const { cell, spots, head } = g.grid, step = (ACROSS + 1) * cell, brief = step < 38, px = brief ? 11 : clamp(step * .27, 12, 15); pen.font = `600 ${px}px Inter, system-ui, sans-serif`; pen.textAlign = 'left'; pen.lineWidth = 1;
+  ms.forEach((m, i) => { const { x, y } = spots[i], text = brief ? `’${String(m.year).slice(2)}` : String(m.year), wide = pen.measureText(text).width, line = y - head / 2 - 1; pen.fillStyle = tint(colors.ink, alpha); pen.fillText(text, x, line + px * .36);
+    if ((i + 1) % LINE && i < ms.length - 1 && step - wide > 7) { pen.strokeStyle = tint(colors.muted, alpha * .7); pen.beginPath(); pen.moveTo(x + wide + 3, line); pen.lineTo(x + step - 3, line); pen.stroke(); } });
 }
 
 // --- the drawing ----------------------------------------------------------------------
@@ -80,28 +91,29 @@ function dye() {
   const rgb = v => { probe.style.color = v; return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number); };
   colors = { plain: rgb('var(--n-soft)'), ink: rgb('var(--ink)'), muted: rgb('var(--muted)'), grid: rgb('var(--grid)'), back: rgb('var(--paper)') };
   for (const k of ORDER) colors[k] = rgb(c.topicColor(k));
-  for (const k of Object.keys(c.KING)) { colors[k] = rgb(c.KING[k]); colors[`${k} light`] = colors[k].map((v, n) => v + (colors.back[n] - v) * .3); }
+  for (const k of Object.keys(c.KING)) { colors[k] = rgb(c.KING[k]); }
+  const shades = {}; for (const p of parts) { const n = c.pieces(c.data.messages[p.i]).length, f = Math.round(p.k / Math.max(1, n - 1) * 40) / 40, base = colors[p.king]; p.shade = shades[`${p.king}${f}`] ||= base.map(v => f < .4 ? v * (.58 + f / .4 * .42) : v + (255 - v) * (f - .4) / .6 * .62); }
   probe.remove();
 }
 const tint = (a, alpha = 1) => `rgba(${a.map(Math.round).join(',')},${alpha})`;
 function where(j, s) {
   const i = Math.min(STEPS - 2, Math.floor(s)), f = clamp((s - i - HOLD) / (1 - HOLD * 1.4)), p = parts[j], a = places[i][j], b = places[i + 1][j], go = ease(clamp(f * 1.45 - (i > 2 ? p.luck : p.i / (c.data.messages.length - 1)) * .45)), q = a.map((v, n) => v + (b[n] - v) * go);
   if (i > 2 && go > 0 && go < 1 && a !== b) { const lift = Math.sin(Math.PI * go) * (p.luck - .5); q[0] += lift * size.W * .07; q[1] -= Math.abs(lift) * size.H * .12; }       // they come apart on the way; the first heap opens like a wave, year by year
-  const ca = colors[paint(i, p)], cb = colors[paint(i + 1, p)], alpha = strength(i, p) + (strength(i + 1, p) - strength(i, p)) * go;
+  const ca = paint(i, p), cb = paint(i + 1, p), alpha = strength(i, p) + (strength(i + 1, p) - strength(i, p)) * go;
   return { q, alpha, rgb: ca === cb ? ca : ca.map((v, n) => v + (cb[n] - v) * go) };
 }
 function draw() {
   frame = 0; if (!canvas?.isConnected || !size.W) return;
   const { W, H } = size, now = performance.now(), mix = blend ? ease(clamp((now - blend.at) / 700)) : 1;
-  const g = places.about, cut = at < 2 ? clamp((at - 1.45) / .35) : 1 - clamp((at - 2 - HOLD) / .1), grain = 1 - cut * .85;      // just before they part, each message is a strip and the gaps are only where one ends
+  const g = places.about;
   pen.clearRect(0, 0, W, H); labels(at, mix); seen = new Array(parts.length);
   for (let j = 0; j < parts.length; j++) {
     const x = where(j, at); if (mix < 1 && blend.was[j]) { const o = blend.was[j]; x.q = x.q.map((v, n) => o.q[n] + (v - o.q[n]) * mix); x.alpha = o.alpha + (x.alpha - o.alpha) * mix; x.rgb = x.rgb.map((v, n) => o.rgb[n] + (v - o.rgb[n]) * mix); }
     seen[j] = x; if (x.alpha < .02) continue;
-    const [l, u, w, h] = x.q, gx = Math.min(1, w * .16) * grain, gy = Math.min(1, h * .16) * grain;
+    const [l, u, w, h] = x.q, gx = Math.min(1, w * .16) , gy = Math.min(1, h * .16) ;
     pen.fillStyle = tint(over === j ? colors.ink : x.rgb, x.alpha); pen.fillRect(l, u, Math.max(.3, w - gx), Math.max(.3, h - gy));
   }
-  if (cut > 0) { const [, , w, h] = g.box(0, 0); pen.strokeStyle = tint(colors.back, cut); pen.lineWidth = Math.max(1.4, Math.min(3.5, Math.min(w, h) * .35)); cuts(pen, g.starts, g.deep, g.box, g.S); }
+  if (g.mark && Math.abs(at - 4) < .4) { const a = at < 4 ? clamp((at - 3.8) / .12) : 1 - clamp((at - 4.25) / .1); pen.strokeStyle = tint(colors.ink, a); pen.lineWidth = 2; pen.strokeRect(...g.mark); }      // the longest sentence
   if (mix < 1) ask(); else blend = null;
 }
 const ask = () => { frame ||= requestAnimationFrame(draw); };
@@ -110,48 +122,48 @@ function labels(s, mix) {
   const g = places.about, i = Math.floor(s), f = s - i, real = Math.min(STEPS - 1, f < .5 ? i : i + 1), near = phase(real), alpha = real === i ? 1 - clamp((f - .25) / .15) : clamp((f - .8) / .12), ms = c.data.messages;
   if (alpha <= 0) return;
   const say = (text, x, y, align = 'center', tone = colors.muted, bold = false, px = 12) => { pen.font = `${bold ? 600 : 400} ${px}px Inter, system-ui, sans-serif`; pen.textAlign = align; pen.fillStyle = tint(tone, alpha * mix); pen.fillText(text, x, y); };
-  if (real === 2) for (const year of [ms[0].year, 1985, 1995, 2005, 2015, ms.at(-1).year]) {      // the block already runs from the first year to the last
-    const k = ms.findIndex(m => m.year === year); if (k < 0) continue; const [x, y, w, h] = g.box(Math.floor(g.starts[k] / g.deep), g.starts[k] % g.deep);
-    if (g.S) say(String(year), g.L - 6, Math.max(10, y + h), 'right'); else say(String(year), x + w / 2, (g.H - g.side) / 2 - 9, 'center', colors.muted, false, 13);
-  }
-  if (real === 1 && !g.S) g.kings.forEach((q, n) => { const own = ms.findIndex(m => m.king === q), a = Math.floor(g.starts[own] / g.deep), next = n + 1 < g.kings.length ? Math.floor(g.starts[ms.findIndex(m => m.king === g.kings[n + 1])] / g.deep) : g.lines; say(q, g.left + (a + next) / 2 * g.wide, (g.H + g.side) / 2 + 21, 'center', colors[q], true, 15); });
+  if (real === 2) years(g, ms, alpha * mix);
   if (!g.S) scale(real, near, alpha * mix, say);
   const share = (n, all) => opt.count ? c.fmt(n) : `${c.fmt(n / all * 100)} %`;
-  if ([1, 2, 3, 6].includes(near)) ms.forEach((m, k) => {
+  if ([1, 1.5, 2, 3, 6].includes(near)) ms.forEach((m, k) => {
     if (m.year % (g.S ? 5 : 5) && k) return;
     const a = (k + .5) * g.year; if (!k && !g.S) return;
     if (g.S) say(String(m.year), g.L - 6, g.T + a + 4, 'right'); else say(String(m.year), g.L + a, g.H - g.B + 18, 'center', colors.muted, false, 13);
   });
-  if (near === 1) extremes(g, ms, say, alpha * mix);
+  if (near === 1) extremes(g, ms, say, alpha * mix, ms.map(m => c.pieces(m).length), g.one, 'sentences');
+  if (near === 1.5) { extremes(g, ms, say, alpha * mix, g.totalWords, g.oneWord, 'words'); const [x, y, w, h] = places[4][g.long]; g.mark = [g.S ? x - 1 : g.L + parts[g.long].i * g.year - 1, y - 1, g.S ? w + 2 : g.year + 2, g.S ? g.year + 2 : h + 2]; }
   if (near === 6) { const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), u = g.tall * .96 * v[best] / g.peak, text = `${ms[best].year}: ${opt.count ? c.fmt(v[best]) : `${c.fmt(v[best] * 100)} %`}`;
     if (g.S) say(text, g.W - 2, g.T + Math.min(g.room - 4, (best + .5) * g.year + 14 + g.year), 'right', colors.ink, true); else say(text, clamp(g.L + (best + .5) * g.year, 60, g.W - 60), g.H - g.B - u - 8, 'center', colors.ink, true, 15); }
   if (near === 4 || near === 5) ORDER.forEach((k, j) => {
     const a = j * g.slot, name = c.topicName(k), mid = g.L + a + g.slot / 2;
     if (g.S) say(name, 0, g.T + a + 11, 'left', colors.ink, true, 12);
     else { const px = clamp(g.slot / 8, 11, 16); pen.font = `600 ${px}px Inter, system-ui, sans-serif`; const words = name.split(' '), rows = ['']; for (const w of words) { const next = `${rows.at(-1)} ${w}`.trim(); if (pen.measureText(next).width > g.slot - 10 && rows.at(-1)) rows.push(w); else rows[rows.length - 1] = next; } rows.slice(0, 4).forEach((r, n) => say(r, mid, g.H - g.B + px + 5 + n * (px + 2), 'center', colors.ink, true, px)); }
-    if (near === 4) { const n = g.all.of(k), u = Math.ceil(n / g.k1 - 1e-9) * g.du1, text = `${c.fmt(n)} · ${c.fmt(n / g.all.n * 100)} %`; if (g.S) say(text, u + 6, g.T + a + g.off + g.thick / 2 + 4, 'left'); else say(text, mid, g.H - g.B - u - 9, 'center', colors.ink, false, clamp(g.slot / 9, 12, 16)); }
-    else g.by.forEach((b, q) => { const n = b.of(k), u = (g.S || opt.two ? n / g.k2 : Math.ceil(n / g.k2 - 1e-9)) * g.rise[q], tone = colors[g.kings[q]]; if (g.S && g.half < 8) say(share(n, b.n), Math.max(...g.by.map((x, y) => x.of(k) / g.k2 * g.rise[y])) + 6 + q * 34, g.T + a + g.off + g.thick / 2 + 4, 'left', tone, true, 10.5); else if (g.S) say(share(n, b.n), u + 6, g.T + a + g.off + q * (g.half + 2) + g.half / 2 + 4, 'left', tone, true, 10.5); else say(share(n, b.n), g.L + a + g.off + q * (g.half + 8) + g.half / 2, g.H - g.B - u - 9, 'center', tone, true, clamp(g.slot / 9, 12, 16)); });
+    if (near === 4) { const n = g.all.of(k), u = n / g.k1 * g.du1, share = `${c.fmt(n / g.all.n * 100)} %`, text = g.S || g.slot < 100 ? share : `${c.fmt(n)} · ${share}`; if (g.S) say(text, u + 6, g.T + a + g.off + g.thick / 2 + 4, 'left'); else say(text, mid, g.H - g.B - u - 9, 'center', colors.ink, false, clamp(g.slot / 9, 12, 16)); }
+    else g.by.forEach((b, q) => { const n = b.of(k), u = n / g.k2 * g.rise[q], tone = colors[g.kings[q]]; if (g.S && g.half < 8) say(share(n, b.n), Math.max(...g.by.map((x, y) => x.of(k) / g.k2 * g.rise[y])) + 6 + q * 34, g.T + a + g.off + g.thick / 2 + 4, 'left', tone, true, 10.5); else if (g.S) say(share(n, b.n), u + 6, g.T + a + g.off + q * (g.half + 2) + g.half / 2 + 4, 'left', tone, true, 10.5); else say(share(n, b.n), g.L + a + g.off + q * (g.half + 8) + g.half / 2, g.H - g.B - u - 9, 'center', tone, true, clamp(g.slot / 9, 12, 16)); });
   });
 }
 
-// The shortest and the longest speech of each king, written where the neighbours leave room, with a line to its bar.
-function extremes(g, ms, say, alpha) {
-  const n = ms.map(m => c.pieces(m).length), px = g.S ? 11.5 : 15; pen.font = `600 ${px}px Inter, system-ui, sans-serif`;
+// The shortest and the longest speech of each king, in sentences or in words, written where the neighbours leave room, with a line to its bar.
+function extremes(g, ms, say, alpha, n, one, unit) {
+  const px = g.S ? 11.5 : 15, base = g.H - g.B, put = []; pen.font = `600 ${px}px Inter, system-ui, sans-serif`;
+  const near = (from, to) => Math.max(...n.filter((_, k) => (k + 1) * g.year > from && k * g.year < to)) * one, clash = (a, b) => a.x < b.x + b.wide + 8 && b.x < a.x + a.wide + 8 && Math.abs(a.y - b.y) < px + 3;
+  const line = (x1, y1, x2, y2) => { pen.strokeStyle = tint(colors.ink, alpha); pen.lineWidth = 1; pen.beginPath(); pen.moveTo(g.L + x1, y1); pen.lineTo(g.L + x2, y2); pen.stroke(); };
   for (const q of g.kings) { const own = ms.flatMap((m, i) => m.king === q ? [i] : []);
-    for (const top of [false, true]) {
-      const goal = (top ? Math.max : Math.min)(...own.map(i => n[i])), all = own.filter(i => n[i] === goal), i = all[0], text = `${all.map(k => ms[k].year).join(', ')}: ${goal}${top && !g.S ? ` ${t('sentences')}` : ''}`, wide = pen.measureText(text).width, end = n[i] * g.one, mid = (i + .5) * g.year;
-      const near = (from, to) => Math.max(...n.filter((_, k) => (k + 1) * g.year > from && k * g.year < to)) * g.one; pen.strokeStyle = tint(colors.ink, alpha); pen.lineWidth = 1;
-      if (g.S) {
-        const y = clamp(mid, 6, g.room - 4), far = near(y - 5, y + 5); let x = far + 6, low = y + 4;
-        if (g.L + x + wide > g.W) { x = g.W - g.L - wide; low = mid + g.year / 2 + 11; } else if (far > end + 4) { pen.beginPath(); pen.moveTo(g.L + end + 2, g.T + mid); pen.lineTo(g.L + x - 3, g.T + mid); pen.stroke(); }
-        say(text, g.L + x, g.T + low, 'left', colors.ink, true, px);
-      } else {
-        // centred on its bar, or to one side when the neighbours are lower there; of two that tie, the one with more room
-        const base = g.H - g.B, seats = all.flatMap(k => { const m = (k + .5) * g.year; return (top ? [m - wide / 2] : [m - wide / 2, m - 5, m - wide + 5]).map(x => { const a = clamp(x, 0, g.W - g.L - 10 - wide); return { a, m, up: near(a - 3, a + wide + 3) }; }); }), { a, m, up } = seats.reduce((x, y) => y.up < x.up - 1 ? y : x), y = base - up - 9;
-        if (up > end + 6) { pen.beginPath(); pen.moveTo(g.L + m, y + 4); pen.lineTo(g.L + m, base - end - 2); pen.stroke(); }
-        say(text, g.L + a, y, 'left', colors.ink, true, px);
-      }
-    } }
+    const [most, least] = [true, false].map(top => { const goal = (top ? Math.max : Math.min)(...own.map(i => n[i])), all = own.filter(i => n[i] === goal), text = `${all.map(k => ms[k].year).join(', ')}: ${c.fmt(goal)}${top && !g.S ? ` ${t(unit)}` : ''}`; return { top, all, text, wide: pen.measureText(text).width, end: goal * one }; });
+    if (g.S) { const seated = []; for (const o of [most, least]) {
+      const mid = (o.all[0] + .5) * g.year, y = clamp(mid, 6, g.room - 4), far = near(y - 5, y + 5), spot = { x: far + 6, y: y + 4, wide: o.wide }, under = g.L + spot.x + o.wide > g.W;
+      if (under) { spot.x = g.W - g.L - o.wide; spot.y = mid + g.year / 2 + 11; } while (put.some(b => clash(spot, b))) spot.y += 1;
+      put.push(spot); seated.push([o, spot, mid, !under && far > o.end + 4]); }
+      const low = Math.max(0, ...seated.map(([, spot]) => spot.y - g.room + 1));      // nothing under the edge of the drawing
+      for (const [o, spot, mid, lined] of seated) { if (low) spot.y -= low; if (lined) line(o.end + 2, g.T + mid, spot.x - 3, g.T + mid); say(o.text, g.L + spot.x, g.T + spot.y, 'left', colors.ink, true, px); }
+      continue; }
+    // centred on its bar or to one side: of all the ways to seat the two, the lowest one where no line goes through a label
+    const seats = o => o.all.flatMap(k => { const m = (k + .5) * g.year; return [m - o.wide / 2, m - 6, m - o.wide + 6].map((x, side) => { const a = clamp(x, 0, g.W - g.L - 10 - o.wide); return { ...o, x: a, m, wide: o.wide, y: base - near(a - 3, a + o.wide + 3) - 9, side }; }); });
+    let best = null; for (const a of seats(most)) for (const b0 of seats(least)) {
+      const b = { ...b0 }; while (clash(b, a)) b.y -= 1;
+      const through = b.m > a.x - 3 && b.m < a.x + a.wide + 3 && b.y < a.y, cost = (base - a.y) + (base - b.y) + (through ? 1000 : 0) + (a.side ? 4 : 0) + (b.side ? 1 : 0); if (!best || cost < best.cost) best = { cost, list: [a, b] }; }
+    for (const o of best.list) { if (base - o.end - o.y > 15) line(o.m, o.y + 4, o.m, base - o.end - 2); say(o.text, g.L + o.x, o.y, 'left', colors.ink, true, px); }
+  }
 }
 
 // Wide screens: the axis, whose messages they are and what one piece is, written on the drawing itself.
@@ -161,37 +173,38 @@ function scale(real, near, alpha, say) {
     if (real) return; const y = (g.H + g.side) / 2 - g.cell * 5.5, x = g.left - 6; line(x - 54, y, x, y, colors.ink, 1.5); say(t('one sentence'), x - 62, y + 5, 'right', colors.ink, true, 15 * g.z);
     pen.strokeStyle = tint(colors.ink, alpha); pen.lineWidth = 2; pen.strokeRect(g.left - 1.5, y - g.cell / 2 - 1.5, g.wide + 2.5, g.cell + 2.5); return;
   }
-  if ([1, 2, 3, 6].includes(near)) {
-    const last = near === 6, part = last && !opt.count, top = last ? g.peak / .96 : g.most, by = [.05, .1, .2, 1, 2, 5, 10, 20].filter(x => part ? x < 1 : x >= 1).find(x => top / x <= 5) || 20;
-    for (let v = by, first = true; v <= top; v += by) { const y = base - v / top * g.tall; line(g.L, y, g.W - 10, y, colors.grid); say(part ? `${c.fmt(v * 100)} %` : c.fmt(v), g.L - 8, y + 4, 'right', colors.muted, false, 13); if (first && !part) say(t('sentences'), g.L - 8, base + 1, 'right', colors.muted, false, 11); first = false; }
+  if ([1, 1.5, 2, 3, 6].includes(near)) {
+    const last = near === 6, part = last && !opt.count, spoken = near > 1, top = last ? g.peak / .96 : spoken ? g.mostWords : g.most, by = [.05, .1, .2, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(x => part ? x < 1 : x >= 1).find(x => top / x <= 5) || 20;
+    for (let v = by, first = true; v <= top; v += by) { const y = base - v / top * g.tall; line(g.L, y, g.W - 10, y, colors.grid); say(part ? `${c.fmt(v * 100)} %` : c.fmt(v), g.L - 8, y + 4, 'right', colors.muted, false, 13); if (first && !part) say(t(spoken ? 'words' : 'sentences'), g.L - (spoken ? 3 : 8), base + 1, 'right', colors.muted, false, spoken ? 10 : 11); first = false; }
     for (const q of g.kings) { const own = ms.flatMap((m, i) => m.king === q ? [i] : []), a = g.L + own[0] * g.year + 2, b = g.L + (own.at(-1) + 1) * g.year - 2; line(a, base + 29, b, base + 29, colors[q], 3); say(brief() ? q : `${q} · ${own.length} ${t('speeches')}`, (a + b) / 2, base + 49, 'center', colors[q], true, 14); }
   }
 }
 
 // --- the words that go with it --------------------------------------------------------
-function words(step) {
+function wording(step) {
   const g = places.about, ms = c.data.messages, name = k => `<b><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</b>`, king = q => `<b><i style="background:${c.KING[q]}"></i>${q}</b>`, pct = x => `${c.fmt(x * 100)} %`;
   const real = ORDER.filter(k => k >= 0), first = [...real].sort((a, b) => g.all.of(b) - g.all.of(a))[0], move = real.map(k => ({ k, a: g.by[0].of(k) / g.by[0].n, b: g.by[1].of(k) / g.by[1].n })).sort((x, y) => (y.b - y.a) - (x.b - x.a)), up = move[0], down = move.at(-1);
   const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), none = g.sums.filter(x => x < .005).length;
   return [
     [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, `${t('Each piece is a sentence of the Christmas speeches of the two kings.')} ${small() ? t('Tap one to read it.') : t('Move the pointer over one to read it.')}`],
     [t('Two kings'), g.kings.map(q => `<span class="flow-line">${king(q)} <span>${ms.filter(m => m.king === q).length} ${t('speeches')}, ${c.fmt(parts.filter(p => !p.extra && p.king === q).length)} ${t('sentences')}</span></span>`).join('')],
-    [`${ms.length} ${t('speeches')}`, t('Each patch is a speech. They wind back and forth, from the first to the last.')],
+    [`${ms.length} ${t('speeches')}`, t('Each block is a speech. It starts at the top left, dark, and gets lighter up to its last sentence.')],
     [t('Each one, to its speech'), !small() ? t('Each column is a speech, from {a} to {b}. The taller, the more sentences.').replace('{a}', ms[0].year).replace('{b}', ms.at(-1).year) + (brief() ? '' : ` ${t('Marked, the shortest and the longest of each king.')}`) : `${ms[0].year}-${ms.at(-1).year}. ${g.kings.map(king).join(' ')}<br>${t('Marked, the shortest and the longest of each king.')}`],
+    [t('By their words'), t('The more words, the larger the sentence. The longest, marked, is from {year}: {n} words.').replace('{year}', ms[parts[g.long].i].year).replace('{n}', words(parts[g.long]))],
     [t('What each one is about'), t('Each colour is a topic.')],
     [t('Sorted by topic'), t('The same sentences of each speech, put together by topic.')],
-    [t('Each topic, one heap'), `${t('The largest:')} ${name(first)}, ${pct(g.all.of(first) / g.all.n)} ${t('of the sentences.')}${small() ? '' : ` ${t('Click a name to see that topic alone.')}`}`],
+    [t('Each topic, one heap'), `${t('The largest:')} ${name(first)}, ${pct(g.all.of(first) / g.all.n)} ${t('of the words.')}${small() ? '' : ` ${t('Click a name to see that topic alone.')}`}`],
     [t('With each king'), `${name(up.k)} ${t('goes from')} ${pct(up.a)} ${t('up to')} ${pct(up.b)}${brief() ? '' : `; ${name(down.k)}, ${t('down from')} ${pct(down.a)} ${t('to just')} ${pct(down.b)}`}. ${g.kings.map(king).join(' ')}`],
     [t('One topic, year by year'), `${name(opt.topic)}. ${t('The peak:')} ${ms[best].year}. ${!small() && brief() ? '' : none ? `${t('Speeches without a sentence about it:')} ${none}.` : t('It is in every speech.')}`],
   ][step];
 }
 // Wide screens: the words sit where each drawing leaves room, beside the square, over the years or in the gap that the short bars leave.
 function seat(step) {
-  const g = places.about, say = root.querySelector('.flow-say'), chips = root.querySelector('.flow-topics'), s = stage(); s.classList.toggle('flow-first', !step); s.dataset.step = step = phase(step); s.classList.toggle('flow-tight', brief()); s.style.setProperty('--z', g.z); s.style.setProperty('--chip', `${clamp(g.W / 92, 11, 14)}px`);
+  const g = places.about, say = root.querySelector('.flow-say'), chips = root.querySelector('.flow-topics'), s = stage(); s.classList.toggle('flow-first', !step); const grid = step === 2 && g.grid; s.dataset.step = step = phase(step); s.classList.toggle('flow-tight', brief()); s.style.setProperty('--z', g.z); s.style.setProperty('--chip', `${clamp(g.W / 92, 11, 14)}px`);
   s.style.setProperty('--cue', `${root.querySelector('.flow-ways').offsetTop}px`);
   if (g.S) { say.style.cssText = chips.style.cssText = ''; return; }
   const roof = canvas.offsetTop;
-  const [x, w] = !step ? [g.left - g.beside - 40, g.beside] : step === 4 || step === 5 ? [g.L + 2 * g.slot + g.off, 5 * g.slot - g.off - 10] : [g.L, g.W - g.L - 10];
+  const [x, w] = grid ? [grid.left - grid.beside - 30, grid.beside] : !step ? [g.left - g.beside - 40, g.beside] : step === 4 || step === 5 ? [g.L + 2 * g.slot + g.off, 5 * g.slot - g.off - 10] : [g.L, g.W - g.L - 10];
   say.style.left = `${x}px`; say.style.width = `${w}px`; say.style.top = step ? `${roof + 4}px` : `${roof + (g.H - say.offsetHeight) / 2 - 20 * g.z}px`;
   chips.style.left = `${g.L}px`; chips.style.width = `${g.W - g.L - 10}px`; chips.style.top = `${roof + say.offsetHeight + 10}px`;
 }
@@ -199,20 +212,20 @@ function dress() {
   const step = clamp(Math.floor(at + .5 ), 0, STEPS - 1), key = `${step} ${opt.two} ${opt.count} ${opt.topic}`;
   if (shown === key) return; shown = key;
   clearTimeout(later); later = setTimeout(() => { if (root?.isConnected && !root.hidden) keep(); }, 500);       // the address follows the scroll
-  const [title, text] = words(step); root.querySelector('h2').textContent = title; root.querySelector('header p').innerHTML = text; seat(step);
+  const [title, text] = wording(step); root.querySelector('h2').textContent = title; root.querySelector('header p').innerHTML = text; seat(step);
   root.querySelector('.flow-topics').innerHTML = ORDER.map(k => `<button type="button" class="chip" data-flow-topic="${k}" aria-pressed="${phase(step) === 6 && opt.topic === k}"><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</button>`).join('');
   const chips = root.querySelector('.flow-topics'), chosen = chips.querySelector('[aria-pressed=true]'); if (chosen) chips.scrollLeft = chosen.offsetLeft - chips.offsetLeft - 40;
   const choice = (name, on, list) => `<span class="way" role="group" aria-label="${t(name)}">${list.map(([v, label]) => `<button type="button" data-flow-${on}="${v}" aria-pressed="${String(opt[on]) === v}">${t(label)}</button>`).join('')}</span>`;
-  root.querySelector('.flow-ways').innerHTML = choice('Topics of each sentence', 'two', brief() ? [['false', 'One topic'], ['true', 'Two topics']] : [['false', 'One topic per sentence'], ['true', 'Main and second topic']]) + (phase(step) >= 5 ? choice('Amount', 'count', brief() ? [['false', '%'], ['true', 'Sentences']] : [['false', '% of the sentences'], ['true', 'Number of sentences']]) : '');
+  root.querySelector('.flow-ways').innerHTML = choice('Topics of each sentence', 'two', brief() ? [['false', 'One topic'], ['true', 'Two topics']] : [['false', 'One topic per sentence'], ['true', 'Main and second topic']]) + (phase(step) >= 5 ? choice('Amount', 'count', brief() ? [['false', '%'], ['true', 'Words']] : [['false', '% of the words'], ['true', 'Number of words']]) : '');
   root.querySelector('.flow-ways').style.visibility = phase(step) >= 2 ? '' : 'hidden'; root.querySelector('.flow-topics').style.visibility = phase(step) >= 2 && (small() || phase(step) < 4 || phase(step) === 6) ? '' : 'hidden';
-  root.querySelector('.flow-dots').innerHTML = `<button type="button" class="tour" data-flow-play aria-label="${playing ? t('Pause') : t('Play')}">${playing ? '❚❚' : '▶'}${brief() ? '' : ` ${playing ? t('Pause') : t('Play')}`}</button>${Array.from({ length: STEPS }, (_, k) => `<button type="button" data-flow-step="${k}" aria-label="${k + 1}. ${c.esc(words(k)[0])}" title="${c.esc(words(k)[0])}"${k === step ? ' aria-current="step"' : ''}></button>`).join('')}`;
+  root.querySelector('.flow-dots').innerHTML = `<button type="button" class="tour" data-flow-play aria-label="${playing ? t('Pause') : t('Play')}">${playing ? '❚❚' : '▶'}${brief() ? '' : ` ${playing ? t('Pause') : t('Play')}`}</button>${Array.from({ length: STEPS }, (_, k) => `<button type="button" data-flow-step="${k}" aria-label="${k + 1}. ${c.esc(wording(k)[0])}" title="${c.esc(wording(k)[0])}"${k === step ? ' aria-current="step"' : ''}></button>`).join('')}`;
 }
 
 // --- the scroll and the buttons --------------------------------------------------------
 const track = () => root.querySelector('.flow'), stage = () => root.querySelector('.flow-stage');
 const reach = () => track().offsetHeight - stage().offsetHeight;
 function follow() { if (!root || root.hidden) return; const run = reach(); if (run <= 0) return; const s = clamp((stage().getBoundingClientRect().top - track().getBoundingClientRect().top) / run) * (STEPS - 1 + HOLD); at = Math.min(STEPS - 1, still() ? Math.round(s) : s); dress(); ask(); }
-function go(step, smooth = true) { const box = root.closest('.view'), top = track().getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - parseFloat(getComputedStyle(stage()).top || 0); box.scrollTo({ top: top + reach() * (step + (step ? .06 : 0)) / (STEPS - 1 + HOLD), behavior: smooth && !still() ? 'smooth' : 'auto' }); }
+function go(step, smooth = true, exact = false) { const box = root.closest('.view'), top = track().getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - parseFloat(getComputedStyle(stage()).top || 0); box.scrollTo({ top: top + reach() * (step + (step && !exact ? .06 : 0)) / (STEPS - 1 + HOLD), behavior: smooth && !still() ? 'smooth' : 'auto' }); }
 function play() {
   if (playing) { cancelAnimationFrame(playing); playing = 0; shown = -1; return dress(); }
   if (still()) return go(at >= STEPS - 1 ? 0 : Math.round(at) + 1, false);
@@ -247,9 +260,10 @@ export const shell = () => `<div class="flow"><div class="flow-stage"><header><d
 function fit() {
   if (!root || root.hidden) return;
   const box = root.closest('.view'), pad = getComputedStyle(root.parentElement), free = box.clientHeight - parseFloat(pad.paddingTop) - (small() ? 6 : parseFloat(pad.paddingBottom));
-  const tall = Math.max(330, free); stage().style.height = `${tall}px`; track().style.height = `${tall + (STEPS - 1 + HOLD) * Math.max(420, tall) * .72}px`;
+  const tall = Math.max(330, free), was = size.W ? at : null, before = track().offsetHeight; stage().style.height = `${tall}px`; track().style.height = `${tall + (STEPS - 1 + HOLD) * Math.max(420, tall) * .72}px`;
   const W = canvas.clientWidth, H = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!W || !H) return;
   if (W !== size.W || H !== size.H) { size = { W, H }; canvas.width = W * dpr; canvas.height = H * dpr; pen = canvas.getContext('2d'); pen.scale(dpr, dpr); layouts(); shown = -1; }
+  if (was && !playing && Math.abs(track().offsetHeight - before) > 1) go(was, false, true);      // another size of window, the same step
   follow();
 }
 export function start(ctx, section, save) {
@@ -268,3 +282,4 @@ export function start(ctx, section, save) {
 export const write = p => { if (!c) return; const step = Math.round(at); if (step) p.set('step', step + 1); if (opt.two) p.set('topics', 2); if (opt.count) p.set('count', 1); if (opt.topic) p.set('topic', opt.topic); };
 export const read = p => { opt.two = p.get('topics') === '2'; opt.count = p.get('count') === '1'; opt.topic = ORDER.includes(Number(p.get('topic') ?? 0)) ? Number(p.get('topic') ?? 0) : 0; return clamp(Number(p.get('step') || 1) - 1, 0, STEPS - 1); };
 export const jump = step => { if (root && !root.hidden) { layouts(); go(step, false); follow(); } };
+export const step = () => Math.round(at);
