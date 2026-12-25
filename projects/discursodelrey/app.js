@@ -1,14 +1,14 @@
 // The King's Speeches · the app. State, the views, and the address bar.
 // What passes a filter is decided in filters.mjs and nowhere else.
-import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.9.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
-import { marks, toggleMark } from './marks.js?v=0.9.0';
-import { find, parts, acronym } from './fulltext.mjs?v=0.9.0';
-import { spots, tokens } from './search.mjs?v=0.9.0';
-import './tips.js?v=0.9.0';
-import './counts.js?v=0.9.0';
+import { FACETS, blank, passes, counts, valuesOf, bins, readFacets, writeFacets } from './filters.mjs?v=0.10.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
+import { marks, toggleMark } from './marks.js?v=0.10.0';
+import { find, parts, acronym } from './fulltext.mjs?v=0.10.0';
+import { spots, tokens } from './search.mjs?v=0.10.0';
+import './tips.js?v=0.10.0';
+import './counts.js?v=0.10.0';
 
-const DATA_V = '0.9.0', BUILD_AT = '2026-12-25 10:36';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.0', BUILD_AT = '2026-12-25 11:46';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // How the data is named on screen. Labels are English here and get their
@@ -37,7 +37,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 // once the data is in, so one page serves every shape of project.
 let VIEWS = ['stats', 'read', 'tables', 'table', 'map', 'numbers'];
 const XMAS = ['stats', 'read', 'tables'];                       // drawn by christmas.js, in one section
-const EXTRA = [['table', 'All speeches'], ['map', 'Map'], ['numbers', 'Archive in figures']];   // the rest are entries of the rail of Tables
+const EXTRA = [['table', 'All speeches'], ['map', 'Map'], ['numbers', 'Archive in figures']];   // the three of them are the Archive
 const NEEDS = { map: 'lat' };
 let mapApi = null, xmas = null;
 // Hearts and crosses exist if the page has #marks. Without it nothing is drawn and nothing is hidden.
@@ -139,7 +139,7 @@ function render({ fit = false } = {}) {
   }
   $('#view-christmas').hidden = !XMAS.includes(state.view);
   for (const [v] of EXTRA) $(`#view-${v}`).hidden = state.view !== v;
-  const top = EXTRA.some(([v]) => v === state.view) ? 'tables' : state.view;
+  const top = EXTRA.some(([v]) => v === state.view) ? 'table' : state.view;
   for (const b of document.querySelectorAll('.views [data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === top));
   if (state.view === 'map' && mapApi) {
     const placed = mapApi.drawMap(list, colorOf, fit, markOf);
@@ -151,9 +151,9 @@ function render({ fit = false } = {}) {
   if (state.view === 'table') renderTable(list);
   if (xmas) {
     const extra = EXTRA.filter(([v]) => VIEWS.includes(v)).map(([v, label]) => `<button type="button" data-view="${v}" aria-pressed="${state.view === v}">${t(label)}</button>`).join('');
-    $('#rail').innerHTML = xmas.railOf(state.view, state.view === 'stats' ? '' : extra);
+    $('#rail').innerHTML = XMAS.includes(state.view) ? xmas.railOf(state.view) : extra;
     $('#rail').className = state.view;
-    if (XMAS.includes(state.view)) xmas.renderChristmas(state.view);
+    if (XMAS.includes(state.view)) xmas.renderChristmas(state.view); else xmas.dress(state.view);
     $('#rail [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   if (state.view === 'numbers') renderNumbers(list);
@@ -387,7 +387,7 @@ document.addEventListener('click', e => {
   else if (open) { e.preventDefault(); select(open.dataset.id); }
   else if (e.target.closest('#only-hearts')) { state.onlyHearts = !state.onlyHearts; render(); }
   else if (e.target.closest('#hide-crosses')) { state.hideCrosses = !state.hideCrosses; render(); }
-  else if (view) { state.view = view.dataset.view; state.shown = 120; state.rows = CONFIG.rows; render({ fit: state.view === 'map' }); writeURL(true); }
+  else if (view) { xmas?.forget(); state.view = view.dataset.view; state.shown = 120; state.rows = CONFIG.rows; render({ fit: state.view === 'map' }); writeURL(true); }
   else if (sort) { state.asc = state.sort === sort.dataset.sort ? !state.asc : true; state.sort = sort.dataset.sort; render(); }
   else if (row) select(row.dataset.id);
   else if (e.target.id === 'show-on-map') { const id = state.sel; state.view = 'map'; render(); writeURL(true); mapApi.focusItem(id); }
@@ -402,7 +402,7 @@ function reset() {
   syncInputs();
   render({ fit: true }); writeURL();
 }
-window.addEventListener('popstate', () => { readURL(); render(); });
+window.addEventListener('popstate', () => { xmas?.forget(); readURL(); render(); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
 $('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 
@@ -450,8 +450,8 @@ try {
   const who = ['Juan Carlos I', 'Felipe VI', 'Reina Letizia', 'Reina Sofía', 'Princesa Leonor', 'Infanta Cristina', 'Infanta Elena', 'Infanta Sofía'];
   groups.forEach(g => colors.set(g, CONFIG.palette[who.indexOf(g)] || '#867d70'));
   showSources();
-  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.9.0'); mapApi.initMap(id => select(id)); }
-  xmas = await import('./christmas.js?v=0.9.0');
+  if (VIEWS.includes('map')) { mapApi = await import('./map.js?v=0.10.0'); mapApi.initMap(id => select(id)); }
+  xmas = await import('./christmas.js?v=0.10.0');
   await xmas.initChristmas($('#view-christmas'), $('#rail'), (push, view) => { if (view && view !== state.view) { state.view = view; render(); } writeURL(push); });
   buildFacets();
   readURL();

@@ -1,7 +1,8 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.9.0';
-import { tokens, spots } from './search.mjs?v=0.9.0';
+import { t, lang } from './i18n.js?v=0.10.0';
+import { tokens, spots } from './search.mjs?v=0.10.0';
+import { findings } from './findings.js?v=0.10.0';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
@@ -14,15 +15,13 @@ const small = () => innerWidth <= 760;
 // A scene lights the windows that say something: `word` as in the search box, or `about`, a row of our tables.
 const SCENES = [
   { id: 'all', title: 'The 52 messages, sentence by sentence', text: 'Each column is a message and each square, a sentence. Pick a subject below or search for a word to see where it is said.' },
-  { id: 'god', chip: 'God', title: 'God', word: 'dios' },
-  { id: 'patria', chip: 'The homeland', title: 'The homeland', word: 'patria*' },
   { id: 'peace', chip: 'Peace', title: 'Peace', about: 'v-paz' },
   { id: 'democracy', chip: 'Democracy', title: 'Democracy', about: 'v-democracia' },
-  { id: 'terror', chip: 'Terrorism', title: 'Terrorism', about: 'terrorism' },
-  { id: 'eta', chip: 'ETA', title: 'ETA', word: 'eta' },
-  { id: 'catalonia', chip: 'Catalonia', title: 'Catalonia', about: 'p-catalonia' },
 ];
-export const isScene = id => SCENES.some(s => s.id === id);
+const FOUND = ['god', 'patria', 'law', 'eta', 'father', 'catalonia', 'self', 'money'];      // the findings, in findings.js
+export const isScene = id => FOUND.includes(id) || SCENES.some(s => s.id === id);
+let told = null;
+const finds = c => told?.lang === lang ? told.list : (told = { lang, list: findings(c) }).list;
 export function city(c) {
   const ms = c.data.messages, rows = small() ? 2 : 1, per = Math.ceil(ms.length / rows), W = small() ? 380 : 1200, step = W / per;
   const w = small() ? 3.4 : 5, h = small() ? 4.6 : 8.6, gx = small() ? 1 : 1.6, gy = small() ? 1.5 : 2.1, tall = Math.ceil(Math.max(...ms.map(m => c.pieces(m).length)) / 3) * (h + gy) + 6, row = tall + 26;
@@ -35,20 +34,21 @@ export function city(c) {
   return `<svg viewBox="0 0 ${W} ${rows * row}" role="img" aria-label="${t('A column per message, a square per sentence')}">${out.join('')}</svg>`;
 }
 export function light(c, box, { scene, word }) {
-  const ms = c.data.messages, s = scene === 'word' ? { word, title: word } : SCENES.find(x => x.id === scene) || SCENES[0], on = new Set();
+  const ms = c.data.messages, list = finds(c), at = list.findIndex(x => x.id === scene), f = list[at], s = f || (scene === 'word' ? { word, title: word } : SCENES.find(x => x.id === scene) || SCENES[0]), on = new Set();
+  const says = s.about || s.id === 'all' ? null : s.topic != null ? (_, p) => p.topic === s.topic : s.test ? ts => ts.some(x => s.test.test(x)) : ts => (s.words || [s.word]).some(w => spots(ts, w).length);
   if (s.about) for (const [i, k] of c.data.subjects.find(x => x.id === s.about).at) on.add(`${i} ${k}`);
-  else if (s.word) ms.forEach((m, i) => toksOf(c, m).forEach((ts, k) => { if (spots(ts, s.word).length) on.add(`${i} ${k}`); }));
-  const all = !s.about && !s.word;
+  else if (says) ms.forEach((m, i) => { if (!s.king || m.king === s.king) toksOf(c, m).forEach((ts, k) => { if (says(ts, c.pieces(m)[k])) on.add(`${i} ${k}`); }); });
+  const all = s.id === 'all';
   for (const w of box.querySelectorAll('.win')) w.classList.toggle('on', all || on.has(`${w.dataset.i} ${w.dataset.piece}`));
   box.classList.toggle('few', !all && on.size < 160);
   const years = [...new Set([...on].map(x => Number(x.split(' ')[0])))].sort((a, b) => a - b), n = k => [...on].filter(x => ms[x.split(' ')[0]].king === k).length;
-  const dead = c.data.subjects.find(x => x.id === 'terrorism').at.length;
-  const text = all ? `${t(SCENES[0].text)}` : !on.size ? (s.id === 'eta' ? `${dead} ${t('sentences speak of terrorism. Not one, in any message, names ETA.')}` : t('Never said in a Christmas message.'))
+  const count = !on.size ? t('Never said in a Christmas message.')
     : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'message' : 'messages')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
-  box.querySelector('.caption').innerHTML = `<h2>${s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${text}</p>`;
-  for (const b of box.querySelectorAll('[data-scene]')) b.setAttribute('aria-pressed', String(b.dataset.scene === scene));
+  const next = k => list[(k + list.length) % list.length].id;
+  box.querySelector('.caption').innerHTML = `${list.length ? `<p class="steps"><button type="button" data-scene="${next(f ? at - 1 : -1)}" aria-label="${t('Previous finding')}">‹</button><span>${f ? `${at + 1} / ${list.length}` : t('Findings')}</span><button type="button" data-scene="${next(f ? at + 1 : 0)}" aria-label="${t('Next finding')}">›</button></p>` : ''}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? t(s.text) : count}</p>`;
+  for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: b.offsetLeft - 40 }); }
 }
-export const scenes = () => SCENES.map(s => `<button type="button" class="chip" data-scene="${s.id}">${t(s.chip || 'All the sentences')}</button>`).join('');
+export const scenes = c => [...finds(c).map(f => [f.id, f.title]), ...SCENES.slice(1).map(s => [s.id, t(s.chip)]), ['all', t('All the sentences')]].map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
 
 // --- what happened, and what was said ---------------------------------------------------
 // Above the line the year; under it, as long as the words that Christmas gave it. Nothing under it: silence.

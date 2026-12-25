@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.9.0';
+import { t } from './i18n.js?v=0.10.0';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -199,7 +199,6 @@ export function tip(c, el, e) {
   }
   if (d.plot === 'vocab') return nearest(c, el, e);
   if (d.plot === 'coming') return `<b>${m.year}</b> · ${m.king}<br>“${c.esc(d.name)}”: ${d.n} ${d.n === '1' ? t('time') : t('times')}`;
-  if (d.plot === 'find') return `<b>${m.year}</b> · ${m.king}<br>${d.name ? `${c.esc(d.name)}: ` : ''}${d.said}`;
   if (d.plot === 'plane') return planeTip(c, i);
   if (d.plot === 'woven') {
     const at = (spot(el, e).y - d.top) / d.tall, all = c.pieces(m), size = all.reduce((a, s) => a + s.n, 0);
