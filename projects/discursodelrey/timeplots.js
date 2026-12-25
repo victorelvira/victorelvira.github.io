@@ -1,6 +1,6 @@
 // The plots along time of the Christmas view. Each one returns the inside of its section; `tip` says what is under the pointer.
 // Everything they need from christmas.js arrives in `c`, so this file keeps no state.
-import { t } from './i18n.js?v=0.10.2';
+import { t } from './i18n.js?v=0.10.3';
 
 // What was happening. Dates everybody can check; they are marks to read by, not causes.
 const EVENTS = [[1978, 'Constitution'], [1981, 'Attempted coup'], [1986, 'Into Europe'], [1992, 'Olympics and Expo'], [2004, 'Madrid bombings'], [2008, 'Financial crisis'], [2014, 'Felipe VI'], [2020, 'Pandemic']];
@@ -13,7 +13,7 @@ const smooth = (v, w) => v.map((_, i) => { let a = 0, b = 0; v.forEach((x, j) =>
 
 // --- 1. the river: how many words go to each topic ---------------------------------
 export function river(c) {
-  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, H = S ? 450 : 400, T = S ? 84 : 48, B = 26;
+  const ms = c.data.messages, n = ms.length, S = small(), W = S ? 500 : 1160, H = S ? 450 : c.tall.river || 400, T = S ? 84 : 48, B = 26;
   const x = i => 6 + i * (W - 12) / (n - 1), topics = [...c.data.topics.keys()];
   const raw = topics.map(k => ms.map(m => c.blocks(m).reduce((a, b) => a + (b.topic === k ? b.n : 0), 0))), flow = raw.map(v => smooth(v, 1.1));
   const total = ms.map((_, i) => flow.reduce((a, v) => a + v[i], 0)), scale = (H - T - B) / Math.max(...total), mid = T + (H - T - B) / 2;
@@ -175,7 +175,7 @@ function arcOf(c, king) {
   return bins.map(b => new Map([...b].map(([k, v]) => [k, v / count])));
 }
 export function arc(c) {
-  const W = 540, H = 250, B = 24, u = W / BINS, order = [...c.data.topics.keys(), -2];
+  const W = 540, H = (!small() && c.tall.arc) || 250, B = 24, u = W / BINS, order = [...c.data.topics.keys(), -2];
   return `<div class="pair">${Object.keys(c.KING).map(king => {
     let svg = '';
     arcOf(c, king).forEach((b, k) => {

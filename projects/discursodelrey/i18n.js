@@ -133,7 +133,7 @@ const ES = {
   "Index": "Índice",
   "Previous finding": "Hallazgo anterior",
   "Next finding": "Hallazgo siguiente",
-  "Findings": "Hallazgos",
+  "See the {n} findings": "Ver los {n} hallazgos",
   "The Constitution": "La Constitución",
   "The father": "El padre",
   "Speaking of himself": "Hablar de sí mismo",

@@ -1,10 +1,10 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.10.2';
-import { tokens, spots } from './search.mjs?v=0.10.2';
-import * as plots from './timeplots.js?v=0.10.2';
-import * as more from './more.js?v=0.10.2';
-import * as story from './story.js?v=0.10.2';
+import { t, lang } from './i18n.js?v=0.10.3';
+import { tokens, spots } from './search.mjs?v=0.10.3';
+import * as plots from './timeplots.js?v=0.10.3';
+import * as more from './more.js?v=0.10.3';
+import * as story from './story.js?v=0.10.3';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -21,7 +21,7 @@ const HELP = {
 
 let data = null, box = null, rail = null, mode = 'stats', changed = () => {}, rest = [], from = null;      // from: where a click took the reader away from
 const state = { pages: { stats: 'home', tables: 'messages' }, reading: null, word: 'crisis', measure: 'words', open: null, topic: null, formulas: true, sort: 'year', asc: false, about: null, order: 'group', table: 'subjects', x: 'year', y: 't0',
-  scene: 'god', lit: '', how: '', area: '', copies: 10, event: 6, pair: [2013, 2014], until: null, zone: 'world' };
+  scene: 'all', lit: '', how: '', area: '', copies: 10, event: 6, pair: [2013, 2014], until: null, zone: 'world' };
 const TABLES = [['people', 'People'], ['places', 'Countries and regions'], ['cities', 'Cities and towns'], ['names', 'Institutions and events'], ['subjects', 'Subjects'], ['words', 'Values, feelings and more'], ['formulas', 'Formulas']];
 const $ = s => box.querySelector(s);
 const small = () => innerWidth <= 760;            // a phone: rows to open instead of wide tables, one event at a time
@@ -33,19 +33,20 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.10.2', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.10.3', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.10.2', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.10.3', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
   box.addEventListener('input', e => {
     if (e.target.id === 'map-year') { const ys = data.messages.map(m => m.year); state.until = ys.reduce((a, y) => Math.abs(y - e.target.value) < Math.abs(a - e.target.value) ? y : a); return story.drawMap(ctx, box); }
-    if (e.target.id === 'lit') { clearTimeout(typing); typing = setTimeout(() => { state.lit = e.target.value.trim(); state.scene = state.lit ? 'word' : 'god'; story.light(ctx, $('.night'), { scene: state.scene, word: state.lit }); changed(); }, 160); return; }
+    if (e.target.id === 'lit') { clearTimeout(typing); typing = setTimeout(() => { state.lit = e.target.value.trim(); state.scene = state.lit ? 'word' : 'all'; story.light(ctx, $('.night'), { scene: state.scene, word: state.lit }); changed(); }, 160); return; }
     if (e.target.id !== 'cw') return;
     clearTimeout(typing); typing = setTimeout(() => { state.word = e.target.value.trim(); drawWord(); changed(); }, 160);
   });
+  let sizing = 0; addEventListener('resize', () => { frame(); clearTimeout(sizing); sizing = setTimeout(() => { if (data && !small()) { drawCity(true); fill(); } }, 150); });
   matchMedia('(max-width: 760px)').addEventListener('change', () => { if (['stats', 'read', 'tables'].includes(mode) && !box.hidden) renderChristmas(mode); });
   box.addEventListener('change', e => { if (e.target.id === 'ev') { state.event = Number(e.target.value); $('#p-echo').innerHTML = story.echo(ctx); return changed(); }
     if (e.target.id === 'ea' || e.target.id === 'eb') { state.pair = [Number($('#ea').value), Number($('#eb').value)]; drawEnds(); drawFace(); return; }
@@ -62,7 +63,7 @@ export function writeChristmas(p) {
   if (PAGES[mode] && page() !== PAGES[mode][0][0]) p.set('page', page());
   if (state.about) p.set('about', state.about);
   if (state.x !== 'year' || state.y !== 't0') { p.set('x', state.x); p.set('y', state.y); }
-  if (mode === 'stats' && page() === 'home' && state.scene !== 'god') p.set('light', state.scene === 'word' ? `“${state.lit}` : state.scene);
+  if (mode === 'stats' && page() === 'home' && state.scene !== 'all') p.set('light', state.scene === 'word' ? `“${state.lit}` : state.scene);
   if (mode === 'stats' && page() === 'face') p.set('pair', state.pair.join('-'));
   if (mode === 'stats' && page() === 'echo' && state.event !== 6) p.set('event', state.event);
   if (mode === 'read' ? state.reading != null : state.open != null) p.set('year', current());
@@ -76,8 +77,8 @@ export function readChristmas(p, view) {
   state.table = data.subjects.find(s => s.id === state.about)?.table || (TABLES.some(([k]) => k === state.pages.tables) ? state.pages.tables : 'subjects');
   const axis = (k, other) => plots.axes(ctx).some(a => a[0] === p.get(k)) ? p.get(k) : other;
   state.x = axis('x', 'year'); state.y = axis('y', 't0');
-  const light = p.get('light') || 'god';
-  state.lit = light.startsWith('“') ? light.slice(1) : ''; state.scene = state.lit ? 'word' : story.isScene(light) ? light : 'god';
+  const light = p.get('light') || 'all';
+  state.lit = light.startsWith('“') ? light.slice(1) : ''; state.scene = state.lit ? 'word' : story.isScene(light) ? light : 'all';
   const pair = (p.get('pair') || '').split('-').map(Number); if (pair.length === 2 && pair.every(y => data.messages.some(m => m.year === y))) state.pair = pair;
   if (p.has('event') && data.events[p.get('event')]) state.event = Number(p.get('event'));
   const year = data.messages.some(m => m.year === Number(p.get('year'))) ? Number(p.get('year')) : null;
@@ -88,7 +89,7 @@ export function readChristmas(p, view) {
 const topicName = i => i === -2 ? t('Greetings') : (lang === 'es' ? data.topics[i].name_es : data.topics[i].name) || data.topics[i].words.slice(0, 3).join(', ');
 const topicColor = i => i === -2 ? GREETING : TOPIC[i];
 const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, minimumFractionDigits: 0 });
-const ctx = { go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
+const ctx = { tall: {}, go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
   stats: [['home', 'Overview and findings'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
@@ -131,14 +132,16 @@ export function dress(view = mode) {
   const now = rail.querySelector('[aria-pressed="true"]')?.textContent || '';
   document.querySelector('#index').innerHTML = `<b>${esc(now)}</b><span>${view === 'read' ? t('All the years') : t('Index')} ☰</span>`;
 }
-export const forget = () => { from = null; };
+export const forget = () => { from = null; state.open = null; };
 const here = () => { const [, label] = [...Object.values(TABS), ...Object.values(PAGES)].flat().find(([id]) => id === page()) || ['', 'Read']; return t(label) + (mode === 'read' ? ` ${current()}` : page() === 'word' ? `: ${state.word}` : ''); };
 function show(id) {
   const to = Object.keys(PAGES).find(m => viewsOf(m).includes(id));
   if (!to) return;
+  if (id !== page() || to !== mode) state.open = null;      // the speech on the right belonged to the page the reader leaves
   state.pages[to] = id;
   if (TABLES.some(([k]) => k === id) && state.table !== id) { state.table = id; state.about = null; drawSubjects(); }
   if (to !== mode || !rail.querySelector('[data-page]')) return changed(true, to);
+  if (!$('#creader').hidden && state.open == null) { for (const tr of box.querySelectorAll('.big tr.on')) tr.classList.remove('on'); drawReader(); drawWord(); drawMeasure(); }
   turn(); changed(true);
 }
 function turn() {
@@ -148,6 +151,7 @@ function turn() {
   dress();
   rail.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   box.scrollTop = 0;
+  frame(); drawCity(); fill();
   if (page() === 'xmap') story.drawMap(ctx, box);
 }
 const CROSSES = [['year', 't0', 'Years and Constitution'], ['year', 't2', 'Years and economy'], ['words', 'turns', 'Length and changes of topic'], ['sentence', 't0', 'Long sentences and Constitution'], ['t0', 't2', 'Constitution and economy']];
@@ -165,7 +169,7 @@ export function renderChristmas(view = mode) {
   const word = `<div class="ask"><input id="cw" name="q" type="search" value="${esc(state.word)}" placeholder="${t('A word or a phrase')}" aria-label="${t('A word or a phrase')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore>
         ${['terrorismo', 'crisis', 'constitución', 'europa', 'cataluña', 'mujer*', 'paro', 'jóvenes'].map(w => `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="xmas">
-    <section data-section="home"><div class="night"><div class="caption" aria-live="polite"></div>${story.city(ctx)}
+    <section data-section="home"><div class="night"><div class="caption" aria-live="polite"></div><div id="city"></div>
       <div class="ask">${story.scenes(ctx)}<input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore></div></div>
       <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${small() ? t('The first sentence is on the left. Tap a bar to read it.') : t('The first sentence is at the top. Click a bar to read it.')}</span></p></section>
 
@@ -243,7 +247,26 @@ export function renderChristmas(view = mode) {
     <section data-section="copies">${head(t('Repeated sentences'), `${t('Eight words in a row, the same in two messages, or six in three. Those that say almost the same go together.')} <label><input type="checkbox" id="cf"${state.formulas ? ' checked' : ''}> ${t('include greetings and family')}</label>`)}<div class="scroll" id="cr"></div></section>
   </div><div id="ctip" role="status" hidden></div><aside id="creader" hidden></aside>`;
   drawWord(); drawMeasure(); drawTopics(); drawSubjects(); drawChanges(); drawCopies(); drawEnds(); drawReader(); turn();
-  requestAnimationFrame(() => requestAnimationFrame(() => $('.night') && story.light(ctx, $('.night'), { scene: state.scene, word: state.lit })));
+}
+// The charts that can be of any height take the room left under them.
+function fill() {
+  const name = page(), plot = { river: plots.river, arc: plots.arc }[name], el = plot && mode === 'stats' && $(`#p-${name}`);
+  if (!el || small()) return;
+  ctx.tall[name] = 0; el.innerHTML = plot(ctx);
+  const svg = el.querySelector('svg'), r = svg.getBoundingClientRect(), free = box.getBoundingClientRect().bottom - el.closest('section').lastElementChild.getBoundingClientRect().bottom - 14;
+  if (r.width && free > 0) { ctx.tall[name] = Math.floor((r.height + free) * svg.viewBox.baseVal.width / r.width); el.innerHTML = plot(ctx); }
+}
+// The speech that opens on the right keeps to the room of the page: it covers neither the bar on top nor the steps below.
+function frame() { const r = box.getBoundingClientRect(); if (r.height) { box.style.setProperty('--top', `${r.top}px`); box.style.setProperty('--foot', `${innerHeight - r.bottom}px`); } }
+// The front page fills the screen: the drawing takes the height that the texts and the buttons leave free.
+function drawCity(again) {
+  const city = $('#city'), section = city?.closest('section');
+  if (!city || page() !== 'home' || mode !== 'stats' || !city.clientWidth || (city.firstChild && !again)) return;
+  const show = () => $('.night') && story.light(ctx, $('.night'), { scene: state.scene, word: state.lit });
+  city.innerHTML = ''; show();
+  const free = box.clientHeight - (section.lastElementChild.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) - 12;
+  city.innerHTML = story.city(ctx, city.clientWidth, Math.max(240, free));
+  if (again) show(); else requestAnimationFrame(() => requestAnimationFrame(show));
 }
 // On a phone, the start and the end of two messages, chosen; on a wide screen, the table of all of them.
 function drawEnds() {
