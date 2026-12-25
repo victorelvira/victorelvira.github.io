@@ -1,7 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
 // The state is a number from 0 to 9 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.22.0';
+import { t } from './i18n.js?v=0.22.1';
 
 const STEPS = 10, phase = step => [0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6][step],      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
@@ -26,9 +26,9 @@ export function totals(keep = () => true) { const out = new Map(ORDER.map(k => [
 // --- where each square goes in each step ---------------------------------------------
 // `along` runs over the categories (years, topics) and `up` over the amounts; on a phone the drawing lies on its side.
 function layouts() {
-  const S = small(), { W, H } = size, ms = c.data.messages, Y = ms.length, z = S ? 1 : Math.max(.78, Math.min(1.3, H / 540, W / 880)), L = S ? 38 : 46, T = S ? 2 : 34 * z, B = S ? 4 : 62, head = S ? 0 : 128 * z + (W < 700 ? 70 : W < 1060 ? 40 : 8), room = S ? H - T - B : W - L - 10, most = Math.max(...ms.map(m => c.pieces(m).length));
+  const S = small(), { W, H } = size, ms = c.data.messages, Y = ms.length, z = S ? 1 : Math.max(.78, Math.min(1.3, H / 540, W / 880)), L = S ? 38 : 70, T = S ? 5 : 34 * z, B = S ? 20 : 62, head = S ? 0 : 128 * z + (W < 700 ? 70 : W < 1060 ? 40 : 8), room = S ? H - T - B : W - L - 10, most = Math.max(...ms.map(m => c.pieces(m).length));
   const tall = S ? W - L : Math.max(90, H - head - B), bars = S ? W - 74 : H - T - B, put = (a, da, u, du) => S ? [L + u, T + a, du, da] : [L + a, H - B - u - du, da, du], low = (a, da, u, du) => S ? [u, T + a, du, da] : put(a, da, u, du);
-  const kings = [...new Set(ms.map(m => m.king))], all = totals(), by = kings.map(q => totals(p => p.king === q)), slot = room / ORDER.length, year = room / Y, one = tall / most;
+  const kings = [...new Set(ms.map(m => m.king))], all = totals(), by = kings.map(q => totals(p => p.king === q)), slot = (S ? H - 6 : room) / ORDER.length, year = room / Y, one = tall / most;
   // A heap keeps the order of the years along its width, so that nobody has to cross it to get there or to leave.
   const flow = (list, a, da, most, unitary) => {
     const k = Math.max(1, Math.min(most, Math.floor(list.filter(p => load(p) > 0).length / 2))), du = unitary * k / most;      // few sentences, fewer piles: none is left empty and the height is the same
@@ -47,10 +47,10 @@ function layouts() {
   // Then each speech on its own, all of them seven sentences wide and starting at their top left corner, thirteen to a line.
   const grid = tiles(ms, S, W, H, T, z), tiled = parts.map(p => { const g = grid.spots[p.i], f = weight(p); return [g.x + (p.k % ACROSS + (p.extra ? 1 - f : 0)) * grid.cell, g.y + Math.floor(p.k / ACROSS) * grid.cell, f * grid.cell, grid.cell]; });
   // 1 and 2. each sentence in its message, in the order it was said
-  const said = parts.map(p => { const n = c.pieces(ms[p.i]).length, w = weight(p), u = S ? p.k : n - 1 - p.k; return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * one, one); });
+  const said = parts.map(p => { const w = weight(p); return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, p.k * one, one); });
   // the same columns, but each sentence is as tall as the words it has
   const lengths = ms.map(m => c.pieces(m).map(x => x.n)), sum = v => v.reduce((a, b) => a + b, 0), totalWords = lengths.map(sum), mostWords = Math.max(...totalWords), oneWord = tall / mostWords;
-  const spoken = parts.map(p => { const v = lengths[p.i], w = weight(p), u = sum(S ? v.slice(0, p.k) : v.slice(p.k + 1)); return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * oneWord, v[p.k] * oneWord); });
+  const spoken = parts.map(p => { const v = lengths[p.i], w = weight(p), u = sum(v.slice(0, p.k)); return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * oneWord, v[p.k] * oneWord); });
   const long = parts.reduce((b, p, j) => !p.extra && words(p) > words(parts[b]) ? j : b, 0);
   // 3. the same columns, sorted by topic
   const column = (list, unit) => { const sum = new Array(Y).fill(0), m = new Map(); for (const k of ORDER) for (const p of list) if (p.topic === k) { const w = load(p) * unit(p.i); m.set(p, put(p.i * year, year, sum[p.i], w)); sum[p.i] += w; } return m; };
@@ -125,6 +125,7 @@ function labels(s, mix) {
   if (real === 2) years(g, ms, alpha * mix);
   if (!g.S) scale(real, near, alpha * mix, say);
   const share = (n, all) => opt.count ? c.fmt(n) : `${c.fmt(n / all * 100)} %`;
+  if ([1, 1.5, 2].includes(near)) reading(g, alpha * mix);
   if ([1, 1.5, 2, 3, 6].includes(near)) ms.forEach((m, k) => {
     if (m.year % (g.S ? 5 : 5) && k) return;
     const a = (k + .5) * g.year; if (!k && !g.S) return;
@@ -166,6 +167,12 @@ function extremes(g, ms, say, alpha, n, one, unit) {
   }
 }
 
+// The order in which a speech is read, while its sentences keep it: up beside the axis or, on a phone, to the right under the bars.
+function reading(g, alpha) {
+  const text = t('reading order'); pen.save(); pen.font = '500 13px Inter, system-ui, sans-serif'; pen.textAlign = 'left'; pen.strokeStyle = pen.fillStyle = tint(colors.ink, alpha); pen.lineWidth = 1.5; pen.lineJoin = pen.lineCap = 'round';
+  if (g.S) pen.translate(g.L, g.H - 7); else { pen.translate(14, g.H - g.B); pen.rotate(-Math.PI / 2); }      // from here on, x runs along the speech
+  const from = pen.measureText(text).width + 8, to = from + (g.S ? 44 : 34); pen.fillText(text, 0, 4); pen.beginPath(); pen.moveTo(from, 0); pen.lineTo(to, 0); pen.moveTo(to - 5, -4); pen.lineTo(to, 0); pen.lineTo(to - 5, 4); pen.stroke(); pen.restore();
+}
 // Wide screens: the axis, whose messages they are and what one piece is, written on the drawing itself.
 function scale(real, near, alpha, say) {
   const g = places.about, ms = c.data.messages, base = g.H - g.B, line = (x1, y1, x2, y2, tone, w = 1) => { pen.strokeStyle = tint(tone, alpha); pen.lineWidth = w; pen.beginPath(); pen.moveTo(x1, y1); pen.lineTo(x2, y2); pen.stroke(); };
@@ -189,7 +196,7 @@ function wording(step) {
     [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, `${t('Each piece is a sentence of the Christmas speeches of the two kings.')} ${small() ? t('Tap one to read it.') : t('Move the pointer over one to read it.')}`],
     [t('Two kings'), g.kings.map(q => `<span class="flow-line">${king(q)} <span>${ms.filter(m => m.king === q).length} ${t('speeches')}, ${c.fmt(parts.filter(p => !p.extra && p.king === q).length)} ${t('sentences')}</span></span>`).join('')],
     [`${ms.length} ${t('speeches')}`, t('Each block is a speech. It starts at the top left, dark, and gets lighter up to its last sentence.')],
-    [t('Each one, to its speech'), !small() ? t('Each column is a speech, from {a} to {b}. The taller, the more sentences.').replace('{a}', ms[0].year).replace('{b}', ms.at(-1).year) + (brief() ? '' : ` ${t('Marked, the shortest and the longest of each king.')}`) : `${ms[0].year}-${ms.at(-1).year}. ${g.kings.map(king).join(' ')}<br>${t('Marked, the shortest and the longest of each king.')}`],
+    [t('Each one, to its speech'), !small() ? t('Each column is a speech, from {a} to {b}. It starts at the bottom, dark. The taller, the more sentences.').replace('{a}', ms[0].year).replace('{b}', ms.at(-1).year) + (brief() ? '' : ` ${t('Marked, the shortest and the longest of each king.')}`) : `${ms[0].year}-${ms.at(-1).year}. ${g.kings.map(king).join(' ')}<br>${t('Marked, the shortest and the longest of each king.')}`],
     [t('By their words'), t('The more words, the larger the sentence. The longest, marked, is from {year}: {n} words.').replace('{year}', ms[parts[g.long].i].year).replace('{n}', words(parts[g.long]))],
     [t('What each one is about'), t('Each colour is a topic.')],
     [t('Sorted by topic'), t('The same sentences of each speech, put together by topic.')],
