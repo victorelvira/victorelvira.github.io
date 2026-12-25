@@ -398,6 +398,7 @@ const ES = {
   "The two kings": "Los dos reyes",
   "Words that come and go": "Palabras que llegan y se van",
   "Who said it?": "¿Quién lo dijo?",
+  "Game: who said it?": "Juego: ¿Quién lo dijo?",
   "More with": "Más con",
   "They leave": "Se van",
   "They arrive": "Llegan",
