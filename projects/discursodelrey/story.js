@@ -1,8 +1,8 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.10.1';
-import { tokens, spots } from './search.mjs?v=0.10.1';
-import { findings } from './findings.js?v=0.10.1';
+import { t, lang } from './i18n.js?v=0.10.2';
+import { tokens, spots } from './search.mjs?v=0.10.2';
+import { findings } from './findings.js?v=0.10.2';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
@@ -41,8 +41,18 @@ export function city(c) {
       + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
   }).join('')}</svg>`;
 }
+// What the reader types on the front page also finds the words that begin like it: "democra" lights democracia and democrático.
+// Up to three letters, only the whole word (paz, rey, ETA are not pazo, reyerta, etapa); in quotation marks, only the whole words.
+const loose = q => /^["“«]/.test(q) ? q.replace(/["“”«»]/g, '') : /[\p{L}]{4,}$/u.test(q) ? `${q}*` : q;
+function forms(c, w) {
+  const n = new Map();
+  for (const m of c.data.messages) { for (const [i, size] of spots(m.toks, w)) { const f = m.toks.slice(i, i + size).join(' '); n.set(f, (n.get(f) || 0) + 1); } }
+  // the list of words has no accents: the spelling comes from the texts
+  const spelled = c.data.spelled ||= new Map(c.data.messages.flatMap(m => (m.paras.join(' ').match(/\p{L}+/gu) || []).map(w => [tokens(w).join(''), w.toLowerCase()])));
+  return [...n].sort((a, b) => b[1] - a[1]).map(([f]) => f.split(' ').map(w => spelled.get(w) || w).join(' '));
+}
 export function light(c, box, { scene, word }) {
-  const ms = c.data.messages, list = finds(c), at = list.findIndex(x => x.id === scene), f = list[at], s = f || (scene === 'word' ? { word, title: word } : SCENES.find(x => x.id === scene) || SCENES[0]), on = new Set();
+  const ms = c.data.messages, list = finds(c), at = list.findIndex(x => x.id === scene), f = list[at], s = f || (scene === 'word' ? { word: loose(word), title: word.replace(/["“”«»]/g, '') } : SCENES.find(x => x.id === scene) || SCENES[0]), on = new Set();
   const says = s.about || s.id === 'all' ? null : s.topic != null ? (_, p) => p.topic === s.topic : s.test ? ts => ts.some(x => s.test.test(x)) : ts => (s.words || [s.word]).some(w => spots(ts, w).length);
   if (s.about) for (const [i, k] of c.data.subjects.find(x => x.id === s.about).at) on.add(`${i} ${k}`);
   else if (says) ms.forEach((m, i) => { if (!s.king || m.king === s.king) toksOf(c, m).forEach((ts, k) => { if (says(ts, c.pieces(m)[k])) on.add(`${i} ${k}`); }); });
@@ -52,8 +62,9 @@ export function light(c, box, { scene, word }) {
   const years = [...new Set([...on].map(x => Number(x.split(' ')[0])))].sort((a, b) => a - b), n = k => [...on].filter(x => ms[x.split(' ')[0]].king === k).length;
   const count = !on.size ? t('Never said in a Christmas message.')
     : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'message' : 'messages')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
+  const found = scene === 'word' && s.word.endsWith('*') ? forms(c, s.word) : [], also = found.length > 1 ? ` ${t('It includes:')} ${found.slice(0, 6).map(c.esc).join(', ')}${found.length > 6 ? '…' : '.'}` : '';
   const next = k => list[(k + list.length) % list.length].id;
-  box.querySelector('.caption').innerHTML = `${list.length ? `<p class="steps"><button type="button" data-scene="${next(f ? at - 1 : -1)}" aria-label="${t('Previous finding')}">‹</button><span>${f ? `${at + 1} / ${list.length}` : t('Findings')}</span><button type="button" data-scene="${next(f ? at + 1 : 0)}" aria-label="${t('Next finding')}">›</button></p>` : ''}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.') : t(s.text)) : count}</p>`;
+  box.querySelector('.caption').innerHTML = `${list.length ? `<p class="steps"><button type="button" data-scene="${next(f ? at - 1 : -1)}" aria-label="${t('Previous finding')}">‹</button><span>${f ? `${at + 1} / ${list.length}` : t('Findings')}</span><button type="button" data-scene="${next(f ? at + 1 : 0)}" aria-label="${t('Next finding')}">›</button></p>` : ''}<h2>${f ? c.esc(f.title) : s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${f ? `${c.esc(f.text)} <button type="button" class="link" ${f.go}>${t('See it')}</button>` : all ? (small() ? t('Each row is a message and each bar, a sentence. Pick a subject below or search for a word to see where it is said.') : t(s.text)) : count + also}</p>`;
   for (const b of box.querySelectorAll('.ask [data-scene]')) { const on = b.dataset.scene === scene; b.setAttribute('aria-pressed', String(on)); if (on && small()) b.parentNode.scrollTo({ left: b.offsetLeft - 40 }); }
 }
 export const scenes = c => [...finds(c).map(f => [f.id, f.title]), ...SCENES.slice(1).map(s => [s.id, t(s.chip)]), ['all', t('All the sentences')]].map(([id, label]) => `<button type="button" class="chip" data-scene="${id}">${c.esc(label)}</button>`).join('');
@@ -94,7 +105,7 @@ function verdict(c) {
 }
 
 // --- two messages face to face -------------------------------------------------------------
-// Two towers of sentences and a thread between those that resemble each other; beside them, the words of one, of both, of the other.
+// Two towers of sentences and a thread between those that resemble each other; under them, two sets that cross: the words of one, of both, of the other.
 export const PAIRS = [[2013, 2014, 'The change of king'], [1975, 2014, 'The first of each king'], [1981, 2017, 'The coup and the Catalan referendum'], [2008, 2020, 'Two crises'], [1975, 2026, 'The first and the last']];
 const root = w => w.slice(0, 6);                 // enough to join 'democracia' and 'democrático'
 const dull = c => c.data.dull ||= new Set(c.data.stop);
@@ -116,17 +127,17 @@ function threads(c, A, B) {
 export function face(c) {
   const ms = c.data.messages, [ya, yb] = c.state.pair, A = ms.find(m => m.year === ya), B = ms.find(m => m.year === yb), rare = weights(c);
   const pick = (id, year) => `<select id="${id}" aria-label="${t('Year')}">${[...ms].reverse().map(m => `<option${m.year === year ? ' selected' : ''}>${m.year}</option>`).join('')}</select>`;
-  const H = 470, W = 640, side = 190, pa = c.pieces(A), pb = c.pieces(B), wide = Math.max(...pa.map(s => s.n), ...pb.map(s => s.n)), ha = Math.min(H / pa.length, 13), hb = Math.min(H / pb.length, 13);
+  const H = 470, W = small() ? 640 : 1000, side = small() ? 190 : 310, pa = c.pieces(A), pb = c.pieces(B), wide = Math.max(...pa.map(s => s.n), ...pb.map(s => s.n)), ha = Math.min(H / pa.length, 13), hb = Math.min(H / pb.length, 13);
   const ya0 = k => (H - ha * pa.length) / 2 + (k + .5) * ha, yb0 = k => (H - hb * pb.length) / 2 + (k + .5) * hb;
   const tower = (m, p, h, y, right) => p.map((s, k) => { const w = Math.max(3, Math.sqrt(s.n / wide) * side); return `<rect x="${right ? W - side : side - w}" y="${(y(k) - h / 2 + .6).toFixed(1)}" width="${w.toFixed(1)}" height="${(h - 1.2).toFixed(1)}" rx="1.5" fill="${c.topicColor(s.topic)}" class="brick" data-plot="win" data-year="${m.year}" data-i="${ms.indexOf(m)}" data-piece="${k}"/>`; }).join('');
   const lines = threads(c, A, B).map(([v, a, b]) => `<path d="M${side + 3} ${ya0(a)}C${W / 2} ${ya0(a)} ${W / 2} ${yb0(b)} ${W - side - 3} ${yb0(b)}" stroke-width="${(1.5 + v * 7).toFixed(1)}" class="thread" data-plot="thread" data-a="${ms.indexOf(A)},${a}" data-b="${ms.indexOf(B)},${b}" data-year="${B.year}" data-piece="${b}"/>`).join('');
   const bag = m => { const n = new Map(), form = new Map(); for (const w of m.paras.join(' ').match(/\p{L}+/gu)) { const k = tokens(w).join(''); if (k.length < 5 || dull(c).has(k)) continue; n.set(k, (n.get(k) || 0) + 1); form.set(k, w.toLowerCase()); } return { n, form }; };
-  const a = bag(A), b = bag(B), row = (keys, score, form) => { const top = keys.map(k => [k, score(k)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, 16), max = top[0]?.[1] || 1; return top.map(([k, v]) => `<button type="button" data-word="${c.esc(form.get(k))}" style="font-size:${(13 + 11 * v / max).toFixed(1)}px">${c.esc(form.get(k))}</button>`).join(' '); };
+  const a = bag(A), b = bag(B), row = (keys, score, form) => { const top = keys.map(k => [k, score(k)]).filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]).slice(0, small() ? 10 : 12), max = top[0]?.[1] || 1; return top.map(([k, v]) => `<button type="button" data-word="${c.esc(form.get(k))}" style="font-size:${(12.5 + 3.5 * v / max).toFixed(1)}px">${c.esc(form.get(k))}</button>`).join(' '); };
   const deal = k => rare(k) > 2.9 ? rare(k) : 0;
-  const col = (title, color, html) => `<div><h3>${color ? `<i style="background:${color}"></i>` : ''}${title}</h3><p>${html || t('None.')}</p></div>`;
+  const zone = (name, title, html) => `<div class="zone ${name}"><h3>${title}</h3><p>${html || t('None.')}</p></div>`, same = A.king === B.king;
   return `<div class="ask">${PAIRS.map(([x, y, label]) => `<button type="button" class="chip" data-pair="${x}-${y}" aria-pressed="${x === ya && y === yb}">${t(label)}</button>`).join('')}</div>
-    <div class="face"><div><p class="heads"><span>${pick('fa', ya)} ${A.king}</span><span>${B.king} ${pick('fb', yb)}</span></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ya}, ${yb}">${lines || `<text x="${W / 2}" y="${H / 2}" class="mid tick">${t('No two alike')}</text>`}${tower(A, pa, ha, ya0, false)}${tower(B, pb, hb, yb0, true)}</svg></div>
-    <div class="shared">${col(`${t('Only in')} ${ya}`, c.KING[A.king], row([...a.n.keys()].filter(k => !b.n.has(k)), k => a.n.get(k) * deal(k), a.form))}${col(t('In both'), '', row([...a.n.keys()].filter(k => b.n.has(k)), k => Math.min(a.n.get(k), b.n.get(k)) * deal(k), a.form))}${col(`${t('Only in')} ${yb}`, c.KING[B.king], row([...b.n.keys()].filter(k => !a.n.has(k)), k => b.n.get(k) * deal(k), b.form))}</div></div>`;
+    <div class="face"><div><p class="heads"><span>${pick('fa', ya)} ${A.king}</span><span>${B.king} ${pick('fb', yb)}</span></p><div class="towers">${lines ? '' : `<span>${t('No two alike')}</span>`}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${ya}, ${yb}">${lines}${tower(A, pa, ha, ya0, false)}${tower(B, pb, hb, yb0, true)}</svg></div></div>
+    <div class="shared venn" style="--a:${c.KING[A.king]};--b:${c.KING[B.king]};--wa:${same && ya > yb ? 34 : 15}%;--wb:${same && yb >= ya ? 34 : 15}%"><i class="set one-set"></i><i class="set two-set"></i>${zone('left', `${t('Only in')} ${ya}`, row([...a.n.keys()].filter(k => !b.n.has(k)), k => a.n.get(k) * deal(k), a.form))}${zone('mid', t('In both'), row([...a.n.keys()].filter(k => b.n.has(k)), k => Math.min(a.n.get(k), b.n.get(k)) * deal(k), a.form))}${zone('right', `${t('Only in')} ${yb}`, row([...b.n.keys()].filter(k => !a.n.has(k)), k => b.n.get(k) * deal(k), b.form))}</div></div>`;
 }
 
 // --- the map: what was named, as seen from the palace -----------------------------------------

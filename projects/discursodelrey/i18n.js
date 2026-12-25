@@ -149,6 +149,7 @@ const ES = {
   "Next": "Siguiente",
   "Year": "Año",
   "Choose an area and tap a row to read its sentences.": "Elige un grupo y toca una fila para leer sus frases.",
+  "It includes:": "Incluye:",
   "Fades:": "Se van:",
   "Arrives:": "Llegan:",
   "No year stands out more than chance would.": "Ningún año destaca más de lo que lo haría el azar.",

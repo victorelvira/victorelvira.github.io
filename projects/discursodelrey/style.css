@@ -393,10 +393,10 @@ svg .lines { transition: opacity .12s; } svg.on .lines { opacity: .22; } .xmas s
 #echo-say { min-height: 104px; padding-top: 10px; border-top: 1px solid var(--line); } #echo-say h3 { font-size: 18px; } #echo-say p { margin: 0 0 4px; } #echo-say .how { color: var(--muted); font-size: 13px; } #echo-say blockquote { margin: 0; max-width: 95ch; font: 400 16px/1.5 var(--font-title); }
 #xmap { height: calc(var(--room) - 330px); min-height: 320px; border-radius: 6px; background: #12163a; z-index: 0; } #xmap .leaflet-tile-pane { filter: invert(1) hue-rotate(195deg) brightness(.72) saturate(.55) contrast(.9); }
 #map-year { flex: 1 1 220px; max-width: 460px; accent-color: var(--accent); } #map-say { min-height: 1.5em; }
-.face { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; } .xmas .face svg { width: 100%; max-height: calc(var(--room) - 330px); } .heads { display: flex; justify-content: space-between; margin: 0 0 8px; font: 600 16px var(--font-title); } .heads select { height: 34px; border: 1px solid #dcd4c7; border-radius: 5px; background: var(--paper); font: inherit; }
+.face { display: grid; gap: 14px; } .heads { display: flex; justify-content: space-between; margin: 0 0 8px; font: 600 16px var(--font-title); } .heads select { height: 34px; border: 1px solid #dcd4c7; border-radius: 5px; background: var(--paper); font: inherit; }
 .brick { cursor: pointer; } .brick:hover { stroke: var(--ink); stroke-width: 1.5; } .thread { fill: none; stroke: var(--accent); opacity: .45; cursor: pointer; } .thread:hover { opacity: 1; }
 .shared p { margin: 0 0 16px; line-height: 1.45; } .shared button { padding: 0 5px 0 0; border: 0; background: none; font-family: var(--font-title); color: var(--ink); } .shared button:hover { color: var(--accent); text-decoration: underline; }
-@media (max-width: 760px) { .night { padding: 16px 12px 12px; } .xmas .night h2 { font-size: 27px; } .xmas .night svg, .xmas #p-echo svg { width: 100%; max-height: none; } .face { grid-template-columns: 1fr; gap: 14px; } #echo-say { position: sticky; bottom: 0; min-height: 0; max-height: 30dvh; overflow: auto; padding-bottom: 10px; background: var(--paper); } }
+@media (max-width: 760px) { .night { padding: 16px 12px 12px; } .xmas .night h2 { font-size: 27px; } .xmas .night svg, .xmas #p-echo svg { width: 100%; max-height: none; } #echo-say { position: sticky; bottom: 0; min-height: 0; max-height: 30dvh; overflow: auto; padding-bottom: 10px; background: var(--paper); } }
 @media (prefers-reduced-motion: reduce) { .win, .ev { transition: none; } }
 
 /* what surrounds a page: tabs above, the steps of the walk below, and on a phone the index in place of the rail */
@@ -440,3 +440,13 @@ svg .lines { transition: opacity .12s; } svg.on .lines { opacity: .22; } .xmas s
   .result h3 { margin: 0; font: 600 15.5px/1.35 var(--font-title); } .result .when { margin: 3px 80px 0 0; font-size: 12.5px; color: var(--muted); } .result .bit { margin: 5px 80px 0 0; font-size: 13.5px; line-height: 1.45; } .result .bit:empty { display: none; } .result .marks { position: absolute; right: 10px; bottom: 8px; } .result.cross h3 { color: #a59e92; text-decoration: line-through; }
 }
 @media (max-width: 760px) { #route { grid-template-columns: minmax(0, 1fr) auto auto; } #route .next { max-width: 58vw; } #route .prev { max-width: 100%; } }
+/* two messages: the towers and, lined up under them, two sets that cross */
+.towers { position: relative; } .xmas .face .towers svg { display: block; width: 100%; height: clamp(190px, calc(var(--room) - 575px), 420px); max-height: none; } .thread { vector-effect: non-scaling-stroke; } .towers span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--muted); font-size: 13px; }
+.venn { display: grid; grid-template-columns: 34fr 32fr 34fr; min-height: 205px; } .venn > * { grid-row: 1; }
+.set { border-radius: 999px; border: 2px solid; mix-blend-mode: multiply; } .one-set { grid-column: 1 / 3; border-color: var(--a); background: color-mix(in srgb, var(--a) var(--wa), white); } .two-set { grid-column: 2 / 4; border-color: var(--b); background: color-mix(in srgb, var(--b) var(--wb), white); }
+.zone { z-index: 1; align-self: center; text-align: center; padding: 12px 14px; } .zone.left { grid-column: 1; padding-left: 46px; } .zone.mid { grid-column: 2; padding: 12px 34px; } .zone.right { grid-column: 3; padding-right: 46px; }
+.xmas .zone h3 { margin: 0 0 5px; font-size: 15px; font-weight: 700; } .venn.shared p { margin: 0; line-height: 1.35; } .venn.shared button { padding: 0 4px; }
+@media (max-width: 760px) {
+  .xmas .face .towers svg { height: 300px; } .venn { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 0; } .set { border-radius: 90px; }
+  .venn > .one-set { grid-column: 1; grid-row: 1 / 3; } .venn > .two-set { grid-column: 1; grid-row: 2 / 4; } .venn > .zone { grid-column: 1; padding: 20px 34px; } .venn > .left { grid-row: 1; } .venn > .mid { grid-row: 2; } .venn > .right { grid-row: 3; } .venn.shared button { min-height: 32px; padding: 0 5px; }
+}
