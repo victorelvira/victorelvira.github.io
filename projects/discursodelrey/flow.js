@@ -1,7 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
 // The state is a number from 0 to 6 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.14.1';
+import { t } from './i18n.js?v=0.15.0';
 
 const STEPS = 7, HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,13 +26,16 @@ function layouts() {
   const S = small(), { W, H } = size, ms = c.data.messages, Y = ms.length, L = S ? 38 : 8, T = S ? 2 : 26, B = S ? 4 : 48, room = S ? H - T - B : W - L * 2, most = Math.max(...ms.map(m => c.pieces(m).length));
   const tall = S ? W - L : H - T - B, bars = S ? W - 74 : tall - 6, put = (a, da, u, du) => S ? [L + u, T + a, du, da] : [L + a, H - B - u - du, da, du], low = (a, da, u, du) => S ? [u, T + a, du, da] : put(a, da, u, du);
   const kings = [...new Set(ms.map(m => m.king))], all = totals(), by = kings.map(q => totals(p => p.king === q)), slot = room / ORDER.length, year = room / Y, one = tall / most;
-  const flow = (list, a, da, k, du, base = low) => {
-    let sum = 0; const rows = []; for (const p of list) { const w = weight(p), r = Math.floor(sum / k + 1e-9); (rows[r] ||= []).push([p, w]); sum += w; }
-    return rows.flatMap((row, r) => { let q = 0; const all = row.reduce((s, x) => s + x[1], 0), unit = da / (r < rows.length - 1 ? all || 1 : Math.max(k, all)); return row.map(([p, w]) => { const out = [p, base(a + q * unit, w * unit, r * du, du)]; q += w; return out; }); });      // a full row fills the width, so the edge is straight
+  // A heap keeps the order of the years along its width, so that nobody has to cross it to get there or to leave.
+  const flow = (list, a, da, k, du) => {
+    const n = list.reduce((x, p) => x + weight(p), 0), cap = q => opt.two ? n / k : Math.floor(n / k) + (q < Math.round(n) % k ? 1 : 0), piles = Array.from({ length: k }, () => []); let q = 0, full = 0;
+    for (const p of list) { const w = weight(p); while (q < k - 1 && full + w / 2 > cap(q) + 1e-9) { full -= cap(q); q++; } piles[q].push([p, w]); full += w; }
+    return piles.flatMap((pile, c) => { const all = pile.reduce((x, y) => x + y[1], 0), unit = opt.two && all ? cap(c) / all : 1; let u = 0; return pile.map(([p, w]) => { const out = [p, low(a + c * da / k, da / k, u * du, w * unit * du)]; u += w * unit; return out; }); });
   };
   const from = list => { const m = new Map(list); return parts.map(p => m.get(p)); };
-  // 0. one heap
-  const wide = room * (S ? .62 : .5), k0 = Math.max(1, Math.round(Math.sqrt(all.n * wide / (tall * .92)))), heap = from(flow(parts, (room - wide) / 2, wide, k0, tall * .92 / Math.ceil(all.n / k0), (a, da, u, du) => S ? [(W - tall * .92) / 2 + u, T + a, du, da] : put(a, da, u, du)));
+  // 0. one heap: the same pieces as in the messages, one after another from the first year to the last, each line from its beginning
+  const count = Math.round(parts.reduce((x, p) => x + (p.extra ? 0 : 1), 0)), deep = Math.ceil(count / Y); let turn = -1;
+  const heap = parts.map(p => { if (!p.extra) turn++; const q = Math.floor(turn / deep), r = turn % deep, last = Math.min(deep, count - q * deep), w = weight(p); return put(q * year + (p.extra ? (1 - w) * year : 0), w * year, (S ? r : last - 1 - r) * one, one); });
   // 1 and 2. each sentence in its message, in the order it was said
   const said = parts.map(p => { const n = c.pieces(ms[p.i]).length, w = weight(p), u = S ? p.k : n - 1 - p.k; return put(p.i * year + (p.extra ? (1 - w) * year : 0), w * year, u * one, one); });
   // 3. the same columns, sorted by topic
@@ -64,8 +67,8 @@ function dye() {
 }
 const tint = (a, alpha = 1) => `rgba(${a.map(Math.round).join(',')},${alpha})`;
 function where(j, s) {
-  const i = Math.min(STEPS - 2, Math.floor(s)), f = clamp((s - i - HOLD) / (1 - HOLD * 1.4)), p = parts[j], a = places[i][j], b = places[i + 1][j], go = ease(clamp(f * 1.45 - p.luck * .45)), q = a.map((v, n) => v + (b[n] - v) * go);
-  if (go > 0 && go < 1 && a !== b) { const lift = Math.sin(Math.PI * go) * (p.luck - .5); q[0] += lift * size.W * .07; q[1] -= Math.abs(lift) * size.H * .12; }       // they come apart on the way
+  const i = Math.min(STEPS - 2, Math.floor(s)), f = clamp((s - i - HOLD) / (1 - HOLD * 1.4)), p = parts[j], a = places[i][j], b = places[i + 1][j], go = ease(clamp(f * 1.45 - (i ? p.luck : p.i / (c.data.messages.length - 1)) * .45)), q = a.map((v, n) => v + (b[n] - v) * go);
+  if (i && go > 0 && go < 1 && a !== b) { const lift = Math.sin(Math.PI * go) * (p.luck - .5); q[0] += lift * size.W * .07; q[1] -= Math.abs(lift) * size.H * .12; }       // they come apart on the way; the first heap opens like a wave, year by year
   const ca = colors[paint(i, p)], cb = colors[paint(i + 1, p)], alpha = strength(i, p) + (strength(i + 1, p) - strength(i, p)) * go;
   return { q, alpha, rgb: ca === cb ? ca : ca.map((v, n) => v + (cb[n] - v) * go) };
 }
@@ -110,7 +113,7 @@ function words(step) {
   const real = ORDER.filter(k => k >= 0), first = [...real].sort((a, b) => g.all.of(b) - g.all.of(a))[0], move = real.map(k => ({ k, a: g.by[0].of(k) / g.by[0].n, b: g.by[1].of(k) / g.by[1].n })).sort((x, y) => (y.b - y.a) - (x.b - x.a)), up = move[0], down = move.at(-1);
   const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), none = g.sums.filter(x => x < .005).length;
   return [
-    [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, t('Each square is a sentence of the Christmas messages. Scroll down to see where they go.')],
+    [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, t('Each piece is a sentence of the Christmas messages, from the first to the last. Scroll down to see where they go.')],
     [t('Each one, to its message'), `${ms[0].year}-${ms.at(-1).year}. ${g.kings.map(king).join(' ')}`],
     [t('What each one is about'), t('Each colour is a topic.')],
     [t('Sorted by topic'), t('The same sentences of each message, put together by topic.')],
@@ -146,7 +149,7 @@ function play() {
   playing = requestAnimationFrame(tick); shown = -1; dress();
 }
 function change(set) { const was = seen; Object.assign(opt, set); layouts(); if (was && !still()) blend = { at: performance.now(), was }; dress(); ask(); }
-export function tour() { if (playing) play(); go(0, false); at = 0; play(); }
+export function tour(step = 0) { if (playing) play(); go(step, false); at = step; play(); }
 export function press(e) {
   const b = e.target.closest?.('[data-flow-step],[data-flow-play],[data-flow-two],[data-flow-count],[data-flow-topic]'); if (!b) return false;
   const d = b.dataset;

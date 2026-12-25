@@ -1,13 +1,14 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.14.1';
-import { tokens, spots } from './search.mjs?v=0.14.1';
-import * as flow from './flow.js?v=0.14.1';
-import { profile, THAN } from './profile.js?v=0.14.1';
-import { says } from './words.js?v=0.14.1';
-import * as plots from './timeplots.js?v=0.14.1';
-import * as more from './more.js?v=0.14.1';
-import * as story from './story.js?v=0.14.1';
+import { t, lang } from './i18n.js?v=0.15.0';
+import { tokens, spots } from './search.mjs?v=0.15.0';
+import * as flow from './flow.js?v=0.15.0';
+import * as opening from './opening.js?v=0.15.0';
+import { profile, THAN } from './profile.js?v=0.15.0';
+import { says } from './words.js?v=0.15.0';
+import * as plots from './timeplots.js?v=0.15.0';
+import * as more from './more.js?v=0.15.0';
+import * as story from './story.js?v=0.15.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -31,15 +32,17 @@ const small = () => innerWidth <= 760;            // a phone: rows to open inste
 
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
+  for (const kind of ['click', 'focusin']) document.addEventListener(kind, opening.elsewhere, { capture: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') opening.close(); });
   for (const x of [rail, ...document.querySelectorAll('#subs, #route')]) x.addEventListener('click', onClick);
   const index = document.querySelector('#index'), fold = on => { document.body.classList.toggle('index-open', on); index.setAttribute('aria-expanded', String(on)); };
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.14.1', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.15.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.14.1', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.15.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -313,9 +316,11 @@ function drawCity(again) {
   city.innerHTML = ''; show();
   const free = box.clientHeight - (section.lastElementChild.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) - 12;
   city.innerHTML = story.city(ctx, city.clientWidth, Math.max(240, free));
-  if (again) show(); else requestAnimationFrame(() => requestAnimationFrame(show));
+  if (again) { opening.redrawn(); show(); } else requestAnimationFrame(() => requestAnimationFrame(show));
+  if (!again && state.open == null && !state.lit && opening.due()) opening.open(section, () => onward());
   link();
 }
+const onward = () => { show('flow'); flow.tour(1); };          // the messages are already apart: it goes on from there
 // On a phone, the start and the end of two messages, chosen; on a wide screen, the table of all of them.
 function drawEnds() {
   if (!small()) return;
