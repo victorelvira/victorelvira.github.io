@@ -19,6 +19,11 @@
     <style>
       /* Las tarjetas de proyecto (.project-card/.project-thumb/.lang-badge) viven ahora en assets/css/styles.css (global), para que el escaparate de la home las reutilice. */
 
+      /* Movil: titulo mas pequeno y menos aire antes del grid. */
+      @media (max-width: 575.98px){
+        .pp-h2{ font-size: 1.45rem; }
+      }
+
       /* Filtros de proyectos (idioma / tema / tipo) */
       .pp-filters{ display:flex; flex-direction:column; gap:.6rem; margin-bottom:.25rem; }
       /* Cada grupo (Theme / Type / Language) va en su propio recuadro sutil,
@@ -76,11 +81,11 @@
 <!-- Navbar (inyectada por scripts.js) -->
 <div id="navbar-placeholder"></div>
 
-<div class="container py-4">
-    <h2 data-lang="en">Personal projects</h2>
-    <h2 data-lang="es" hidden>Proyectos personales</h2>
-    <p class="text-muted mt-2 mb-3" data-lang="en">These projects attempt to bring data to life in an interactive, visual way. They are at different stages of development, so they very likely contain bugs and some data errors.</p>
-    <p class="text-muted mt-2 mb-3" data-lang="es" hidden>Estos proyectos intentan dar vida a los datos de forma visual e interactiva. Están en distintas fases de desarrollo, así que es muy probable que contengan bugs y algunos errores en los datos.</p>
+<div class="container pt-3 pt-sm-4 pb-4">
+    <h2 class="pp-h2" data-lang="en">Personal projects</h2>
+    <h2 class="pp-h2" data-lang="es" hidden>Proyectos personales</h2>
+    <p class="text-muted mt-1 mb-3" data-lang="en">Data brought to life — interactive, visual, experimental.</p>
+    <p class="text-muted mt-1 mb-3" data-lang="es" hidden>Datos que cobran vida: interactivos, visuales y experimentales.</p>
 
     <!-- Filtros (construidos por JS a partir de los data-* de cada tarjeta).
          En movil se pliegan tras este boton; en escritorio el boton se oculta. -->
