@@ -1,7 +1,7 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.8.8';
-import { tokens, spots } from './search.mjs?v=0.8.8';
+import { t, lang } from './i18n.js?v=0.8.9';
+import { tokens, spots } from './search.mjs?v=0.8.9';
 
 const JUAN = 'Juan Carlos I';
 const LIT = { 'Juan Carlos I': '#7fb8ff', 'Felipe VI': '#ffa15c' };              // the colours of the kings, lighter for the night
@@ -13,14 +13,14 @@ const small = () => innerWidth <= 760;
 // --- the city: a building per message, a window per sentence -------------------------
 // A scene lights the windows that say something: `word` as in the search box, or `about`, a row of our tables.
 const SCENES = [
-  { id: 'all', title: 'Every Christmas Eve, a building', text: 'Each window is a sentence of the message. Pick a story below, or light up a word of your own.' },
-  { id: 'god', chip: 'God', title: 'God goes out', word: 'dios' },
-  { id: 'patria', chip: 'The homeland', title: 'The homeland goes out', word: 'patria*' },
-  { id: 'peace', chip: 'Peace', title: 'Peace fades', about: 'v-paz' },
-  { id: 'democracy', chip: 'Democracy', title: 'Democracy stays lit', about: 'v-democracia' },
-  { id: 'terror', chip: 'Terrorism', title: 'Terrorism, thirty years of lights', about: 'terrorism' },
-  { id: 'eta', chip: 'ETA', title: 'The name nobody said', word: 'eta' },
-  { id: 'catalonia', chip: 'Catalonia', title: 'Catalonia, three winters', about: 'p-catalonia' },
+  { id: 'all', title: 'The 52 messages, sentence by sentence', text: 'Each column is a message and each square, a sentence. Pick a subject below or search for a word to see where it is said.' },
+  { id: 'god', chip: 'God', title: 'God', word: 'dios' },
+  { id: 'patria', chip: 'The homeland', title: 'The homeland', word: 'patria*' },
+  { id: 'peace', chip: 'Peace', title: 'Peace', about: 'v-paz' },
+  { id: 'democracy', chip: 'Democracy', title: 'Democracy', about: 'v-democracia' },
+  { id: 'terror', chip: 'Terrorism', title: 'Terrorism', about: 'terrorism' },
+  { id: 'eta', chip: 'ETA', title: 'ETA', word: 'eta' },
+  { id: 'catalonia', chip: 'Catalonia', title: 'Catalonia', about: 'p-catalonia' },
 ];
 export const isScene = id => SCENES.some(s => s.id === id);
 export function city(c) {
@@ -32,7 +32,7 @@ export function city(c) {
     out.push(`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${body.toFixed(1)}" height="${(ground - top).toFixed(1)}" class="wall"/><g style="--k:${LIT[m.king]};--d:${i * 14}ms">${all.map((s, k) => { const at = k + gap; return `<rect x="${(x + gx + at % 3 * (w + gx)).toFixed(1)}" y="${(top + 3 + Math.floor(at / 3) * (h + gy)).toFixed(1)}" width="${w}" height="${h}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}"/>`; }).join('')}</g>`);
     if (small() ? m.year % 5 === 0 : (m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1) out.push(`<text x="${(x + body / 2).toFixed(1)}" y="${ground + 16}" class="mid">${m.year}</text>`);
   });
-  return `<svg viewBox="0 0 ${W} ${rows * row}" role="img" aria-label="${t('A building per message, a window per sentence')}">${out.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${rows * row}" role="img" aria-label="${t('A column per message, a square per sentence')}">${out.join('')}</svg>`;
 }
 export function light(c, box, { scene, word }) {
   const ms = c.data.messages, s = scene === 'word' ? { word, title: word } : SCENES.find(x => x.id === scene) || SCENES[0], on = new Set();
@@ -48,7 +48,7 @@ export function light(c, box, { scene, word }) {
   box.querySelector('.caption').innerHTML = `<h2>${s.id ? t(s.title) : `“${c.esc(s.title)}”`}</h2><p>${text}</p>`;
   for (const b of box.querySelectorAll('[data-scene]')) b.setAttribute('aria-pressed', String(b.dataset.scene === scene));
 }
-export const scenes = () => SCENES.map(s => `<button type="button" class="chip" data-scene="${s.id}">${t(s.chip || 'All the windows')}</button>`).join('');
+export const scenes = () => SCENES.map(s => `<button type="button" class="chip" data-scene="${s.id}">${t(s.chip || 'All the sentences')}</button>`).join('');
 
 // --- what happened, and what was said ---------------------------------------------------
 // Above the line the year; under it, as long as the words that Christmas gave it. Nothing under it: silence.
@@ -77,7 +77,7 @@ export function echo(c) {
 }
 function verdict(c) {
   const e = c.data.events[c.state.event], m = c.data.messages[e.i], p = c.pieces(m);
-  return `<h3><i style="background:${c.KING[m.king]}"></i>${m.year}. ${c.esc(nameOf(e))}</h3>${e.how === 'silent' ? `<p>${t('Not a word that Christmas.')} <button type="button" class="link" data-year="${m.year}">${t('Read the whole message')}</button></p>`
+  return `<h3><i style="background:${c.KING[m.king]}"></i>${m.year}. ${c.esc(nameOf(e))}</h3>${e.how === 'silent' ? `<p>${t('That message does not mention it.')} <button type="button" class="link" data-year="${m.year}">${t('Read the whole message')}</button></p>`
     : `<p class="how">${e.how === 'named' ? t('He says it') : t('He hints at it')}: ${spent(c, e)} ${t('words of')} ${c.fmt(m.words)}.</p><blockquote>${e.at.slice(0, 2).map(k => c.esc(short(say(m, p[k])))).join(' … ')} <button type="button" class="link" data-year="${m.year}" data-piece="${e.at[0]}">${t('Read it in its place')}</button></blockquote>`}`;
 }
 

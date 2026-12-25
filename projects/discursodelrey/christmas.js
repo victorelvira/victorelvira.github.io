@@ -1,11 +1,11 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.8.8';
-import { tokens, spots } from './search.mjs?v=0.8.8';
-import { findings } from './findings.js?v=0.8.8';
-import * as plots from './timeplots.js?v=0.8.8';
-import * as more from './more.js?v=0.8.8';
-import * as story from './story.js?v=0.8.8';
+import { t, lang } from './i18n.js?v=0.8.9';
+import { tokens, spots } from './search.mjs?v=0.8.9';
+import { findings } from './findings.js?v=0.8.9';
+import * as plots from './timeplots.js?v=0.8.9';
+import * as more from './more.js?v=0.8.9';
+import * as story from './story.js?v=0.8.9';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -29,10 +29,10 @@ const $ = s => box.querySelector(s);
 export async function initChristmas(element, side, onChange) {
   box = element; rail = side; changed = onChange;
   rail.addEventListener('click', onClick);
-  const response = await fetch(new URL('./data/navidad.json?v=0.8.8', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.8.9', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.8.8', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.8.9', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   box.addEventListener('click', onClick);
   let typing = null;
@@ -84,7 +84,7 @@ const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, min
 const ctx = { go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
-  stats: [['home', 'The city of Christmas Eves'], ['echo', 'What happened and what was said'], ['xmap', 'Seen from the palace'], ['find', 'What stands out'],
+  stats: [['home', 'The messages, sentence by sentence'], ['echo', 'What happened and what was said'], ['xmap', 'Map of places named'], ['find', 'What stands out'],
     ['versus', 'The two kings'], ['face', 'Two messages face to face'], ['near', 'Which years sound alike'], ['changes', 'When it changes'], ['trends', 'What changes and what does not'],
     ['river', 'Topics over the years'], ['comings', 'Words that come and go'], ['lives', 'The life of words'], ['word', 'Follow a word'], ['rest', 'What Christmas leaves out'],
     ['woven', 'Inside each message'], ['arc', 'Beginning and end'], ['vocab', 'Does the vocabulary run out?'], ['measure', 'Measures of each message'], ['plane', 'Compare two measures'], ['play', 'Who said it?']],
@@ -132,13 +132,13 @@ export function renderChristmas(view = mode) {
         ${['terrorismo', 'crisis', 'constitución', 'europa', 'cataluña', 'mujer*', 'paro', 'jóvenes'].map(w => `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="xmas">
     <section data-section="home"><div class="night"><div class="caption" aria-live="polite"></div>${story.city(ctx)}
-      <div class="ask">${story.scenes()}<input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Light up a word')}" aria-label="${t('Light up a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore></div></div>
-      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${t('The first sentence is on the top floor. Click a window to read it.')}</span></p></section>
+      <div class="ask">${story.scenes()}<input id="lit" name="q" type="search" value="${esc(state.lit)}" placeholder="${t('Search for a word')}" aria-label="${t('Search for a word')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore></div></div>
+      <p class="aside legend">${kings().map(k => `<span><i style="background:${KING[k]}"></i>${k}</span>`).join('')}<span>${t('The first sentence is at the top. Click a square to read it.')}</span></p></section>
 
-    <section data-section="echo">${head(t('What happened and what was said'), t('What happened each year and how many words that Christmas gave it. An empty ring is a silence. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
+    <section data-section="echo">${head(t('What happened and what was said'), t('Events of each year and how many words that Christmas message gave them. An empty ring: not mentioned. Click one.'))}<div id="p-echo">${story.echo(ctx)}</div>
       ${note(t('We chose the events and judged the hints, so discuss them. The silences are checked: the text has none of the words that would name it. What happened in 2026 is taken from the message itself, so that year has no silences.'))}</section>
 
-    <section data-section="xmap">${head(t('Seen from the palace'), t('Each arc goes from Madrid to a place he named, up to the year you choose. Bright, that same year; larger, in more messages.'))}
+    <section data-section="xmap">${head(t('Map of places named'), t('Each arc goes from Madrid to a place he named, up to the year you choose. Bright, that same year; larger, in more messages.'))}
       <div class="ask"><button type="button" class="chip" data-run="1">${t('Play the years')}</button><input id="map-year" type="range" min="${first}" max="${last}" value="${last}" aria-label="${t('Year')}"><button type="button" class="chip" data-zone="world">${t('The world')}</button><button type="button" class="chip" data-zone="spain">${t('Spain')}</button></div><p class="say" id="map-say"></p><div id="xmap"></div></section>
 
     <section data-section="face">${head(t('Two messages face to face'), t('Each bar is a sentence, from the first to the last, in the colour of its topic. A thread joins two that resemble each other: hover to read both.'))}<div id="p-face">${story.face(ctx)}</div>
