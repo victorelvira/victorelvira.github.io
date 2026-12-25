@@ -1,7 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
 // The state is a number from 0 to 11 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.24.2';
+import { t } from './i18n.js?v=0.24.4';
 
 const STEPS = 12, phase = step => [0, 0, 0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6][step],      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
@@ -107,21 +107,21 @@ function names(g, alpha, middles) {
   pen.font = `700 ${px}px Inter, system-ui, sans-serif`; pen.textAlign = 'center'; pen.lineJoin = 'round'; pen.strokeStyle = tint(colors.back, alpha); pen.fillStyle = tint(colors.ink, alpha); pen.lineWidth = brief ? 2.5 : 4;
   ms.forEach((m, i) => { const [x, y] = middles[i], text = brief ? `’${String(m.year).slice(2)}` : String(m.year); pen.strokeText(text, x, y + px * .36); pen.fillText(text, x, y + px * .36); });
 }
-// The way the snake goes, as the walls of a corridor: it is open where the first speech begins, at every bend and where the last one ends.
+// The way the snake goes, as the walls of a corridor: closed all round, and open inside at every bend.
 function walls(alpha, width, list) {
-  pen.strokeStyle = tint(colors.ink, alpha); pen.lineWidth = width; pen.lineCap = 'round'; pen.beginPath(); for (const [x1, y1, x2, y2] of list) { pen.moveTo(x1, y1); pen.lineTo(x2, y2); } pen.stroke();
+  pen.strokeStyle = tint(colors.way, alpha); pen.lineWidth = width; pen.lineCap = 'round'; pen.beginPath(); for (const [x1, y1, x2, y2] of list) { pen.moveTo(x1, y1); pen.lineTo(x2, y2); } pen.stroke();
 }
 function corridor(g, alpha) {
   if (alpha <= 0) return; const { left, broad, boxes, lines } = g, gap = g.apart / 2, L = left - gap, R = left + broad + gap, row = lines.map(l => [boxes[l[0]][1] - gap, boxes[l[0]][1] + boxes[l[0]][3] + gap]), last = lines.length - 1, list = [[L, row[0][0], R, row[0][0]], [L, row[last][1], R, row[last][1]]];
-  lines.forEach((l, b) => { const [y1, y2] = row[b], back = b % 2; if (b) list.push([L, y1, L, y2]); if (b < last || back) list.push([R, y1, R, y2]);      // the sides, open at the start and at the end
+  lines.forEach((l, b) => { const [y1, y2] = row[b], back = b % 2; list.push([L, y1, L, y2], [R, y1, R, y2]);
     if (b < last) { const room = Math.min(boxes[l.at(-1)][2], boxes[lines[b + 1][0]][2]) + gap * 2; list.push(back ? [L + room, y2, R, y2] : [L, y2, R - room, y2]); } });
   walls(alpha, Math.max(1.5, g.apart * .5), list);
 }
 // The speeches still inside the block of equal squares: a line round each one, its year and the bends.
-function snake(g, alpha) {
-  if (alpha <= 0) return; const { cell, left, roof, cols } = g, owner = new Map(), sums = c.data.messages.map(() => [0, 0]); let n = 0;
+function snake(g, border, apart, tags) {
+  if (border <= 0) return; const { cell, left, roof, cols } = g, owner = new Map(), sums = c.data.messages.map(() => [0, 0]); let n = 0;
   c.data.messages.forEach((m, i) => c.pieces(m).forEach(() => { const { x, y } = g.seats[n++]; owner.set(y * cols + x, i); sums[i][0] += x; sums[i][1]++; }));
-  pen.strokeStyle = tint(colors.back, alpha); pen.lineWidth = Math.max(2, cell * .3); pen.lineCap = 'butt'; pen.beginPath();
+  pen.strokeStyle = tint(colors.back, apart); pen.lineWidth = Math.max(2, cell * .3); pen.lineCap = 'butt'; pen.beginPath();
   for (const [key, i] of owner) { const x = key % cols, X = left + x * cell, Y = roof + Math.floor(key / cols) * cell, side = owner.get(key + 1), under = owner.get(key + cols);
     if (x < cols - 1 && side != null && side !== i) { pen.moveTo(X + cell, Y); pen.lineTo(X + cell, Y + cell); }
     if (under != null && under !== i) { pen.moveTo(X, Y + cell); pen.lineTo(X + cell, Y + cell); } }
@@ -130,9 +130,9 @@ function snake(g, alpha) {
   const at = (x, y) => x < 0 || x >= cols ? null : band.get(owner.get(y * cols + x)) ?? null, bend = (b, x) => { const wide = Math.min(spans[b][1], spans[b + 1][0]); return b % 2 ? x < wide : x >= cols - wide; };
   for (const key of owner.keys()) { const x = key % cols, y = Math.floor(key / cols), b = at(x, y), X = left + x * cell, Y = roof + y * cell, down = at(x, y + 1), next = at(x + 1, y);
     if (at(x, y - 1) == null) list.push([X, Y, X + cell, Y]); if (down == null || down !== b && !bend(b, x)) list.push([X, Y + cell, X + cell, Y + cell]);
-    if (x === 0 && b) list.push([X, Y, X, Y + cell]); if (next == null ? b !== last || last % 2 || x < cols - 1 : next !== b && !bend(Math.min(b, next), x)) list.push([X + cell, Y, X + cell, Y + cell]); }
-  walls(alpha, clamp(cell * .3, 1.6, 3.6), list); const height = i => g.boxes[i][1] + g.boxes[i][3] / 2;      // all the years of a band on one line
-  names(g, alpha, sums.map(([x, k], i) => [left + (x / k + .5) * cell, height(i)]));
+    if (at(x - 1, y) == null) list.push([X, Y, X, Y + cell]); if (next == null || next !== b && !bend(Math.min(b, next), x)) list.push([X + cell, Y, X + cell, Y + cell]); }
+  walls(border, clamp(cell * .3, 1.6, 3.6), list); const height = i => g.boxes[i][1] + g.boxes[i][3] / 2;      // all the years of a band on one line
+  names(g, tags, sums.map(([x, k], i) => [left + (x / k + .5) * cell, height(i)]));
 }
 // Each year under its speech.
 function years(g, ms, alpha) {
@@ -144,7 +144,7 @@ function years(g, ms, alpha) {
 function dye() {
   const probe = document.createElement('i'); root.append(probe);
   const rgb = v => { probe.style.color = v; return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number); };
-  colors = { plain: rgb('var(--n-soft)'), ink: rgb('var(--ink)'), muted: rgb('var(--muted)'), grid: rgb('var(--grid)'), back: rgb('var(--paper)') };
+  colors = { plain: rgb('var(--n-soft)'), ink: rgb('var(--ink)'), way: rgb('var(--way)'), muted: rgb('var(--muted)'), grid: rgb('var(--grid)'), back: rgb('var(--paper)') };
   for (const k of ORDER) colors[k] = rgb(c.topicColor(k));
   for (const k of Object.keys(c.KING)) { colors[k] = rgb(c.KING[k]); }
   const shades = {}; for (const p of parts) { const n = c.pieces(c.data.messages[p.i]).length, f = Math.round(p.k / Math.max(1, n - 1) * 40) / 40, base = colors[p.king]; p.shade = shades[`${p.king}${f}`] ||= base.map(v => f < .4 ? v * (.58 + f / .4 * .42) : v + (255 - v) * (f - .4) / .6 * .62); }
@@ -152,7 +152,7 @@ function dye() {
 }
 const tint = (a, alpha = 1) => `rgba(${a.map(Math.round).join(',')},${alpha})`;
 function where(j, s) {
-  const i = Math.min(STEPS - 2, Math.floor(s)), f = clamp((s - i - HOLD) / (1 - HOLD * 1.4)), p = parts[j], a = places[i][j], b = places[i + 1][j], go = ease(clamp(f * 1.45 - (i > 4 ? p.luck : p.i / (c.data.messages.length - 1)) * .45)), q = a.map((v, n) => v + (b[n] - v) * go);
+  const i = Math.min(STEPS - 2, Math.floor(s)), f = i === 1 ? clamp((s - 1.44) / .32) : clamp((s - i - HOLD) / (1 - HOLD * 1.4)), p = parts[j], a = places[i][j], b = places[i + 1][j], go = ease(clamp(f * 1.45 - (i > 4 ? p.luck : p.i / (c.data.messages.length - 1)) * .45)), q = a.map((v, n) => v + (b[n] - v) * go);
   if (i > 4 && go > 0 && go < 1 && a !== b) { const lift = Math.sin(Math.PI * go) * (p.luck - .5); q[0] += lift * size.W * .07; q[1] -= Math.abs(lift) * size.H * .12; }       // they come apart on the way; the first heap opens like a wave, year by year
   const ca = paint(i, p), cb = paint(i + 1, p), alpha = strength(i, p) + (strength(i + 1, p) - strength(i, p)) * go;
   return { q, alpha, rgb: ca === cb ? ca : ca.map((v, n) => v + (cb[n] - v) * go) };
@@ -168,7 +168,7 @@ function draw() {
     const [l, u, w, h] = x.q, gx = Math.min(1, w * .16) , gy = Math.min(1, h * .16) ;
     pen.fillStyle = tint(over === j ? colors.ink : x.rgb, x.alpha); pen.fillRect(l, u, Math.max(.3, w - gx), Math.max(.3, h - gy));
   }
-  if (Math.abs(at - 2) < .32) snake(g, at < 2 ? clamp((at - 1.75) / .2) : 1 - clamp((at - 2.2) / .1));
+  if (at > 1.26 && at < 2.32) { const out = 1 - clamp((at - 2.2) / .1), turn = (from, long) => at < 2 ? clamp((at - from) / long) : out; snake(g, turn(1.28, .14), turn(1.44, .3), turn(1.78, .14)); }      // first the border, then the shades, year by year, and the years last
   if (Math.abs(at - 3) < .32) { const a = at < 3 ? clamp((at - 2.8) / .15) : 1 - clamp((at - 3.2) / .1); corridor(g, a); names(g, a, g.boxes.map(([x, y, w, h]) => [x + w / 2, y + h / 2])); }
   if (g.mark && Math.abs(at - 6) < .4) { const a = at < 6 ? clamp((at - 5.8) / .12) : 1 - clamp((at - 6.25) / .1); pen.strokeStyle = tint(colors.ink, a); pen.lineWidth = 2; pen.strokeRect(...g.mark); }      // the longest sentence
   if (mix < 1) ask(); else blend = null;
