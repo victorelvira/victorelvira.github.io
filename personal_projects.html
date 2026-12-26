@@ -41,6 +41,11 @@
       .pp-chip.active{ background:var(--accent, #0e7c86); color:#fff; }
       #pp-count{ display:block; margin-top:.1rem; }
 
+      /* Control de orden (Sort): etiqueta + chips, siempre visible (no se pliega). */
+      .pp-sort{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:.55rem 0 .15rem; }
+      .pp-sort .pp-flabel{ font-size:.7rem; text-transform:uppercase; letter-spacing:.05em;
+                           font-weight:600; color:#7c858d; }
+
       /* Movil: filtros plegados tras un boton (patron paris_jep). En escritorio
          el boton se oculta y los filtros se muestran siempre. */
       #pp-filter-toggle{ display:none; }
@@ -95,6 +100,7 @@
         <span class="pp-toggle-icon" aria-hidden="true">＋</span>
     </button>
     <div id="pp-filters" class="pp-filters"></div>
+    <div id="pp-sort" class="pp-sort"></div>
     <span id="pp-count" class="text-muted small"></span>
 
     <!-- ============================================================
@@ -130,7 +136,7 @@ icsds2026
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mt-1" id="pp-grid-main">
         <!-- Interactive Atlas of Painting -->
-        <div class="col" data-flang="es en fr it" data-theme="culture" data-type="ongoing">
+        <div class="col" data-flang="es en fr it" data-theme="culture" data-type="ongoing" data-added="2026-08-25" data-updated="2026-12-26">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#181410; background-image:url('/projects/artatlas/og.jpg');"></div>
                 <div class="card-body">
@@ -142,7 +148,7 @@ icsds2026
         </div>
 
         <!-- Culture Atlas -->
-        <div class="col" data-flang="en" data-theme="culture" data-type="ongoing">
+        <div class="col" data-flang="en" data-theme="culture" data-type="ongoing" data-added="2026-09-12" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/culture/og.jpg');"></div>
                 <div class="card-body">
@@ -154,7 +160,7 @@ icsds2026
         </div>
 
         <!-- Churches of Rome -->
-        <div class="col" data-flang="en es it" data-theme="culture" data-type="ongoing">
+        <div class="col" data-flang="en es it" data-theme="culture" data-type="ongoing" data-added="2026-10-19" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#181410; background-image:url('/projects/romechurches/og.jpg');"></div>
                 <div class="card-body">
@@ -166,7 +172,7 @@ icsds2026
         </div>
 
         <!-- Journées du Patrimoine (Paris) -->
-        <div class="col" data-flang="es fr" data-theme="culture" data-type="event">
+        <div class="col" data-flang="es fr" data-theme="culture" data-type="event" data-added="2026-09-19" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1a1f2b; background-image:url('/projects/paris_jep/og.png');"></div>
                 <div class="card-body">
@@ -178,7 +184,7 @@ icsds2026
         </div>
 
         <!-- Batalla de Flores -->
-        <div class="col" data-flang="es" data-theme="culture cantabria" data-type="event">
+        <div class="col" data-flang="es" data-theme="culture cantabria" data-type="event" data-added="2026-08-20" data-updated="2026-09-02">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#221716; background-image:url('https://batalladedatos.es/batalla_de_flores/og.jpg');"></div>
                 <div class="card-body">
@@ -190,7 +196,7 @@ icsds2026
         </div>
 
         <!-- Classical Music Atlas -->
-        <div class="col" data-flang="en" data-theme="music" data-type="ongoing">
+        <div class="col" data-flang="en" data-theme="music" data-type="ongoing" data-added="2026-09-12" data-updated="2026-10-11">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/musicatlas/og.jpg');"></div>
                 <div class="card-body">
@@ -202,7 +208,7 @@ icsds2026
         </div>
 
         <!-- Opera Seasons -->
-        <div class="col" data-flang="en" data-theme="music" data-type="ongoing">
+        <div class="col" data-flang="en" data-theme="music" data-type="ongoing" data-added="2026-12-03" data-updated="2026-12-06">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/opera_seasons/og.jpg');"></div>
                 <div class="card-body">
@@ -214,7 +220,7 @@ icsds2026
         </div>
 
         <!-- New Year's Concert -->
-        <div class="col" data-flang="en es" data-theme="music" data-type="event">
+        <div class="col" data-flang="en es" data-theme="music" data-type="event" data-added="2024-10-12" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#101626; background-image:url('/projects/nyc/og.jpg');"></div>
                 <div class="card-body">
@@ -226,7 +232,7 @@ icsds2026
         </div>
 
         <!-- Atlas Electoral -->
-        <div class="col" data-flang="es en" data-theme="politics" data-type="ongoing event">
+        <div class="col" data-flang="es en" data-theme="politics" data-type="ongoing event" data-added="2026-10-09" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/atlas_electoral/og/og.jpg');"></div>
                 <div class="card-body">
@@ -238,7 +244,7 @@ icsds2026
         </div>
 
         <!-- Sports Atlas -->
-        <div class="col" data-flang="en" data-theme="sports" data-type="ongoing">
+        <div class="col" data-flang="en" data-theme="sports" data-type="ongoing" data-added="2026-09-15" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/sportsatlas/og.jpg');"></div>
                 <div class="card-body">
@@ -250,7 +256,7 @@ icsds2026
         </div>
 
         <!-- Gentilicios de España -->
-        <div class="col" data-flang="es en fr" data-theme="language" data-type="ongoing">
+        <div class="col" data-flang="es en fr" data-theme="language" data-type="ongoing" data-added="2026-09-16" data-updated="2026-12-15">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#3a2317; background-image:url('/projects/gentilicios/og.jpg');"></div>
                 <div class="card-body">
@@ -262,7 +268,7 @@ icsds2026
         </div>
 
         <!-- Where does each drop go? -->
-        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing">
+        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing" data-added="2026-12-23" data-updated="2026-12-25">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#14283a; background-image:url('/projects/iberian_rivers/og.jpg');"></div>
                 <div class="card-body">
@@ -274,7 +280,7 @@ icsds2026
         </div>
 
         <!-- Forests of the Basque Country and Cantabria -->
-        <div class="col" data-flang="es en" data-theme="science cantabria" data-type="ongoing">
+        <div class="col" data-flang="es en" data-theme="science cantabria" data-type="ongoing" data-added="2026-12-20" data-updated="2026-12-24">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1f3a24; background-image:url('/projects/bosques/og.jpg');"></div>
                 <div class="card-body">
@@ -286,7 +292,7 @@ icsds2026
         </div>
 
         <!-- Plants of Spain -->
-        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing">
+        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing" data-added="2026-12-23" data-updated="2026-12-24">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#3b1f3f; background-image:url('/projects/plantas/og.jpg');"></div>
                 <div class="card-body">
@@ -298,7 +304,7 @@ icsds2026
         </div>
 
         <!-- The King's Speeches -->
-        <div class="col" data-flang="es en" data-theme="politics" data-type="ongoing">
+        <div class="col" data-flang="es en" data-theme="politics" data-type="ongoing" data-added="2026-12-24" data-updated="2026-12-26">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/discursodelrey/og.jpg');"></div>
                 <div class="card-body">
@@ -310,7 +316,7 @@ icsds2026
         </div>
 
         <!-- ICSDS 2026 programme (congreso ya pasado: al final) -->
-        <div class="col" data-flang="en" data-theme="science" data-type="event">
+        <div class="col" data-flang="en" data-theme="science" data-type="event" data-added="2026-12-06" data-updated="2026-12-19">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#1b2a33; background-image:url('/projects/icsds2026/og.jpg');"></div>
                 <div class="card-body">
@@ -330,7 +336,7 @@ icsds2026
          Para publicar uno: saca su <div class="col">…</div> de este comentario
          y pégalo arriba, dentro de <div id="pp-grid-main">. -->
     <!-- OCULTO
-        <div class="col" data-flang="es" data-theme="science" data-type="ongoing">
+        <div class="col" data-flang="es" data-theme="science" data-type="ongoing" data-added="2026-12-04" data-updated="2026-12-20">
             <div class="card project-card">
                 <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/caracol/og.jpg');"></div>
                 <div class="card-body">
@@ -338,7 +344,7 @@ icsds2026
                     <p class="card-text text-muted" data-lang="es" hidden>Todos los episodios localizados del programa diario de ciencia de Radio Euskadi desde 2010, día a día, con sus fuentes. No oficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/caracol.html" class="stretched-link" data-goatcounter-click="personal_projects/open-caracol" data-goatcounter-title="open: caracol" aria-label="Abrir La mecánica del caracol: el archivo"></a>
                 </div>
-        <div class="col" data-flang="es" data-theme="cantabria" data-type="ongoing">
+        <div class="col" data-flang="es" data-theme="cantabria" data-type="ongoing" data-added="2026-08-17" data-updated="2026-08-17">
             <div class="card project-card">
                 <div class="project-thumb" style="background:#18BC9C;">
                     <i class="fa-solid fa-calendar-days"></i>
@@ -351,7 +357,7 @@ icsds2026
             </div>
         </div>
 
-        <div class="col" data-flang="es" data-theme="sports cantabria" data-type="ongoing">
+        <div class="col" data-flang="es" data-theme="sports cantabria" data-type="ongoing" data-added="2026-08-18" data-updated="2026-08-18">
             <div class="card project-card">
                 <div class="project-thumb" style="background:#3498DB;">
                     <i class="fa-solid fa-table-tennis-paddle-ball"></i>
@@ -399,42 +405,92 @@ icsds2026
     count:  { en: function (n, t) { return "Showing " + n + " of " + t; },
               es: function (n, t) { return "Mostrando " + n + " de " + t; } },
     none:   { en: "No projects match these filters.", es: "Ningún proyecto coincide con estos filtros." },
-    toggle: { en: "Filters", es: "Filtros" }
+    toggle: { en: "Filters", es: "Filtros" },
+    sortLabel: { en: "Sort", es: "Orden" },
+    sort:   { manual:  { en: "My order",         es: "Mi orden" },
+              added:   { en: "Recently added",   es: "Añadidos" },
+              updated: { en: "Recently updated", es: "Actualizados" } }
   };
   var ORDER = { lang: ["es", "en", "fr", "it", "de", "pt"],
                 theme: ["culture", "music", "sports", "cantabria", "climate", "language"],
                 type: ["ongoing", "event"] };
 
-  // ===== Orden de las tarjetas segun la lista editable #pp-order =====
-  // Reordena fisicamente las tarjetas de #pp-grid-main segun las claves
-  // (data-goatcounter-click) listadas en #pp-order. Las que falten quedan al
-  // final, en el orden del HTML. Asi el orden se edita en un unico sitio.
-  (function applyProjectOrder() {
-    var box = document.getElementById("pp-order");
-    var grid = document.getElementById("pp-grid-main");
-    if (!box || !grid) return;
-    var order = box.textContent.split("\n")
+  // ===== Orden de las tarjetas =====
+  // Tres modos: "manual" (mi orden, lista editable #pp-order), "added" (mas
+  // recien anadidos primero, por data-added) y "updated" (mas recien
+  // actualizados primero, por data-updated). En added/updated, los empates se
+  // deshacen con mi orden manual. Reordena fisicamente #pp-grid-main.
+  var sortMode = "manual"; // manual | added | updated
+  function orderKeyOf(col) {
+    var a = col.querySelector("[data-goatcounter-click]");
+    return a ? a.getAttribute("data-goatcounter-click").replace("personal_projects/open-", "") : "";
+  }
+  function manualRank() {
+    var box = document.getElementById("pp-order"), rank = {};
+    if (box) box.textContent.split("\n")
       .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s && s.charAt(0) !== "#"; });
-    if (!order.length) return;
-    var rank = {};
-    order.forEach(function (k, i) { rank[k] = i; });
-    function keyOf(col) {
-      var a = col.querySelector("[data-goatcounter-click]");
-      return a ? a.getAttribute("data-goatcounter-click").replace("personal_projects/open-", "") : "";
+      .filter(function (s) { return s && s.charAt(0) !== "#"; })
+      .forEach(function (k, i) { rank[k] = i; });
+    return rank;
+  }
+  function sortGrid() {
+    var grid = document.getElementById("pp-grid-main");
+    if (!grid) return;
+    var rank = manualRank();
+    function manualCmp(a, b) {
+      var ra = rank[orderKeyOf(a.c)], rb = rank[orderKeyOf(b.c)];
+      if (ra === undefined && rb === undefined) return a.i - b.i;
+      if (ra === undefined) return 1;
+      if (rb === undefined) return -1;
+      return ra - rb;
     }
     var cols = Array.prototype.slice.call(grid.children)
       .filter(function (el) { return el.classList && el.classList.contains("col"); });
-    cols.map(function (c, i) { return { c: c, i: i }; })  // estable: conserva orden HTML si empatan
+    cols.map(function (c, i) { return { c: c, i: i }; })
       .sort(function (a, b) {
-        var ra = rank[keyOf(a.c)], rb = rank[keyOf(b.c)];
-        if (ra === undefined && rb === undefined) return a.i - b.i;
-        if (ra === undefined) return 1;
-        if (rb === undefined) return -1;
-        return ra - rb;
+        if (sortMode === "added" || sortMode === "updated") {
+          var attr = sortMode === "added" ? "data-added" : "data-updated";
+          var da = a.c.getAttribute(attr) || "", db = b.c.getAttribute(attr) || "";
+          if (da !== db) return da < db ? 1 : -1;  // fecha mas reciente primero
+          return manualCmp(a, b);                   // empate -> mi orden
+        }
+        return manualCmp(a, b);
       })
       .forEach(function (o) { grid.appendChild(o.c); });
-  })();
+  }
+
+  // Chips de ordenacion (Orden: Mi orden / Anadidos / Actualizados).
+  function buildSort() {
+    var host = document.getElementById("pp-sort");
+    if (!host) return;
+    host.innerHTML = "";
+    var lab = document.createElement("span");
+    lab.className = "pp-flabel"; lab.setAttribute("data-slabel", "1");
+    host.appendChild(lab);
+    ["manual", "added", "updated"].forEach(function (mode) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pp-chip" + (sortMode === mode ? " active" : "");
+      b.setAttribute("data-sort", mode);
+      b.addEventListener("click", function () {
+        sortMode = mode;
+        host.querySelectorAll(".pp-chip").forEach(function (x) {
+          x.classList.toggle("active", x.getAttribute("data-sort") === mode);
+        });
+        sortGrid();
+      });
+      host.appendChild(b);
+    });
+  }
+  function relabelSort() {
+    var host = document.getElementById("pp-sort");
+    if (!host) return;
+    var lab = host.querySelector(".pp-flabel");
+    if (lab) lab.textContent = LABELS.sortLabel[curLang()];
+    host.querySelectorAll(".pp-chip").forEach(function (b) {
+      b.textContent = LABELS.sort[b.getAttribute("data-sort")][curLang()];
+    });
+  }
 
   var cards = Array.prototype.slice.call(document.querySelectorAll("#pp-grid-main > .col, #pp-grid-exp > .col"));
   var selected = { lang: "all", theme: "all", type: "all" };
@@ -546,9 +602,12 @@ icsds2026
   buildFilters();
   relabelFilters();  // etiqueta chips/contador en el idioma activo
   applyFilters();    // estado inicial: todo visible + contador
+  buildSort();
+  relabelSort();     // etiqueta los chips de orden en el idioma activo
+  sortGrid();        // orden inicial: "mi orden" (#pp-order)
 
-  // Re-etiquetar los filtros cuando el toggle EN/ES de la navbar cambie el idioma.
-  document.addEventListener("langchange", relabelFilters);
+  // Re-etiquetar filtros y orden cuando el toggle EN/ES de la navbar cambie el idioma.
+  document.addEventListener("langchange", function () { relabelFilters(); relabelSort(); });
 
   // Boton plegable de filtros (solo visible en movil)
   var ftBtn = document.getElementById("pp-filter-toggle");
