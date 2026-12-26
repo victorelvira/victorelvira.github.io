@@ -11774,6 +11774,367 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     3.88019,
+     43.61174
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Vénus et Adonis. Paysage de Grottaferrata (right half of Venus and Adonis)",
+    "year": "1625",
+    "location": "Musée Fabre",
+    "city": "Montpellier",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Poussin%20-%20Paysage%20au%20dieu%20fleuve.%20Paysage%20de%20Grottaferrata%2C%20Vers%201626%2C%202010.14.1.jpg?width=500",
+    "qid": "Q3564176",
+    "wikidata": "https://www.wikidata.org/wiki/Q3564176",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3564176",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-fabre",
+    "location_src": "Musée Fabre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.11436,
+     42.37409
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "The Holy Family with the Infant Saint John the Baptist and Saint Elizabeth",
+    "year": "1650",
+    "location": "Fogg Museum",
+    "city": "Cambridge",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20-%20Sainte%20Famille%20%28aux%20neuf%20figures%29.jpg?width=500",
+    "qid": "Q70781004",
+    "wikidata": "https://www.wikidata.org/wiki/Q70781004",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q70781004",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fogg-museum",
+    "location_src": "Fogg Museum",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Harvard Art Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.31453,
+     48.86604
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Massacre of the Innocents",
+    "year": "",
+    "location": "Petit Palais",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20-%20Le%20Massacre%20des%20Innocents%20-%20PDUT879%20-%20mus%C3%A9e%20des%20Beaux-Arts%20de%20la%20ville%20de%20Paris.jpg?width=500",
+    "qid": "Q104585585",
+    "wikidata": "https://www.wikidata.org/wiki/Q104585585",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104585585",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "petit-palais-2",
+    "location_src": "Petit Palais",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "8th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.40754,
+     41.8269
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Venus and Adonis",
+    "year": "1628",
+    "location": "Rhode Island School of Design Museum",
+    "city": "Providence",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20-%20Venus%20and%20Adonis%20-%2054.186%20-%20Rhode%20Island%20School%20of%20Design%20Museum.jpg?width=500",
+    "qid": "Q64513534",
+    "wikidata": "https://www.wikidata.org/wiki/Q64513534",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64513534",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "rhode-island-school-of-design-museum",
+    "location_src": "Rhode Island School of Design Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.69891,
+     45.42954
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "The Martyrdom of Saint Erasmus",
+    "year": "1628",
+    "location": "National Gallery of Canada",
+    "city": "Ottawa",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Martyr%20de%20saint%20Erasme-Modello%20-%20Poussin%20-%20MBACanada.jpg?width=500",
+    "qid": "Q59542375",
+    "wikidata": "https://www.wikidata.org/wiki/Q59542375",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q59542375",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-canada",
+    "location_src": "National Gallery of Canada",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Mars and Venus",
+    "year": "1633",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20-%20Mars%20and%20Venus%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28796946",
+    "wikidata": "https://www.wikidata.org/wiki/Q28796946",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28796946",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57178,
+     48.14958
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Annunciation",
+    "year": "1653",
+    "location": "Bavarian State Painting Collections",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/L%27Annonciation%20-%20Poussin%20-%20Alte%20Pinakothek%20M%C3%BCnchen.jpg?width=500",
+    "qid": "Q28801567",
+    "wikidata": "https://www.wikidata.org/wiki/Q28801567",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28801567",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "bavarian-state-painting-collections",
+    "location_src": "Bavarian State Painting Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57178,
+     48.14958
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Apollo and Daphne",
+    "year": "1625",
+    "location": "Bavarian State Painting Collections",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20-%20Apollo%20and%20Daphne%20-%20WGA18261.jpg?width=500",
+    "qid": "Q28801553",
+    "wikidata": "https://www.wikidata.org/wiki/Q28801553",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28801553",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "bavarian-state-painting-collections",
+    "location_src": "Bavarian State Painting Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Nicolas Poussin",
+    "title": "Self-portrait",
+    "year": "1650",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Poussin%20078.jpg?width=500",
+    "qid": "Q16690724",
+    "wikidata": "https://www.wikidata.org/wiki/Q16690724",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q16690724",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

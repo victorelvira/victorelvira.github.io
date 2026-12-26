@@ -13448,6 +13448,869 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.93096,
+     41.30839
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Diana and Callisto",
+    "year": "1562",
+    "location": "Yale University Art Gallery",
+    "city": "New Haven",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Attributed%20to%20Titian%20%28Tiziano%20Vecellio%2C%20Italian%2C%20ca.%201488%E2%80%931576%29%20-%20Diana%20and%20Callisto%20-%20ILE2014.14.1%20-%20Yale%20University%20Art%20Gallery.jpg?width=500",
+    "qid": "Q49278270",
+    "wikidata": "https://www.wikidata.org/wiki/Q49278270",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q49278270",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "yale-university-art-gallery",
+    "location_src": "Yale University Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.36524,
+     48.20163
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Tarquin and Lucretia",
+    "year": "1574",
+    "location": "Gemäldegalerie der Akademie der bildenden Künste Wien",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tizian%20%28um%201488-1576%29%20-%20Tarquinius%20und%20Lucretia%20-%20GG-1304%20-%20Academy%20of%20Fine%20Arts%20Vienna.jpg?width=500",
+    "qid": "Q106130077",
+    "wikidata": "https://www.wikidata.org/wiki/Q106130077",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106130077",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-der-akademie-der-bildenden-kunste-wien",
+    "location_src": "Gemäldegalerie der Akademie der bildenden Künste Wien",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.7972,
+     51.5637
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1512",
+    "location": "National Trust",
+    "city": "Kingston Lacy",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20%28c.1488-1576%29%20-%20Portrait%20of%20an%20Unknown%20Man%20%28once%20called%20%27Pietro%20Aretino%27%29%20-%20851770%20-%20National%20Trust.jpg?width=500",
+    "qid": "Q3937409",
+    "wikidata": "https://www.wikidata.org/wiki/Q3937409",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3937409",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-trust",
+    "location_src": "National Trust",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25528,
+     43.76833
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1517",
+    "location": "Uffizi Gallery",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiziano%20Vecellio%20%28attribuito%29%20%E2%80%93%20Ritratto%20d%27uomo%20%E2%80%93%20Galleria%20Palatina.jpg?width=500",
+    "qid": "Q136445881",
+    "wikidata": "https://www.wikidata.org/wiki/Q136445881",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q136445881",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "uffizi-gallery",
+    "location_src": "Uffizi Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.15,
+     40.59
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Last Supper",
+    "year": "1560",
+    "location": "Royal Monastery of San Lorenzo de El Escorial",
+    "city": "Spain",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20and%20his%20workshop%20-%20Last%20Supper%2C%201557-64.jpg?width=500",
+    "qid": "Q116957133",
+    "wikidata": "https://www.wikidata.org/wiki/Q116957133",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q116957133",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "royal-monastery-of-san-lorenzo-de-el-escorial",
+    "location_src": "Royal Monastery of San Lorenzo de El Escorial",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1525",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiziano%2C%20ritratto%20d%27uomo%20barbuto%2C%201525%20ca%20%E2%80%93%20cropped.jpeg?width=500",
+    "qid": "Q3937401",
+    "wikidata": "https://www.wikidata.org/wiki/Q3937401",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3937401",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.25053,
+     40.86701
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Annunciation",
+    "year": "1557",
+    "location": "Museo di Capodimonte",
+    "city": "Naples",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiziano%20Vecellio%20-%20Annunciazione%20-%20A7655%20-%20National%20Museum%20of%20Capodimonte.jpg?width=500",
+    "qid": "Q106766908",
+    "wikidata": "https://www.wikidata.org/wiki/Q106766908",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106766908",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-di-capodimonte",
+    "location_src": "Museo di Capodimonte",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "The Tribute Money",
+    "year": "1560",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20-%20The%20Tribute%20Money%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18689393",
+    "wikidata": "https://www.wikidata.org/wiki/Q18689393",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18689393",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.25053,
+     40.86701
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of Cardinal Pietro Bembo",
+    "year": "1545",
+    "location": "Museo di Capodimonte",
+    "city": "Naples",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tizian%20Kardinal%20Pietro%20Bembo%201545.jpg?width=500",
+    "qid": "Q106766906",
+    "wikidata": "https://www.wikidata.org/wiki/Q106766906",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106766906",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-di-capodimonte",
+    "location_src": "Museo di Capodimonte",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Ecce Homo",
+    "year": "1546",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ecce%20Homo%20%28Tiziano%29.jpg?width=500",
+    "qid": "Q27697977",
+    "wikidata": "https://www.wikidata.org/wiki/Q27697977",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27697977",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.71545,
+     40.4157
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Crucifixion",
+    "year": "1565",
+    "location": "Royal Collections Gallery",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiziano%2C%20Cristo%20crucificado%2C%20Patrimonio%20Nacional%2C%20Galer%C3%ADa%20de%20las%20Colecciones%20Reales%2C%20inv.%2010014803.jpg?width=500",
+    "qid": "Q60840776",
+    "wikidata": "https://www.wikidata.org/wiki/Q60840776",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q60840776",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "royal-collections-gallery",
+    "location_src": "Royal Collections Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.42006,
+     52.0372
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Last Supper",
+    "year": "1570",
+    "location": "Church of St Michael and All Angels, including the detached Bell Tower, Ledbury",
+    "city": "Ledbury",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20and%20his%20workshop%20-%20Last%20Supper%20-%201560-1580.jpg?width=500",
+    "qid": "Q117304753",
+    "wikidata": "https://www.wikidata.org/wiki/Q117304753",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q117304753",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "church-of-st-michael-and-all-angels-including-the-detached-b",
+    "location_src": "Church of St Michael and All Angels, including the detached Bell Tower, Ledbury",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.475,
+     34.0775
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "The Penitent Magdalene",
+    "year": "1560",
+    "location": "Getty Center",
+    "city": "Los Angeles",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20%28Tiziano%20Vecellio%29%20%28Italian%20-%20The%20Penitent%20Magdalene%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q20181478",
+    "wikidata": "https://www.wikidata.org/wiki/Q20181478",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20181478",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "getty-center",
+    "location_src": "Getty Center",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "J. Paul Getty Museum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.996944444,
+     45.447222222
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Assumption of the Virgin",
+    "year": "1535",
+    "location": "Verona Cathedral",
+    "city": "Verona",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Duomo%20%28Verona%29%20-%20Cartolari-Nichesola%20Chapel%20-%20L%27assunzione%20del%20Tiziano.jpg?width=500",
+    "qid": "Q3627399",
+    "wikidata": "https://www.wikidata.org/wiki/Q3627399",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3627399",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "verona-cathedral",
+    "location_src": "Verona Cathedral",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.59419,
+     47.55403
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of Pietro Aretino",
+    "year": "1527",
+    "location": "Kunstmuseum Basel",
+    "city": "Basel",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20Portrait%20of%20Pietro%20Aretino%20Kunstmuseum%20Basel%20inv1351%20cropped.jpg?width=500",
+    "qid": "Q105518134",
+    "wikidata": "https://www.wikidata.org/wiki/Q105518134",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105518134",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunstmuseum-basel",
+    "location_src": "Kunstmuseum Basel",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.33389,
+     45.44056
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Venus with a Mirror",
+    "year": "1565",
+    "location": "Ca' d'Oro",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20-%20Venus%20with%20a%20Mirror%20-%20WGA22905.jpg?width=500",
+    "qid": "Q136840231",
+    "wikidata": "https://www.wikidata.org/wiki/Q136840231",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q136840231",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "ca-d-oro",
+    "location_src": "Ca' d'Oro",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     6.02306,
+     47.24028
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1515",
+    "location": "Musée des Beaux-Arts et d'Archéologie de Besançon",
+    "city": "Besançon",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20d%27homme%20%28Titien%29.JPG?width=500",
+    "qid": "Q18917829",
+    "wikidata": "https://www.wikidata.org/wiki/Q18917829",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18917829",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-des-beaux-arts-et-d-archeologie-de-besancon",
+    "location_src": "Musée des Beaux-Arts et d'Archéologie de Besançon",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1275,
+     51.50722
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "The Penitent Magdalene",
+    "year": "1560",
+    "location": "London",
+    "city": "Greater London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Penitent%20Magdalene%20%28c.1558-63%29%2C%20by%20Titian.jpg?width=500",
+    "qid": "Q126476490",
+    "wikidata": "https://www.wikidata.org/wiki/Q126476490",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q126476490",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "london",
+    "location_src": "London",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.94423,
+     60.16416
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1568",
+    "location": "Signe and Ane Gyllenberg Foundation",
+    "city": "",
+    "country": "Finland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titian%20%28%3F%29%2C%20Portrait%20of%20a%20man.jpg?width=500",
+    "qid": "Q136786290",
+    "wikidata": "https://www.wikidata.org/wiki/Q136786290",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q136786290",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "signe-and-ane-gyllenberg-foundation",
+    "location_src": "Signe and Ane Gyllenberg Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.18565,
+     39.82602
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Portrait of a Man",
+    "year": "1509",
+    "location": "Indianapolis Museum of Art",
+    "city": "Indianapolis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiziano%2C%20ritratto%20indianapolis.jpg?width=500",
+    "qid": "Q3937439",
+    "wikidata": "https://www.wikidata.org/wiki/Q3937439",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3937439",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "indianapolis-museum-of-art",
+    "location_src": "Indianapolis Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.581,
+     44.8374
+    ]
+   },
+   "properties": {
+    "painter": "Titian",
+    "title": "Tarquin and Lucretia",
+    "year": "1570",
+    "location": "Musée des Beaux-Arts de Bordeaux",
+    "city": "Bordeaux",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Titien%20-%20Tarquin%20et%20Lucr%C3%A8ce%2002.jpg?width=500",
+    "qid": "Q18822501",
+    "wikidata": "https://www.wikidata.org/wiki/Q18822501",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18822501",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-des-beaux-arts-de-bordeaux",
+    "location_src": "Musée des Beaux-Arts de Bordeaux",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

@@ -2227,11 +2227,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3605544 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "musee-des-beaux-arts-de-strasbourg",
     "location_src": "Musée des Beaux-Arts de Strasbourg",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3605544"
    }
   },
   {
@@ -4444,11 +4450,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3947206 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "metropolitan-museum-of-art",
     "location_src": "Metropolitan Museum of Art",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3947206"
    }
   },
   {
@@ -4488,11 +4500,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3947220 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "isabella-stewart-gardner-museum",
     "location_src": "Isabella Stewart Gardner Museum",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3947220"
    }
   },
   {
@@ -5549,11 +5567,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q64790985 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "stadel-museum",
     "location_src": "Städel Museum",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q64790985"
    }
   },
   {
@@ -5880,6 +5904,193 @@
     },
     "museum_id": "petit-palais",
     "location_src": "Petit Palais",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Saint John the Evangelist",
+    "year": "1471",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20Crivelli%20-%20Saint%20John%20the%20Evangelist%20-%2028.7%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q3947261",
+    "wikidata": "https://www.wikidata.org/wiki/Q3947261",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3947261",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.17162,
+     51.49685
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Madonna and Child",
+    "year": "1480",
+    "location": "Victoria and Albert Museum",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20crivelli%2C%20madonna%20col%20bambino%2C%20V%26A%2C%201480%20ca.%2002.JPG?width=500",
+    "qid": "Q3842499",
+    "wikidata": "https://www.wikidata.org/wiki/Q3842499",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3842499",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-and-albert-museum",
+    "location_src": "Victoria and Albert Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Royal Borough of Kensington and Chelsea"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Saint Peter",
+    "year": "1471",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20Crivelli%20-%20Saint%20Peter%20the%20Apostle%20-%2028.8%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q3947815",
+    "wikidata": "https://www.wikidata.org/wiki/Q3947815",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3947815",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Saint Dominic",
+    "year": "1472",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Saint%20Dominic%20MET%20DT354152.jpg?width=500",
+    "qid": "Q3947010",
+    "wikidata": "https://www.wikidata.org/wiki/Q3947010",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3947010",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.57831,
+     42.85325
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Madonna with Child",
+    "year": "1472",
+    "location": "Museo Diocesano",
+    "city": "Ascoli Piceno",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madonna%20di%20poggio%20bretta.jpg?width=500",
+    "qid": "Q3842725",
+    "wikidata": "https://www.wikidata.org/wiki/Q3842725",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3842725",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museo-diocesano",
+    "location_src": "Museo Diocesano",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.51115,
+     43.62078
+    ]
+   },
+   "properties": {
+    "painter": "Carlo Crivelli",
+    "title": "Madonna with Child",
+    "year": "1480",
+    "location": "Pinacoteca civica \"Francesco Podesti\"",
+    "city": "Ancona",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20Crivelli%2C%20Madonna%20con%20il%20Bambino%20%28Ancona%29.jpg?width=500",
+    "qid": "Q3842706",
+    "wikidata": "https://www.wikidata.org/wiki/Q3842706",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3842706",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "pinacoteca-civica-francesco-podesti",
+    "location_src": "Pinacoteca civica \"Francesco Podesti\"",
     "kind": "museum",
     "form": "painting"
    }

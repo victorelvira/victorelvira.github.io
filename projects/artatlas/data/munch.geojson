@@ -36483,7 +36483,7 @@
     "title": "The Seine at Saint-Cloud",
     "year": "1890",
     "location": "Frances Lehman Loeb Art Center",
-    "city": "New York",
+    "city": "Poughkeepsie",
     "country": "United States",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Munch%20-%20The%20Seine%20at%20St.%20Cloud%2C%201890%2C%201962.1.jpg?width=500",
@@ -59206,6 +59206,121 @@
     },
     "museum_id": "munch-museum",
     "location_src": "Munch Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Oslo Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.75531,
+     59.90575
+    ]
+   },
+   "properties": {
+    "painter": "Edvard Munch",
+    "title": "The Researchers: Left Part with Playing children",
+    "year": "1910",
+    "location": "Munch Museum",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edvard%20Munch%20-%20The%20Researchers%2C%20Left%20Part%20with%20Playing%20Children%20-%20MM.M.00907B%20-%20Munch%20Museum.jpg?width=500",
+    "qid": "Q18891151",
+    "wikidata": "https://www.wikidata.org/wiki/Q18891151",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18891151",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Kragerø",
+    "creation_lat": 58.886944,
+    "creation_lon": 9.346944,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "munch-museum",
+    "location_src": "Munch Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Oslo Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.7034,
+     58.9549
+    ]
+   },
+   "properties": {
+    "painter": "Edvard Munch",
+    "title": "Beach",
+    "year": "1898",
+    "location": "Stavanger kunstmuseum",
+    "city": "Stavanger",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edvard%20Munch%20-%20Strand%20-%20Beach%20-%20Stavanger%20kunstmuseum%20-%20SG.0259.jpg?width=500",
+    "qid": "Q18889501",
+    "wikidata": "https://www.wikidata.org/wiki/Q18889501",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18889501",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Berlin",
+    "creation_lat": 52.52,
+    "creation_lon": 13.405,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "stavanger-kunstmuseum",
+    "location_src": "Stavanger kunstmuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.70329,
+     59.92403
+    ]
+   },
+   "properties": {
+    "painter": "Edvard Munch",
+    "title": "Øvre Foss",
+    "year": "1879",
+    "location": "Oslo Museum",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edvard%20Munch%20-%20%C3%98vre%20Foss%20-%20Oslo%20Museum%20-%20OB.01912.jpg?width=500",
+    "qid": "Q109332651",
+    "wikidata": "https://www.wikidata.org/wiki/Q109332651",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q109332651",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "oslo-museum",
+    "location_src": "Oslo Museum",
     "kind": "museum",
     "form": "painting",
     "city_src": "Oslo Municipality"

@@ -2430,7 +2430,7 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     6.0956,
+     6.09569,
      50.7735
     ]
    },
@@ -2438,7 +2438,7 @@
     "painter": "Rembrandt",
     "title": "Portrait of a Young Man",
     "year": "1632",
-    "city": "Aachen",
+    "city": "Aachen-Mitte",
     "location": "Suermondt-Ludwig-Museum",
     "attribution": "generally accepted",
     "medium": "Oil on panel",
@@ -24582,6 +24582,1449 @@
     },
     "museum_id": "amsterdam-museum",
     "location_src": "Amsterdam Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Youth with a Black Cap",
+    "year": "1666",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20-%20Young%20Man%20in%20a%20Black%20Beret%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q21520403",
+    "wikidata": "https://www.wikidata.org/wiki/Q21520403",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21520403",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Hendrickje Stoffels (1626–1663)",
+    "year": "1650",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%2C%20Portrait%20of%20Hendrickje%20Stoffels%20%281650s%29.jpg?width=500",
+    "qid": "Q19911539",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911539",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911539",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Man Wearing a Black Hat",
+    "year": "1634",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Portrait%20of%20a%20Man%20in%20a%20Broad-brimmed%20Hat.jpg?width=500",
+    "qid": "Q20557864",
+    "wikidata": "https://www.wikidata.org/wiki/Q20557864",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20557864",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     6.09569,
+     50.7735
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a man, possibly Harder Rijcksen (after1600-1637)",
+    "year": "1632",
+    "location": "Suermondt-Ludwig-Museum",
+    "city": "Aachen-Mitte",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Portrait%20of%20a%20Young%20Man.jpg?width=500",
+    "qid": "Q21509305",
+    "wikidata": "https://www.wikidata.org/wiki/Q21509305",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21509305",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "suermondt-ludwig-museum",
+    "location_src": "Suermondt-Ludwig-Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.15302,
+     51.51745
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-Portrait in a Black Cap",
+    "year": "1637",
+    "location": "Wallace Collection",
+    "city": "City of Westminster",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Self-portrait%20%28Wallace%29.jpg?width=500",
+    "qid": "Q19844638",
+    "wikidata": "https://www.wikidata.org/wiki/Q19844638",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19844638",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "wallace-collection",
+    "location_src": "Wallace Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3616,
+     48.20388
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Woman holding Gloves",
+    "year": "1632",
+    "location": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20162.jpg?width=500",
+    "qid": "Q21468829",
+    "wikidata": "https://www.wikidata.org/wiki/Q21468829",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21468829",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthistorisches-museum",
+    "location_src": "Kunsthistorisches Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15916,
+     34.14623
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait wearing a beret",
+    "year": "1640",
+    "location": "Norton Simon Museum",
+    "city": "Pasadena",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20self%20portrait%201636-38.jpg?width=500",
+    "qid": "Q21481383",
+    "wikidata": "https://www.wikidata.org/wiki/Q21481383",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21481383",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "norton-simon-museum",
+    "location_src": "Norton Simon Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3616,
+     48.20388
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Man Seated",
+    "year": "1632",
+    "location": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20161.jpg?width=500",
+    "qid": "Q21468826",
+    "wikidata": "https://www.wikidata.org/wiki/Q21468826",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21468826",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthistorisches-museum",
+    "location_src": "Kunsthistorisches Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Minerva",
+    "year": "1631",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Minerva%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18688698",
+    "wikidata": "https://www.wikidata.org/wiki/Q18688698",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18688698",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait with architectural elements in the background",
+    "year": "1639",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%2C%20autoritratto%20col%20tocco%20su%20sfondo%20architettonico%2C%201639%2002.jpg?width=500",
+    "qid": "Q18226124",
+    "wikidata": "https://www.wikidata.org/wiki/Q18226124",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18226124",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.28861,
+     55.87194
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "The Entombment of Christ",
+    "year": "1635",
+    "location": "Hunterian Museum and Art Gallery",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20054.jpg?width=500",
+    "qid": "Q18433275",
+    "wikidata": "https://www.wikidata.org/wiki/Q18433275",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18433275",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Glasgow",
+    "museum_id": "hunterian-museum-and-art-gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.17162,
+     51.49685
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self Portrait",
+    "year": "",
+    "location": "Victoria and Albert Museum",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Self%20Portrait%20-%20CAI.163%20-%20Victoria%20and%20Albert%20Museum.jpg?width=500",
+    "qid": "Q119924823",
+    "wikidata": "https://www.wikidata.org/wiki/Q119924823",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119924823",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-and-albert-museum",
+    "location_src": "Victoria and Albert Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Royal Borough of Kensington and Chelsea"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57,
+     48.14833
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a man",
+    "year": "1633",
+    "location": "Alte Pinakothek",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20%28Harmensz.%20van%20Rijn%29%20%28Umkreis%29%20-%20Bildnis%20eines%20jungen%20Mannes%20-%20574%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=500",
+    "qid": "Q30057555",
+    "wikidata": "https://www.wikidata.org/wiki/Q30057555",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q30057555",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "alte-pinakothek",
+    "location_src": "Alte Pinakothek",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Bavarian State Painting Collections"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.292,
+     48.2901
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "self-portrait",
+    "year": "1631",
+    "location": "Führermuseum",
+    "city": "Linz",
+    "country": "German Reich",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Harmensz%20van%20Rijn%20Rembrandt%20%281606-1669%29%20-%20Selbstportr%C3%A4t%20mit%20M%C3%BCtze%20und%20goldener%20Kette%20-%201939%20-%20F%C3%BChrermuseum.jpg?width=500",
+    "qid": "Q111645103",
+    "wikidata": "https://www.wikidata.org/wiki/Q111645103",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111645103",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "fuhrermuseum",
+    "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36626,
+     55.81176
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self Portrait",
+    "year": "",
+    "location": "Glasgow Museums Resource Centre",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Self%20Portrait%20-%20754%20-%20Glasgow%20Museums%20Resource%20Centre.jpg?width=500",
+    "qid": "Q119921202",
+    "wikidata": "https://www.wikidata.org/wiki/Q119921202",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119921202",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "glasgow-museums-resource-centre",
+    "location_src": "Glasgow Museums Resource Centre",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Glasgow Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57,
+     48.14833
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a woman",
+    "year": "1633",
+    "location": "Alte Pinakothek",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20%28Harmensz.%20van%20Rijn%29%20%28Umkreis%29%20-%20Damenbildnis%20-%20571%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=500",
+    "qid": "Q29916805",
+    "wikidata": "https://www.wikidata.org/wiki/Q29916805",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29916805",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "alte-pinakothek",
+    "location_src": "Alte Pinakothek",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Bavarian State Painting Collections"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.2376,
+     53.5576
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Man",
+    "year": "1860",
+    "location": "Brodsworth Hall",
+    "city": "Brodsworth",
+    "country": "United Kingdom",
+    "attribution": "copy or later version",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Portrait%20of%20a%20Man%20-%2090006922%20-%20Brodsworth%20Hall.jpg?width=500",
+    "qid": "Q119936493",
+    "wikidata": "https://www.wikidata.org/wiki/Q119936493",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119936493",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "brodsworth-hall",
+    "location_src": "Brodsworth Hall",
+    "kind": "museum",
+    "form": "painting",
+    "_overrides": {
+     "attribution": {
+      "at": "2026-10-19",
+      "source": "tier-2 cleaning",
+      "was": "generally accepted",
+      "note": "dated 1860, after death (1606–1669) → later copy / not autograph at this date (Timeline anomaly)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Woman",
+    "year": "1640",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Portrait%20of%20a%20woman%20holding%20a%20fan%20and%20the%20back%20of%20a%20chair.jpg?width=500",
+    "qid": "Q19905459",
+    "wikidata": "https://www.wikidata.org/wiki/Q19905459",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19905459",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.30773,
+     55.83094
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self Portrait",
+    "year": "1632",
+    "location": "Burrell Collection",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20-%20Self%20Portrait%20-%2035.600%20-%20Burrell%20Collection.jpg?width=500",
+    "qid": "Q118888092",
+    "wikidata": "https://www.wikidata.org/wiki/Q118888092",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118888092",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "burrell-collection",
+    "location_src": "Burrell Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.11436,
+     42.37409
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "1629",
+    "location": "Fogg Museum",
+    "city": "Cambridge",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Circle%20of%20Rembrandt%20Harmensz.%20van%20Rijn%20-%20Bust%20of%20a%20Young%20Man%20-%201969.56%20-%20Fogg%20Museum.jpg?width=500",
+    "qid": "Q21813718",
+    "wikidata": "https://www.wikidata.org/wiki/Q21813718",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21813718",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "fogg-museum",
+    "location_src": "Fogg Museum",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Harvard Art Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.8872,
+     52.3632
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "The Good Samaritan*",
+    "year": "",
+    "location": "Lamport Hall",
+    "city": "Lamport",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20The%20Good%20Samaritan%2A%20-%20213%20-%20Lamport%20Hall.jpg?width=500",
+    "qid": "Q118985335",
+    "wikidata": "https://www.wikidata.org/wiki/Q118985335",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118985335",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "lamport-hall",
+    "location_src": "Lamport Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.292,
+     48.2901
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a man",
+    "year": "1631",
+    "location": "Führermuseum",
+    "city": "Linz",
+    "country": "German Reich",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Harmensz%20van%20Rijn%20Rembrandt%20%281606-1669%29%20-%20Selbstbildnis%20-%201044%20-%20F%C3%BChrermuseum.jpg?width=500",
+    "qid": "Q111641258",
+    "wikidata": "https://www.wikidata.org/wiki/Q111641258",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111641258",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "fuhrermuseum",
+    "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20-%20Self-portrait%20-%20M.Ob.1069%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104545931",
+    "wikidata": "https://www.wikidata.org/wiki/Q104545931",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104545931",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20-%20Self-portrait%20-%20M.Ob.296%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104532774",
+    "wikidata": "https://www.wikidata.org/wiki/Q104532774",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104532774",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.26056,
+     51.75556
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "",
+    "location": "Ashmolean Museum",
+    "city": "Oxford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Self-portrait%20-%20WA1845.60%20-%20Ashmolean%20Museum.jpg?width=500",
+    "qid": "Q119499401",
+    "wikidata": "https://www.wikidata.org/wiki/Q119499401",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119499401",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "ashmolean-museum",
+    "location_src": "Ashmolean Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Woman",
+    "year": "1633",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Portrait%20of%20a%20woman%20-%20MET%20DP145913.jpg?width=500",
+    "qid": "Q19911781",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911781",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911781",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Lucretia",
+    "year": "1664",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%2C%20Lucretia%2C%201664%2C%20NGA%2083.jpg?width=500",
+    "qid": "Q3976750",
+    "wikidata": "https://www.wikidata.org/wiki/Q3976750",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3976750",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Man in Oriental Costume",
+    "year": "1635",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Man%20in%20Oriental%20Costume.jpg?width=500",
+    "qid": "Q20177141",
+    "wikidata": "https://www.wikidata.org/wiki/Q20177141",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20177141",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.31266,
+     52.08125
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Raising of the Cross",
+    "year": "1630",
+    "location": "Museum Bredius",
+    "city": "The Hague",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Raising%20of%20the%20Cross%20-%2095.1946.jpg?width=500",
+    "qid": "Q21808563",
+    "wikidata": "https://www.wikidata.org/wiki/Q21808563",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21808563",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-bredius",
+    "location_src": "Museum Bredius",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3616,
+     48.20388
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "1655",
+    "location": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20132.jpg?width=500",
+    "qid": "Q21503301",
+    "wikidata": "https://www.wikidata.org/wiki/Q21503301",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21503301",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthistorisches-museum",
+    "location_src": "Kunsthistorisches Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25528,
+     43.76833
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-portrait",
+    "year": "1655",
+    "location": "Uffizi Gallery",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Self-portrait%20c.1655%20Uffizi.jpg?width=500",
+    "qid": "Q21686804",
+    "wikidata": "https://www.wikidata.org/wiki/Q21686804",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21686804",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "uffizi-gallery",
+    "location_src": "Uffizi Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.18719,
+     55.94739
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "The Anatomy Lesson of Dr Tulp",
+    "year": "",
+    "location": "University of Edinburgh Art Collection",
+    "city": "Scotland",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28copy%20after%29%20-%20The%20Anatomy%20Lesson%20of%20Dr%20Tulp%20-%20EU0464%20-%20University%20of%20Edinburgh%20Art%20Collection.jpg?width=500",
+    "qid": "Q119840798",
+    "wikidata": "https://www.wikidata.org/wiki/Q119840798",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119840798",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "university-of-edinburgh-art-collection",
+    "location_src": "University of Edinburgh Art Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a Young Woman",
+    "year": "",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28follower%20of%29%20-%20Portrait%20of%20a%20Young%20Woman%20-%20P.1972.XX.337%20-%20Courtauld%20Gallery.jpg?width=500",
+    "qid": "Q118888333",
+    "wikidata": "https://www.wikidata.org/wiki/Q118888333",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118888333",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.27179,
+     53.48518
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Belshazzar's Feast",
+    "year": "",
+    "location": "Salford Museum and Art Gallery",
+    "city": "Salford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28copy%20after%29%20-%20Belshazzar%27s%20Feast%20-%201857-10%20-%20Salford%20Museum%20and%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119918454",
+    "wikidata": "https://www.wikidata.org/wiki/Q119918454",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119918454",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "salford-museum-and-art-gallery",
+    "location_src": "Salford Museum and Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.33222,
+     50.98028
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self-Portrait",
+    "year": "1640",
+    "location": "Schloss Weimar",
+    "city": "Weimar",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20Rembrandt%2C%20studio%20of%20Rembrandt%20%28possibly%20Ferdinand%20Bol%29%2C%20c1640%2C%20private%20collection%2C%20Germany.jpg?width=500",
+    "qid": "Q21854928",
+    "wikidata": "https://www.wikidata.org/wiki/Q21854928",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21854928",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "schloss-weimar",
+    "location_src": "Schloss Weimar",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.60047,
+     54.94987
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self Portrait",
+    "year": "",
+    "location": "Shipley Art Gallery",
+    "city": "Gateshead",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Self%20Portrait%20-%20TWCMS%20%2C%20B8401%20-%20Shipley%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119951866",
+    "wikidata": "https://www.wikidata.org/wiki/Q119951866",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119951866",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "shipley-art-gallery",
+    "location_src": "Shipley Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.468,
+     40.6043
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Portrait of a young woman",
+    "year": "1632",
+    "location": "Allentown Art Museum",
+    "city": "Pennsylvania",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Young%20Woman%20%28Allentown%29%20-%20Rembrandt%20-%20after%202019%20restoration.jpg?width=500",
+    "qid": "Q85523581",
+    "wikidata": "https://www.wikidata.org/wiki/Q85523581",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q85523581",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "allentown-art-museum",
+    "location_src": "Allentown Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.196,
+     53.8137
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Self Portrait",
+    "year": "",
+    "location": "Burton Constable Hall",
+    "city": "Burton Constable",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20van%20Rijn%20%281606-1669%29%20%28after%29%20-%20Self%20Portrait%20-%20LDS103%20-%20Burton%20Constable%20Hall.jpg?width=500",
+    "qid": "Q119891907",
+    "wikidata": "https://www.wikidata.org/wiki/Q119891907",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119891907",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "burton-constable-hall",
+    "location_src": "Burton Constable Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.468,
+     40.6043
+    ]
+   },
+   "properties": {
+    "painter": "Rembrandt",
+    "title": "Bust of a young woman",
+    "year": "1632",
+    "location": "Allentown Art Museum",
+    "city": "Pennsylvania",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20-%20Portrait%20of%20a%20young%20woman%20-%20Allentown.jpg?width=500",
+    "qid": "Q21511964",
+    "wikidata": "https://www.wikidata.org/wiki/Q21511964",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21511964",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Amsterdam",
+    "creation_lat": 52.372778,
+    "creation_lon": 4.893611,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "allentown-art-museum",
+    "location_src": "Allentown Art Museum",
     "kind": "museum",
     "form": "painting"
    }

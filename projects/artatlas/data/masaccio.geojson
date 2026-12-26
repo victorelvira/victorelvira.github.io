@@ -1385,6 +1385,88 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.24403,
+     43.768448
+    ]
+   },
+   "properties": {
+    "painter": "Masaccio",
+    "title": "Expulsion from the Garden of Eden",
+    "year": "1424",
+    "location": "Brancacci Chapel",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/03%202015%20Basilica%20di%20Santa%20Maria%20del%20Carmine%20%28Firenze%29-Cappella%20Brancacci-Adamo%20Eva%20Cacciata%20Paradiso%20terrestre-Masaccio-%20Photo%20Paolo%20Villa%20FOTO9202bis.JPG?width=500",
+    "qid": "Q2736379",
+    "wikidata": "https://www.wikidata.org/wiki/Q2736379",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q2736379",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "brancacci-chapel",
+    "location_src": "Brancacci Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.24403,
+     43.768448
+    ]
+   },
+   "properties": {
+    "painter": "Masaccio",
+    "title": "Coin in the fish's mouth",
+    "year": "1420",
+    "location": "Brancacci Chapel",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Tribute%20Money%20by%20Masaccio.jpg?width=500",
+    "qid": "Q1759631",
+    "wikidata": "https://www.wikidata.org/wiki/Q1759631",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q1759631",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "brancacci-chapel",
+    "location_src": "Brancacci Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

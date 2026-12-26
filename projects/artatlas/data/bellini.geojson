@@ -7041,6 +7041,829 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.365,
+     32.74861
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "The Madonna and child",
+    "year": "1465",
+    "location": "Kimbell Art Museum",
+    "city": "Fort Worth",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%27The%20Madonna%20and%20Child%27%2C%20painting%20on%20panel%20by%20Giovanni%20Bellini%2C%20c.%201465%2C%20Kimbell%20Art%20Museum.jpg?width=500",
+    "qid": "Q116915815",
+    "wikidata": "https://www.wikidata.org/wiki/Q116915815",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q116915815",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kimbell-art-museum",
+    "location_src": "Kimbell Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.18565,
+     39.82602
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child",
+    "year": "1510",
+    "location": "Indianapolis Museum of Art",
+    "city": "Indianapolis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Workshop%20of%20Bellini%2C%20Giovanni%20-%20Madonna%20and%20Child%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q27895551",
+    "wikidata": "https://www.wikidata.org/wiki/Q27895551",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27895551",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "indianapolis-museum-of-art",
+    "location_src": "Indianapolis Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Portrait of a Young Man",
+    "year": "1475",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bellini%20-%20Bildnis%20eines%20jungen%20Mannes%2C%201470-1480%2C%20S.12.jpg?width=500",
+    "qid": "Q107447090",
+    "wikidata": "https://www.wikidata.org/wiki/Q107447090",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q107447090",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child with Saints",
+    "year": "1487",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madonna%20and%20Child%20with%20Saints%20MET%20DP104372.jpg?width=500",
+    "qid": "Q19911550",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911550",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911550",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.69891,
+     45.42954
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Blessing Christ",
+    "year": "",
+    "location": "National Gallery of Canada",
+    "city": "Ottawa",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%2C%20Follower%20of%20-%20Blessing%20Christ%2C%20c.%201500%2C%20328.jpg?width=500",
+    "qid": "Q59498510",
+    "wikidata": "https://www.wikidata.org/wiki/Q59498510",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q59498510",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-canada",
+    "location_src": "National Gallery of Canada",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.6758,
+     45.7042
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Portrait of a Young Man",
+    "year": "1475",
+    "location": "Accademia Carrara",
+    "city": "Bergamo",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bellini%20Ritratto%20di%20giovane%20uomo%20-%20Carrara%20Bergamo.jpg?width=500",
+    "qid": "Q131794096",
+    "wikidata": "https://www.wikidata.org/wiki/Q131794096",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q131794096",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "accademia-carrara",
+    "location_src": "Accademia Carrara",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.33713,
+     45.43393
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna with the Child",
+    "year": "1470",
+    "location": "Museo Correr",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Madonna%20with%20the%20Child%20-%20WGA01639.jpg?width=500",
+    "qid": "Q132472953",
+    "wikidata": "https://www.wikidata.org/wiki/Q132472953",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q132472953",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-correr",
+    "location_src": "Museo Correr",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.26056,
+     51.75556
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "The Virgin and Child",
+    "year": "",
+    "location": "Ashmolean Museum",
+    "city": "Oxford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Madonna%20e%20Bambino%20-%20Ashmolean%20Oxford.jpg?width=500",
+    "qid": "Q118630693",
+    "wikidata": "https://www.wikidata.org/wiki/Q118630693",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118630693",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "ashmolean-museum",
+    "location_src": "Ashmolean Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child",
+    "year": "1480",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madonna%20and%20Child%20A33424.jpg?width=500",
+    "qid": "Q20174287",
+    "wikidata": "https://www.wikidata.org/wiki/Q20174287",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20174287",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.29056,
+     55.86861
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "1480",
+    "location": "Kelvingrove Art Gallery and Museum",
+    "city": "Glasgow",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20%281431-1436-1516%29%20-%20Virgin%20and%20Child%20-%20575%20-%20Kelvingrove%20Art%20Gallery%20and%20Museum.jpg?width=500",
+    "qid": "Q118630859",
+    "wikidata": "https://www.wikidata.org/wiki/Q118630859",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118630859",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kelvingrove-art-gallery-and-museum",
+    "location_src": "Kelvingrove Art Gallery and Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4065,
+     50.9085
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child",
+    "year": "1514",
+    "location": "Southampton Art Gallery",
+    "city": "Southampton",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20%281431-1436-1516%29%20-%20Madonna%20and%20Child%20-%201-1980%20-%20Southampton%20City%20Art%20Gallery.jpg?width=500",
+    "qid": "Q118680621",
+    "wikidata": "https://www.wikidata.org/wiki/Q118680621",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118680621",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "southampton-art-gallery",
+    "location_src": "Southampton Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.25055,
+     45.66703
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna with Child.",
+    "year": "1450",
+    "location": "Complesso di santa Caterina",
+    "city": "Treviso",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Treviso%29%20Madonna%20with%20Child%20by%20Giovanni%20Bellini%20in%20the%20Musei%20Civici%20-%20Santa%20Caterina.jpg?width=500",
+    "qid": "Q141735655",
+    "wikidata": "https://www.wikidata.org/wiki/Q141735655",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141735655",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "complesso-di-santa-caterina",
+    "location_src": "Complesso di santa Caterina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.30773,
+     55.83094
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "1486",
+    "location": "Burrell Collection",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20%281431-1436-1516%29%20-%20Virgin%20and%20Child%20-%2035.4%20-%20Burrell%20Collection.jpg?width=500",
+    "qid": "Q118631609",
+    "wikidata": "https://www.wikidata.org/wiki/Q118631609",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118631609",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "burrell-collection",
+    "location_src": "Burrell Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.93096,
+     41.30839
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "1475",
+    "location": "Yale University Art Gallery",
+    "city": "New Haven",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Virgin%20and%20Child%20-%201959.15.11%20-%20Yale%20University%20Art%20Gallery.jpg?width=500",
+    "qid": "Q49399813",
+    "wikidata": "https://www.wikidata.org/wiki/Q49399813",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q49399813",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "yale-university-art-gallery",
+    "location_src": "Yale University Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child",
+    "year": "1485",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Madonna%20and%20Child%20%28Nelson-Atkins%20Museum%20of%20Art%29.jpg?width=500",
+    "qid": "Q64559867",
+    "wikidata": "https://www.wikidata.org/wiki/Q64559867",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64559867",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.5107,
+     55.9269
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Portrait of a Young Man",
+    "year": "1490",
+    "location": "Nivaagaard Museum",
+    "city": "Fredensborg",
+    "country": "Denmark",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Ritratto%20di%20giovane%20uomo%20%28Nivaagaard%29.jpg?width=500",
+    "qid": "Q75134876",
+    "wikidata": "https://www.wikidata.org/wiki/Q75134876",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q75134876",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "nivaagaard-museum",
+    "location_src": "Nivaagaard Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Fredensborg Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.96363,
+     40.67121
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Portrait of a Young Man",
+    "year": "1480",
+    "location": "Brooklyn Museum",
+    "city": "Brooklyn",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Brooklyn%20Museum%20-%20Portrait%20of%20a%20Young%20Man%20-%20Giovanni%20Bellini.jpg?width=500",
+    "qid": "Q19858977",
+    "wikidata": "https://www.wikidata.org/wiki/Q19858977",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19858977",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "brooklyn-museum",
+    "location_src": "Brooklyn Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.39054,
+     29.72561
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "",
+    "location": "Museum of Fine Arts, Houston",
+    "city": "Houston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Attributed%20to%20Giovanni%20Bellini%20-%20Virgin%20and%20Child%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q130644307",
+    "wikidata": "https://www.wikidata.org/wiki/Q130644307",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q130644307",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-houston",
+    "location_src": "Museum of Fine Arts, Houston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.7385,
+     52.2245
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "1488",
+    "location": "Castle Ashby House",
+    "city": "Castle Ashby",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bellini%20-%20Madonna%20con%20Bambino%2C%20Collezione%20marchese%20di%20Northampton.jpg?width=500",
+    "qid": "Q26706071",
+    "wikidata": "https://www.wikidata.org/wiki/Q26706071",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26706071",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "castle-ashby-house",
+    "location_src": "Castle Ashby House",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.18139,
+     39.96583
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Virgin and Child",
+    "year": "",
+    "location": "Philadelphia Museum of Art",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20bellini%2C%20madonna%20col%20bambino%2C%201459-86%20ca..JPG?width=500",
+    "qid": "Q20808397",
+    "wikidata": "https://www.wikidata.org/wiki/Q20808397",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20808397",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "philadelphia-museum-of-art",
+    "location_src": "Philadelphia Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -76.6165,
+     39.29642
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Bellini",
+    "title": "Madonna and Child",
+    "year": "1500",
+    "location": "Walters Art Museum",
+    "city": "Baltimore",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Bellini%20-%20Madonna%20and%20Child%20-%20Walters%20371039.jpg?width=500",
+    "qid": "Q18748554",
+    "wikidata": "https://www.wikidata.org/wiki/Q18748554",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18748554",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "walters-art-museum",
+    "location_src": "Walters Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

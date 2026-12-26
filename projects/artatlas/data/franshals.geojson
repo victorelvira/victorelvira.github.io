@@ -10051,6 +10051,786 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.88528,
+     52.36
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of Maritge Claesdr Vooght (....-1644)",
+    "year": "1639",
+    "location": "Rijksmuseum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20Maritge%20Claesdr.%20Voogt%20%281577-1644%29%20by%20Frans%20Hals%20027.jpg?width=500",
+    "qid": "Q17341971",
+    "wikidata": "https://www.wikidata.org/wiki/Q17341971",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17341971",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "rijksmuseum",
+    "location_src": "Rijksmuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1627",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20%281582-83%20-%201666%29%20-%20Portrait%20of%20a%20Man%20-%20766%20-%20Gem%C3%A4ldegalerie.jpg?width=500",
+    "qid": "Q17817644",
+    "wikidata": "https://www.wikidata.org/wiki/Q17817644",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17817644",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.40532,
+     51.21552
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Man",
+    "year": "1630",
+    "location": "Museum Mayer van den Bergh",
+    "city": "Antwerp",
+    "country": "Belgium",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anonymous%20-%20Portret%20van%20een%20zittende%20heer%20-%20MMB.0116%20-%20Museum%20Mayer%20van%20den%20Bergh.tiff?width=500",
+    "qid": "Q55659782",
+    "wikidata": "https://www.wikidata.org/wiki/Q55659782",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q55659782",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-mayer-van-den-bergh",
+    "location_src": "Museum Mayer van den Bergh",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.17281,
+     39.96064
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1643",
+    "location": "Barnes Foundation",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20a%20Man%20Holding%20a%20Watch%20-%20BF262%20-%20Barnes%20Foundation.jpg?width=500",
+    "qid": "Q17986806",
+    "wikidata": "https://www.wikidata.org/wiki/Q17986806",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17986806",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "barnes-foundation",
+    "location_src": "Barnes Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Man",
+    "year": "1650",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hals%2C%20Frans%20-%20Portrait%20of%20a%20Man%20-%20Nelson-Atkins%20Museum%20of%20Art.png?width=500",
+    "qid": "Q18011374",
+    "wikidata": "https://www.wikidata.org/wiki/Q18011374",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18011374",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.29449,
+     38.63931
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1650",
+    "location": "Saint Louis Art Museum",
+    "city": "St. Louis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20a%20Woman%20-%20272-1955%20-%20Saint%20Louis%20Art%20Museum.jpg?width=500",
+    "qid": "Q18011384",
+    "wikidata": "https://www.wikidata.org/wiki/Q18011384",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18011384",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "saint-louis-art-museum",
+    "location_src": "Saint Louis Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1635",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hals%2C%20Frans%20-%20Bildnis%20einer%20Frau%20-%20Gem%C3%A4ldegalerie%20Berlin%20801.jpg?width=500",
+    "qid": "Q17861333",
+    "wikidata": "https://www.wikidata.org/wiki/Q17861333",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17861333",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1639",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20portrait%20of%20a%20sitting%20woman%20in%20a%20painted%20oval.jpg?width=500",
+    "qid": "Q17985766",
+    "wikidata": "https://www.wikidata.org/wiki/Q17985766",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17985766",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.6336,
+     52.37661
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1644",
+    "location": "Frans Hals Museum",
+    "city": "Haarlem",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20a%20young%20man%20with%20folded%20arms%20-%20c.1644.JPG?width=500",
+    "qid": "Q18120991",
+    "wikidata": "https://www.wikidata.org/wiki/Q18120991",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18120991",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "frans-hals-museum",
+    "location_src": "Frans Hals Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1650",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20portrait%20of%20a%20woman%2091.26.10.jpg?width=500",
+    "qid": "Q18011393",
+    "wikidata": "https://www.wikidata.org/wiki/Q18011393",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18011393",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.3143,
+     52.0804
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1660",
+    "location": "Mauritshuis",
+    "city": "The Hague",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20a%20Man%20-%20928%20-%20Mauritshuis.jpg?width=500",
+    "qid": "Q17276202",
+    "wikidata": "https://www.wikidata.org/wiki/Q17276202",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17276202",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "mauritshuis",
+    "location_src": "Mauritshuis",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.41611,
+     51.315
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1640",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Kassel",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20right%20pendant%20of%20male%20pendant%20pair.jpg?width=500",
+    "qid": "Q18006885",
+    "wikidata": "https://www.wikidata.org/wiki/Q18006885",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18006885",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-alte-meister-2",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.41611,
+     51.315
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1640",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Kassel",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20left%20pendant%20of%20male%20pendant%20pair.jpg?width=500",
+    "qid": "Q18005578",
+    "wikidata": "https://www.wikidata.org/wiki/Q18005578",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18005578",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-alte-meister-2",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -117.1496,
+     32.7318
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Man",
+    "year": "1634",
+    "location": "Timken Museum of Art",
+    "city": "San Diego",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20man%2C%20by%20Frans%20Hals.jpg?width=500",
+    "qid": "Q17863937",
+    "wikidata": "https://www.wikidata.org/wiki/Q17863937",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17863937",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "timken-museum-of-art",
+    "location_src": "Timken Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1660",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20Portrait%20Man.jpg?width=500",
+    "qid": "Q18060489",
+    "wikidata": "https://www.wikidata.org/wiki/Q18060489",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18060489",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a young man",
+    "year": "1646",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hals%20young%20man.jpg?width=500",
+    "qid": "Q18010010",
+    "wikidata": "https://www.wikidata.org/wiki/Q18010010",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18010010",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.69891,
+     45.42954
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1645",
+    "location": "National Gallery of Canada",
+    "city": "Ottawa",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20066.jpg?width=500",
+    "qid": "Q18007392",
+    "wikidata": "https://www.wikidata.org/wiki/Q18007392",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18007392",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-canada",
+    "location_src": "National Gallery of Canada",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.19569,
+     55.9509
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1643",
+    "location": "Scottish National Gallery",
+    "city": "City of Edinburgh",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20Fran%C3%A7ois%20Wouters%20%281600%20-%201661%29%20-%20NG%20691%20-%20National%20Galleries%20of%20Scotland.jpg?width=500",
+    "qid": "Q18007556",
+    "wikidata": "https://www.wikidata.org/wiki/Q18007556",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18007556",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "scottish-national-gallery",
+    "location_src": "National Galleries of Scotland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     3.72424,
+     51.03798
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1640",
+    "location": "Museum of Fine Arts Ghent (MSK)",
+    "city": "Ghent",
+    "country": "Belgium",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20I%20Hals%20-%20Portrait%20of%20a%20Woman%20-%201898-B%20-%20Museum%20of%20Fine%20Arts%20Ghent%20%28MSK%29.jpg?width=500",
+    "qid": "Q17986348",
+    "wikidata": "https://www.wikidata.org/wiki/Q17986348",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17986348",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-ghent-msk",
+    "location_src": "Museum of Fine Arts Ghent (MSK)",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1653",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20Painter%20Jan%20Asselyn%20%28%3F%29%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18032039",
+    "wikidata": "https://www.wikidata.org/wiki/Q18032039",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18032039",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.39054,
+     29.72561
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Woman",
+    "year": "1650",
+    "location": "Museum of Fine Arts, Houston",
+    "city": "Houston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20an%20Elderly%20Woman%20-%2051.3%20-%20Museum%20of%20Fine%20Arts.jpg?width=500",
+    "qid": "Q18011072",
+    "wikidata": "https://www.wikidata.org/wiki/Q18011072",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18011072",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-houston",
+    "location_src": "Museum of Fine Arts, Houston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.30773,
+     55.83094
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1630",
+    "location": "Burrell Collection",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Formerly%20attributed%20to%20Frans%20Hals%20-%20Portrait%20of%20a%20man%20-%20Burrell%20collection.jpg?width=500",
+    "qid": "Q55693756",
+    "wikidata": "https://www.wikidata.org/wiki/Q55693756",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q55693756",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "burrell-collection",
+    "location_src": "Burrell Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.39472,
+     52.52194
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1650",
+    "location": "Bode Museum",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20I%20-%20Portrait%20of%20a%20Man%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18056716",
+    "wikidata": "https://www.wikidata.org/wiki/Q18056716",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18056716",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "bode-museum",
+    "location_src": "Bode Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.70572,
+     50.94354
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a Man",
+    "year": "1643",
+    "location": "Ducal Museum Gotha",
+    "city": "Gotha",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20-%20Portrait%20of%20a%20man%20with%20a%20hat%20-%20Gotha.jpg?width=500",
+    "qid": "Q18010296",
+    "wikidata": "https://www.wikidata.org/wiki/Q18010296",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18010296",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "ducal-museum-gotha",
+    "location_src": "Ducal Museum Gotha",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.90067,
+     52.36505
+    ]
+   },
+   "properties": {
+    "painter": "Frans Hals",
+    "title": "Portrait of a man",
+    "year": "1644",
+    "location": "Six Collection",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Frans%20Hals%20106.jpg?width=500",
+    "qid": "Q18009028",
+    "wikidata": "https://www.wikidata.org/wiki/Q18009028",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18009028",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "six-collection",
+    "location_src": "Six Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

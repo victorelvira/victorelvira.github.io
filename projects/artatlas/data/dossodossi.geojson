@@ -3754,11 +3754,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3854227 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "galleria-borghese",
     "location_src": "Galleria Borghese",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3854227"
    }
   },
   {

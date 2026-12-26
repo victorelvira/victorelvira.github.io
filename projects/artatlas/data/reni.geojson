@@ -9330,6 +9330,333 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.8872,
+     52.3632
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "The Adoration of the Shepherds",
+    "year": "",
+    "location": "Lamport Hall",
+    "city": "Lamport",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20%281575-1642%29%20%28studio%20of%29%20-%20The%20Adoration%20of%20the%20Shepherds%20-%2027%20-%20Lamport%20Hall.jpg?width=500",
+    "qid": "Q119952258",
+    "wikidata": "https://www.wikidata.org/wiki/Q119952258",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119952258",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "lamport-hall",
+    "location_src": "Lamport Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.91566,
+     54.54174
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "The Abduction of Helen",
+    "year": "",
+    "location": "Bowes Museum",
+    "city": "Barnard Castle",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20%281575-1642%29%20%28after%29%20-%20The%20Abduction%20of%20Helen%20-%20O.76%20-%20Bowes%20Museum.jpg?width=500",
+    "qid": "Q118876935",
+    "wikidata": "https://www.wikidata.org/wiki/Q118876935",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118876935",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "bowes-museum",
+    "location_src": "Bowes Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "The Adoration of the Shepherds",
+    "year": "1640",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Adoration%20of%20the%20Shepherds%20by%20Guido%20Reni.jpg?width=500",
+    "qid": "Q26705664",
+    "wikidata": "https://www.wikidata.org/wiki/Q26705664",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26705664",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.93214,
+     44.41128
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "Saint Sebastian",
+    "year": "1615",
+    "location": "Musei di Strada Nuova",
+    "city": "Genoa",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20-%20Saint%20Sebastian%20-%20Google%20Art%20Project%20%2827740148%29.jpg?width=500",
+    "qid": "Q28803764",
+    "wikidata": "https://www.wikidata.org/wiki/Q28803764",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28803764",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musei-di-strada-nuova",
+    "location_src": "Musei di Strada Nuova",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.67388,
+     50.10322
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "Assumption of the Virgin",
+    "year": "1590",
+    "location": "Städel Museum",
+    "city": "Frankfurt",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Assumption%20of%20the%20Virgin%20%28SM%202434%29.png?width=500",
+    "qid": "Q64799221",
+    "wikidata": "https://www.wikidata.org/wiki/Q64799221",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64799221",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "stadel-museum",
+    "location_src": "Städel Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "Saint Sebastian",
+    "year": "1619",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Reni%20%28San%20Sebasti%C3%A1n%29.jpg?width=500",
+    "qid": "Q27699477",
+    "wikidata": "https://www.wikidata.org/wiki/Q27699477",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27699477",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.3586,
+     51.3826
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "The Abduction of Helen",
+    "year": "",
+    "location": "Victoria Art Gallery",
+    "city": "Bath",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20%281575-1642%29%20%28after%29%20-%20The%20Abduction%20of%20Helen%20-%20BATVG%20%2C%20P%20%2C%201907.3%20-%20Victoria%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119872403",
+    "wikidata": "https://www.wikidata.org/wiki/Q119872403",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119872403",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-art-gallery",
+    "location_src": "Victoria Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.50622,
+     52.40722
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "Aurora",
+    "year": "",
+    "location": "Herbert Art Gallery and Museum",
+    "city": "Coventry",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20%281575-1642%29%20%28after%29%20-%20Aurora%20-%20VA.1975.0037%20-%20Herbert%20Art%20Gallery%20and%20Museum.jpg?width=500",
+    "qid": "Q119857684",
+    "wikidata": "https://www.wikidata.org/wiki/Q119857684",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119857684",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "herbert-art-gallery-and-museum",
+    "location_src": "Herbert Art Gallery and Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.07944,
+     51.9018
+    ]
+   },
+   "properties": {
+    "painter": "Guido Reni",
+    "title": "Saint Sebastian",
+    "year": "1700",
+    "location": "The Wilson",
+    "city": "Gloucestershire",
+    "country": "United Kingdom",
+    "attribution": "copy or later version",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guido%20Reni%20%281575-1642%29%20%28after%29%20-%20Saint%20Sebastian%20-%201923.12.2%20-%20The%20Wilson.jpg?width=500",
+    "qid": "Q118894257",
+    "wikidata": "https://www.wikidata.org/wiki/Q118894257",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118894257",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "the-wilson",
+    "location_src": "The Wilson",
+    "kind": "museum",
+    "form": "painting",
+    "_overrides": {
+     "attribution": {
+      "at": "2026-10-19",
+      "source": "tier-2 cleaning",
+      "was": "generally accepted",
+      "note": "dated 1700, after death (1575–1642) → later copy / not autograph at this date (Timeline anomaly)"
+     }
+    }
+   }
   }
  ]
 }

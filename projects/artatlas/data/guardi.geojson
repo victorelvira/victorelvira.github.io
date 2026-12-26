@@ -13665,6 +13665,109 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09912,
+     42.33818
+    ]
+   },
+   "properties": {
+    "painter": "Francesco Guardi",
+    "title": "The Torre dell' Orologio, Venice",
+    "year": "",
+    "location": "Isabella Stewart Gardner Museum",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco%20Guardi%20-%20View%20of%20the%20Riva%20degli%20Schiavoni%20and%20the%20Piazzetta%20-%20P25w47%20-%20Isabella%20Stewart%20Gardner%20Museum.jpg?width=500",
+    "qid": "Q103838673",
+    "wikidata": "https://www.wikidata.org/wiki/Q103838673",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q103838673",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "isabella-stewart-gardner-museum",
+    "location_src": "Isabella Stewart Gardner Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.18139,
+     39.96583
+    ]
+   },
+   "properties": {
+    "painter": "Francesco Guardi",
+    "title": "Piazza San Marco",
+    "year": "",
+    "location": "Philadelphia Museum of Art",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guardi%20-%20Attributed%20to%20-%20Piazza%20San%20Marco%2C%20c.%201770-1780%2C%20Cat.%20306.jpg?width=500",
+    "qid": "Q20809091",
+    "wikidata": "https://www.wikidata.org/wiki/Q20809091",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20809091",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "philadelphia-museum-of-art",
+    "location_src": "Philadelphia Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3616,
+     48.20388
+    ]
+   },
+   "properties": {
+    "painter": "Francesco Guardi",
+    "title": "Piazza San Marco",
+    "year": "1776",
+    "location": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco%20Guardi%20044.jpg?width=500",
+    "qid": "Q27982036",
+    "wikidata": "https://www.wikidata.org/wiki/Q27982036",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27982036",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthistorisches-museum",
+    "location_src": "Kunsthistorisches Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

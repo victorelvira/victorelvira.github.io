@@ -18208,6 +18208,37 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.98156,
+     40.7488
+    ]
+   },
+   "properties": {
+    "painter": "Canaletto",
+    "title": "Architectural Capriccio",
+    "year": "",
+    "location": "The Morgan Library & Museum",
+    "city": "Manhattan",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20Architectural%20Capriccio%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q141659608",
+    "wikidata": "https://www.wikidata.org/wiki/Q141659608",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141659608",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "the-morgan-library-museum",
+    "location_src": "The Morgan Library & Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

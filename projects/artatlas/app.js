@@ -130,8 +130,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.33.2";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-10-18 23:27";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.34.0";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-25 17:55";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -1485,6 +1485,7 @@ function leaveUnfilteredViews() {
 function writeGoStep(lbEntry, left, mutate) {
   const url = urlWith(sp => {
     sp.delete("w");
+    sp.delete("z");                             // the enlarged picture is closing with this step
     if (!state.q) sp.delete("q");               // the search box was emptied on the way here
     if (left) ["view", "gcb", "gnm", "gt", "g3"].forEach(k => sp.delete(k));
     mutate(sp);
@@ -3015,7 +3016,10 @@ function capOf(p, where) {
 // data-cap plus what the enlarged picture needs to turn the painter and the museum into links
 function capAttrs(p, where) {
   const ml = where === undefined ? locName(p) : where;
-  return ` data-cap="${esc(capOf(p, where))}"` + (p.painter ? ` data-pn="${esc(p.painter)}"` : "") +
+  // data-q is what gives an enlarged picture an address (?z=<qid>): the picture on screen knows
+  // which work it is of, so closing the loop costs one attribute instead of a lookup by image URL.
+  return ` data-cap="${esc(capOf(p, where))}"` + (p.qid ? ` data-q="${esc(p.qid)}"` : "") +
+    (p.painter ? ` data-pn="${esc(p.painter)}"` : "") +
     (p.location && !p.placeless && ml ? ` data-mk="${esc(museumKey(p))}" data-ml="${esc(ml)}"` : "");
 }
 function capHTML(cap, d) {
@@ -3061,11 +3065,21 @@ function lbNav() {
   }
 }
 // A lone picture (the game's zoom): no sequence, no arrows.
-// Enlarging a picture is a step, but it has no address worth sharing, so the entry carries only
-// a marker in history.state. Back pops it and closes the picture; ✕ and Escape go back too, so the
-// stack never keeps an entry for a picture that is no longer open.
-function lbPushStep() {
-  if (lb.hidden && !hist.restoring) history.pushState({ lb: 1 }, "", location.href);
+// Enlarging a picture IS a step, and since 2026-12-25 it is also an address: `?z=<qid>` (Víctor:
+// "when I click a picture and it goes full screen, that does not go through the URL, does it? I
+// would like it to, so I can share it with people"). The entry keeps its `{lb: 1}` marker, which is
+// what back, ✕ and Escape use to close the picture, so nothing about the stack changes; the address
+// is added on top of it. Paging with the arrows rewrites the address WITHOUT pushing (a tweak, like
+// everywhere else in the atlas): back closes the picture, it does not walk back through twelve of
+// them. A work with no QID (about 2,000 of 26,000) still opens, simply without an address: better a
+// picture with no link than a link that points at nothing.
+function lbPushStep(qid) {
+  if (!lb.hidden || hist.restoring) return;
+  history.pushState({ lb: 1 }, "", qid ? urlWith(sp => { sp.set("z", qid); }) : location.href);
+}
+function lbAddress(qid) {                 // paging: the address follows, the back button does not
+  if (hist.restoring || !(history.state && history.state.lb)) return;
+  history.replaceState(history.state, "", urlWith(sp => { if (qid) sp.set("z", qid); else sp.delete("z"); }));
 }
 function openLightbox(url, cap) { lbPushStep(); lbSeq = []; lbIdx = 0; paintLightbox(url, cap); lbNav(); }
 function openLightboxFrom(img) {
@@ -3073,9 +3087,22 @@ function openLightboxFrom(img) {
   lbSeq = scope ? lbCollect(scope) : [img];
   lbIdx = lbSeq.indexOf(img);
   if (lbIdx < 0) { lbSeq = [img]; lbIdx = 0; }
-  lbPushStep();
+  lbPushStep(img.dataset.q);
   paintLightbox(img.dataset.full, img.dataset.cap, img.dataset);
   lbNav();
+}
+// Arriving on ?z=<qid>, and going forward onto one: the atlas has the work, so it can build the
+// same enlarged picture the reader would have opened by clicking it.
+function openLightboxForWork(w) {
+  const p = w && w.p;
+  if (!p || !p.image) return false;
+  lbSeq = []; lbIdx = 0;
+  paintLightbox(fullImage(p.image), capOf(p), {
+    cap: capOf(p), q: p.qid || "", pn: p.painter || "",
+    mk: p.placeless ? "" : museumKey(p), ml: p.placeless ? "" : (locName(p) || ""),
+  });
+  lbNav();
+  return true;
 }
 function moveLightbox(step) {
   if (lbSeq.length < 2) return;
@@ -3088,6 +3115,7 @@ function moveLightbox(step) {
     else if (tg.contains(lbSeq[0]) && tGalHasMore()) { tGalAppend(); lbSeq = lbCollect(tg); }
   }
   lbIdx = (lbIdx + step + lbSeq.length) % lbSeq.length;
+  lbAddress(lbSeq[lbIdx] && lbSeq[lbIdx].dataset.q);
   const im = lbSeq[lbIdx];
   paintLightbox(im.dataset.full, im.dataset.cap, im.dataset);
   lbNav();
@@ -3433,6 +3461,11 @@ function restoreFromHistory(e) {
   try {
     if (!lb.hidden && !(e.state && e.state.lb)) lbCloseNow();
     const sp = new URLSearchParams(location.search);
+    const z = sp.get("z");                       // forward onto an enlarged picture: open it again
+    if (z && lb.hidden && e.state && e.state.lb) {
+      const hit = works.find(x => x.p.qid === z);
+      if (hit) openLightboxForWork(hit);
+    }
     const want = sp.get("view");
     const b = document.body.classList;
     const now = b.contains("show-galaxy") ? "similar" : b.contains("show-chart") ? "timeline"
@@ -3496,6 +3529,8 @@ function deepLink() {   // ?w=<qid> → open that painting's ficha; ?m=<museum k
   if (!mv && !m && (pl || q.has("p")) && view.map && !view.table) fitVisible(250);
   if (w) { const hit = works.find(x => x.p.qid === w); if (hit) openWorkCard(hit); }
   else if (m && museumIndex.some(x => x.key === m)) selectMuseum(m);
+  const z = q.get("z");                          // ?z=<qid>: that picture, full screen
+  if (z) { const hit = works.find(x => x.p.qid === z); if (hit) openLightboxForWork(hit); }
   if (mv && view.map && !view.table) {           // after any fit or museum zoom above, and last
     mvHold = true;
     setTimeout(() => {

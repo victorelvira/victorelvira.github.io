@@ -15603,6 +15603,1137 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.07337,
+     4.5967
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Femme à sa toilette",
+    "year": "1902",
+    "location": "Botero Museum",
+    "city": "Bogotá",
+    "country": "Colombia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Mujer%20en%20el%20ba%C3%B1o.jpg?width=500",
+    "qid": "Q108333701",
+    "wikidata": "https://www.wikidata.org/wiki/Q108333701",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q108333701",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "botero-museum",
+    "location_src": "Botero Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.20462,
+     19.44066
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Woman Washing",
+    "year": "1906",
+    "location": "Museo Soumaya",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Woman%20Washing%2C%20c.%201906.jpg?width=500",
+    "qid": "Q126710515",
+    "wikidata": "https://www.wikidata.org/wiki/Q126710515",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q126710515",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-soumaya",
+    "location_src": "Museo Soumaya",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.20462,
+     19.44066
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Woman Drying Herself",
+    "year": "1906",
+    "location": "Museo Soumaya",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mujer%20ba%C3%B1%C3%A1ndose%20Edgar%20Degas.jpg?width=500",
+    "qid": "Q76563341",
+    "wikidata": "https://www.wikidata.org/wiki/Q76563341",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q76563341",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-soumaya",
+    "location_src": "Museo Soumaya",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.57194,
+     55.6725
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Two Dancers",
+    "year": "1898",
+    "location": "Ny Carlsberg Glyptotek",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%2C%20Two%20Dancers%2C%201898%2C%20Ny%20Carlsberg%20Glyptotek%2C%20Copenhagen%20%281%29%20%2836420027845%29.jpg?width=500",
+    "qid": "Q76424027",
+    "wikidata": "https://www.wikidata.org/wiki/Q76424027",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q76424027",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "ny-carlsberg-glyptotek",
+    "location_src": "Ny Carlsberg Glyptotek",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Copenhagen Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Portraits at the Stock Exchange",
+    "year": "1878",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%2C%20Portraits%20at%20the%20Stock%20Exchange%2C%20ca.%201878%E2%80%9379.jpg?width=500",
+    "qid": "Q19913215",
+    "wikidata": "https://www.wikidata.org/wiki/Q19913215",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19913215",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.6578,
+     40.3472
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "After the Bath, Woman Drying Herself",
+    "year": "1890",
+    "location": "Princeton Art Museum",
+    "city": "Princeton",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/1890%2C%20Degas%2C%20After%20the%20Bath%2C%20Woman%20Drying%20Herself.jpg?width=500",
+    "qid": "Q68118612",
+    "wikidata": "https://www.wikidata.org/wiki/Q68118612",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q68118612",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "princeton-art-museum",
+    "location_src": "Princeton Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Woman Combing Her Hair",
+    "year": "1888",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20-%20Frau%20sich%20die%20Haare%20k%C3%A4mmend.jpg?width=500",
+    "qid": "Q19913639",
+    "wikidata": "https://www.wikidata.org/wiki/Q19913639",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19913639",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Woman Ironing",
+    "year": "",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Woman%20Ironing%20-%20Google%20Art%20Project%20%2827443345%29.jpg?width=500",
+    "qid": "Q20188824",
+    "wikidata": "https://www.wikidata.org/wiki/Q20188824",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20188824",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.2136,
+     42.7078
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Self-Portrait",
+    "year": "1857",
+    "location": "Clark Art Institute",
+    "city": "Massachusetts",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20-%20Self-Portrait%2C%20c.%201857%E2%80%9358%2C%201955.544.jpg?width=500",
+    "qid": "Q104773672",
+    "wikidata": "https://www.wikidata.org/wiki/Q104773672",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104773672",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "clark-art-institute",
+    "location_src": "Clark Art Institute",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "At the Milliner's",
+    "year": "1881",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20At%20the%20Milliners%201881.jpg?width=500",
+    "qid": "Q19913086",
+    "wikidata": "https://www.wikidata.org/wiki/Q19913086",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19913086",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.2136,
+     42.7078
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Before the Race",
+    "year": "1882",
+    "location": "Clark Art Institute",
+    "city": "Massachusetts",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20-%20Before%20the%20Race%2C%20c.%201882%2C%201955.557.jpg?width=500",
+    "qid": "Q104774072",
+    "wikidata": "https://www.wikidata.org/wiki/Q104774072",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104774072",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "clark-art-institute",
+    "location_src": "Clark Art Institute",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     132.45806,
+     34.39867
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "A Woman in the Tub",
+    "year": "1891",
+    "location": "Hiroshima Museum of Art",
+    "city": "Motomachi",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20-%20La%20Femme%20au%20tub%2C%20circa%201891.jpg?width=500",
+    "qid": "Q83179697",
+    "wikidata": "https://www.wikidata.org/wiki/Q83179697",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q83179697",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hiroshima-museum-of-art",
+    "location_src": "Hiroshima Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "At the Milliner's",
+    "year": "1882",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/At%20the%20Milliner%27s%20MET%20DT1046.jpg?width=500",
+    "qid": "Q19912193",
+    "wikidata": "https://www.wikidata.org/wiki/Q19912193",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19912193",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     18.07806,
+     59.32861
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Two Dancers",
+    "year": "",
+    "location": "Nationalmuseum",
+    "city": "Stockholm",
+    "country": "Sweden",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Two%20Dancers%20%28Edgar%20Degas%29%20-%20Nationalmuseum%20-%2024287.tif?width=500",
+    "qid": "Q18586774",
+    "wikidata": "https://www.wikidata.org/wiki/Q18586774",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18586774",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "nationalmuseum",
+    "location_src": "Nationalmuseum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Stockholm Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Dancers",
+    "year": "1899",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Dancers%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28797675",
+    "wikidata": "https://www.wikidata.org/wiki/Q28797675",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28797675",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.32653,
+     48.85997
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Hilaire de Gas",
+    "year": "1857",
+    "location": "Musée d'Orsay",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20degas%2C%20hilaire%20de%20gas%2C%201857.JPG?width=500",
+    "qid": "Q64491270",
+    "wikidata": "https://www.wikidata.org/wiki/Q64491270",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64491270",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-d-orsay",
+    "location_src": "Musée d'Orsay",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "7th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "A Woman Combing Her Hair",
+    "year": "1884",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Germain%20Hilaire%20Degas%20029.jpg?width=500",
+    "qid": "Q3714079",
+    "wikidata": "https://www.wikidata.org/wiki/Q3714079",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3714079",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "A Woman Ironing",
+    "year": "1873",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A%20Woman%20Ironing%20MET%20DT1910.jpg?width=500",
+    "qid": "Q19904848",
+    "wikidata": "https://www.wikidata.org/wiki/Q19904848",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19904848",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Self-Portrait",
+    "year": "1855",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20self-portrait%20c1855.png?width=500",
+    "qid": "Q19912684",
+    "wikidata": "https://www.wikidata.org/wiki/Q19912684",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19912684",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.69493,
+     40.41604
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "At the Milliner's",
+    "year": "1882",
+    "location": "Thyssen-Bornemisza Museum",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Dans%20la%20chapellerie.jpg?width=500",
+    "qid": "Q21711713",
+    "wikidata": "https://www.wikidata.org/wiki/Q21711713",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21711713",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "thyssen-bornemisza-museum",
+    "location_src": "Thyssen-Bornemisza Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.8189,
+     41.7222
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "The Tub",
+    "year": "1886",
+    "location": "Hill-Stead Museum",
+    "city": "Farmington",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Germain%20Hilaire%20Degas%20032.jpg?width=500",
+    "qid": "Q84729390",
+    "wikidata": "https://www.wikidata.org/wiki/Q84729390",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q84729390",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hill-stead-museum",
+    "location_src": "Hill-Stead Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "After the bath - woman drying herself",
+    "year": "1895",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Apr%C3%A8s%20le%20bain%20d%27E.%20Degas%20%28Fondation%20Vuitton%2C%20Paris%29%20%2846499623535%29.jpg?width=500",
+    "qid": "Q88311880",
+    "wikidata": "https://www.wikidata.org/wiki/Q88311880",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q88311880",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     140.3324,
+     38.25589
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Dancers, Pink and Green",
+    "year": "1894",
+    "location": "Yamagata Museum of Art",
+    "city": "Yamagata",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Danseuses%2C%20rose%20et%20vert%20by%20Degas%20%28Yamagata%20Museum%20of%20Art%29.jpg?width=500",
+    "qid": "Q95911385",
+    "wikidata": "https://www.wikidata.org/wiki/Q95911385",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q95911385",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "yamagata-museum-of-art",
+    "location_src": "Yamagata Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     34.78667,
+     32.0775
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Ballet Scene",
+    "year": "1888",
+    "location": "Tel Aviv Museum of Art",
+    "city": "Tel Aviv",
+    "country": "Israel",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/1889%20Degas%20Ballet%20Scene%20Tel%20Aviv%20Museum%20of%20Art%20anagoria.jpg?width=500",
+    "qid": "Q124724884",
+    "wikidata": "https://www.wikidata.org/wiki/Q124724884",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124724884",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "tel-aviv-museum-of-art",
+    "location_src": "Tel Aviv Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.36833,
+     48.20472
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Two Dancers",
+    "year": "1905",
+    "location": "Albertina",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Edgar%20Degas%20-%20Two%20Dancers%2C%20c.%201905%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18684738",
+    "wikidata": "https://www.wikidata.org/wiki/Q18684738",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18684738",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "albertina",
+    "location_src": "Albertina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9672,
+     40.7711
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "The Rehearsal",
+    "year": "1878",
+    "location": "Frick Collection",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Degas%20-%20The%20Rehearsal%2C%201878%E2%80%9379.jpg?width=500",
+    "qid": "Q19857216",
+    "wikidata": "https://www.wikidata.org/wiki/Q19857216",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19857216",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "frick-collection",
+    "location_src": "The Frick Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57178,
+     48.14958
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "After the Bath.",
+    "year": "1890",
+    "location": "Bavarian State Painting Collections",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/After%20the%20Bath%20Edgar%20Degas%20c.1890.jpg?width=500",
+    "qid": "Q30064807",
+    "wikidata": "https://www.wikidata.org/wiki/Q30064807",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q30064807",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "bavarian-state-painting-collections",
+    "location_src": "Bavarian State Painting Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     34.78667,
+     32.0775
+    ]
+   },
+   "properties": {
+    "painter": "Edgar Degas",
+    "title": "Two Dancers",
+    "year": "1893",
+    "location": "Tel Aviv Museum of Art",
+    "city": "Tel Aviv",
+    "country": "Israel",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Two%20dancers%20by%20Edgar%20Degas.jpg?width=500",
+    "qid": "Q124724883",
+    "wikidata": "https://www.wikidata.org/wiki/Q124724883",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124724883",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "tel-aviv-museum-of-art",
+    "location_src": "Tel Aviv Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

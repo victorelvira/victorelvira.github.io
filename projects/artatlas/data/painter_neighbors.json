@@ -8,30 +8,30 @@
 "Bernardo Strozzi",
 "Federico Barocci",
 "Guido Reni",
-"Veronese",
-"Lorenzo Lotto"
+"Lorenzo Lotto",
+"Veronese"
 ]
 },
 "Albrecht Dürer": {
-"n": 145,
+"n": 149,
 "near": [
 "Lucas Cranach the Elder",
 "Lorenzo Lotto",
 "Antonello da Messina",
 "Hans Memling",
-"Pontormo",
 "Giorgione",
+"Pontormo",
 "Jan van Eyck",
 "Titian"
 ]
 },
 "Andrea del Sarto": {
-"n": 100,
+"n": 101,
 "near": [
 "Raphael",
 "Correggio",
-"Carlo Maratta",
 "Parmigianino",
+"Carlo Maratta",
 "Annibale Carracci",
 "Pontormo",
 "Guido Reni",
@@ -43,8 +43,8 @@
 "near": [
 "Donatello",
 "Michelangelo",
-"Giovanni Pisano",
 "Bernini",
+"Giovanni Pisano",
 "Lorenzo Ghiberti",
 "Leonardo da Vinci",
 "Mantegna",
@@ -52,7 +52,7 @@
 ]
 },
 "Annibale Carracci": {
-"n": 198,
+"n": 202,
 "near": [
 "Agostino Carracci",
 "Guercino",
@@ -60,38 +60,38 @@
 "Luca Giordano",
 "Guido Reni",
 "Pietro da Cortona",
-"Carlo Maratta",
-"Dosso Dossi"
+"Domenichino",
+"Carlo Maratta"
 ]
 },
 "Anthony van Dyck": {
-"n": 985,
+"n": 1017,
 "near": [
 "Velázquez",
 "Rembrandt",
 "Titian",
 "Frans Hals",
 "Federico Barocci",
-"Bernardo Strozzi",
 "Goya",
+"Bernardo Strozzi",
 "Pompeo Batoni"
 ]
 },
 "Antonello da Messina": {
-"n": 35,
+"n": 45,
 "near": [
 "Hans Memling",
 "Jan van Eyck",
+"Albrecht Dürer",
 "Giovanni Bellini",
 "Rogier van der Weyden",
-"Albrecht Dürer",
+"Lucas Cranach the Elder",
 "Filippino Lippi",
-"Pietro Perugino",
-"Lucas Cranach the Elder"
+"Pontormo"
 ]
 },
 "Antonio Canova": {
-"n": 72,
+"n": 73,
 "near": [
 "Bernini",
 "Michelangelo",
@@ -104,7 +104,7 @@
 ]
 },
 "Artemisia Gentileschi": {
-"n": 64,
+"n": 72,
 "near": [
 "Orazio Gentileschi",
 "Caravaggio",
@@ -117,46 +117,46 @@
 ]
 },
 "Bernardo Strozzi": {
-"n": 131,
+"n": 138,
 "near": [
 "Guercino",
 "Agostino Carracci",
 "Federico Barocci",
-"Murillo",
 "Mattia Preti",
-"Carlo Maratta",
 "Caravaggio",
-"Guido Reni"
+"Murillo",
+"Carlo Maratta",
+"Annibale Carracci"
 ]
 },
 "Bernini": {
-"n": 85,
+"n": 98,
 "near": [
 "Antonio Canova",
 "Donatello",
-"Giovanni Pisano",
-"Michelangelo",
 "Andrea del Verrocchio",
+"Michelangelo",
+"Giovanni Pisano",
 "Lorenzo Ghiberti",
 "Giulio Romano",
-"Mantegna"
+"Zurbarán"
 ]
 },
 "Botticelli": {
-"n": 149,
+"n": 164,
 "near": [
 "Filippino Lippi",
-"Luca Signorelli",
 "Pietro Perugino",
+"Luca Signorelli",
 "Domenico Ghirlandaio",
 "Fra Filippo Lippi",
-"Giovanni Bellini",
 "Cima da Conegliano",
-"Raphael"
+"Raphael",
+"Giovanni Bellini"
 ]
 },
 "Bramante": {
-"n": 35,
+"n": 36,
 "near": [
 "Giovanni Pisano",
 "Giulio Romano",
@@ -169,14 +169,14 @@
 ]
 },
 "Bronzino": {
-"n": 106,
+"n": 112,
 "near": [
 "Parmigianino",
 "Lucas Cranach the Elder",
-"Raphael",
 "Titian",
-"Sebastiano del Piombo",
+"Raphael",
 "Pontormo",
+"Sebastiano del Piombo",
 "Andrea del Sarto",
 "Giorgione"
 ]
@@ -190,21 +190,21 @@
 "Paul Gauguin",
 "Georges Seurat",
 "Pierre-Auguste Renoir",
-"Edgar Degas",
-"Édouard Manet"
+"Édouard Manet",
+"Edgar Degas"
 ]
 },
 "Canaletto": {
-"n": 353,
+"n": 354,
 "near": [
 "Francesco Guardi",
 "Giovanni Paolo Panini",
 "Claude Lorrain",
 "J.M.W. Turner",
-"Domenichino",
+"Bramante",
 "Giulio Romano",
-"Vittore Carpaccio",
-"Bramante"
+"Domenichino",
+"Vittore Carpaccio"
 ]
 },
 "Caravaggio": {
@@ -213,80 +213,80 @@
 "Mattia Preti",
 "Guercino",
 "Bernardo Strozzi",
-"Artemisia Gentileschi",
 "Orazio Gentileschi",
 "Annibale Carracci",
+"Artemisia Gentileschi",
 "Guido Reni",
 "Ribera"
 ]
 },
 "Carlo Crivelli": {
-"n": 100,
+"n": 110,
 "near": [
 "Fra Filippo Lippi",
 "Masaccio",
 "Filippino Lippi",
-"Luca Signorelli",
 "Fra Angelico",
 "Jan van Eyck",
+"Luca Signorelli",
 "Domenico Ghirlandaio",
 "Botticelli"
 ]
 },
 "Carlo Maratta": {
-"n": 95,
+"n": 100,
 "near": [
 "Guido Reni",
 "Pietro da Cortona",
-"Guercino",
-"Annibale Carracci",
-"Correggio",
 "Murillo",
+"Guercino",
+"Correggio",
 "Federico Barocci",
+"Annibale Carracci",
 "Agostino Carracci"
 ]
 },
 "Caspar David Friedrich": {
-"n": 174,
+"n": 175,
 "near": [
 "J.M.W. Turner",
 "Claude Monet",
 "Vincent van Gogh",
-"Camille Pissarro",
 "Salvator Rosa",
-"Claude Lorrain",
+"Camille Pissarro",
 "Eugène Delacroix",
+"Claude Lorrain",
 "Ignacio Zuloaga"
 ]
 },
 "Cima da Conegliano": {
-"n": 98,
+"n": 121,
 "near": [
-"Pietro Perugino",
 "Giovanni Bellini",
+"Pietro Perugino",
 "Filippino Lippi",
 "Botticelli",
-"Luca Signorelli",
 "Raphael",
+"Luca Signorelli",
 "Domenico Ghirlandaio",
 "Mantegna"
 ]
 },
 "Claude Lorrain": {
-"n": 199,
+"n": 209,
 "near": [
 "Salvator Rosa",
 "J.M.W. Turner",
-"Domenichino",
 "Francesco Guardi",
+"Domenichino",
 "Giovanni Paolo Panini",
 "Nicolas Poussin",
-"Pietro da Cortona",
-"Caspar David Friedrich"
+"Eugène Delacroix",
+"Pietro da Cortona"
 ]
 },
 "Claude Monet": {
-"n": 948,
+"n": 1018,
 "near": [
 "Georges Seurat",
 "Camille Pissarro",
@@ -295,20 +295,20 @@
 "Paul Gauguin",
 "Pierre-Auguste Renoir",
 "Edvard Munch",
-"Joaquín Sorolla"
+"Gustav Klimt"
 ]
 },
 "Correggio": {
-"n": 112,
+"n": 122,
 "near": [
 "Andrea del Sarto",
-"Raphael",
 "Carlo Maratta",
 "Guido Reni",
+"Raphael",
 "Annibale Carracci",
 "Parmigianino",
 "Agostino Carracci",
-"Leonardo da Vinci"
+"Murillo"
 ]
 },
 "Diego Rivera": {
@@ -320,12 +320,12 @@
 "Joan Miró",
 "Edvard Munch",
 "Paul Gauguin",
-"Vincent van Gogh",
-"Paolo Uccello"
+"Paolo Uccello",
+"Vincent van Gogh"
 ]
 },
 "Domenichino": {
-"n": 99,
+"n": 103,
 "near": [
 "Pietro da Cortona",
 "Annibale Carracci",
@@ -333,21 +333,21 @@
 "Veronese",
 "Carlo Maratta",
 "Nicolas Poussin",
-"Rubens",
-"Sebastiano Ricci"
+"Sebastiano Ricci",
+"Rubens"
 ]
 },
 "Domenico Ghirlandaio": {
-"n": 109,
+"n": 113,
 "near": [
 "Filippino Lippi",
 "Botticelli",
 "Fra Filippo Lippi",
 "Pietro Perugino",
-"Vittore Carpaccio",
 "Luca Signorelli",
+"Vittore Carpaccio",
 "Piero della Francesca",
-"Cima da Conegliano"
+"Mantegna"
 ]
 },
 "Donatello": {
@@ -359,18 +359,18 @@
 "Bernini",
 "Michelangelo",
 "Antonio Canova",
-"Carlo Crivelli",
-"Paolo Uccello"
+"Paolo Uccello",
+"Carlo Crivelli"
 ]
 },
 "Dosso Dossi": {
-"n": 81,
+"n": 82,
 "near": [
-"Annibale Carracci",
 "Domenichino",
+"Annibale Carracci",
+"Lorenzo Lotto",
 "Veronese",
 "Titian",
-"Lorenzo Lotto",
 "Giorgione",
 "Agostino Carracci",
 "Parmigianino"
@@ -390,20 +390,20 @@
 ]
 },
 "Edgar Degas": {
-"n": 379,
+"n": 407,
 "near": [
 "Édouard Manet",
 "Joaquín Sorolla",
 "Pierre-Auguste Renoir",
 "Edvard Munch",
 "Paul Gauguin",
-"Ignacio Zuloaga",
 "Vincent van Gogh",
+"Ignacio Zuloaga",
 "Paul Cézanne"
 ]
 },
 "Edvard Munch": {
-"n": 1417,
+"n": 1420,
 "near": [
 "Paul Cézanne",
 "Paul Gauguin",
@@ -411,12 +411,12 @@
 "Edgar Degas",
 "Joaquín Sorolla",
 "Pierre-Auguste Renoir",
-"Georges Seurat",
-"Édouard Manet"
+"Édouard Manet",
+"Georges Seurat"
 ]
 },
 "El Greco": {
-"n": 336,
+"n": 378,
 "near": [
 "Zurbarán",
 "Ribera",
@@ -429,7 +429,7 @@
 ]
 },
 "Eugène Delacroix": {
-"n": 393,
+"n": 407,
 "near": [
 "Rubens",
 "Giovanni Battista Tiepolo",
@@ -445,8 +445,8 @@
 "n": 73,
 "near": [
 "Carlo Maratta",
-"Bernardo Strozzi",
 "Agostino Carracci",
+"Bernardo Strozzi",
 "Rubens",
 "Murillo",
 "Annibale Carracci",
@@ -455,20 +455,20 @@
 ]
 },
 "Filippino Lippi": {
-"n": 62,
+"n": 65,
 "near": [
 "Botticelli",
-"Pietro Perugino",
 "Domenico Ghirlandaio",
-"Cima da Conegliano",
+"Pietro Perugino",
 "Luca Signorelli",
+"Cima da Conegliano",
 "Fra Filippo Lippi",
 "Giovanni Bellini",
 "Mantegna"
 ]
 },
 "Fra Angelico": {
-"n": 202,
+"n": 210,
 "near": [
 "Giotto",
 "Fra Filippo Lippi",
@@ -489,12 +489,12 @@
 "Fra Angelico",
 "Luca Signorelli",
 "Pietro Perugino",
-"Cima da Conegliano",
+"Carlo Crivelli",
 "Masaccio"
 ]
 },
 "Francesco Guardi": {
-"n": 347,
+"n": 350,
 "near": [
 "Canaletto",
 "J.M.W. Turner",
@@ -507,15 +507,15 @@
 ]
 },
 "Frans Hals": {
-"n": 218,
+"n": 243,
 "near": [
 "Velázquez",
-"Anthony van Dyck",
 "Rembrandt",
+"Anthony van Dyck",
 "Giovanni Battista Moroni",
 "Hans Holbein the Younger",
 "Goya",
-"Jacques-Louis David",
+"Pompeo Batoni",
 "Titian"
 ]
 },
@@ -551,8 +551,8 @@
 "Caravaggio",
 "Zurbarán",
 "Bernardo Strozzi",
-"Ribera",
 "Mattia Preti",
+"Ribera",
 "Orazio Gentileschi",
 "Vermeer",
 "Guercino"
@@ -562,22 +562,22 @@
 "n": 43,
 "near": [
 "Dosso Dossi",
-"Sebastiano del Piombo",
 "Titian",
+"Sebastiano del Piombo",
 "Albrecht Dürer",
+"Lorenzo Lotto",
 "Andrea del Sarto",
 "Parmigianino",
-"Lorenzo Lotto",
 "Pontormo"
 ]
 },
 "Giotto": {
-"n": 126,
+"n": 142,
 "near": [
 "Fra Angelico",
 "Duccio",
-"Piero della Francesca",
 "Masaccio",
+"Piero della Francesca",
 "Domenico Ghirlandaio",
 "Fra Filippo Lippi",
 "Paolo Uccello",
@@ -585,20 +585,20 @@
 ]
 },
 "Giovanni Battista Moroni": {
-"n": 95,
+"n": 99,
 "near": [
 "Velázquez",
 "Titian",
-"Sebastiano del Piombo",
 "Hans Holbein the Younger",
+"Sebastiano del Piombo",
 "Anthony van Dyck",
 "Bronzino",
 "Frans Hals",
-"Zurbarán"
+"Tintoretto"
 ]
 },
 "Giovanni Battista Tiepolo": {
-"n": 257,
+"n": 268,
 "near": [
 "Sebastiano Ricci",
 "Luca Giordano",
@@ -611,37 +611,37 @@
 ]
 },
 "Giovanni Bellini": {
-"n": 159,
+"n": 180,
 "near": [
 "Cima da Conegliano",
 "Botticelli",
 "Filippino Lippi",
 "Pietro Perugino",
 "Raphael",
-"Antonello da Messina",
-"Luca Signorelli",
-"Mantegna"
+"Hans Memling",
+"Rogier van der Weyden",
+"Antonello da Messina"
 ]
 },
 "Giovanni Paolo Panini": {
-"n": 144,
+"n": 156,
 "near": [
 "Francesco Guardi",
 "Canaletto",
+"Sebastiano Ricci",
 "Claude Lorrain",
 "Domenichino",
-"Sebastiano Ricci",
 "Nicolas Poussin",
-"Pietro da Cortona",
-"Giovanni Battista Tiepolo"
+"Giovanni Battista Tiepolo",
+"Pietro da Cortona"
 ]
 },
 "Giovanni Pisano": {
 "n": 16,
 "near": [
 "Donatello",
-"Bernini",
 "Andrea del Verrocchio",
+"Bernini",
 "Michelangelo",
 "Antonio Canova",
 "Lorenzo Ghiberti",
@@ -654,16 +654,16 @@
 "near": [
 "Raphael",
 "Annibale Carracci",
-"Correggio",
-"Veronese",
 "Pontormo",
+"Veronese",
+"Correggio",
 "Pietro da Cortona",
 "Domenichino",
 "Mantegna"
 ]
 },
 "Goya": {
-"n": 441,
+"n": 442,
 "near": [
 "Jacques-Louis David",
 "Velázquez",
@@ -672,24 +672,24 @@
 "Anthony van Dyck",
 "Pompeo Batoni",
 "Federico Barocci",
-"Bernardo Strozzi"
+"Titian"
 ]
 },
 "Guercino": {
-"n": 223,
+"n": 228,
 "near": [
 "Annibale Carracci",
 "Guido Reni",
 "Carlo Maratta",
 "Luca Giordano",
-"Agostino Carracci",
 "Mattia Preti",
+"Agostino Carracci",
 "Bernardo Strozzi",
 "Pietro da Cortona"
 ]
 },
 "Guido Reni": {
-"n": 262,
+"n": 271,
 "near": [
 "Guercino",
 "Carlo Maratta",
@@ -698,7 +698,7 @@
 "Agostino Carracci",
 "Orazio Gentileschi",
 "Andrea del Sarto",
-"Parmigianino"
+"Murillo"
 ]
 },
 "Gustav Klimt": {
@@ -718,17 +718,17 @@
 "n": 146,
 "near": [
 "Giovanni Battista Moroni",
-"Lucas Cranach the Elder",
 "Frans Hals",
-"Velázquez",
+"Lucas Cranach the Elder",
 "Albrecht Dürer",
+"Velázquez",
 "Anthony van Dyck",
-"Sebastiano del Piombo",
-"Hans Memling"
+"Hans Memling",
+"Sebastiano del Piombo"
 ]
 },
 "Hans Memling": {
-"n": 147,
+"n": 153,
 "near": [
 "Rogier van der Weyden",
 "Antonello da Messina",
@@ -741,16 +741,16 @@
 ]
 },
 "Hieronymus Bosch": {
-"n": 82,
+"n": 89,
 "near": [
 "Vittore Carpaccio",
 "Luca Signorelli",
 "Lorenzo Lotto",
 "Mantegna",
 "Paolo Uccello",
-"Pontormo",
 "Pieter Bruegel the Elder",
-"Filippino Lippi"
+"Pontormo",
+"Rogier van der Weyden"
 ]
 },
 "Ignacio Zuloaga": {
@@ -767,42 +767,42 @@
 ]
 },
 "J.M.W. Turner": {
-"n": 623,
+"n": 649,
 "near": [
 "Caspar David Friedrich",
 "Francesco Guardi",
 "Claude Lorrain",
-"Eugène Delacroix",
 "Salvator Rosa",
+"Eugène Delacroix",
 "Claude Monet",
 "Goya",
 "Camille Pissarro"
 ]
 },
 "Jacques-Louis David": {
-"n": 119,
+"n": 123,
 "near": [
 "Goya",
 "Pompeo Batoni",
 "Velázquez",
-"Anthony van Dyck",
-"Rembrandt",
 "Bernardo Strozzi",
+"Anthony van Dyck",
 "Titian",
-"Federico Barocci"
+"Rembrandt",
+"Guido Reni"
 ]
 },
 "Jan van Eyck": {
-"n": 56,
+"n": 57,
 "near": [
 "Rogier van der Weyden",
 "Hans Memling",
 "Antonello da Messina",
 "Albrecht Dürer",
-"Lucas Cranach the Elder",
 "Domenico Ghirlandaio",
-"Vittore Carpaccio",
-"Filippino Lippi"
+"Lucas Cranach the Elder",
+"Filippino Lippi",
+"Carlo Crivelli"
 ]
 },
 "Joan Miró": {
@@ -815,7 +815,7 @@
 "Paolo Uccello",
 "Michelangelo",
 "Edvard Munch",
-"Giulio Romano"
+"Bramante"
 ]
 },
 "Joaquín Sorolla": {
@@ -832,7 +832,7 @@
 ]
 },
 "Julio Romero de Torres": {
-"n": 130,
+"n": 133,
 "near": [
 "Ignacio Zuloaga",
 "Édouard Manet",
@@ -840,12 +840,12 @@
 "Edgar Degas",
 "Goya",
 "Giorgione",
-"Joaquín Sorolla",
-"Zurbarán"
+"Zurbarán",
+"Joaquín Sorolla"
 ]
 },
 "Leonardo da Vinci": {
-"n": 35,
+"n": 36,
 "near": [
 "Raphael",
 "Correggio",
@@ -854,7 +854,7 @@
 "Andrea del Sarto",
 "Mantegna",
 "Lorenzo Lotto",
-"Albrecht Dürer"
+"Filippino Lippi"
 ]
 },
 "Lorenzo Ghiberti": {
@@ -871,16 +871,16 @@
 ]
 },
 "Lorenzo Lotto": {
-"n": 143,
+"n": 151,
 "near": [
 "Pontormo",
 "Raphael",
 "Dosso Dossi",
-"Tintoretto",
 "Agostino Carracci",
+"Tintoretto",
 "Annibale Carracci",
-"Albrecht Dürer",
-"Luca Signorelli"
+"Andrea del Sarto",
+"Albrecht Dürer"
 ]
 },
 "Luca Giordano": {
@@ -890,36 +890,36 @@
 "Mattia Preti",
 "Annibale Carracci",
 "Rubens",
-"Pietro da Cortona",
 "Guercino",
+"Pietro da Cortona",
 "Veronese",
-"Giovanni Battista Tiepolo"
+"Nicolas Poussin"
 ]
 },
 "Luca Signorelli": {
-"n": 73,
+"n": 79,
 "near": [
 "Filippino Lippi",
 "Mantegna",
 "Botticelli",
 "Pietro Perugino",
 "Domenico Ghirlandaio",
-"Cima da Conegliano",
 "Raphael",
-"Pontormo"
+"Pontormo",
+"Fra Filippo Lippi"
 ]
 },
 "Lucas Cranach the Elder": {
-"n": 680,
+"n": 775,
 "near": [
 "Albrecht Dürer",
 "Hans Memling",
 "Bronzino",
 "Rogier van der Weyden",
 "Jan van Eyck",
-"Antonello da Messina",
 "Lorenzo Lotto",
-"Giorgione"
+"Antonello da Messina",
+"Pontormo"
 ]
 },
 "Mantegna": {
@@ -928,28 +928,28 @@
 "Luca Signorelli",
 "Filippino Lippi",
 "Botticelli",
-"Raphael",
 "Domenico Ghirlandaio",
+"Raphael",
 "Pontormo",
-"Cima da Conegliano",
-"Pietro Perugino"
+"Pietro Perugino",
+"Lorenzo Lotto"
 ]
 },
 "Masaccio": {
-"n": 25,
+"n": 27,
 "near": [
 "Fra Angelico",
 "Piero della Francesca",
-"Fra Filippo Lippi",
 "Filippino Lippi",
-"Luca Signorelli",
-"Carlo Crivelli",
 "Domenico Ghirlandaio",
-"Giotto"
+"Fra Filippo Lippi",
+"Luca Signorelli",
+"Giotto",
+"Mantegna"
 ]
 },
 "Mattia Preti": {
-"n": 83,
+"n": 86,
 "near": [
 "Luca Giordano",
 "Guercino",
@@ -962,33 +962,33 @@
 ]
 },
 "Michelangelo": {
-"n": 129,
+"n": 132,
 "near": [
 "Donatello",
 "Andrea del Verrocchio",
 "Bernini",
 "Antonio Canova",
-"Giovanni Pisano",
 "Giulio Romano",
+"Giovanni Pisano",
 "Mantegna",
 "Pontormo"
 ]
 },
 "Murillo": {
-"n": 271,
+"n": 299,
 "near": [
 "Carlo Maratta",
 "Federico Barocci",
 "Bernardo Strozzi",
-"Guercino",
 "Guido Reni",
+"Guercino",
 "Andrea del Sarto",
-"Annibale Carracci",
-"Pietro da Cortona"
+"Correggio",
+"Annibale Carracci"
 ]
 },
 "Nicolas Poussin": {
-"n": 210,
+"n": 219,
 "near": [
 "Sebastiano Ricci",
 "Pietro da Cortona",
@@ -1001,16 +1001,16 @@
 ]
 },
 "Orazio Gentileschi": {
-"n": 51,
+"n": 60,
 "near": [
 "Guido Reni",
 "Artemisia Gentileschi",
-"Guercino",
 "Annibale Carracci",
+"Guercino",
 "Caravaggio",
 "Correggio",
 "Carlo Maratta",
-"Agostino Carracci"
+"Luca Giordano"
 ]
 },
 "Pablo Picasso": {
@@ -1027,23 +1027,23 @@
 ]
 },
 "Paolo Uccello": {
-"n": 32,
+"n": 34,
 "near": [
 "Piero della Francesca",
 "Fra Angelico",
 "Giotto",
 "Mantegna",
 "Masaccio",
+"Domenico Ghirlandaio",
 "Vittore Carpaccio",
-"Hieronymus Bosch",
-"Domenico Ghirlandaio"
+"Hieronymus Bosch"
 ]
 },
 "Parmigianino": {
 "n": 59,
 "near": [
-"Titian",
 "Andrea del Sarto",
+"Titian",
 "Correggio",
 "Agostino Carracci",
 "Annibale Carracci",
@@ -1053,20 +1053,20 @@
 ]
 },
 "Paul Cézanne": {
-"n": 617,
+"n": 652,
 "near": [
 "Paul Gauguin",
 "Vincent van Gogh",
 "Edvard Munch",
-"Claude Monet",
 "Pierre-Auguste Renoir",
+"Claude Monet",
 "Camille Pissarro",
 "Édouard Manet",
 "Georges Seurat"
 ]
 },
 "Paul Gauguin": {
-"n": 389,
+"n": 391,
 "near": [
 "Paul Cézanne",
 "Vincent van Gogh",
@@ -1079,20 +1079,20 @@
 ]
 },
 "Piero della Francesca": {
-"n": 46,
+"n": 47,
 "near": [
 "Domenico Ghirlandaio",
 "Masaccio",
 "Giotto",
 "Vittore Carpaccio",
-"Filippino Lippi",
 "Mantegna",
+"Fra Angelico",
 "Paolo Uccello",
-"Fra Angelico"
+"Filippino Lippi"
 ]
 },
 "Pierre-Auguste Renoir": {
-"n": 1010,
+"n": 1015,
 "near": [
 "Edgar Degas",
 "Édouard Manet",
@@ -1105,29 +1105,29 @@
 ]
 },
 "Pieter Bruegel the Elder": {
-"n": 47,
+"n": 49,
 "near": [
 "Hieronymus Bosch",
 "Vittore Carpaccio",
 "Eugène Delacroix",
 "Mantegna",
 "Tintoretto",
-"Paolo Uccello",
+"Luca Signorelli",
 "Lorenzo Lotto",
-"Luca Signorelli"
+"Paolo Uccello"
 ]
 },
 "Pietro Perugino": {
-"n": 152,
+"n": 167,
 "near": [
 "Filippino Lippi",
-"Cima da Conegliano",
 "Botticelli",
-"Luca Signorelli",
+"Cima da Conegliano",
 "Domenico Ghirlandaio",
+"Luca Signorelli",
 "Giovanni Bellini",
 "Raphael",
-"Fra Filippo Lippi"
+"Mantegna"
 ]
 },
 "Pietro da Cortona": {
@@ -1150,40 +1150,40 @@
 "Anthony van Dyck",
 "Goya",
 "Velázquez",
-"Bernardo Strozzi",
 "Carlo Maratta",
+"Bernardo Strozzi",
 "Federico Barocci",
-"Titian"
+"Rembrandt"
 ]
 },
 "Pontormo": {
-"n": 56,
+"n": 59,
 "near": [
 "Raphael",
 "Lorenzo Lotto",
-"Luca Signorelli",
-"Mantegna",
 "Andrea del Sarto",
+"Mantegna",
+"Luca Signorelli",
 "Filippino Lippi",
 "Botticelli",
 "Annibale Carracci"
 ]
 },
 "Raphael": {
-"n": 235,
+"n": 239,
 "near": [
 "Andrea del Sarto",
-"Correggio",
 "Botticelli",
 "Pontormo",
-"Giovanni Bellini",
+"Correggio",
 "Filippino Lippi",
+"Lorenzo Lotto",
 "Cima da Conegliano",
-"Lorenzo Lotto"
+"Giovanni Bellini"
 ]
 },
 "Rembrandt": {
-"n": 543,
+"n": 582,
 "near": [
 "Velázquez",
 "Anthony van Dyck",
@@ -1198,37 +1198,37 @@
 "Ribera": {
 "n": 245,
 "near": [
-"El Greco",
 "Bernardo Strozzi",
+"El Greco",
 "Caravaggio",
-"Mattia Preti",
 "Guercino",
+"Mattia Preti",
 "Zurbarán",
 "Titian",
 "Guido Reni"
 ]
 },
 "Rogier van der Weyden": {
-"n": 76,
+"n": 82,
 "near": [
 "Hans Memling",
 "Jan van Eyck",
-"Antonello da Messina",
 "Filippino Lippi",
 "Giovanni Bellini",
+"Antonello da Messina",
 "Botticelli",
 "Domenico Ghirlandaio",
 "Lucas Cranach the Elder"
 ]
 },
 "Rubens": {
-"n": 1261,
+"n": 1330,
 "near": [
 "Luca Giordano",
 "Veronese",
 "Annibale Carracci",
-"Tintoretto",
 "Pietro da Cortona",
+"Tintoretto",
 "Sebastiano Ricci",
 "Federico Barocci",
 "Carlo Maratta"
@@ -1248,7 +1248,7 @@
 ]
 },
 "Salvator Rosa": {
-"n": 163,
+"n": 170,
 "near": [
 "Domenichino",
 "Eugène Delacroix",
@@ -1261,7 +1261,7 @@
 ]
 },
 "Sebastiano Ricci": {
-"n": 150,
+"n": 164,
 "near": [
 "Luca Giordano",
 "Giovanni Battista Tiepolo",
@@ -1274,7 +1274,7 @@
 ]
 },
 "Sebastiano del Piombo": {
-"n": 62,
+"n": 65,
 "near": [
 "Titian",
 "Giorgione",
@@ -1287,10 +1287,10 @@
 ]
 },
 "Tintoretto": {
-"n": 345,
+"n": 369,
 "near": [
-"Veronese",
 "Titian",
+"Veronese",
 "Rubens",
 "Annibale Carracci",
 "Lorenzo Lotto",
@@ -1300,7 +1300,7 @@
 ]
 },
 "Titian": {
-"n": 320,
+"n": 341,
 "near": [
 "Tintoretto",
 "Sebastiano del Piombo",
@@ -1308,12 +1308,12 @@
 "Dosso Dossi",
 "Federico Barocci",
 "Giorgione",
-"Veronese",
-"Agostino Carracci"
+"Agostino Carracci",
+"Veronese"
 ]
 },
 "Velázquez": {
-"n": 157,
+"n": 162,
 "near": [
 "Anthony van Dyck",
 "Rembrandt",
@@ -1331,50 +1331,50 @@
 "Georges de La Tour",
 "Artemisia Gentileschi",
 "Caravaggio",
-"Bernardo Strozzi",
 "Velázquez",
-"Orazio Gentileschi",
+"Bernardo Strozzi",
 "Zurbarán",
+"Orazio Gentileschi",
 "Giorgione"
 ]
 },
 "Veronese": {
-"n": 307,
+"n": 324,
 "near": [
 "Pietro da Cortona",
 "Annibale Carracci",
 "Tintoretto",
 "Rubens",
 "Domenichino",
-"Dosso Dossi",
 "Sebastiano Ricci",
+"Dosso Dossi",
 "Luca Giordano"
 ]
 },
 "Vincent van Gogh": {
-"n": 698,
+"n": 733,
 "near": [
 "Paul Gauguin",
 "Paul Cézanne",
 "Claude Monet",
-"Georges Seurat",
 "Edvard Munch",
+"Georges Seurat",
 "Camille Pissarro",
 "Edgar Degas",
-"Pierre-Auguste Renoir"
+"Édouard Manet"
 ]
 },
 "Vittore Carpaccio": {
-"n": 69,
+"n": 74,
 "near": [
 "Domenico Ghirlandaio",
 "Luca Signorelli",
 "Filippino Lippi",
 "Mantegna",
-"Botticelli",
+"Hieronymus Bosch",
 "Piero della Francesca",
-"Cima da Conegliano",
-"Hieronymus Bosch"
+"Botticelli",
+"Pietro Perugino"
 ]
 },
 "Zurbarán": {
@@ -1391,16 +1391,16 @@
 ]
 },
 "Édouard Manet": {
-"n": 312,
+"n": 319,
 "near": [
-"Edgar Degas",
 "Joaquín Sorolla",
+"Edgar Degas",
 "Ignacio Zuloaga",
 "Pierre-Auguste Renoir",
 "Vincent van Gogh",
 "Paul Cézanne",
-"Edvard Munch",
-"Paul Gauguin"
+"Paul Gauguin",
+"Edvard Munch"
 ]
 }
 }

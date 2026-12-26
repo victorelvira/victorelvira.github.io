@@ -5642,6 +5642,193 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Two Panels from a Triptych",
+    "year": "",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Memling%20035%20Pagagnotti%20esquerra.jpg?width=500",
+    "qid": "Q26528063",
+    "wikidata": "https://www.wikidata.org/wiki/Q26528063",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26528063",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Virgin and Child",
+    "year": "1485",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Memling%20-%20Virgin%20and%20Child%20-%201933.1050%20-%20Art%20Institute%20of%20Chicago.jpg?width=500",
+    "qid": "Q20268110",
+    "wikidata": "https://www.wikidata.org/wiki/Q20268110",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20268110",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25528,
+     43.76833
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Portrait of a Young Man",
+    "year": "1480",
+    "location": "Uffizi Gallery",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Memling%20Retrat%20d%27un%20jove%20robat%20el%201944%20dels%20Uffizi.jpg?width=500",
+    "qid": "Q43780132",
+    "wikidata": "https://www.wikidata.org/wiki/Q43780132",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q43780132",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "uffizi-gallery",
+    "location_src": "Uffizi Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.54806,
+     47.37028
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Portrait of a Man",
+    "year": "1480",
+    "location": "Kunsthaus Zürich",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Memling%20-%20Bildnis%20eines%20jungen%20Mannes%20-%20KS%201%20-%20Kunsthaus%20Z%C3%BCrich.jpg?width=500",
+    "qid": "Q43829438",
+    "wikidata": "https://www.wikidata.org/wiki/Q43829438",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q43829438",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "kunsthaus-zurich",
+    "location_src": "Kunsthaus Zürich",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Portrait of a Man",
+    "year": "1475",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Memling%20%28c.%201440-1494%29%20-%20Portrait%20of%20a%20Man%20-%20RCIN%20404419%20-%20Royal%20Collection.jpg?width=500",
+    "qid": "Q28026335",
+    "wikidata": "https://www.wikidata.org/wiki/Q28026335",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28026335",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.61167,
+     41.50889
+    ]
+   },
+   "properties": {
+    "painter": "Hans Memling",
+    "title": "Virgin and Child",
+    "year": "1470",
+    "location": "Cleveland Museum of Art",
+    "city": "Cleveland",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Clevelandart%201934.29.jpg?width=500",
+    "qid": "Q44211657",
+    "wikidata": "https://www.wikidata.org/wiki/Q44211657",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q44211657",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "cleveland-museum-of-art",
+    "location_src": "Cleveland Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

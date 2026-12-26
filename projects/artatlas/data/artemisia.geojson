@@ -2632,6 +2632,336 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25528,
+     43.76833
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Saint Catherine of Alexandria",
+    "year": "1615",
+    "location": "Uffizi Gallery",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Artemisia%20Gentileschi%20-%20St%20Catherine%20of%20Alexandria%20-%20WGA8560.jpg?width=500",
+    "qid": "Q29016365",
+    "wikidata": "https://www.wikidata.org/wiki/Q29016365",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29016365",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "uffizi-gallery",
+    "location_src": "Uffizi Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.98777,
+     39.96438
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Bathsheba",
+    "year": "1637",
+    "location": "Columbus Museum of Art",
+    "city": "Columbus",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/David%20and%20Bathsheba%20by%20Artemisia%20Gentileschi.jpg?width=500",
+    "qid": "Q29017592",
+    "wikidata": "https://www.wikidata.org/wiki/Q29017592",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29017592",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Naples",
+    "creation_lat": 40.8358,
+    "creation_lon": 14.2486,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "columbus-museum-of-art",
+    "location_src": "Columbus Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.82049,
+     49.76274
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Self-Portrait",
+    "year": "1610",
+    "location": "Schloss Weißenstein",
+    "city": "Bamberg Rural District",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A.%20Gentileschi%20Autoritratto.jpg?width=500",
+    "qid": "Q56177215",
+    "wikidata": "https://www.wikidata.org/wiki/Q56177215",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q56177215",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "schloss-wei-enstein",
+    "location_src": "Schloss Weißenstein",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.25053,
+     40.86701
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Lucretia",
+    "year": "1643",
+    "location": "Museo di Capodimonte",
+    "city": "Naples",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lucretia%20by%20Artemisia%20Gentileschi2.jpg?width=500",
+    "qid": "Q29016877",
+    "wikidata": "https://www.wikidata.org/wiki/Q29016877",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29016877",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Naples",
+    "creation_lat": 40.8358,
+    "creation_lon": 14.2486,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-di-capodimonte",
+    "location_src": "Museo di Capodimonte",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.72917,
+     59.91167
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Self-Portrait as Saint Catherine of Alexandria",
+    "year": "1614",
+    "location": "National Museum of Norway",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Artemisia%20Gentileschi%20-%20Self-Portrait%20as%20Saint%20Catherine%20of%20Alexandria%20-%20NMK.LAAN.2021.0013%20-%20National%20Museum%20of%20Art%2C%20Architecture%20and%20Design%20%28cropped%29.jpg?width=500",
+    "qid": "Q112629691",
+    "wikidata": "https://www.wikidata.org/wiki/Q112629691",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q112629691",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-of-norway",
+    "location_src": "National Museum of Norway",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.5107,
+     55.9269
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Susanna and the Elders",
+    "year": "1644",
+    "location": "Nivaagaard Museum",
+    "city": "Fredensborg",
+    "country": "Denmark",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Suzanne%20et%20les%20Vieillards%2C%20par%20Artemisia%20Gentileschi%20%E2%80%93%20Nivaagaards%20Malerisamling.jpg?width=500",
+    "qid": "Q136101845",
+    "wikidata": "https://www.wikidata.org/wiki/Q136101845",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q136101845",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Naples",
+    "creation_lat": 40.8358,
+    "creation_lon": 14.2486,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "nivaagaard-museum",
+    "location_src": "Nivaagaard Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Fredensborg Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.475,
+     34.0775
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Lucretia",
+    "year": "1630",
+    "location": "Getty Center",
+    "city": "Los Angeles",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Artemisia%20Gentileschi%20-%20Lucretia%20-%20J.%20Paul%20Getty%20Museum.jpg?width=500",
+    "qid": "Q71254844",
+    "wikidata": "https://www.wikidata.org/wiki/Q71254844",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q71254844",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Naples",
+    "creation_lat": 40.8358,
+    "creation_lon": 14.2486,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "getty-center",
+    "location_src": "Getty Center",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "J. Paul Getty Museum"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.01603,
+     52.4013
+    ]
+   },
+   "properties": {
+    "painter": "Artemisia Gentileschi",
+    "title": "Lucretia",
+    "year": "1626",
+    "location": "New Palace",
+    "city": "Brandenburger Vorstadt",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gentileschi-Lucrezia-Potsdam.jpg?width=500",
+    "qid": "Q29016880",
+    "wikidata": "https://www.wikidata.org/wiki/Q29016880",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29016880",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "new-palace",
+    "location_src": "New Palace",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

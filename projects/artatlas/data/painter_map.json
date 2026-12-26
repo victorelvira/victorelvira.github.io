@@ -2,64 +2,64 @@
  "_doc": "Painter fingerprints (museum-balanced, monochrome photos and sculpture left out), their 2-D MDS map and a split-half stability score. Built by scripts/painter_map.py from embeddings_robust.jsonl",
  "painters": {
   "Agostino Carracci": {
-   "x": 0.3605,
-   "y": 0.3605,
+   "x": 0.5667,
+   "y": 0.3071,
    "near": [
     "Annibale Carracci",
     "Carlo Maratta",
     "Parmigianino",
-    "Veronese",
     "Guido Reni",
+    "Veronese",
     "Bernardo Strozzi",
     "Guercino",
-    "Dosso Dossi"
+    "Lorenzo Lotto"
    ],
    "sim": [
     0.974,
     0.967,
     0.965,
-    0.964,
     0.963,
     0.963,
-    0.96,
-    0.958
+    0.962,
+    0.959,
+    0.959
    ],
    "n_works": 25,
    "n_museums": 20,
-   "stable": 0.05,
-   "median_rank": 8
+   "stable": 0.0,
+   "median_rank": 9
   },
   "Albrecht Dürer": {
-   "x": 0.5093,
-   "y": 0.3287,
+   "x": 0.4417,
+   "y": 0.3439,
    "near": [
     "Lucas Cranach the Elder",
-    "Antonello da Messina",
     "Hans Memling",
+    "Antonello da Messina",
     "Giorgione",
     "Lorenzo Lotto",
-    "Titian",
     "Pontormo",
+    "Titian",
     "Sebastiano del Piombo"
    ],
    "sim": [
-    0.964,
-    0.954,
-    0.951,
-    0.948,
+    0.96,
+    0.95,
+    0.95,
+    0.947,
     0.943,
-    0.943,
-    0.941,
-    0.938
+    0.942,
+    0.942,
+    0.94
    ],
-   "n_works": 138,
+   "n_works": 142,
    "n_museums": 46,
-   "stable": 0.95,
+   "stable": 1.0,
    "median_rank": 1
   },
   "Andrea del Sarto": {
-   "x": 0.3552,
-   "y": 0.2626,
+   "x": 0.5263,
+   "y": 0.2261,
    "near": [
     "Raphael",
     "Correggio",
@@ -78,259 +78,287 @@
     0.953,
     0.952,
     0.952,
-    0.948
+    0.949
    ],
-   "n_works": 95,
+   "n_works": 96,
    "n_museums": 48,
-   "stable": 0.9,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Andrea del Verrocchio": {
-   "x": 0.4465,
-   "y": 0.099,
+   "x": 0.3569,
+   "y": 0.1615,
    "near": [
+    "Cima da Conegliano",
     "Botticelli",
     "Giovanni Bellini",
-    "Cima da Conegliano",
     "Pietro Perugino",
+    "Filippino Lippi",
     "Raphael",
     "Luca Signorelli",
-    "Filippino Lippi",
     "Fra Filippo Lippi"
    ],
    "sim": [
+    0.968,
+    0.964,
     0.963,
-    0.963,
-    0.963,
-    0.955,
+    0.958,
     0.952,
-    0.948,
+    0.952,
     0.947,
     0.945
    ],
    "n_works": 11,
    "n_museums": 8,
    "stable": 0.0,
-   "median_rank": 24
+   "median_rank": 17
   },
   "Annibale Carracci": {
-   "x": 0.3574,
-   "y": 0.3721,
+   "x": 0.5637,
+   "y": 0.3174,
    "near": [
     "Guercino",
-    "Agostino Carracci",
     "Veronese",
-    "Luca Giordano",
+    "Agostino Carracci",
     "Guido Reni",
-    "Carlo Maratta",
+    "Luca Giordano",
     "Domenichino",
+    "Carlo Maratta",
     "Giulio Romano"
    ],
    "sim": [
-    0.977,
+    0.976,
+    0.974,
     0.974,
     0.973,
     0.972,
-    0.972,
-    0.97,
-    0.97,
+    0.971,
+    0.969,
     0.968
    ],
-   "n_works": 182,
-   "n_museums": 77,
+   "n_works": 185,
+   "n_museums": 78,
    "stable": 1.0,
    "median_rank": 1
   },
   "Anthony van Dyck": {
-   "x": 0.2601,
-   "y": 0.5426,
+   "x": 0.7572,
+   "y": 0.3522,
    "near": [
     "Velázquez",
     "Rembrandt",
     "Titian",
-    "Rubens",
-    "Frans Hals",
     "Federico Barocci",
+    "Rubens",
     "Goya",
+    "Frans Hals",
     "Bernardo Strozzi"
    ],
    "sim": [
     0.959,
-    0.945,
-    0.94,
-    0.929,
-    0.929,
-    0.929,
+    0.946,
+    0.943,
+    0.93,
+    0.928,
+    0.927,
     0.926,
-    0.919
+    0.918
    ],
-   "n_works": 916,
-   "n_museums": 324,
+   "n_works": 947,
+   "n_museums": 333,
    "stable": 1.0,
    "median_rank": 1
   },
   "Antonello da Messina": {
-   "x": 0.5562,
-   "y": 0.227,
+   "x": 0.3936,
+   "y": 0.1957,
    "near": [
     "Hans Memling",
     "Albrecht Dürer",
     "Giovanni Bellini",
     "Rogier van der Weyden",
     "Lucas Cranach the Elder",
-    "Mantegna",
     "Jan van Eyck",
-    "Pontormo"
+    "Pontormo",
+    "Giorgione"
    ],
    "sim": [
-    0.97,
-    0.954,
-    0.953,
-    0.944,
-    0.933,
-    0.933,
-    0.932,
-    0.932
+    0.967,
+    0.95,
+    0.939,
+    0.935,
+    0.927,
+    0.926,
+    0.925,
+    0.925
    ],
-   "n_works": 35,
-   "n_museums": 24,
-   "stable": 0.4,
-   "median_rank": 2
+   "n_works": 45,
+   "n_museums": 29,
+   "stable": 0.9,
+   "median_rank": 1
   },
   "Artemisia Gentileschi": {
-   "x": 0.2397,
-   "y": 0.3853,
+   "x": 0.6728,
+   "y": 0.2525,
    "near": [
     "Guido Reni",
     "Orazio Gentileschi",
     "Caravaggio",
+    "Agostino Carracci",
     "Guercino",
     "Bernardo Strozzi",
-    "Agostino Carracci",
     "Annibale Carracci",
     "Parmigianino"
    ],
    "sim": [
     0.955,
-    0.955,
-    0.948,
-    0.945,
+    0.954,
+    0.947,
     0.943,
-    0.943,
+    0.942,
+    0.94,
     0.936,
     0.93
    ],
-   "n_works": 62,
-   "n_museums": 49,
+   "n_works": 69,
+   "n_museums": 52,
    "stable": 1.0,
    "median_rank": 1
   },
   "Bernardo Strozzi": {
-   "x": 0.3081,
-   "y": 0.4224,
+   "x": 0.6476,
+   "y": 0.3187,
    "near": [
     "Agostino Carracci",
     "Guercino",
-    "Federico Barocci",
-    "Murillo",
     "Mattia Preti",
-    "Carlo Maratta",
     "Caravaggio",
+    "Federico Barocci",
+    "Carlo Maratta",
+    "Murillo",
     "Annibale Carracci"
    ],
    "sim": [
-    0.963,
     0.962,
-    0.959,
-    0.958,
-    0.958,
+    0.961,
+    0.96,
     0.957,
-    0.956,
-    0.955
+    0.957,
+    0.954,
+    0.954,
+    0.954
    ],
-   "n_works": 125,
-   "n_museums": 82,
+   "n_works": 132,
+   "n_museums": 85,
    "stable": 1.0,
    "median_rank": 1
   },
+  "Bernini": {
+   "x": 0.8482,
+   "y": 0.3444,
+   "near": [
+    "Velázquez",
+    "Rembrandt",
+    "Ribera",
+    "Sebastiano del Piombo",
+    "Titian",
+    "Anthony van Dyck",
+    "Bernardo Strozzi",
+    "Giorgione"
+   ],
+   "sim": [
+    0.907,
+    0.902,
+    0.896,
+    0.892,
+    0.892,
+    0.882,
+    0.874,
+    0.871
+   ],
+   "n_works": 12,
+   "n_museums": 10,
+   "stable": 0.7,
+   "median_rank": 1
+  },
   "Botticelli": {
-   "x": 0.4738,
-   "y": 0.1626,
+   "x": 0.3614,
+   "y": 0.2321,
    "near": [
     "Filippino Lippi",
     "Fra Filippo Lippi",
-    "Luca Signorelli",
     "Pietro Perugino",
-    "Giovanni Bellini",
     "Cima da Conegliano",
+    "Luca Signorelli",
     "Domenico Ghirlandaio",
-    "Mantegna"
+    "Giovanni Bellini",
+    "Andrea del Verrocchio"
    ],
    "sim": [
-    0.978,
+    0.98,
     0.973,
     0.972,
     0.971,
     0.971,
-    0.971,
-    0.968,
-    0.965
+    0.97,
+    0.969,
+    0.964
    ],
-   "n_works": 138,
-   "n_museums": 67,
-   "stable": 0.95,
+   "n_works": 153,
+   "n_museums": 70,
+   "stable": 1.0,
    "median_rank": 1
   },
   "Bronzino": {
-   "x": 0.4308,
-   "y": 0.3047,
+   "x": 0.4973,
+   "y": 0.2629,
    "near": [
+    "Pontormo",
     "Raphael",
     "Parmigianino",
-    "Pontormo",
+    "Lucas Cranach the Elder",
     "Agostino Carracci",
     "Andrea del Sarto",
-    "Lucas Cranach the Elder",
     "Titian",
     "Dosso Dossi"
    ],
    "sim": [
-    0.95,
-    0.948,
+    0.949,
+    0.947,
     0.946,
     0.945,
     0.944,
-    0.944,
-    0.937,
-    0.935
+    0.942,
+    0.938,
+    0.933
    ],
-   "n_works": 99,
-   "n_museums": 61,
+   "n_works": 104,
+   "n_museums": 62,
    "stable": 1.0,
    "median_rank": 1
   },
   "Camille Pissarro": {
-   "x": 0.7556,
-   "y": 0.9979,
+   "x": 0.5193,
+   "y": 0.9563,
    "near": [
     "Claude Monet",
     "Vincent van Gogh",
-    "Paul Cézanne",
     "Paul Gauguin",
+    "Paul Cézanne",
     "Georges Seurat",
     "Pierre-Auguste Renoir",
     "Edvard Munch",
     "Edgar Degas"
    ],
    "sim": [
-    0.927,
-    0.924,
+    0.925,
+    0.923,
     0.91,
-    0.91,
+    0.909,
     0.903,
-    0.853,
+    0.854,
     0.846,
-    0.837
+    0.834
    ],
    "n_works": 539,
    "n_museums": 200,
@@ -338,8 +366,8 @@
    "median_rank": 1
   },
   "Canaletto": {
-   "x": 0.1727,
-   "y": 0.965,
+   "x": 0.0,
+   "y": 0.572,
    "near": [
     "Francesco Guardi",
     "Giovanni Paolo Panini",
@@ -351,27 +379,27 @@
     "Pieter Bruegel the Elder"
    ],
    "sim": [
-    0.967,
-    0.862,
-    0.801,
-    0.781,
-    0.732,
-    0.727,
-    0.715,
-    0.71
+    0.968,
+    0.859,
+    0.803,
+    0.779,
+    0.729,
+    0.729,
+    0.718,
+    0.714
    ],
-   "n_works": 336,
-   "n_museums": 134,
+   "n_works": 337,
+   "n_museums": 135,
    "stable": 1.0,
    "median_rank": 1
   },
   "Caravaggio": {
-   "x": 0.3033,
-   "y": 0.4075,
+   "x": 0.6332,
+   "y": 0.3138,
    "near": [
     "Mattia Preti",
-    "Guercino",
     "Bernardo Strozzi",
+    "Guercino",
     "Annibale Carracci",
     "Orazio Gentileschi",
     "Artemisia Gentileschi",
@@ -379,14 +407,14 @@
     "Guido Reni"
    ],
    "sim": [
-    0.965,
-    0.958,
-    0.956,
-    0.955,
-    0.95,
-    0.948,
+    0.966,
+    0.957,
+    0.957,
+    0.954,
+    0.949,
+    0.947,
     0.945,
-    0.945
+    0.944
    ],
    "n_works": 91,
    "n_museums": 63,
@@ -394,120 +422,120 @@
    "median_rank": 1
   },
   "Carlo Crivelli": {
-   "x": 0.5415,
-   "y": 0.0659,
+   "x": 0.2694,
+   "y": 0.1938,
    "near": [
     "Fra Filippo Lippi",
     "Fra Angelico",
     "Masaccio",
     "Mantegna",
-    "Giotto",
+    "Botticelli",
     "Luca Signorelli",
-    "Duccio",
-    "Botticelli"
+    "Giotto",
+    "Duccio"
    ],
    "sim": [
+    0.955,
     0.953,
-    0.953,
-    0.952,
-    0.947,
-    0.946,
-    0.945,
+    0.948,
+    0.948,
     0.944,
+    0.943,
+    0.942,
     0.941
    ],
-   "n_works": 93,
-   "n_museums": 46,
+   "n_works": 103,
+   "n_museums": 51,
    "stable": 1.0,
    "median_rank": 1
   },
   "Carlo Maratta": {
-   "x": 0.304,
-   "y": 0.3458,
+   "x": 0.6024,
+   "y": 0.2704,
    "near": [
     "Pietro da Cortona",
     "Guercino",
     "Guido Reni",
     "Annibale Carracci",
     "Agostino Carracci",
-    "Veronese",
     "Domenichino",
-    "Federico Barocci"
+    "Veronese",
+    "Murillo"
    ],
    "sim": [
-    0.977,
-    0.977,
-    0.973,
-    0.97,
+    0.976,
+    0.976,
+    0.974,
+    0.969,
     0.967,
     0.966,
     0.966,
     0.965
    ],
-   "n_works": 80,
-   "n_museums": 62,
-   "stable": 1.0,
+   "n_works": 84,
+   "n_museums": 64,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Caspar David Friedrich": {
-   "x": 0.5398,
-   "y": 0.9871,
+   "x": 0.693,
+   "y": 0.8514,
    "near": [
     "J.M.W. Turner",
     "Claude Monet",
     "Vincent van Gogh",
     "Camille Pissarro",
-    "Claude Lorrain",
     "Pieter Bruegel the Elder",
     "Salvator Rosa",
+    "Claude Lorrain",
     "Eugène Delacroix"
    ],
    "sim": [
-    0.877,
-    0.819,
-    0.809,
+    0.874,
+    0.816,
+    0.806,
     0.804,
-    0.797,
+    0.798,
     0.796,
     0.795,
     0.789
    ],
-   "n_works": 165,
+   "n_works": 166,
    "n_museums": 61,
    "stable": 1.0,
    "median_rank": 1
   },
   "Cima da Conegliano": {
-   "x": 0.444,
-   "y": 0.147,
+   "x": 0.3733,
+   "y": 0.1837,
    "near": [
-    "Pietro Perugino",
     "Giovanni Bellini",
-    "Filippino Lippi",
+    "Pietro Perugino",
     "Botticelli",
-    "Luca Signorelli",
     "Andrea del Verrocchio",
-    "Mantegna",
+    "Filippino Lippi",
+    "Raphael",
+    "Luca Signorelli",
     "Fra Filippo Lippi"
    ],
    "sim": [
-    0.979,
-    0.977,
-    0.971,
+    0.978,
+    0.975,
     0.971,
     0.968,
-    0.963,
-    0.962,
-    0.959
+    0.966,
+    0.96,
+    0.958,
+    0.956
    ],
-   "n_works": 96,
-   "n_museums": 62,
+   "n_works": 118,
+   "n_museums": 74,
    "stable": 1.0,
    "median_rank": 1
   },
   "Claude Lorrain": {
-   "x": 0.0832,
-   "y": 0.863,
+   "x": 1.0,
+   "y": 0.6106,
    "near": [
     "Salvator Rosa",
     "J.M.W. Turner",
@@ -515,26 +543,26 @@
     "Giovanni Paolo Panini",
     "Nicolas Poussin",
     "Domenichino",
-    "Caspar David Friedrich",
-    "Eugène Delacroix"
+    "Eugène Delacroix",
+    "Caspar David Friedrich"
    ],
    "sim": [
-    0.905,
-    0.861,
-    0.839,
-    0.835,
-    0.831,
-    0.821,
-    0.797,
-    0.797
+    0.906,
+    0.859,
+    0.837,
+    0.834,
+    0.827,
+    0.816,
+    0.796,
+    0.795
    ],
-   "n_works": 194,
-   "n_museums": 111,
+   "n_works": 204,
+   "n_museums": 120,
    "stable": 1.0,
    "median_rank": 1
   },
   "Claude Monet": {
-   "x": 0.8442,
+   "x": 0.4423,
    "y": 1.0,
    "near": [
     "Georges Seurat",
@@ -548,50 +576,50 @@
    ],
    "sim": [
     0.941,
-    0.927,
-    0.927,
-    0.913,
-    0.901,
+    0.925,
+    0.924,
+    0.911,
+    0.899,
     0.868,
-    0.86,
-    0.839
+    0.859,
+    0.836
    ],
-   "n_works": 934,
-   "n_museums": 263,
+   "n_works": 1002,
+   "n_museums": 272,
    "stable": 1.0,
    "median_rank": 1
   },
   "Correggio": {
-   "x": 0.3605,
-   "y": 0.2727,
+   "x": 0.5235,
+   "y": 0.2283,
    "near": [
     "Andrea del Sarto",
     "Raphael",
     "Parmigianino",
     "Guido Reni",
     "Giulio Romano",
-    "Annibale Carracci",
     "Carlo Maratta",
-    "Agostino Carracci"
+    "Annibale Carracci",
+    "Murillo"
    ],
    "sim": [
     0.976,
-    0.974,
-    0.966,
-    0.965,
+    0.973,
+    0.963,
     0.962,
-    0.959,
     0.958,
-    0.951
+    0.956,
+    0.955,
+    0.953
    ],
-   "n_works": 105,
-   "n_museums": 57,
+   "n_works": 113,
+   "n_museums": 61,
    "stable": 1.0,
    "median_rank": 1
   },
   "Diego Rivera": {
-   "x": 0.9777,
-   "y": 0.509,
+   "x": 0.141,
+   "y": 0.7221,
    "near": [
     "Pablo Picasso",
     "Salvador Dalí",
@@ -609,8 +637,8 @@
     0.831,
     0.828,
     0.818,
-    0.809,
-    0.807
+    0.811,
+    0.81
    ],
    "n_works": 30,
    "n_museums": 22,
@@ -618,8 +646,8 @@
    "median_rank": 1
   },
   "Domenichino": {
-   "x": 0.3129,
-   "y": 0.3542,
+   "x": 0.5886,
+   "y": 0.2875,
    "near": [
     "Veronese",
     "Annibale Carracci",
@@ -628,138 +656,138 @@
     "Carlo Maratta",
     "Guercino",
     "Nicolas Poussin",
-    "Giulio Romano"
+    "Sebastiano Ricci"
    ],
    "sim": [
-    0.97,
-    0.97,
+    0.972,
+    0.971,
+    0.971,
     0.969,
-    0.968,
     0.966,
-    0.96,
+    0.962,
     0.959,
-    0.956
+    0.957
    ],
-   "n_works": 94,
-   "n_museums": 52,
-   "stable": 0.9,
+   "n_works": 99,
+   "n_museums": 53,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Domenico Ghirlandaio": {
-   "x": 0.5024,
-   "y": 0.1401,
+   "x": 0.3378,
+   "y": 0.2251,
    "near": [
     "Filippino Lippi",
-    "Vittore Carpaccio",
     "Pietro Perugino",
     "Botticelli",
+    "Vittore Carpaccio",
     "Fra Filippo Lippi",
     "Luca Signorelli",
-    "Cima da Conegliano",
-    "Mantegna"
+    "Mantegna",
+    "Cima da Conegliano"
    ],
    "sim": [
-    0.974,
+    0.975,
+    0.971,
     0.97,
     0.969,
-    0.968,
-    0.965,
-    0.962,
-    0.958,
-    0.957
+    0.967,
+    0.963,
+    0.959,
+    0.955
    ],
-   "n_works": 102,
-   "n_museums": 48,
-   "stable": 0.9,
+   "n_works": 106,
+   "n_museums": 50,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Dosso Dossi": {
-   "x": 0.3875,
-   "y": 0.3676,
+   "x": 0.5433,
+   "y": 0.3242,
    "near": [
     "Domenichino",
     "Annibale Carracci",
-    "Veronese",
     "Titian",
+    "Veronese",
     "Lorenzo Lotto",
     "Agostino Carracci",
     "Giorgione",
     "Guercino"
    ],
    "sim": [
-    0.968,
-    0.967,
-    0.965,
-    0.964,
-    0.958,
+    0.969,
+    0.966,
+    0.963,
+    0.963,
+    0.961,
     0.958,
     0.953,
-    0.951
+    0.95
    ],
-   "n_works": 81,
+   "n_works": 82,
    "n_museums": 52,
    "stable": 0.95,
    "median_rank": 1
   },
   "Duccio": {
-   "x": 0.5849,
-   "y": 0.0,
+   "x": 0.1941,
+   "y": 0.171,
    "near": [
     "Giotto",
     "Fra Angelico",
-    "Carlo Crivelli",
     "Masaccio",
+    "Carlo Crivelli",
     "Fra Filippo Lippi",
     "Mantegna",
-    "Cima da Conegliano",
-    "Luca Signorelli"
+    "Domenico Ghirlandaio",
+    "Cima da Conegliano"
    ],
    "sim": [
-    0.982,
+    0.981,
     0.97,
     0.944,
-    0.944,
+    0.941,
     0.934,
     0.913,
-    0.913,
+    0.911,
     0.907
    ],
    "n_works": 61,
    "n_museums": 26,
-   "stable": 0.55,
+   "stable": 0.5,
    "median_rank": 1
   },
   "Edgar Degas": {
-   "x": 0.7149,
-   "y": 0.6992,
+   "x": 0.4538,
+   "y": 0.7234,
    "near": [
     "Édouard Manet",
     "Pierre-Auguste Renoir",
     "Joaquín Sorolla",
     "Edvard Munch",
     "Paul Gauguin",
-    "Ignacio Zuloaga",
     "Paul Cézanne",
-    "Vincent van Gogh"
+    "Vincent van Gogh",
+    "Ignacio Zuloaga"
    ],
    "sim": [
-    0.95,
+    0.946,
     0.932,
-    0.926,
+    0.922,
     0.922,
     0.915,
-    0.891,
     0.89,
-    0.886
+    0.887,
+    0.885
    ],
-   "n_works": 379,
-   "n_museums": 118,
+   "n_works": 407,
+   "n_museums": 123,
    "stable": 1.0,
    "median_rank": 1
   },
   "Edvard Munch": {
-   "x": 0.8891,
-   "y": 0.756,
+   "x": 0.3452,
+   "y": 0.8515,
    "near": [
     "Paul Cézanne",
     "Paul Gauguin",
@@ -771,23 +799,23 @@
     "Georges Seurat"
    ],
    "sim": [
-    0.941,
-    0.939,
-    0.927,
+    0.942,
+    0.94,
+    0.929,
     0.922,
     0.905,
-    0.904,
-    0.9,
-    0.889
+    0.905,
+    0.901,
+    0.89
    ],
-   "n_works": 1415,
+   "n_works": 1418,
    "n_museums": 90,
    "stable": 1.0,
    "median_rank": 1
   },
   "El Greco": {
-   "x": 0.4872,
-   "y": 0.4162,
+   "x": 0.495,
+   "y": 0.408,
    "near": [
     "Zurbarán",
     "Ribera",
@@ -799,58 +827,58 @@
     "Guido Reni"
    ],
    "sim": [
-    0.944,
-    0.941,
-    0.935,
-    0.929,
-    0.927,
-    0.925,
+    0.942,
+    0.94,
+    0.934,
+    0.928,
     0.923,
-    0.915
+    0.923,
+    0.923,
+    0.913
    ],
-   "n_works": 324,
-   "n_museums": 145,
+   "n_works": 364,
+   "n_museums": 154,
    "stable": 1.0,
    "median_rank": 1
   },
   "Eugène Delacroix": {
-   "x": 0.3951,
-   "y": 0.6154,
+   "x": 0.658,
+   "y": 0.5105,
    "near": [
     "Rubens",
     "Giovanni Battista Tiepolo",
     "Salvator Rosa",
     "Sebastiano Ricci",
     "Goya",
-    "Federico Barocci",
     "Luca Giordano",
+    "Federico Barocci",
     "Annibale Carracci"
    ],
    "sim": [
-    0.931,
+    0.932,
     0.928,
     0.922,
     0.91,
-    0.909,
+    0.908,
+    0.906,
     0.905,
-    0.905,
-    0.905
+    0.904
    ],
-   "n_works": 392,
-   "n_museums": 143,
+   "n_works": 406,
+   "n_museums": 147,
    "stable": 1.0,
    "median_rank": 1
   },
   "Federico Barocci": {
-   "x": 0.3631,
-   "y": 0.4163,
+   "x": 0.5913,
+   "y": 0.3468,
    "near": [
     "Rubens",
     "Carlo Maratta",
     "Annibale Carracci",
     "Bernardo Strozzi",
-    "Veronese",
     "Murillo",
+    "Veronese",
     "Agostino Carracci",
     "Guido Reni"
    ],
@@ -858,11 +886,11 @@
     0.969,
     0.965,
     0.96,
-    0.959,
-    0.957,
     0.957,
     0.956,
-    0.955
+    0.956,
+    0.956,
+    0.956
    ],
    "n_works": 71,
    "n_museums": 38,
@@ -870,36 +898,36 @@
    "median_rank": 1
   },
   "Filippino Lippi": {
-   "x": 0.4593,
-   "y": 0.1793,
+   "x": 0.386,
+   "y": 0.2332,
    "near": [
     "Botticelli",
     "Luca Signorelli",
     "Domenico Ghirlandaio",
     "Pietro Perugino",
-    "Cima da Conegliano",
-    "Vittore Carpaccio",
     "Fra Filippo Lippi",
+    "Vittore Carpaccio",
+    "Cima da Conegliano",
     "Mantegna"
    ],
    "sim": [
-    0.978,
+    0.98,
     0.977,
-    0.974,
+    0.975,
     0.972,
     0.971,
-    0.97,
-    0.97,
-    0.965
+    0.968,
+    0.966,
+    0.966
    ],
-   "n_works": 62,
-   "n_museums": 39,
-   "stable": 0.65,
+   "n_works": 65,
+   "n_museums": 41,
+   "stable": 0.55,
    "median_rank": 1
   },
   "Fra Angelico": {
-   "x": 0.5845,
-   "y": 0.0672,
+   "x": 0.2284,
+   "y": 0.2143,
    "near": [
     "Giotto",
     "Duccio",
@@ -908,45 +936,45 @@
     "Carlo Crivelli",
     "Domenico Ghirlandaio",
     "Pietro Perugino",
-    "Cima da Conegliano"
+    "Filippino Lippi"
    ],
    "sim": [
-    0.973,
+    0.971,
     0.97,
     0.965,
-    0.957,
+    0.956,
     0.953,
-    0.948,
-    0.94,
-    0.94
+    0.95,
+    0.939,
+    0.938
    ],
-   "n_works": 199,
-   "n_museums": 64,
-   "stable": 0.95,
+   "n_works": 207,
+   "n_museums": 65,
+   "stable": 1.0,
    "median_rank": 1
   },
   "Fra Filippo Lippi": {
-   "x": 0.4992,
-   "y": 0.0758,
+   "x": 0.2957,
+   "y": 0.1823,
    "near": [
     "Botticelli",
     "Filippino Lippi",
-    "Fra Angelico",
     "Domenico Ghirlandaio",
-    "Cima da Conegliano",
-    "Luca Signorelli",
+    "Fra Angelico",
     "Pietro Perugino",
+    "Luca Signorelli",
+    "Cima da Conegliano",
     "Carlo Crivelli"
    ],
    "sim": [
     0.973,
-    0.97,
+    0.971,
+    0.967,
     0.965,
-    0.965,
-    0.959,
     0.958,
     0.958,
-    0.953
+    0.956,
+    0.955
    ],
    "n_works": 82,
    "n_museums": 38,
@@ -954,12 +982,12 @@
    "median_rank": 1
   },
   "Francesco Guardi": {
-   "x": 0.2708,
-   "y": 0.8769,
+   "x": 0.8459,
+   "y": 0.6681,
    "near": [
     "Canaletto",
-    "Giovanni Paolo Panini",
     "J.M.W. Turner",
+    "Giovanni Paolo Panini",
     "Claude Lorrain",
     "Salvator Rosa",
     "Giovanni Battista Tiepolo",
@@ -967,23 +995,23 @@
     "Domenichino"
    ],
    "sim": [
-    0.967,
-    0.879,
+    0.968,
     0.878,
-    0.839,
+    0.878,
+    0.837,
     0.819,
-    0.793,
-    0.788,
-    0.785
+    0.794,
+    0.787,
+    0.781
    ],
-   "n_works": 332,
+   "n_works": 335,
    "n_museums": 117,
    "stable": 1.0,
    "median_rank": 1
   },
   "Frans Hals": {
-   "x": 0.132,
-   "y": 0.6729,
+   "x": 0.9374,
+   "y": 0.3115,
    "near": [
     "Velázquez",
     "Rembrandt",
@@ -991,27 +1019,27 @@
     "Giovanni Battista Moroni",
     "Hans Holbein the Younger",
     "Goya",
-    "Titian",
-    "Bernardo Strozzi"
+    "Bernini",
+    "Titian"
    ],
    "sim": [
-    0.939,
-    0.934,
-    0.929,
+    0.937,
+    0.932,
+    0.926,
     0.889,
-    0.887,
-    0.881,
-    0.856,
-    0.853
+    0.888,
+    0.878,
+    0.867,
+    0.854
    ],
-   "n_works": 214,
-   "n_museums": 99,
+   "n_works": 239,
+   "n_museums": 110,
    "stable": 1.0,
    "median_rank": 1
   },
   "Georges Seurat": {
-   "x": 0.9395,
-   "y": 0.8811,
+   "x": 0.3264,
+   "y": 0.9567,
    "near": [
     "Claude Monet",
     "Vincent van Gogh",
@@ -1028,7 +1056,7 @@
     0.919,
     0.905,
     0.903,
-    0.889,
+    0.89,
     0.858,
     0.851
    ],
@@ -1038,27 +1066,27 @@
    "median_rank": 1
   },
   "Georges de La Tour": {
-   "x": 0.4749,
-   "y": 0.4816,
+   "x": 0.5504,
+   "y": 0.4482,
    "near": [
     "Caravaggio",
     "Zurbarán",
     "Bernardo Strozzi",
     "Ribera",
     "Mattia Preti",
-    "Orazio Gentileschi",
     "Vermeer",
-    "Guercino"
+    "Orazio Gentileschi",
+    "Giorgione"
    ],
    "sim": [
     0.935,
     0.934,
-    0.916,
+    0.917,
     0.909,
     0.906,
-    0.893,
     0.89,
-    0.888
+    0.888,
+    0.887
    ],
    "n_works": 50,
    "n_museums": 37,
@@ -1066,11 +1094,11 @@
    "median_rank": 1
   },
   "Giorgione": {
-   "x": 0.4476,
-   "y": 0.3732,
+   "x": 0.5044,
+   "y": 0.344,
    "near": [
-    "Dosso Dossi",
     "Sebastiano del Piombo",
+    "Dosso Dossi",
     "Titian",
     "Albrecht Dürer",
     "Lorenzo Lotto",
@@ -1081,49 +1109,49 @@
    "sim": [
     0.953,
     0.953,
-    0.951,
-    0.948,
-    0.939,
-    0.937,
-    0.934,
-    0.931
+    0.949,
+    0.947,
+    0.941,
+    0.94,
+    0.935,
+    0.932
    ],
-   "n_works": 37,
+   "n_works": 36,
    "n_museums": 21,
-   "stable": 0.8,
+   "stable": 0.65,
    "median_rank": 1
   },
   "Giotto": {
-   "x": 0.5751,
-   "y": 0.0234,
+   "x": 0.2018,
+   "y": 0.18,
    "near": [
     "Duccio",
     "Fra Angelico",
     "Masaccio",
     "Carlo Crivelli",
     "Fra Filippo Lippi",
-    "Domenico Ghirlandaio",
     "Mantegna",
-    "Luca Signorelli"
+    "Domenico Ghirlandaio",
+    "Paolo Uccello"
    ],
    "sim": [
-    0.982,
-    0.973,
-    0.958,
-    0.946,
-    0.939,
-    0.927,
-    0.924,
-    0.919
+    0.981,
+    0.971,
+    0.957,
+    0.942,
+    0.932,
+    0.921,
+    0.921,
+    0.913
    ],
-   "n_works": 121,
-   "n_museums": 35,
-   "stable": 0.65,
+   "n_works": 137,
+   "n_museums": 39,
+   "stable": 0.85,
    "median_rank": 1
   },
   "Giovanni Battista Moroni": {
-   "x": 0.2783,
-   "y": 0.2409,
+   "x": 0.5835,
+   "y": 0.4066,
    "near": [
     "Titian",
     "Sebastiano del Piombo",
@@ -1135,23 +1163,23 @@
     "Zurbarán"
    ],
    "sim": [
-    0.945,
+    0.944,
     0.943,
     0.941,
-    0.93,
-    0.927,
-    0.914,
-    0.912,
-    0.911
+    0.931,
+    0.92,
+    0.915,
+    0.911,
+    0.91
    ],
-   "n_works": 88,
-   "n_museums": 61,
+   "n_works": 91,
+   "n_museums": 62,
    "stable": 1.0,
    "median_rank": 1
   },
   "Giovanni Battista Tiepolo": {
-   "x": 0.2536,
-   "y": 0.4497,
+   "x": 0.6669,
+   "y": 0.3637,
    "near": [
     "Sebastiano Ricci",
     "Luca Giordano",
@@ -1163,107 +1191,107 @@
     "Annibale Carracci"
    ],
    "sim": [
-    0.972,
+    0.971,
     0.956,
-    0.947,
-    0.944,
+    0.949,
+    0.946,
     0.941,
-    0.94,
+    0.941,
     0.939,
-    0.938
+    0.939
    ],
-   "n_works": 250,
-   "n_museums": 109,
+   "n_works": 261,
+   "n_museums": 113,
    "stable": 1.0,
    "median_rank": 1
   },
   "Giovanni Bellini": {
-   "x": 0.4778,
-   "y": 0.194,
+   "x": 0.3913,
+   "y": 0.2203,
    "near": [
     "Cima da Conegliano",
     "Botticelli",
     "Raphael",
-    "Pietro Perugino",
     "Andrea del Verrocchio",
-    "Mantegna",
+    "Pietro Perugino",
     "Filippino Lippi",
-    "Luca Signorelli"
+    "Mantegna",
+    "Rogier van der Weyden"
    ],
    "sim": [
-    0.977,
-    0.971,
+    0.978,
     0.969,
-    0.966,
+    0.968,
     0.963,
     0.962,
-    0.961,
-    0.959
+    0.956,
+    0.955,
+    0.951
    ],
-   "n_works": 153,
-   "n_museums": 79,
+   "n_works": 172,
+   "n_museums": 89,
    "stable": 1.0,
    "median_rank": 1
   },
   "Giovanni Paolo Panini": {
-   "x": 0.0,
-   "y": 0.6176,
+   "x": 0.9737,
+   "y": 0.4722,
    "near": [
     "Francesco Guardi",
     "Canaletto",
     "Sebastiano Ricci",
     "Nicolas Poussin",
     "Domenichino",
-    "Claude Lorrain",
     "Giovanni Battista Tiepolo",
+    "Claude Lorrain",
     "Salvator Rosa"
    ],
    "sim": [
-    0.879,
-    0.862,
-    0.845,
-    0.843,
-    0.838,
+    0.878,
+    0.859,
+    0.844,
+    0.841,
+    0.835,
     0.835,
     0.834,
     0.827
    ],
-   "n_works": 123,
-   "n_museums": 62,
+   "n_works": 135,
+   "n_museums": 68,
    "stable": 1.0,
    "median_rank": 1
   },
   "Giulio Romano": {
-   "x": 0.3441,
-   "y": 0.2926,
+   "x": 0.5317,
+   "y": 0.272,
    "near": [
     "Annibale Carracci",
-    "Correggio",
     "Veronese",
     "Parmigianino",
+    "Correggio",
     "Raphael",
     "Domenichino",
-    "Agostino Carracci",
-    "Carlo Maratta"
+    "Guido Reni",
+    "Agostino Carracci"
    ],
    "sim": [
     0.968,
     0.962,
-    0.961,
     0.959,
     0.958,
-    0.956,
-    0.954,
+    0.958,
+    0.957,
+    0.955,
     0.954
    ],
    "n_works": 42,
    "n_museums": 31,
-   "stable": 0.6,
+   "stable": 0.5,
    "median_rank": 1
   },
   "Goya": {
-   "x": 0.3645,
-   "y": 0.6242,
+   "x": 0.7016,
+   "y": 0.4889,
    "near": [
     "Jacques-Louis David",
     "Velázquez",
@@ -1275,79 +1303,79 @@
     "Titian"
    ],
    "sim": [
-    0.956,
+    0.953,
     0.945,
-    0.935,
-    0.926,
-    0.916,
-    0.909,
+    0.936,
+    0.927,
+    0.915,
+    0.908,
     0.902,
-    0.9
+    0.901
    ],
-   "n_works": 430,
+   "n_works": 431,
    "n_museums": 133,
    "stable": 1.0,
    "median_rank": 1
   },
   "Guercino": {
-   "x": 0.2906,
-   "y": 0.3348,
+   "x": 0.6079,
+   "y": 0.2554,
    "near": [
     "Guido Reni",
-    "Carlo Maratta",
     "Annibale Carracci",
+    "Carlo Maratta",
     "Luca Giordano",
     "Pietro da Cortona",
     "Mattia Preti",
-    "Bernardo Strozzi",
-    "Agostino Carracci"
+    "Domenichino",
+    "Bernardo Strozzi"
    ],
    "sim": [
     0.978,
-    0.977,
-    0.977,
+    0.976,
+    0.976,
     0.968,
     0.964,
-    0.963,
+    0.964,
     0.962,
-    0.96
+    0.961
    ],
-   "n_works": 213,
-   "n_museums": 106,
+   "n_works": 218,
+   "n_museums": 109,
    "stable": 1.0,
    "median_rank": 1
   },
   "Guido Reni": {
-   "x": 0.3305,
-   "y": 0.337,
+   "x": 0.5822,
+   "y": 0.2723,
    "near": [
     "Guercino",
     "Carlo Maratta",
     "Annibale Carracci",
-    "Correggio",
     "Agostino Carracci",
+    "Correggio",
     "Murillo",
     "Orazio Gentileschi",
     "Parmigianino"
    ],
    "sim": [
     0.978,
+    0.974,
     0.973,
-    0.972,
-    0.965,
     0.963,
-    0.961,
+    0.962,
+    0.96,
     0.96,
     0.957
    ],
-   "n_works": 226,
-   "n_museums": 121,
+   "n_works": 235,
+   "n_museums": 124,
    "stable": 1.0,
    "median_rank": 1
   },
   "Gustav Klimt": {
-   "x": 0.9438,
-   "y": 0.5672,
+   "x": 0.2059,
+   "y": 0.7493,
    "near": [
     "Edvard Munch",
     "Diego Rivera",
@@ -1361,9 +1389,9 @@
    "sim": [
     0.867,
     0.865,
-    0.863,
+    0.865,
     0.858,
-    0.857,
+    0.858,
     0.853,
     0.848,
     0.84
@@ -1374,27 +1402,27 @@
    "median_rank": 1
   },
   "Hans Holbein the Younger": {
-   "x": 0.7844,
-   "y": 0.1369,
+   "x": 0.6724,
+   "y": 0.0,
    "near": [
     "Giovanni Battista Moroni",
     "Frans Hals",
     "Albrecht Dürer",
     "Velázquez",
-    "Lucas Cranach the Elder",
     "Anthony van Dyck",
+    "Lucas Cranach the Elder",
     "Sebastiano del Piombo",
     "Hans Memling"
    ],
    "sim": [
-    0.908,
-    0.887,
+    0.909,
+    0.888,
+    0.886,
     0.885,
-    0.885,
-    0.88,
-    0.875,
-    0.867,
-    0.864
+    0.874,
+    0.87,
+    0.868,
+    0.867
    ],
    "n_works": 143,
    "n_museums": 68,
@@ -1402,8 +1430,8 @@
    "median_rank": 1
   },
   "Hans Memling": {
-   "x": 0.5634,
-   "y": 0.2011,
+   "x": 0.3898,
+   "y": 0.1829,
    "near": [
     "Antonello da Messina",
     "Rogier van der Weyden",
@@ -1415,68 +1443,68 @@
     "Vittore Carpaccio"
    ],
    "sim": [
-    0.97,
-    0.969,
-    0.954,
+    0.967,
+    0.967,
     0.951,
-    0.948,
-    0.946,
-    0.934,
-    0.929
+    0.95,
+    0.944,
+    0.943,
+    0.932,
+    0.923
    ],
-   "n_works": 142,
-   "n_museums": 56,
+   "n_works": 148,
+   "n_museums": 59,
    "stable": 1.0,
    "median_rank": 1
   },
   "Hieronymus Bosch": {
-   "x": 0.5781,
-   "y": 0.2976,
+   "x": 0.3459,
+   "y": 0.3641,
    "near": [
     "Vittore Carpaccio",
     "Luca Signorelli",
     "Lorenzo Lotto",
-    "Mantegna",
     "Filippino Lippi",
-    "Pontormo",
+    "Mantegna",
     "Rogier van der Weyden",
+    "Pieter Bruegel the Elder",
     "Paolo Uccello"
    ],
    "sim": [
-    0.939,
-    0.937,
-    0.92,
-    0.919,
-    0.919,
+    0.941,
+    0.936,
+    0.921,
     0.917,
-    0.917,
-    0.915
+    0.916,
+    0.915,
+    0.915,
+    0.913
    ],
-   "n_works": 78,
-   "n_museums": 36,
+   "n_works": 85,
+   "n_museums": 40,
    "stable": 1.0,
    "median_rank": 1
   },
   "Ignacio Zuloaga": {
-   "x": 0.6166,
-   "y": 0.6816,
+   "x": 0.5235,
+   "y": 0.6572,
    "near": [
     "Édouard Manet",
     "Joaquín Sorolla",
-    "Edgar Degas",
     "Julio Romero de Torres",
+    "Edgar Degas",
     "Goya",
     "Eugène Delacroix",
     "Edvard Munch",
     "Velázquez"
    ],
    "sim": [
-    0.918,
+    0.919,
     0.898,
-    0.891,
     0.89,
+    0.885,
     0.877,
-    0.864,
+    0.863,
     0.858,
     0.853
    ],
@@ -1486,92 +1514,92 @@
    "median_rank": 1
   },
   "J.M.W. Turner": {
-   "x": 0.3984,
-   "y": 0.9997,
+   "x": 0.8225,
+   "y": 0.7947,
    "near": [
     "Francesco Guardi",
     "Caspar David Friedrich",
     "Claude Lorrain",
     "Salvator Rosa",
     "Eugène Delacroix",
-    "Claude Monet",
     "Canaletto",
+    "Claude Monet",
     "Camille Pissarro"
    ],
    "sim": [
     0.878,
-    0.877,
-    0.861,
-    0.844,
-    0.842,
-    0.804,
-    0.801,
-    0.795
+    0.874,
+    0.859,
+    0.845,
+    0.843,
+    0.803,
+    0.798,
+    0.791
    ],
-   "n_works": 620,
-   "n_museums": 89,
+   "n_works": 646,
+   "n_museums": 94,
    "stable": 1.0,
    "median_rank": 1
   },
   "Jacques-Louis David": {
-   "x": 0.3085,
-   "y": 0.5537,
+   "x": 0.7083,
+   "y": 0.4048,
    "near": [
     "Goya",
     "Pompeo Batoni",
     "Velázquez",
-    "Anthony van Dyck",
     "Rubens",
+    "Anthony van Dyck",
+    "Guido Reni",
     "Rembrandt",
-    "Bernardo Strozzi",
-    "Guido Reni"
+    "Bernardo Strozzi"
    ],
    "sim": [
-    0.956,
-    0.935,
-    0.92,
-    0.911,
+    0.953,
+    0.932,
+    0.916,
+    0.912,
     0.909,
-    0.909,
-    0.904,
-    0.903
+    0.908,
+    0.906,
+    0.905
    ],
-   "n_works": 119,
-   "n_museums": 64,
+   "n_works": 123,
+   "n_museums": 67,
    "stable": 1.0,
    "median_rank": 1
   },
   "Jan van Eyck": {
-   "x": 0.5655,
-   "y": 0.1678,
+   "x": 0.3163,
+   "y": 0.2465,
    "near": [
     "Rogier van der Weyden",
     "Hans Memling",
     "Vittore Carpaccio",
     "Domenico Ghirlandaio",
     "Filippino Lippi",
+    "Albrecht Dürer",
     "Antonello da Messina",
-    "Lucas Cranach the Elder",
-    "Albrecht Dürer"
+    "Lucas Cranach the Elder"
    ],
    "sim": [
-    0.969,
-    0.946,
-    0.944,
-    0.936,
+    0.967,
+    0.943,
+    0.942,
+    0.938,
     0.933,
-    0.932,
     0.927,
-    0.927
+    0.926,
+    0.923
    ],
-   "n_works": 55,
+   "n_works": 56,
    "n_museums": 25,
-   "stable": 0.7,
+   "stable": 0.8,
    "median_rank": 1
   },
   "Joaquín Sorolla": {
-   "x": 0.6775,
-   "y": 0.7847,
+   "x": 0.5122,
+   "y": 0.7604,
    "near": [
     "Édouard Manet",
     "Edgar Degas",
@@ -1583,14 +1611,14 @@
     "Vincent van Gogh"
    ],
    "sim": [
-    0.941,
-    0.926,
-    0.9,
+    0.942,
+    0.922,
+    0.901,
     0.898,
-    0.887,
+    0.888,
     0.884,
     0.879,
-    0.867
+    0.868
    ],
    "n_works": 285,
    "n_museums": 57,
@@ -1598,36 +1626,36 @@
    "median_rank": 1
   },
   "Julio Romero de Torres": {
-   "x": 0.6892,
-   "y": 0.5093,
+   "x": 0.4076,
+   "y": 0.5792,
    "near": [
     "Ignacio Zuloaga",
     "Edgar Degas",
     "Édouard Manet",
     "Joaquín Sorolla",
-    "Pontormo",
     "Jacques-Louis David",
+    "Pontormo",
     "Zurbarán",
     "Goya"
    ],
    "sim": [
     0.89,
-    0.869,
+    0.867,
     0.867,
     0.852,
+    0.84,
     0.839,
-    0.837,
-    0.835,
+    0.836,
     0.835
    ],
-   "n_works": 130,
+   "n_works": 133,
    "n_museums": 18,
    "stable": 1.0,
    "median_rank": 1
   },
   "Leonardo da Vinci": {
-   "x": 0.5124,
-   "y": 0.27,
+   "x": 0.3948,
+   "y": 0.3145,
    "near": [
     "Raphael",
     "Correggio",
@@ -1636,54 +1664,54 @@
     "Botticelli",
     "Andrea del Sarto",
     "Andrea del Verrocchio",
-    "Pontormo"
+    "Cima da Conegliano"
    ],
    "sim": [
     0.955,
-    0.95,
-    0.946,
+    0.949,
+    0.948,
     0.945,
-    0.94,
-    0.935,
-    0.932,
-    0.928
+    0.942,
+    0.936,
+    0.933,
+    0.93
    ],
-   "n_works": 32,
+   "n_works": 33,
    "n_museums": 22,
-   "stable": 0.45,
-   "median_rank": 2
+   "stable": 0.4,
+   "median_rank": 3
   },
   "Lorenzo Lotto": {
-   "x": 0.4137,
-   "y": 0.2948,
+   "x": 0.4932,
+   "y": 0.2851,
    "near": [
     "Sebastiano del Piombo",
-    "Titian",
-    "Tintoretto",
-    "Dosso Dossi",
     "Raphael",
+    "Dosso Dossi",
+    "Titian",
     "Pontormo",
     "Agostino Carracci",
-    "Luca Signorelli"
+    "Tintoretto",
+    "Annibale Carracci"
    ],
    "sim": [
-    0.964,
+    0.962,
+    0.961,
     0.961,
     0.96,
-    0.958,
-    0.958,
-    0.957,
+    0.96,
+    0.959,
     0.957,
     0.956
    ],
-   "n_works": 118,
-   "n_museums": 69,
+   "n_works": 126,
+   "n_museums": 75,
    "stable": 1.0,
    "median_rank": 1
   },
   "Luca Giordano": {
-   "x": 0.238,
-   "y": 0.368,
+   "x": 0.6639,
+   "y": 0.2689,
    "near": [
     "Sebastiano Ricci",
     "Mattia Preti",
@@ -1692,16 +1720,16 @@
     "Rubens",
     "Pietro da Cortona",
     "Nicolas Poussin",
-    "Carlo Maratta"
+    "Veronese"
    ],
    "sim": [
     0.98,
-    0.975,
+    0.974,
     0.972,
     0.968,
-    0.962,
+    0.965,
     0.961,
-    0.958,
+    0.959,
     0.958
    ],
    "n_works": 297,
@@ -1710,83 +1738,83 @@
    "median_rank": 1
   },
   "Luca Signorelli": {
-   "x": 0.4614,
-   "y": 0.2082,
+   "x": 0.3949,
+   "y": 0.2601,
    "near": [
     "Filippino Lippi",
     "Mantegna",
     "Botticelli",
     "Pietro Perugino",
-    "Cima da Conegliano",
     "Vittore Carpaccio",
     "Domenico Ghirlandaio",
-    "Giovanni Bellini"
+    "Cima da Conegliano",
+    "Fra Filippo Lippi"
    ],
    "sim": [
     0.977,
-    0.975,
-    0.972,
-    0.972,
-    0.968,
-    0.966,
-    0.962,
-    0.959
+    0.973,
+    0.971,
+    0.971,
+    0.964,
+    0.963,
+    0.958,
+    0.958
    ],
-   "n_works": 73,
-   "n_museums": 43,
-   "stable": 0.9,
+   "n_works": 79,
+   "n_museums": 45,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Lucas Cranach the Elder": {
-   "x": 0.5259,
-   "y": 0.2828,
+   "x": 0.4204,
+   "y": 0.289,
    "near": [
     "Albrecht Dürer",
     "Hans Memling",
     "Bronzino",
     "Rogier van der Weyden",
-    "Antonello da Messina",
+    "Pontormo",
     "Lorenzo Lotto",
     "Raphael",
-    "Pontormo"
+    "Antonello da Messina"
    ],
    "sim": [
-    0.964,
-    0.954,
-    0.944,
+    0.96,
+    0.951,
+    0.945,
     0.941,
-    0.933,
+    0.932,
     0.93,
-    0.928,
-    0.928
+    0.93,
+    0.927
    ],
-   "n_works": 664,
-   "n_museums": 196,
+   "n_works": 755,
+   "n_museums": 217,
    "stable": 1.0,
    "median_rank": 1
   },
   "Mantegna": {
-   "x": 0.4763,
-   "y": 0.2333,
+   "x": 0.3991,
+   "y": 0.2821,
    "near": [
     "Luca Signorelli",
     "Filippino Lippi",
     "Botticelli",
-    "Cima da Conegliano",
-    "Giovanni Bellini",
-    "Pontormo",
+    "Domenico Ghirlandaio",
     "Pietro Perugino",
-    "Domenico Ghirlandaio"
+    "Pontormo",
+    "Raphael",
+    "Giovanni Bellini"
    ],
    "sim": [
-    0.975,
-    0.965,
-    0.965,
-    0.962,
-    0.962,
+    0.973,
+    0.966,
+    0.964,
+    0.959,
+    0.959,
     0.958,
-    0.958,
-    0.957
+    0.956,
+    0.955
    ],
    "n_works": 101,
    "n_museums": 48,
@@ -1794,36 +1822,36 @@
    "median_rank": 1
   },
   "Masaccio": {
-   "x": 0.5405,
-   "y": 0.0868,
+   "x": 0.2763,
+   "y": 0.2117,
    "near": [
     "Giotto",
     "Fra Angelico",
     "Carlo Crivelli",
     "Filippino Lippi",
-    "Luca Signorelli",
     "Duccio",
-    "Fra Filippo Lippi",
-    "Mantegna"
+    "Mantegna",
+    "Luca Signorelli",
+    "Fra Filippo Lippi"
    ],
    "sim": [
-    0.958,
     0.957,
-    0.952,
+    0.956,
     0.948,
+    0.947,
     0.944,
     0.944,
     0.943,
-    0.942
+    0.943
    ],
-   "n_works": 25,
+   "n_works": 27,
    "n_museums": 13,
-   "stable": 0.15,
+   "stable": 0.05,
    "median_rank": 8
   },
   "Mattia Preti": {
-   "x": 0.2521,
-   "y": 0.4107,
+   "x": 0.6723,
+   "y": 0.2971,
    "near": [
     "Luca Giordano",
     "Caravaggio",
@@ -1832,110 +1860,110 @@
     "Annibale Carracci",
     "Sebastiano Ricci",
     "Federico Barocci",
-    "Giovanni Battista Tiepolo"
+    "Veronese"
    ],
    "sim": [
-    0.975,
-    0.965,
-    0.963,
-    0.958,
-    0.957,
-    0.949,
+    0.974,
+    0.966,
+    0.964,
+    0.96,
+    0.956,
+    0.948,
     0.944,
-    0.941
+    0.943
    ],
-   "n_works": 76,
-   "n_museums": 58,
+   "n_works": 79,
+   "n_museums": 61,
    "stable": 1.0,
    "median_rank": 1
   },
   "Michelangelo": {
-   "x": 0.3531,
-   "y": 0.1356,
+   "x": 0.3192,
+   "y": 0.3256,
    "near": [
     "Luca Signorelli",
     "Mantegna",
     "Giulio Romano",
     "Pontormo",
-    "Filippino Lippi",
     "Annibale Carracci",
-    "Pietro Perugino",
-    "Botticelli"
+    "Filippino Lippi",
+    "Veronese",
+    "Pietro Perugino"
    ],
    "sim": [
-    0.937,
     0.936,
+    0.935,
     0.932,
-    0.926,
-    0.911,
-    0.908,
-    0.906,
+    0.922,
+    0.91,
+    0.909,
+    0.905,
     0.905
    ],
-   "n_works": 54,
+   "n_works": 57,
    "n_museums": 8,
    "stable": 0.05,
-   "median_rank": 6
+   "median_rank": 4
   },
   "Murillo": {
-   "x": 0.2991,
-   "y": 0.3879,
+   "x": 0.6297,
+   "y": 0.2861,
    "near": [
     "Carlo Maratta",
     "Guido Reni",
-    "Bernardo Strozzi",
     "Federico Barocci",
-    "Guercino",
+    "Bernardo Strozzi",
     "Correggio",
-    "Annibale Carracci",
-    "Andrea del Sarto"
+    "Guercino",
+    "Andrea del Sarto",
+    "Annibale Carracci"
    ],
    "sim": [
-    0.964,
-    0.961,
-    0.958,
-    0.957,
-    0.955,
-    0.95,
-    0.948,
-    0.948
+    0.965,
+    0.96,
+    0.956,
+    0.954,
+    0.953,
+    0.952,
+    0.947,
+    0.946
    ],
-   "n_works": 264,
-   "n_museums": 120,
+   "n_works": 292,
+   "n_museums": 131,
    "stable": 1.0,
    "median_rank": 1
   },
   "Nicolas Poussin": {
-   "x": 0.1939,
-   "y": 0.3542,
+   "x": 0.683,
+   "y": 0.2218,
    "near": [
     "Sebastiano Ricci",
     "Pietro da Cortona",
     "Domenichino",
     "Luca Giordano",
-    "Annibale Carracci",
     "Veronese",
+    "Annibale Carracci",
     "Giovanni Battista Tiepolo",
-    "Guercino"
+    "Giulio Romano"
    ],
    "sim": [
-    0.975,
-    0.96,
+    0.977,
     0.959,
-    0.958,
-    0.953,
-    0.949,
-    0.94,
+    0.959,
+    0.959,
+    0.952,
+    0.952,
+    0.941,
     0.933
    ],
-   "n_works": 210,
-   "n_museums": 72,
+   "n_works": 219,
+   "n_museums": 74,
    "stable": 1.0,
    "median_rank": 1
   },
   "Orazio Gentileschi": {
-   "x": 0.3011,
-   "y": 0.3151,
+   "x": 0.5905,
+   "y": 0.2424,
    "near": [
     "Guido Reni",
     "Artemisia Gentileschi",
@@ -1948,39 +1976,39 @@
    ],
    "sim": [
     0.96,
-    0.955,
-    0.952,
+    0.954,
+    0.954,
     0.95,
-    0.95,
-    0.937,
-    0.934,
-    0.933
+    0.949,
+    0.938,
+    0.933,
+    0.932
    ],
-   "n_works": 52,
-   "n_museums": 37,
-   "stable": 0.9,
+   "n_works": 61,
+   "n_museums": 40,
+   "stable": 1.0,
    "median_rank": 1
   },
   "Pablo Picasso": {
-   "x": 0.8989,
-   "y": 0.5807,
+   "x": 0.2498,
+   "y": 0.7336,
    "near": [
     "Diego Rivera",
     "Edvard Munch",
     "Edgar Degas",
     "Salvador Dalí",
     "Gustav Klimt",
-    "Paul Gauguin",
     "Paul Cézanne",
+    "Paul Gauguin",
     "Édouard Manet"
    ],
    "sim": [
     0.883,
     0.879,
-    0.87,
+    0.871,
     0.857,
     0.848,
-    0.843,
+    0.844,
     0.843,
     0.836
    ],
@@ -1990,40 +2018,40 @@
    "median_rank": 1
   },
   "Paolo Uccello": {
-   "x": 0.6649,
-   "y": 0.2376,
+   "x": 0.2525,
+   "y": 0.3635,
    "near": [
     "Fra Angelico",
     "Piero della Francesca",
     "Mantegna",
     "Vittore Carpaccio",
     "Domenico Ghirlandaio",
-    "Giotto",
     "Luca Signorelli",
-    "Hieronymus Bosch"
+    "Hieronymus Bosch",
+    "Giotto"
    ],
    "sim": [
-    0.933,
+    0.932,
     0.93,
-    0.928,
+    0.929,
     0.925,
-    0.919,
-    0.917,
-    0.917,
-    0.915
+    0.92,
+    0.915,
+    0.913,
+    0.913
    ],
-   "n_works": 32,
-   "n_museums": 25,
+   "n_works": 34,
+   "n_museums": 26,
    "stable": 0.85,
    "median_rank": 1
   },
   "Parmigianino": {
-   "x": 0.3495,
-   "y": 0.3108,
+   "x": 0.5534,
+   "y": 0.2595,
    "near": [
     "Andrea del Sarto",
-    "Correggio",
     "Agostino Carracci",
+    "Correggio",
     "Raphael",
     "Annibale Carracci",
     "Giulio Romano",
@@ -2032,22 +2060,22 @@
    ],
    "sim": [
     0.967,
-    0.966,
     0.965,
-    0.96,
+    0.963,
     0.96,
     0.959,
+    0.959,
     0.957,
-    0.957
+    0.956
    ],
    "n_works": 58,
    "n_museums": 33,
-   "stable": 1.0,
+   "stable": 0.8,
    "median_rank": 1
   },
   "Paul Cézanne": {
-   "x": 0.8132,
-   "y": 0.8467,
+   "x": 0.4275,
+   "y": 0.8723,
    "near": [
     "Paul Gauguin",
     "Vincent van Gogh",
@@ -2061,77 +2089,77 @@
    "sim": [
     0.958,
     0.949,
-    0.941,
-    0.913,
-    0.91,
+    0.942,
+    0.911,
+    0.909,
     0.905,
     0.9,
     0.89
    ],
-   "n_works": 614,
-   "n_museums": 172,
+   "n_works": 649,
+   "n_museums": 178,
    "stable": 1.0,
    "median_rank": 1
   },
   "Paul Gauguin": {
-   "x": 0.8225,
-   "y": 0.7753,
+   "x": 0.3942,
+   "y": 0.8269,
    "near": [
     "Paul Cézanne",
     "Vincent van Gogh",
     "Edvard Munch",
     "Georges Seurat",
     "Edgar Degas",
-    "Camille Pissarro",
     "Pierre-Auguste Renoir",
+    "Camille Pissarro",
     "Claude Monet"
    ],
    "sim": [
     0.958,
-    0.952,
-    0.939,
+    0.953,
+    0.94,
     0.919,
     0.915,
     0.91,
-    0.909,
-    0.901
+    0.91,
+    0.899
    ],
-   "n_works": 389,
-   "n_museums": 149,
+   "n_works": 391,
+   "n_museums": 150,
    "stable": 1.0,
    "median_rank": 1
   },
   "Piero della Francesca": {
-   "x": 0.5995,
-   "y": 0.1962,
+   "x": 0.2929,
+   "y": 0.2949,
    "near": [
     "Domenico Ghirlandaio",
     "Vittore Carpaccio",
-    "Filippino Lippi",
     "Masaccio",
+    "Filippino Lippi",
     "Mantegna",
-    "Antonello da Messina",
     "Paolo Uccello",
+    "Fra Angelico",
     "Luca Signorelli"
    ],
    "sim": [
     0.954,
-    0.942,
-    0.939,
+    0.94,
     0.938,
+    0.936,
     0.935,
-    0.931,
     0.93,
-    0.927
+    0.925,
+    0.924
    ],
-   "n_works": 46,
+   "n_works": 47,
    "n_museums": 22,
-   "stable": 0.75,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Pierre-Auguste Renoir": {
-   "x": 0.7323,
-   "y": 0.8069,
+   "x": 0.5128,
+   "y": 0.8055,
    "near": [
     "Edgar Degas",
     "Édouard Manet",
@@ -2145,96 +2173,96 @@
    "sim": [
     0.932,
     0.925,
-    0.909,
-    0.904,
+    0.91,
+    0.905,
     0.9,
     0.884,
-    0.882,
-    0.86
+    0.883,
+    0.859
    ],
-   "n_works": 1008,
+   "n_works": 1013,
    "n_museums": 224,
    "stable": 1.0,
    "median_rank": 1
   },
   "Pieter Bruegel the Elder": {
-   "x": 0.6226,
-   "y": 0.5702,
+   "x": 0.3182,
+   "y": 0.5397,
    "near": [
     "Hieronymus Bosch",
-    "Eugène Delacroix",
     "Vittore Carpaccio",
+    "Eugène Delacroix",
     "Paolo Uccello",
-    "Tintoretto",
-    "Dosso Dossi",
     "Luca Signorelli",
+    "Dosso Dossi",
+    "Tintoretto",
     "Nicolas Poussin"
    ],
    "sim": [
-    0.912,
-    0.855,
-    0.853,
-    0.843,
-    0.837,
+    0.915,
+    0.86,
+    0.852,
+    0.845,
+    0.84,
     0.837,
     0.836,
     0.831
    ],
-   "n_works": 46,
-   "n_museums": 24,
+   "n_works": 48,
+   "n_museums": 26,
    "stable": 1.0,
    "median_rank": 1
   },
   "Pietro Perugino": {
-   "x": 0.468,
-   "y": 0.1194,
+   "x": 0.3445,
+   "y": 0.1945,
    "near": [
     "Cima da Conegliano",
-    "Luca Signorelli",
-    "Filippino Lippi",
     "Botticelli",
+    "Filippino Lippi",
     "Domenico Ghirlandaio",
+    "Luca Signorelli",
     "Giovanni Bellini",
-    "Fra Filippo Lippi",
-    "Mantegna"
+    "Mantegna",
+    "Fra Filippo Lippi"
    ],
    "sim": [
-    0.979,
+    0.975,
     0.972,
     0.972,
     0.971,
-    0.969,
-    0.966,
-    0.958,
+    0.971,
+    0.962,
+    0.959,
     0.958
    ],
-   "n_works": 148,
-   "n_museums": 59,
-   "stable": 1.0,
+   "n_works": 163,
+   "n_museums": 69,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Pietro da Cortona": {
-   "x": 0.239,
-   "y": 0.3327,
+   "x": 0.6409,
+   "y": 0.2313,
    "near": [
     "Carlo Maratta",
     "Veronese",
     "Domenichino",
-    "Guercino",
     "Sebastiano Ricci",
+    "Guercino",
     "Annibale Carracci",
-    "Luca Giordano",
-    "Rubens"
+    "Rubens",
+    "Luca Giordano"
    ],
    "sim": [
-    0.977,
-    0.972,
-    0.969,
-    0.964,
+    0.976,
+    0.974,
+    0.971,
+    0.965,
     0.964,
     0.962,
     0.961,
-    0.96
+    0.961
    ],
    "n_works": 69,
    "n_museums": 50,
@@ -2242,27 +2270,27 @@
    "median_rank": 1
   },
   "Pompeo Batoni": {
-   "x": 0.0577,
-   "y": 0.465,
+   "x": 0.8697,
+   "y": 0.2325,
    "near": [
     "Jacques-Louis David",
     "Anthony van Dyck",
     "Goya",
     "Velázquez",
+    "Rembrandt",
     "Carlo Maratta",
-    "Bernardo Strozzi",
     "Federico Barocci",
-    "Rembrandt"
+    "Bernardo Strozzi"
    ],
    "sim": [
-    0.935,
-    0.917,
+    0.932,
     0.916,
-    0.892,
+    0.915,
+    0.891,
+    0.875,
     0.874,
-    0.873,
     0.872,
-    0.872
+    0.871
    ],
    "n_works": 183,
    "n_museums": 111,
@@ -2270,64 +2298,64 @@
    "median_rank": 1
   },
   "Pontormo": {
-   "x": 0.4501,
-   "y": 0.2981,
+   "x": 0.465,
+   "y": 0.3053,
    "near": [
     "Raphael",
-    "Mantegna",
     "Lorenzo Lotto",
+    "Mantegna",
     "Luca Signorelli",
-    "Filippino Lippi",
-    "Annibale Carracci",
     "Bronzino",
-    "Dosso Dossi"
+    "Dosso Dossi",
+    "Andrea del Sarto",
+    "Annibale Carracci"
    ],
    "sim": [
+    0.96,
+    0.96,
     0.958,
-    0.958,
-    0.957,
-    0.954,
+    0.951,
+    0.949,
     0.947,
     0.946,
-    0.946,
-    0.945
+    0.946
    ],
-   "n_works": 55,
-   "n_museums": 33,
-   "stable": 0.85,
+   "n_works": 59,
+   "n_museums": 35,
+   "stable": 0.75,
    "median_rank": 1
   },
   "Raphael": {
-   "x": 0.4078,
-   "y": 0.2467,
+   "x": 0.4697,
+   "y": 0.2454,
    "near": [
     "Andrea del Sarto",
     "Correggio",
     "Giovanni Bellini",
     "Botticelli",
-    "Parmigianino",
-    "Cima da Conegliano",
     "Lorenzo Lotto",
-    "Pontormo"
+    "Cima da Conegliano",
+    "Pontormo",
+    "Parmigianino"
    ],
    "sim": [
     0.98,
-    0.974,
-    0.969,
+    0.973,
+    0.968,
     0.963,
+    0.961,
     0.96,
-    0.959,
-    0.958,
-    0.958
+    0.96,
+    0.96
    ],
-   "n_works": 223,
+   "n_works": 227,
    "n_museums": 82,
    "stable": 1.0,
    "median_rank": 1
   },
   "Rembrandt": {
-   "x": 0.3112,
-   "y": 0.6155,
+   "x": 0.7631,
+   "y": 0.4307,
    "near": [
     "Velázquez",
     "Anthony van Dyck",
@@ -2336,43 +2364,43 @@
     "Titian",
     "Bernardo Strozzi",
     "Jacques-Louis David",
-    "Ribera"
+    "Bernini"
    ],
    "sim": [
-    0.951,
-    0.945,
-    0.935,
-    0.934,
+    0.952,
+    0.946,
+    0.936,
+    0.932,
     0.913,
-    0.912,
-    0.909,
+    0.911,
+    0.906,
     0.902
    ],
-   "n_works": 521,
-   "n_museums": 167,
+   "n_works": 556,
+   "n_museums": 174,
    "stable": 1.0,
    "median_rank": 1
   },
   "Ribera": {
-   "x": 0.2992,
-   "y": 0.4812,
+   "x": 0.7018,
+   "y": 0.3359,
    "near": [
     "Bernardo Strozzi",
     "El Greco",
-    "Caravaggio",
     "Titian",
+    "Caravaggio",
     "Mattia Preti",
     "Guercino",
-    "Tintoretto",
-    "Zurbarán"
+    "Sebastiano del Piombo",
+    "Tintoretto"
    ],
    "sim": [
-    0.942,
-    0.941,
+    0.944,
+    0.94,
     0.937,
-    0.936,
-    0.932,
-    0.93,
+    0.937,
+    0.931,
+    0.929,
     0.926,
     0.926
    ],
@@ -2382,42 +2410,42 @@
    "median_rank": 1
   },
   "Rogier van der Weyden": {
-   "x": 0.5237,
-   "y": 0.1678,
+   "x": 0.3626,
+   "y": 0.2165,
    "near": [
     "Hans Memling",
     "Jan van Eyck",
-    "Giovanni Bellini",
     "Filippino Lippi",
-    "Vittore Carpaccio",
-    "Domenico Ghirlandaio",
+    "Giovanni Bellini",
     "Botticelli",
-    "Antonello da Messina"
+    "Domenico Ghirlandaio",
+    "Vittore Carpaccio",
+    "Luca Signorelli"
    ],
    "sim": [
-    0.969,
-    0.969,
+    0.967,
+    0.967,
     0.952,
     0.951,
-    0.949,
+    0.947,
+    0.947,
     0.946,
-    0.945,
-    0.944
+    0.943
    ],
-   "n_works": 75,
-   "n_museums": 38,
+   "n_works": 81,
+   "n_museums": 39,
    "stable": 0.95,
    "median_rank": 1
   },
   "Rubens": {
-   "x": 0.3306,
-   "y": 0.4186,
+   "x": 0.6189,
+   "y": 0.3329,
    "near": [
     "Veronese",
     "Federico Barocci",
     "Tintoretto",
-    "Annibale Carracci",
     "Luca Giordano",
+    "Annibale Carracci",
     "Carlo Maratta",
     "Pietro da Cortona",
     "Titian"
@@ -2425,21 +2453,21 @@
    "sim": [
     0.972,
     0.969,
-    0.968,
-    0.963,
+    0.965,
+    0.965,
+    0.964,
     0.962,
-    0.962,
-    0.96,
-    0.959
+    0.961,
+    0.958
    ],
-   "n_works": 1154,
-   "n_museums": 279,
+   "n_works": 1215,
+   "n_museums": 297,
    "stable": 1.0,
    "median_rank": 1
   },
   "Salvador Dalí": {
-   "x": 1.0,
-   "y": 0.4078,
+   "x": 0.0786,
+   "y": 0.668,
    "near": [
     "Diego Rivera",
     "Pablo Picasso",
@@ -2456,106 +2484,106 @@
     0.795,
     0.788,
     0.761,
-    0.756,
+    0.757,
     0.754,
     0.749
    ],
    "n_works": 21,
    "n_museums": 11,
-   "stable": 0.35,
+   "stable": 0.2,
    "median_rank": 2
   },
   "Salvator Rosa": {
-   "x": 0.2014,
-   "y": 0.6201,
+   "x": 0.8071,
+   "y": 0.4681,
    "near": [
     "Eugène Delacroix",
     "Nicolas Poussin",
     "Sebastiano Ricci",
     "Domenichino",
     "Luca Giordano",
-    "Mattia Preti",
     "Claude Lorrain",
+    "Mattia Preti",
     "Annibale Carracci"
    ],
    "sim": [
     0.922,
-    0.916,
-    0.911,
-    0.911,
-    0.907,
-    0.905,
-    0.905,
-    0.903
+    0.912,
+    0.909,
+    0.909,
+    0.906,
+    0.906,
+    0.901,
+    0.901
    ],
-   "n_works": 136,
-   "n_museums": 80,
+   "n_works": 142,
+   "n_museums": 82,
    "stable": 1.0,
    "median_rank": 1
   },
   "Sebastiano Ricci": {
-   "x": 0.1946,
-   "y": 0.3699,
+   "x": 0.6966,
+   "y": 0.2401,
    "near": [
     "Luca Giordano",
     "Nicolas Poussin",
     "Giovanni Battista Tiepolo",
     "Pietro da Cortona",
-    "Domenichino",
     "Veronese",
-    "Annibale Carracci",
-    "Rubens"
+    "Domenichino",
+    "Rubens",
+    "Annibale Carracci"
    ],
    "sim": [
     0.98,
-    0.975,
-    0.972,
-    0.964,
-    0.955,
-    0.955,
-    0.953,
-    0.952
+    0.977,
+    0.971,
+    0.965,
+    0.958,
+    0.957,
+    0.954,
+    0.953
    ],
-   "n_works": 144,
-   "n_museums": 82,
+   "n_works": 158,
+   "n_museums": 83,
    "stable": 1.0,
    "median_rank": 1
   },
   "Sebastiano del Piombo": {
-   "x": 0.399,
-   "y": 0.3168,
+   "x": 0.5281,
+   "y": 0.2655,
    "near": [
     "Titian",
     "Lorenzo Lotto",
     "Giorgione",
     "Dosso Dossi",
     "Tintoretto",
-    "Agostino Carracci",
     "Giovanni Battista Moroni",
+    "Agostino Carracci",
     "Albrecht Dürer"
    ],
    "sim": [
     0.972,
-    0.964,
+    0.962,
     0.953,
-    0.948,
+    0.947,
     0.946,
     0.943,
     0.943,
-    0.938
+    0.94
    ],
-   "n_works": 59,
-   "n_museums": 39,
+   "n_works": 63,
+   "n_museums": 40,
    "stable": 0.9,
    "median_rank": 1
   },
   "Tintoretto": {
-   "x": 0.3861,
-   "y": 0.3896,
+   "x": 0.5574,
+   "y": 0.3451,
    "near": [
     "Titian",
-    "Veronese",
     "Rubens",
+    "Veronese",
     "Lorenzo Lotto",
     "Federico Barocci",
     "Annibale Carracci",
@@ -2563,79 +2591,79 @@
     "Agostino Carracci"
    ],
    "sim": [
-    0.977,
-    0.969,
-    0.968,
-    0.96,
-    0.954,
-    0.953,
-    0.95,
-    0.949
+    0.976,
+    0.965,
+    0.965,
+    0.957,
+    0.952,
+    0.949,
+    0.947,
+    0.946
    ],
-   "n_works": 327,
-   "n_museums": 119,
+   "n_works": 349,
+   "n_museums": 129,
    "stable": 1.0,
    "median_rank": 1
   },
   "Titian": {
-   "x": 0.3958,
-   "y": 0.3987,
+   "x": 0.5668,
+   "y": 0.3458,
    "near": [
     "Tintoretto",
     "Sebastiano del Piombo",
     "Dosso Dossi",
     "Lorenzo Lotto",
     "Rubens",
-    "Veronese",
     "Agostino Carracci",
-    "Federico Barocci"
+    "Federico Barocci",
+    "Veronese"
    ],
    "sim": [
-    0.977,
+    0.976,
     0.972,
-    0.964,
-    0.961,
-    0.959,
-    0.959,
+    0.963,
+    0.96,
+    0.958,
+    0.957,
     0.956,
     0.955
    ],
-   "n_works": 321,
-   "n_museums": 120,
+   "n_works": 342,
+   "n_museums": 129,
    "stable": 1.0,
    "median_rank": 1
   },
   "Velázquez": {
-   "x": 0.3767,
-   "y": 0.5503,
+   "x": 0.6834,
+   "y": 0.4304,
    "near": [
     "Anthony van Dyck",
     "Rembrandt",
     "Goya",
     "Giovanni Battista Moroni",
-    "Frans Hals",
     "Titian",
+    "Frans Hals",
     "Bernardo Strozzi",
-    "Jacques-Louis David"
+    "Sebastiano del Piombo"
    ],
    "sim": [
     0.959,
-    0.951,
+    0.952,
     0.945,
     0.941,
-    0.939,
-    0.939,
-    0.925,
-    0.92
+    0.938,
+    0.937,
+    0.923,
+    0.919
    ],
-   "n_works": 153,
-   "n_museums": 61,
+   "n_works": 158,
+   "n_museums": 62,
    "stable": 1.0,
    "median_rank": 1
   },
   "Vermeer": {
-   "x": 0.4487,
-   "y": 0.6512,
+   "x": 0.635,
+   "y": 0.5562,
    "near": [
     "Georges de La Tour",
     "Artemisia Gentileschi",
@@ -2643,17 +2671,17 @@
     "Caravaggio",
     "Bernardo Strozzi",
     "Zurbarán",
-    "Orazio Gentileschi",
+    "Giorgione",
     "Velázquez"
    ],
    "sim": [
     0.89,
-    0.873,
+    0.871,
     0.865,
     0.864,
-    0.859,
+    0.858,
     0.856,
-    0.855,
+    0.854,
     0.854
    ],
    "n_works": 36,
@@ -2662,110 +2690,110 @@
    "median_rank": 1
   },
   "Veronese": {
-   "x": 0.3363,
-   "y": 0.3445,
+   "x": 0.5703,
+   "y": 0.2836,
    "near": [
-    "Annibale Carracci",
     "Pietro da Cortona",
-    "Rubens",
+    "Annibale Carracci",
     "Domenichino",
-    "Tintoretto",
+    "Rubens",
     "Carlo Maratta",
-    "Dosso Dossi",
-    "Agostino Carracci"
+    "Tintoretto",
+    "Agostino Carracci",
+    "Dosso Dossi"
    ],
    "sim": [
-    0.973,
+    0.974,
+    0.974,
     0.972,
     0.972,
-    0.97,
-    0.969,
     0.966,
     0.965,
-    0.964
+    0.963,
+    0.963
    ],
-   "n_works": 290,
-   "n_museums": 109,
+   "n_works": 307,
+   "n_museums": 116,
    "stable": 1.0,
    "median_rank": 1
   },
   "Vincent van Gogh": {
-   "x": 0.8361,
-   "y": 0.8214,
+   "x": 0.3965,
+   "y": 0.864,
    "near": [
     "Paul Gauguin",
     "Paul Cézanne",
-    "Georges Seurat",
     "Edvard Munch",
+    "Georges Seurat",
     "Claude Monet",
     "Camille Pissarro",
     "Edgar Degas",
     "Pierre-Auguste Renoir"
    ],
    "sim": [
-    0.952,
+    0.953,
     0.949,
-    0.927,
-    0.927,
+    0.929,
     0.927,
     0.924,
-    0.886,
-    0.882
+    0.923,
+    0.887,
+    0.883
    ],
-   "n_works": 691,
-   "n_museums": 138,
+   "n_works": 725,
+   "n_museums": 144,
    "stable": 1.0,
    "median_rank": 1
   },
   "Vittore Carpaccio": {
-   "x": 0.4972,
-   "y": 0.214,
+   "x": 0.3686,
+   "y": 0.279,
    "near": [
     "Domenico Ghirlandaio",
     "Filippino Lippi",
     "Luca Signorelli",
-    "Pietro Perugino",
-    "Cima da Conegliano",
-    "Botticelli",
     "Mantegna",
-    "Rogier van der Weyden"
+    "Pietro Perugino",
+    "Botticelli",
+    "Rogier van der Weyden",
+    "Cima da Conegliano"
    ],
    "sim": [
-    0.97,
-    0.97,
-    0.966,
-    0.957,
-    0.956,
-    0.956,
-    0.955,
-    0.949
+    0.969,
+    0.968,
+    0.964,
+    0.954,
+    0.953,
+    0.953,
+    0.946,
+    0.944
    ],
-   "n_works": 64,
-   "n_museums": 36,
-   "stable": 0.65,
+   "n_works": 69,
+   "n_museums": 37,
+   "stable": 0.95,
    "median_rank": 1
   },
   "Zurbarán": {
-   "x": 0.4728,
-   "y": 0.3897,
+   "x": 0.4961,
+   "y": 0.3785,
    "near": [
     "El Greco",
     "Georges de La Tour",
-    "Lorenzo Lotto",
     "Pontormo",
-    "Guido Reni",
+    "Lorenzo Lotto",
     "Murillo",
     "Federico Barocci",
+    "Guido Reni",
     "Ribera"
    ],
    "sim": [
-    0.944,
+    0.942,
     0.934,
-    0.934,
+    0.932,
     0.931,
     0.93,
     0.929,
-    0.929,
+    0.928,
     0.926
    ],
    "n_works": 274,
@@ -2774,8 +2802,8 @@
    "median_rank": 1
   },
   "Édouard Manet": {
-   "x": 0.6453,
-   "y": 0.7517,
+   "x": 0.541,
+   "y": 0.718,
    "near": [
     "Edgar Degas",
     "Joaquín Sorolla",
@@ -2787,16 +2815,16 @@
     "Vincent van Gogh"
    ],
    "sim": [
-    0.95,
-    0.941,
+    0.946,
+    0.942,
     0.925,
-    0.918,
+    0.919,
     0.905,
     0.889,
-    0.882,
-    0.877
+    0.884,
+    0.879
    ],
-   "n_works": 311,
+   "n_works": 318,
    "n_museums": 121,
    "stable": 1.0,
    "median_rank": 1

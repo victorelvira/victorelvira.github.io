@@ -2442,11 +2442,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3847399 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "galleria-dell-accademia",
     "location_src": "Galleria dell'Accademia",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3847399"
    }
   },
   {
@@ -2535,11 +2541,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3851964 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "basilica-of-san-domenico",
     "location_src": "Basilica of San Domenico",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3851964"
    }
   },
   {
@@ -3766,6 +3778,47 @@
     "museum_id": "santa-maria-sopra-minerva",
     "location_src": "Santa Maria sopra Minerva",
     "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Filippino Lippi",
+    "title": "Madonna and Child",
+    "year": "1483",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madonna%20and%20Child%20MET%20DP243637.jpg?width=500",
+    "qid": "Q19911420",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911420",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911420",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
     "form": "painting"
    }
   }

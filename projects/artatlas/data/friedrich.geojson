@@ -8413,6 +8413,47 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.18688,
+     48.78023
+    ]
+   },
+   "properties": {
+    "painter": "Caspar David Friedrich",
+    "title": "Cross in the Mountains",
+    "year": "1813",
+    "location": "Staatsgalerie Stuttgart",
+    "city": "Stuttgart",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Caspar%20David%20Friedrich%20-%20Kreuz%20im%20Wald.jpg?width=500",
+    "qid": "Q18602474",
+    "wikidata": "https://www.wikidata.org/wiki/Q18602474",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18602474",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Dresden",
+    "creation_lat": 51.05,
+    "creation_lon": 13.74,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "staatsgalerie-stuttgart",
+    "location_src": "Staatsgalerie Stuttgart",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

@@ -3149,6 +3149,349 @@
     "location_src": "Museo Civico d'Arte Antica",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "David Contemplating the Head of Goliath",
+    "year": "1612",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Gentileschi%20-%20David%20mit%20dem%20Haupt%20Goliaths%2C%20um%201610%2C%201723.jpg?width=500",
+    "qid": "Q29044364",
+    "wikidata": "https://www.wikidata.org/wiki/Q29044364",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29044364",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.69891,
+     45.42954
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Lot and his Daughters",
+    "year": "1622",
+    "location": "National Gallery of Canada",
+    "city": "Ottawa",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20Lot%20e%20le%20figlie%20%28Mus%C3%A9e%20des%20beaux-arts%20du%20Canada%29.jpg?width=500",
+    "qid": "Q29033134",
+    "wikidata": "https://www.wikidata.org/wiki/Q29033134",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29033134",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-canada",
+    "location_src": "National Gallery of Canada",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.38845,
+     43.11156
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Rest on the Flight into Egypt",
+    "year": "1618",
+    "location": "National Gallery of Umbria",
+    "city": "Perugia",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20Rest%20on%20the%20Flight%20into%20Egypt%20BRM%20BMAG%201947%20P5.jpg?width=500",
+    "qid": "Q29057054",
+    "wikidata": "https://www.wikidata.org/wiki/Q29057054",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29057054",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-umbria",
+    "location_src": "National Gallery of Umbria",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.46659,
+     41.89333
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Madonna and Child",
+    "year": "1607",
+    "location": "Galleria Nazionale d'Arte Antica di Palazzo Corsini",
+    "city": "Rome",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20Madonna%20col%20Bambino%20%28Palazzo%20Corsini%29.jpg?width=500",
+    "qid": "Q29041900",
+    "wikidata": "https://www.wikidata.org/wiki/Q29041900",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29041900",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "galleria-nazionale-d-arte-antica-di-palazzo-corsini",
+    "location_src": "Galleria Nazionale d'Arte Antica di Palazzo Corsini",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Galleria Nazionale d'Arte Antica"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Saint Francis supported by an Angel",
+    "year": "1607",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20St%20Francis%20Supported%20by%20an%20Angel%20-%20WGA8583.jpg?width=500",
+    "qid": "Q27699363",
+    "wikidata": "https://www.wikidata.org/wiki/Q27699363",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27699363",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.61167,
+     41.50889
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Danaë",
+    "year": "1623",
+    "location": "Cleveland Museum of Art",
+    "city": "Cleveland",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20Dana%C3%AB%20-%201971.101%20-%20Cleveland%20Museum%20of%20Art.tiff?width=500",
+    "qid": "Q29053312",
+    "wikidata": "https://www.wikidata.org/wiki/Q29053312",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29053312",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "cleveland-museum-of-art",
+    "location_src": "Cleveland Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "The Finding of Moses",
+    "year": "1633",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mois%C3%A9s%20salvado%20de%20las%20aguas%20%28Orazio%20Gentileschi%29.jpg?width=500",
+    "qid": "Q27700846",
+    "wikidata": "https://www.wikidata.org/wiki/Q27700846",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27700846",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Two Muses",
+    "year": "1636",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20%28Pisa%201563-London%201639%29%20-%20Two%20Muses%20-%20RCIN%20408471%20-%20Royal%20Collection.jpg?width=500",
+    "qid": "Q28027625",
+    "wikidata": "https://www.wikidata.org/wiki/Q28027625",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28027625",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.475,
+     34.0775
+    ]
+   },
+   "properties": {
+    "painter": "Orazio Gentileschi",
+    "title": "Lot and his Daughters",
+    "year": "1622",
+    "location": "Getty Center",
+    "city": "Los Angeles",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Orazio%20Gentileschi%20-%20Lot%20e%20le%20figlie%20%28Getty%20Center%29.jpg?width=500",
+    "qid": "Q20178589",
+    "wikidata": "https://www.wikidata.org/wiki/Q20178589",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20178589",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "getty-center",
+    "location_src": "Getty Center",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "J. Paul Getty Museum"
+   }
   }
  ]
 }

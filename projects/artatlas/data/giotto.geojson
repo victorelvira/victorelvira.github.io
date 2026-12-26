@@ -5442,6 +5442,662 @@
     "museum_id": "fortezza-augusta",
     "location_src": "Fortezza Augusta"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Resurrection",
+    "year": "1303",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2037%20Scenes%20from%20the%20Life%20of%20Christ%20-%2021.%20Resurrection%20%28Noli%20me%20tangere%29%20-%20WGA09224.jpg?width=500",
+    "qid": "Q3933580",
+    "wikidata": "https://www.wikidata.org/wiki/Q3933580",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3933580",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Adoration of the Magi",
+    "year": "1305",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2018%20Scenes%20from%20the%20Life%20of%20Christ%20-%202.%20Adoration%20of%20the%20Magi%20-%20WGA09195.jpg?width=500",
+    "qid": "Q650189",
+    "wikidata": "https://www.wikidata.org/wiki/Q650189",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q650189",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Nativity",
+    "year": "1306",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2017%20Scenes%20from%20the%20Life%20of%20Christ%20-%201.%20Nativity%20-%20Birth%20of%20Jesus%20-%20WGA09193.jpg?width=500",
+    "qid": "Q3873249",
+    "wikidata": "https://www.wikidata.org/wiki/Q3873249",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3873249",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Marriage at Cana",
+    "year": "1303",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2024%20Scenes%20from%20the%20Life%20of%20Christ%20-%208.%20Marriage%20at%20Cana%20-%20WGA09202.jpg?width=500",
+    "qid": "Q3879148",
+    "wikidata": "https://www.wikidata.org/wiki/Q3879148",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3879148",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Joachim among the Shepherds",
+    "year": "1300",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%2002.%20Joachim%20among%20the%20Shepherds%20Capella%20degli%20Scrovegni%20%28Padova%29%20jm56710%20%281%29.jpeg?width=500",
+    "qid": "Q3937289",
+    "wikidata": "https://www.wikidata.org/wiki/Q3937289",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3937289",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Annunciation to Saint Anne",
+    "year": "1300",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20-%2003.%20Annunciation%20to%20St%20Anne%20-%20Cappella%20degli%20Scrovegni%20-%20gallerix%20cropped.jpeg?width=500",
+    "qid": "Q3618200",
+    "wikidata": "https://www.wikidata.org/wiki/Q3618200",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3618200",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "The Annunciation",
+    "year": "1300",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2014%20Annunciation%20-%20The%20Angel%20Gabriel%20Sent%20by%20God%20-%20WGA09190.jpg?width=500",
+    "qid": "Q3618182",
+    "wikidata": "https://www.wikidata.org/wiki/Q3618182",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3618182",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Expulsion of Joachim from the Temple",
+    "year": "1303",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20-%20The%20Expulsion%20of%20Joachim%20from%20the%20Temple.jpg?width=500",
+    "qid": "Q3649318",
+    "wikidata": "https://www.wikidata.org/wiki/Q3649318",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3649318",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Joachim's Dream",
+    "year": "1300",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20Joachims%20Dream%20-%20Capella%20degli%20Scrovegni.jpg?width=500",
+    "qid": "Q1197593",
+    "wikidata": "https://www.wikidata.org/wiki/Q1197593",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q1197593",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Meeting at the Golden Gate",
+    "year": "1300",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Capella%20degli%20Scrovegni%20%28Padova%29%20jm56730.jpg?width=500",
+    "qid": "Q3797739",
+    "wikidata": "https://www.wikidata.org/wiki/Q3797739",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3797739",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.570276,
+     44.059952
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Tempio Malatestiano Crucifix by Giotto",
+    "year": "1301",
+    "location": "Tempio Malatestiano",
+    "city": "Rimini",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto.%20the-crucifix-1310-17.%20430%D1%85303%20cm.%20Rimini%2C%20Tempio%20Malatestiano.jpg?width=500",
+    "qid": "Q3005517",
+    "wikidata": "https://www.wikidata.org/wiki/Q3005517",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3005517",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "tempio-malatestiano",
+    "location_src": "Tempio Malatestiano",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.249367,
+     43.7743
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Santa Maria Novella Crucifix by Giotto",
+    "year": "1290",
+    "location": "Basilica of Santa Maria Novella",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto.%20the-crucifix-1290-1300%20Florence%2C%20Santa%20Maria%20Novella.jpg?width=500",
+    "qid": "Q3005520",
+    "wikidata": "https://www.wikidata.org/wiki/Q3005520",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3005520",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "basilica-of-santa-maria-novella",
+    "location_src": "Basilica of Santa Maria Novella",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.24598,
+     43.77251
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Ognissanti Crucifix by Giotto",
+    "year": "1315",
+    "location": "Ognissanti Church",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/San%20Salvatore%20in%20Ognissanti%20Florence%20November%202022-1.jpg?width=500",
+    "qid": "Q3005513",
+    "wikidata": "https://www.wikidata.org/wiki/Q3005513",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3005513",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "ognissanti-church",
+    "location_src": "Ognissanti Church",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.88001,
+     45.41096
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Scrovegni Crucifix by Giotto",
+    "year": "1304",
+    "location": "Civic Museums of Padua",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto.%20the-crucifix-%20c.1317%20Padua%2C%20Museo%20Civico.jpg?width=500",
+    "qid": "Q3005514",
+    "wikidata": "https://www.wikidata.org/wiki/Q3005514",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3005514",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "civic-museums-of-padua",
+    "location_src": "Civic Museums of Padua",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Pentecost",
+    "year": "1303",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giotto%20di%20Bondone%20-%20No.%2039%20Scenes%20from%20the%20Life%20of%20Christ%20-%2023.%20Pentecost%20-%20WGA09227.jpg?width=500",
+    "qid": "Q3899263",
+    "wikidata": "https://www.wikidata.org/wiki/Q3899263",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3899263",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.879536,
+     45.411818
+    ]
+   },
+   "properties": {
+    "painter": "Giotto",
+    "title": "Last Supper",
+    "year": "1303",
+    "location": "Scrovegni Chapel",
+    "city": "Padua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Last%20Supper%20%28by%20Giotto%20di%20Bondone%29%20-%20Capella%20degli%20Scrovegni%20%28Padova%29.jpg?width=500",
+    "qid": "Q4003125",
+    "wikidata": "https://www.wikidata.org/wiki/Q4003125",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q4003125",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scrovegni-chapel",
+    "location_src": "Scrovegni Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

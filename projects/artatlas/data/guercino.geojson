@@ -8848,6 +8848,192 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.62097,
+     44.84232
+    ]
+   },
+   "properties": {
+    "painter": "Guercino",
+    "title": "Martyrdom of Saint Maurelius",
+    "year": "",
+    "location": "Pinacoteca Nazionale",
+    "city": "Ferrara",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guercino%2C%20martirio%20di%20san%20maurelio%2C%20da%20s.%20giorgio%20a%20ferrara%2C%2001.jpg?width=500",
+    "qid": "Q132148006",
+    "wikidata": "https://www.wikidata.org/wiki/Q132148006",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q132148006",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "pinacoteca-nazionale",
+    "location_src": "Pinacoteca Nazionale",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Guercino",
+    "title": "The Flagellation of Christ",
+    "year": "1642",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guercino%20Flagellazione%202.jpg?width=500",
+    "qid": "Q50933190",
+    "wikidata": "https://www.wikidata.org/wiki/Q50933190",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50933190",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Cento",
+    "creation_lat": 44.733333,
+    "creation_lon": 11.283333,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     3.49895,
+     48.4925
+    ]
+   },
+   "properties": {
+    "painter": "Guercino",
+    "title": "San Girolamo nel deserto (Guercino Nogent-sur-Seine)",
+    "year": "1649",
+    "location": "Église Saint-Laurent de Nogent-sur-Seine",
+    "city": "Nogent-sur-Seine",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Le%20Guerchin.%20St-J%C3%A9r%C3%B4me.jpg?width=500",
+    "qid": "Q29179858",
+    "wikidata": "https://www.wikidata.org/wiki/Q29179858",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29179858",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "eglise-saint-laurent-de-nogent-sur-seine",
+    "location_src": "Église Saint-Laurent de Nogent-sur-Seine",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -84.4969,
+     39.1139
+    ]
+   },
+   "properties": {
+    "painter": "Guercino",
+    "title": "Mars with Cupid",
+    "year": "1649",
+    "location": "Cincinnati Art Museum",
+    "city": "Eden Park",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guercino%20-%20Mars%20with%20Cupid%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q46934971",
+    "wikidata": "https://www.wikidata.org/wiki/Q46934971",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q46934971",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bologna",
+    "creation_lat": 44.493889,
+    "creation_lon": 11.342778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "cincinnati-art-museum",
+    "location_src": "Cincinnati Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.306944,
+     44.713368
+    ]
+   },
+   "properties": {
+    "painter": "Guercino",
+    "title": "The Annunciation",
+    "year": "",
+    "location": "Santa Maria Maggiore",
+    "city": "Pieve di Cento",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Francesco%20Barbieri%20detto%20il%20Guercino%2C%20Annunciazione%2C%201646.jpg?width=500",
+    "qid": "Q75935321",
+    "wikidata": "https://www.wikidata.org/wiki/Q75935321",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q75935321",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "santa-maria-maggiore-2",
+    "location_src": "Santa Maria Maggiore",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

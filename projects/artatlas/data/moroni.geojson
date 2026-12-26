@@ -5707,6 +5707,130 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.88528,
+     52.36
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Moroni",
+    "title": "Portrait of a young Woman",
+    "year": "1570",
+    "location": "Rijksmuseum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Battista%20Moroni%20-%20Portret%20van%20een%20jonge%20vrouw.jpg?width=500",
+    "qid": "Q17331441",
+    "wikidata": "https://www.wikidata.org/wiki/Q17331441",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17331441",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "rijksmuseum",
+    "location_src": "Rijksmuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Moroni",
+    "title": "Portrait of a Man",
+    "year": "1561",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Man%20MET%20ep30.95.238.bw.R.jpg?width=500",
+    "qid": "Q19912769",
+    "wikidata": "https://www.wikidata.org/wiki/Q19912769",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19912769",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.88528,
+     52.36
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Moroni",
+    "title": "Portrait of a Man",
+    "year": "1565",
+    "location": "Rijksmuseum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portret%20van%20een%20man%20Rijksmuseum%20SK-A-3410.jpeg?width=500",
+    "qid": "Q17334309",
+    "wikidata": "https://www.wikidata.org/wiki/Q17334309",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17334309",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "rijksmuseum",
+    "location_src": "Rijksmuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.6758,
+     45.7042
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Moroni",
+    "title": "Isotta Brembati",
+    "year": "1560",
+    "location": "Accademia Carrara",
+    "city": "Bergamo",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Isotta%20Brembati%20by%20Giovanni%20Battista%20Moroni.jpg?width=500",
+    "qid": "Q56605132",
+    "wikidata": "https://www.wikidata.org/wiki/Q56605132",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q56605132",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "accademia-carrara",
+    "location_src": "Accademia Carrara",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

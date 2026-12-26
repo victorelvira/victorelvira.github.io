@@ -183,11 +183,17 @@
      "creation": {
       "at": "2026-09-25",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q5896513 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "pinacoteca-di-brera",
     "location_src": "Pinacoteca di Brera",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q5896513"
    }
   },
   {

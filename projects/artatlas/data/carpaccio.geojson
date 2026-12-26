@@ -632,11 +632,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q116819049 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "musee-jacquemart-andre",
     "location_src": "Musée Jacquemart-André",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q116819049"
    }
   },
   {
@@ -2034,11 +2040,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3636740 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "scuola-di-san-giorgio-degli-schiavoni",
     "location_src": "Scuola di San Giorgio degli Schiavoni",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3636740"
    }
   },
   {
@@ -3185,11 +3197,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3947226 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "scuola-di-san-giorgio-degli-schiavoni",
     "location_src": "Scuola di San Giorgio degli Schiavoni",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3947226"
    }
   },
   {
@@ -3480,11 +3498,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3998950 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "scuola-di-san-giorgio-degli-schiavoni",
     "location_src": "Scuola di San Giorgio degli Schiavoni",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3998950"
    }
   },
   {
@@ -3940,6 +3964,37 @@
     },
     "museum_id": "petit-palais",
     "location_src": "Petit Palais",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.33389,
+     45.44056
+    ]
+   },
+   "properties": {
+    "painter": "Vittore Carpaccio",
+    "title": "Annunciation",
+    "year": "",
+    "location": "Ca' d'Oro",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ca%20d%20Oro%20Vittore%20Carpaccio%20Annunciazione%20Venezia-edit.jpg?width=500",
+    "qid": "Q131450114",
+    "wikidata": "https://www.wikidata.org/wiki/Q131450114",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q131450114",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "ca-d-oro",
+    "location_src": "Ca' d'Oro",
     "kind": "museum",
     "form": "painting"
    }

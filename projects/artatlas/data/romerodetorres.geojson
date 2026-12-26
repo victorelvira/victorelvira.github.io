@@ -5321,6 +5321,129 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.77478,
+     37.88125
+    ]
+   },
+   "properties": {
+    "painter": "Julio Romero de Torres",
+    "title": "Cabeza femenina cortada",
+    "year": "1921",
+    "location": "Museum of Fine Arts of Córdoba",
+    "city": "Córdoba",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cabeza%20femenina%20cortada%20by%20Julio%20Romero%20de%20Torres.JPG?width=500",
+    "qid": "Q65966432",
+    "wikidata": "https://www.wikidata.org/wiki/Q65966432",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q65966432",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Madrid",
+    "creation_lat": 40.4169,
+    "creation_lon": -3.7033,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-of-cordoba",
+    "location_src": "Museum of Fine Arts of Córdoba",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.77767,
+     37.8855
+    ]
+   },
+   "properties": {
+    "painter": "Julio Romero de Torres",
+    "title": "Canto al amor",
+    "year": "1905",
+    "location": "Real Círculo de la Amistad",
+    "city": "Córdoba",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canto%20de%20amor%20by%20Julio%20Romero%20de%20Torres.jpg?width=500",
+    "qid": "Q110500288",
+    "wikidata": "https://www.wikidata.org/wiki/Q110500288",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q110500288",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Córdoba, Spain",
+    "creation_lat": 37.89,
+    "creation_lon": -4.78,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "real-circulo-de-la-amistad",
+    "location_src": "Real Círculo de la Amistad",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.77495,
+     37.88119
+    ]
+   },
+   "properties": {
+    "painter": "Julio Romero de Torres",
+    "title": "Cante hondo",
+    "year": "1924",
+    "location": "Museo Julio Romero de Torres",
+    "city": "Córdoba",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cante%20hondo%20by%20Julio%20Romero%20de%20Torres.jpg?width=500",
+    "qid": "Q125019789",
+    "wikidata": "https://www.wikidata.org/wiki/Q125019789",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q125019789",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Madrid",
+    "creation_lat": 40.4169,
+    "creation_lon": -3.7033,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-julio-romero-de-torres",
+    "location_src": "Museo Julio Romero de Torres",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

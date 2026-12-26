@@ -11397,6 +11397,1070 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.17162,
+     51.49685
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "",
+    "location": "Victoria and Albert Museum",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20The%20Immaculate%20Conception%20-%20532-1882%20-%20Victoria%20and%20Albert%20Museum.jpg?width=500",
+    "qid": "Q119925718",
+    "wikidata": "https://www.wikidata.org/wiki/Q119925718",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119925718",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-and-albert-museum",
+    "location_src": "Victoria and Albert Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Royal Borough of Kensington and Chelsea"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36626,
+     55.81176
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Virgin and Child",
+    "year": "",
+    "location": "Glasgow Museums Resource Centre",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20Virgin%20and%20Child%20-%20272%20-%20Glasgow%20Museums%20Resource%20Centre.jpg?width=500",
+    "qid": "Q119920334",
+    "wikidata": "https://www.wikidata.org/wiki/Q119920334",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119920334",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "glasgow-museums-resource-centre",
+    "location_src": "Glasgow Museums Resource Centre",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Glasgow Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.15302,
+     51.51745
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Virgin and Child",
+    "year": "1665",
+    "location": "Wallace Collection",
+    "city": "City of Westminster",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20-%20The%20Virgin%20and%20Child%20-%20P133%20-%20The%20Wallace%20Collection.jpg?width=500",
+    "qid": "Q106497131",
+    "wikidata": "https://www.wikidata.org/wiki/Q106497131",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106497131",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "wallace-collection",
+    "location_src": "Wallace Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "1656",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20-%20The%20Immaculate%20Conception%20-%2089.70%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q64518296",
+    "wikidata": "https://www.wikidata.org/wiki/Q64518296",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64518296",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36626,
+     55.81176
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Rest on the Flight into Egypt",
+    "year": "1665",
+    "location": "Glasgow Museums Resource Centre",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Murillo%20%28after%29%20-%20The%20Rest%20on%20the%20Flight%20into%20Egypt%2C%20c.1650%E2%80%931680.jpg?width=500",
+    "qid": "Q118895447",
+    "wikidata": "https://www.wikidata.org/wiki/Q118895447",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118895447",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "glasgow-museums-resource-centre",
+    "location_src": "Glasgow Museums Resource Centre",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Glasgow Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.15302,
+     51.51745
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Annunciation",
+    "year": "1665",
+    "location": "Wallace Collection",
+    "city": "City of Westminster",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20-%20The%20Annunciation%20-%20P68%20-%20The%20Wallace%20Collection.jpg?width=500",
+    "qid": "Q106497128",
+    "wikidata": "https://www.wikidata.org/wiki/Q106497128",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106497128",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "wallace-collection",
+    "location_src": "Wallace Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Flight into Egypt",
+    "year": "1669",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20huida%20a%20Egipto%2C%20Sz%C3%A9pm%C5%B1v%C3%A9szeti%20M%C3%BAzeum%20%28Budapest%29.jpg?width=500",
+    "qid": "Q50881602",
+    "wikidata": "https://www.wikidata.org/wiki/Q50881602",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50881602",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -5.995387293,
+     37.383996643
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Miracle of the Loaves and Fishes",
+    "year": "1669",
+    "location": "Hospital de la Santa Caridad",
+    "city": "Seville",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Milagro%20de%20la%20multiplicaci%C3%B3n%20de%20los%20panes%20y%20los%20peces.jpg?width=500",
+    "qid": "Q109656918",
+    "wikidata": "https://www.wikidata.org/wiki/Q109656918",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q109656918",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hospital-de-la-santa-caridad",
+    "location_src": "Hospital de la Santa Caridad",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "1665",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Inmaculada%20Concepci%C3%B3n%20%28Murillo%2C%201662%29.jpg?width=500",
+    "qid": "Q27751303",
+    "wikidata": "https://www.wikidata.org/wiki/Q27751303",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27751303",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.15167,
+     51.50347
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Isaac Blessing Jacob",
+    "year": "",
+    "location": "Apsley House",
+    "city": "City of Westminster",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Murillo%20-%20Isaac%20Blessing%20Jacob%2C%20WM.1652-1948.jpg?width=500",
+    "qid": "Q119932952",
+    "wikidata": "https://www.wikidata.org/wiki/Q119932952",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119932952",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "apsley-house",
+    "location_src": "Apsley House",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Annunciation",
+    "year": "1650",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Perez%20Murillo%20023.jpg?width=500",
+    "qid": "Q21715931",
+    "wikidata": "https://www.wikidata.org/wiki/Q21715931",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21715931",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Virgin and Child",
+    "year": "1660",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Virgen%20con%20el%20Ni%C3%B1o%20%28Murillo%29.jpg?width=500",
+    "qid": "Q27749589",
+    "wikidata": "https://www.wikidata.org/wiki/Q27749589",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27749589",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -99.20462,
+     19.44066
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Ecce Homo",
+    "year": "1665",
+    "location": "Museo Soumaya",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Perez%20Murillo%20-%20Ecce%20Homo.JPG?width=500",
+    "qid": "Q131542819",
+    "wikidata": "https://www.wikidata.org/wiki/Q131542819",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q131542819",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-soumaya",
+    "location_src": "Museo Soumaya",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Crucifixion",
+    "year": "1675",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Murillo%20-%20Crucifixion%2C%20circa%201675.jpg?width=500",
+    "qid": "Q21715922",
+    "wikidata": "https://www.wikidata.org/wiki/Q21715922",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21715922",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25,
+     43.7652
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Virgin and Child, with rosary",
+    "year": "1655",
+    "location": "Galleria Palatina",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Murillo%20virgen%20del%20rosario%20Pitti.jpg?width=500",
+    "qid": "Q17515838",
+    "wikidata": "https://www.wikidata.org/wiki/Q17515838",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17515838",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "galleria-palatina",
+    "location_src": "Galleria Palatina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.6922,
+     40.4139
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Mater Dolorosa",
+    "year": "1660",
+    "location": "Museo del Prado",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Dolorosa%20%28Murillo%29.jpg?width=500",
+    "qid": "Q59710104",
+    "wikidata": "https://www.wikidata.org/wiki/Q59710104",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q59710104",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museo-del-prado",
+    "location_src": "Museo del Prado",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.16128,
+     52.6641
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Saint Joseph and the Christ Child",
+    "year": "",
+    "location": "Wisbech and Fenland Museum",
+    "city": "Wisbech",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28copy%20after%29%20-%20Saint%20Joseph%20and%20the%20Christ%20Child%20-%20XT.oil%20painting.11%20-%20Wisbech%20and%20Fenland%20Museum.jpg?width=500",
+    "qid": "Q119950867",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950867",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950867",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "wisbech-and-fenland-museum",
+    "location_src": "Wisbech and Fenland Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.609,
+     54.975
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Baptism of Christ",
+    "year": "",
+    "location": "Laing Art Gallery",
+    "city": "Newcastle upon Tyne",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20The%20Baptism%20of%20Christ%20-%20TWCMS%20%2C%20C10034%20-%20Laing%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119891181",
+    "wikidata": "https://www.wikidata.org/wiki/Q119891181",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119891181",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "laing-art-gallery",
+    "location_src": "Laing Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.535,
+     50.73611
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "",
+    "location": "University of Exeter",
+    "city": "Exeter",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20The%20Immaculate%20Conception%20-%20FAC00218%20-%20University%20of%20Exeter.jpg?width=500",
+    "qid": "Q119950861",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950861",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950861",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "university-of-exeter",
+    "location_src": "University of Exeter",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.25389,
+     51.765
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Madonna and Child",
+    "year": "",
+    "location": "Lady Margaret Hall",
+    "city": "Oxford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28copy%20after%29%20-%20Madonna%20and%20Child%20-%20PCF30%20-%20Lady%20Margaret%20Hall.jpg?width=500",
+    "qid": "Q119926792",
+    "wikidata": "https://www.wikidata.org/wiki/Q119926792",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119926792",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "lady-margaret-hall",
+    "location_src": "Lady Margaret Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "1650",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/L%27Immacul%C3%A9e%20Conception%20-%20Esteban%20Murillo%20-%20Mus%C3%A9e%20du%20Louvre%20Peintures%20MI%20144.jpg?width=500",
+    "qid": "Q19264688",
+    "wikidata": "https://www.wikidata.org/wiki/Q19264688",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19264688",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15916,
+     34.14623
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Saint Thomas of Villanueva Giving Alms to the Poor",
+    "year": "1665",
+    "location": "Norton Simon Museum",
+    "city": "Pasadena",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%27St.%20Thomas%20Giving%20Alms%27%20by%20Murillo%2C%20Norton%20Simon%20Museum.JPG?width=500",
+    "qid": "Q97397105",
+    "wikidata": "https://www.wikidata.org/wiki/Q97397105",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q97397105",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "norton-simon-museum",
+    "location_src": "Norton Simon Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.0914,
+     51.5155
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Flower Girl",
+    "year": "",
+    "location": "Guildhall Art Gallery",
+    "city": "City of London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20Flower%20Girl%20-%203505%20-%20Guildhall%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119865182",
+    "wikidata": "https://www.wikidata.org/wiki/Q119865182",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119865182",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "guildhall-art-gallery",
+    "location_src": "Guildhall Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.24368,
+     34.05223
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Virgin and Child, with rosary",
+    "year": "1655",
+    "location": "Los Angeles",
+    "city": "Los Angeles",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolome%20Esteban%20Murillo%20-%20Virgin%20of%20the%20Rosary%2C%20Lempertz%20csm%201197-2077.jpg?width=500",
+    "qid": "Q111721538",
+    "wikidata": "https://www.wikidata.org/wiki/Q111721538",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111721538",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "los-angeles",
+    "location_src": "Los Angeles",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Los Angeles County"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.43034,
+     55.8453
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "Holy Family",
+    "year": "",
+    "location": "Paisley Museum",
+    "city": "Renfrewshire",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Murillo%20%281617-1682%29%20%28after%29%20-%20Holy%20Family%20-%20A0037%20-%20Paisley%20Museum.jpg?width=500",
+    "qid": "Q119910868",
+    "wikidata": "https://www.wikidata.org/wiki/Q119910868",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119910868",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "paisley-museum",
+    "location_src": "Paisley Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.053889,
+     47.500833
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Holy Family",
+    "year": "1660",
+    "location": "St. Stephen's Basilica",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bartolom%C3%A9%20Esteban%20Perez%20Murillo%20-%20The%20Holy%20Family%20-%20WGA16371.jpg?width=500",
+    "qid": "Q131543221",
+    "wikidata": "https://www.wikidata.org/wiki/Q131543221",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q131543221",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "st-stephen-s-basilica",
+    "location_src": "St. Stephen's Basilica",
+    "kind": "church",
+    "form": "painting",
+    "city_src": "Budapest District V"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -84.20111,
+     39.76583
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "1670",
+    "location": "Dayton Art Institute",
+    "city": "Dayton",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%27The%20Immaculate%20Conception%27%20by%20Murillo%2C%20Dayton%20Art%20Institute.JPG?width=500",
+    "qid": "Q67563971",
+    "wikidata": "https://www.wikidata.org/wiki/Q67563971",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q67563971",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "dayton-art-institute",
+    "location_src": "Dayton Art Institute",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     144.96889,
+     -37.8225
+    ]
+   },
+   "properties": {
+    "painter": "Murillo",
+    "title": "The Immaculate Conception",
+    "year": "1665",
+    "location": "National Gallery of Victoria",
+    "city": "City of Melbourne",
+    "country": "Australia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Murillo%20-%20The%20Immaculate%20Conception%20Fd105349.jpg?width=500",
+    "qid": "Q20422153",
+    "wikidata": "https://www.wikidata.org/wiki/Q20422153",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20422153",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Seville",
+    "creation_lat": 37.388611,
+    "creation_lon": -5.995,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-victoria",
+    "location_src": "National Gallery of Victoria",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

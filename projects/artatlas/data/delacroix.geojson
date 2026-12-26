@@ -16269,6 +16269,573 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Jacob Wrestling with the Angel",
+    "year": "1850",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacob%20Wrestling%20with%20the%20Angel%20MET%20DP-12340-001.jpg?width=500",
+    "qid": "Q119422527",
+    "wikidata": "https://www.wikidata.org/wiki/Q119422527",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119422527",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -76.6165,
+     39.29642
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Christ on the Cross",
+    "year": "1846",
+    "location": "Walters Art Museum",
+    "city": "Baltimore",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A8ne%20Delacroix%20-%20Christ%20on%20the%20Cross%20-%20Walters%203762.jpg?width=500",
+    "qid": "Q18749467",
+    "wikidata": "https://www.wikidata.org/wiki/Q18749467",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18749467",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "walters-art-museum",
+    "location_src": "Walters Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.56176,
+     47.35305
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Apollo Slays Python",
+    "year": "1853",
+    "location": "Foundation E.G. Bührle Collection",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Delacroix%20-%20Apollo%20Slays%20Python%2C%20ca.%201853.jpg?width=500",
+    "qid": "Q64223649",
+    "wikidata": "https://www.wikidata.org/wiki/Q64223649",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64223649",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "foundation-e-g-buhrle-collection",
+    "location_src": "Foundation E.G. Bührle Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Lion Hunt",
+    "year": "1858",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A8ne%20Delacroix%20-%20Chasse%20au%20lion%20%281858%29.jpg?width=500",
+    "qid": "Q20539430",
+    "wikidata": "https://www.wikidata.org/wiki/Q20539430",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20539430",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.83361,
+     45.76694
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "The Bride of Abydos",
+    "year": "1849",
+    "location": "Museum of Fine Arts of Lyon",
+    "city": "Lyon",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bride%20of%20Abydos%2C%20Lyon.jpg?width=500",
+    "qid": "Q134876054",
+    "wikidata": "https://www.wikidata.org/wiki/Q134876054",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q134876054",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-of-lyon",
+    "location_src": "Museum of Fine Arts of Lyon",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "1st arrondissement of Lyon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.11944,
+     52.20028
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "The Bride of Abydos",
+    "year": "1850",
+    "location": "Fitzwilliam Museum",
+    "city": "Cambridge",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Delacroix%20-%20The%20Bride%20of%20Abydos.jpg?width=500",
+    "qid": "Q119701920",
+    "wikidata": "https://www.wikidata.org/wiki/Q119701920",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119701920",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fitzwilliam-museum",
+    "location_src": "Fitzwilliam Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.81361,
+     53.07278
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Lion Hunt",
+    "year": "1860",
+    "location": "Kunsthalle Bremen",
+    "city": "Mitte",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A8ne%20Ferdinand%20Victor%20Delacroix%20023.jpg?width=500",
+    "qid": "Q19923945",
+    "wikidata": "https://www.wikidata.org/wiki/Q19923945",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19923945",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthalle-bremen",
+    "location_src": "Kunsthalle Bremen",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Sunset",
+    "year": "1850",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunset%20MET%20DP167200.jpg?width=500",
+    "qid": "Q119422528",
+    "wikidata": "https://www.wikidata.org/wiki/Q119422528",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119422528",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.36523,
+     48.85997
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Pietà",
+    "year": "1844",
+    "location": "Saint-Denys-of-the-Sacrament Church",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paris%203e%20-%20%C3%89glise%20Saint-Denys-du-Saint-Sacrement%20-%20Chapelle%20Sainte%20Genevi%C3%A8ve%20-%20Vierge%20de%20Piti%C3%A9%20%28Eug%C3%A8ne%20Delacroix%29.jpg?width=500",
+    "qid": "Q29212257",
+    "wikidata": "https://www.wikidata.org/wiki/Q29212257",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29212257",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "saint-denys-of-the-sacrament-church",
+    "location_src": "Saint-Denys-of-the-Sacrament Church",
+    "kind": "church",
+    "form": "painting",
+    "city_src": "3rd arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.72917,
+     59.91167
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Christ on the Sea of Galilee",
+    "year": "1854",
+    "location": "National Museum of Norway",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Delacroix%20-%20Le%20Christ%20sur%20le%20lac%20de%20G%C3%A9n%C3%A9sareth%2C%20Ca.%201854.jpg?width=500",
+    "qid": "Q55432351",
+    "wikidata": "https://www.wikidata.org/wiki/Q55432351",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q55432351",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-of-norway",
+    "location_src": "National Museum of Norway",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.72917,
+     59.91167
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Heliodorus Driven from the Temple",
+    "year": "1850",
+    "location": "National Museum of Norway",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Delacroix%20-%20Heliodor%20chass%C3%A9%20du%20temple%2C%20Antagelig%201850.jpg?width=500",
+    "qid": "Q55432340",
+    "wikidata": "https://www.wikidata.org/wiki/Q55432340",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q55432340",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-of-norway",
+    "location_src": "National Museum of Norway",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.03977,
+     47.49623
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "An Arab Saddling his Horse",
+    "year": "1857",
+    "location": "Hungarian National Gallery",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A8ne%20Ferdinand%20Victor%20Delacroix%20008.jpg?width=500",
+    "qid": "Q50990227",
+    "wikidata": "https://www.wikidata.org/wiki/Q50990227",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50990227",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hungarian-national-gallery",
+    "location_src": "Hungarian National Gallery",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest District I"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.14667,
+     51.25722
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Corps de garde à Meknès",
+    "year": "1846",
+    "location": "Von der Heydt Museum",
+    "city": "Wuppertal",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wache%20in%20Mekn%C3%A8s%20-%20Delacroix%20-%20Wuppertal.jpg?width=500",
+    "qid": "Q111163265",
+    "wikidata": "https://www.wikidata.org/wiki/Q111163265",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111163265",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "von-der-heydt-museum",
+    "location_src": "Von der Heydt Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.091,
+     44.46085
+    ]
+   },
+   "properties": {
+    "painter": "Eugène Delacroix",
+    "title": "Odalisque",
+    "year": "",
+    "location": "Zambaccian Museum",
+    "city": "Bucharest",
+    "country": "Romania",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A8ne%20Delacroix%20-%20Odalisque%20-%20Mus%C3%A9e%20Zambaccian.jpg?width=500",
+    "qid": "Q93629433",
+    "wikidata": "https://www.wikidata.org/wiki/Q93629433",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q93629433",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "zambaccian-museum",
+    "location_src": "Zambaccian Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

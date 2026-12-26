@@ -4452,6 +4452,242 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25528,
+     43.76833
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "The Ten Thousand Martyrs",
+    "year": "1529",
+    "location": "Uffizi Gallery",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bronzino%20-%20Martyrdom%20of%20the%20Ten%20Thousand%20Martyrs%2C%20c.1530-32.jpg?width=500",
+    "qid": "Q131675981",
+    "wikidata": "https://www.wikidata.org/wiki/Q131675981",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q131675981",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "uffizi-gallery",
+    "location_src": "Uffizi Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.9289,
+     52.40865
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "Portrait of Cosimo I de' Medici in armour",
+    "year": "1545",
+    "location": "National Museum in Poznań",
+    "city": "Poznań",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bronzino%20Cosimo%20de%27%20Medici.jpg?width=500",
+    "qid": "Q105296824",
+    "wikidata": "https://www.wikidata.org/wiki/Q105296824",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105296824",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-in-poznan",
+    "location_src": "National Museum in Poznań",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "Portrait of Cosimo I de'Medici",
+    "year": "1537",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Agnolo%20Bronzino%2C%20ritratto%20di%20ragazzo.jpg?width=500",
+    "qid": "Q27970917",
+    "wikidata": "https://www.wikidata.org/wiki/Q27970917",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27970917",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.68618,
+     45.07412
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "Portrait of Cosimo I de' Medici",
+    "year": "1566",
+    "location": "Galleria Sabauda",
+    "city": "Turin",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bronzino.Cosimo%20I%20de%27%20Medici.jpg?width=500",
+    "qid": "Q134960128",
+    "wikidata": "https://www.wikidata.org/wiki/Q134960128",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q134960128",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "galleria-sabauda",
+    "location_src": "Galleria Sabauda",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.26274,
+     43.76845
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "Pietà",
+    "year": "",
+    "location": "Basilica of Santa Croce",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Santa%20croce%2C%20piet%C3%A0%20di%20bronzino.JPG?width=500",
+    "qid": "Q124347881",
+    "wikidata": "https://www.wikidata.org/wiki/Q124347881",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124347881",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "basilica-of-santa-croce",
+    "location_src": "Basilica of Santa Croce",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Bronzino",
+    "title": "Portrait of a Young Man",
+    "year": "1552",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bronzino%20-%20Portrait%20of%20a%20Young%20Man%2C%201550-1555.jpg?width=500",
+    "qid": "Q64576694",
+    "wikidata": "https://www.wikidata.org/wiki/Q64576694",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64576694",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

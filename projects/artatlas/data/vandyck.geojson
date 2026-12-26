@@ -40170,6 +40170,1257 @@
     "form": "painting",
     "city_src": "Håbo Municipality"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Rest on the Flight into Egypt (Madonna with Partridges)",
+    "year": "1632",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20and%20Pauwel%20de%20Vos%20-%20Rest%20on%20the%20Flight%20into%20Egypt%20%28Madonna%20with%20Partridges%29.jpg?width=500",
+    "qid": "Q27974869",
+    "wikidata": "https://www.wikidata.org/wiki/Q27974869",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27974869",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36626,
+     55.81176
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Rest on the Flight into Egypt",
+    "year": "",
+    "location": "Glasgow Museums Resource Centre",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28copy%20after%29%20-%20The%20Rest%20on%20the%20Flight%20into%20Egypt%20-%20298%20-%20Glasgow%20Museums%20Resource%20Centre.jpg?width=500",
+    "qid": "Q119921790",
+    "wikidata": "https://www.wikidata.org/wiki/Q119921790",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119921790",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "glasgow-museums-resource-centre",
+    "location_src": "Glasgow Museums Resource Centre",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Glasgow Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.8946,
+     52.2366
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "",
+    "location": "Northampton Museum and Art Gallery",
+    "city": "Northampton",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28after%29%20-%20Portrait%20of%20a%20Man%20-%201992.199%20-%20Northampton%20Museum%20and%20Art%20Gallery.jpg?width=500",
+    "qid": "Q118880305",
+    "wikidata": "https://www.wikidata.org/wiki/Q118880305",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118880305",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "northampton-museum-and-art-gallery",
+    "location_src": "Northampton Museum and Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.292,
+     48.2901
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "portrait of a man",
+    "year": "1624",
+    "location": "Führermuseum",
+    "city": "Linz",
+    "country": "German Reich",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthonis%20van%20Dyck%20%281599-1641%29%20-%20M%C3%A4nnliches%20Bildnis%20im%20Pelzkragen%20und%20pelzbesetzter%20M%C3%BCtze%20-%202603%20-%20F%C3%BChrermuseum.jpg?width=500",
+    "qid": "Q111646264",
+    "wikidata": "https://www.wikidata.org/wiki/Q111646264",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111646264",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "fuhrermuseum",
+    "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.75691,
+     51.03913
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of Queen Henrietta Maria",
+    "year": "1632",
+    "location": "Longford Castle",
+    "city": "Odstock",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20Henrietta%20Maria%20de%20Bourbon%20%281609-1669%29%2C%20Queen%20of%20England%2C%201632%20gedateerd.jpg?width=500",
+    "qid": "Q88631062",
+    "wikidata": "https://www.wikidata.org/wiki/Q88631062",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q88631062",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "longford-castle",
+    "location_src": "Longford Castle",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.1773,
+     51.4858
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1630",
+    "location": "National Museum Cardiff",
+    "city": "Cardiff",
+    "country": "Wales",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20-%20Portrait%20of%20a%20Man%20-%20NMW%20A%2036%20-%20National%20Museum%20Cardiff.jpg?width=500",
+    "qid": "Q118884490",
+    "wikidata": "https://www.wikidata.org/wiki/Q118884490",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118884490",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-cardiff",
+    "location_src": "National Museum Cardiff",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.29808,
+     51.45209
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of Queen Henriëtta Maria",
+    "year": "1632",
+    "location": "Doughty House",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Queen%20Henrietta%20Maria%2C%20Cook%20collection.jpg?width=500",
+    "qid": "Q74194546",
+    "wikidata": "https://www.wikidata.org/wiki/Q74194546",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q74194546",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "doughty-house",
+    "location_src": "Doughty House",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "London Borough of Richmond upon Thames"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1630",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anton%20van%20Dyck%20-%20Portrait%20of%20a%20Man%20-%2029.294%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q64521951",
+    "wikidata": "https://www.wikidata.org/wiki/Q64521951",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64521951",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.35824,
+     50.84168
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of an Old Woman",
+    "year": "1635",
+    "location": "Royal Museums of Fine Arts of Belgium",
+    "city": "Brussels",
+    "country": "Belgium",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20d%27une%20dame%20%C3%A2g%C3%A9e%2C%20Inv.%206256.jpg?width=500",
+    "qid": "Q89676770",
+    "wikidata": "https://www.wikidata.org/wiki/Q89676770",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q89676770",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "royal-museums-of-fine-arts-of-belgium",
+    "location_src": "Royal Museums of Fine Arts of Belgium",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Brussels-Capital Region"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4595,
+     53.7842
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Lady",
+    "year": "",
+    "location": "Temple Newsam",
+    "city": "Leeds",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28style%20of%29%20-%20Portrait%20of%20a%20Lady%20-%20LEEAG.PA.1924.0618%20-%20Temple%20Newsam.jpg?width=500",
+    "qid": "Q118877851",
+    "wikidata": "https://www.wikidata.org/wiki/Q118877851",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118877851",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "temple-newsam",
+    "location_src": "Temple Newsam",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.11944,
+     52.20028
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Virgin and Child",
+    "year": "1628",
+    "location": "Fitzwilliam Museum",
+    "city": "Cambridge",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Maria%20met%20het%20Christuskind%20-%20PD.48-1976%20-%20Fitzwilliam%20Museum.jpg?width=500",
+    "qid": "Q50819192",
+    "wikidata": "https://www.wikidata.org/wiki/Q50819192",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50819192",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fitzwilliam-museum",
+    "location_src": "Fitzwilliam Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a man",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20a%20man%20-%20M.Ob.1632%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104543930",
+    "wikidata": "https://www.wikidata.org/wiki/Q104543930",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104543930",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a man",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20a%20man%20-%20M.Ob.335%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104553648",
+    "wikidata": "https://www.wikidata.org/wiki/Q104553648",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104553648",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.39472,
+     52.52194
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Drunken Silenus",
+    "year": "1619",
+    "location": "Bode Museum",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Peter%20Paul%20Rubens%20%281577-1640%29%20-%20The%20Bacchanal%20-%20776B%20-%20Gem%C3%A4ldegalerie.jpg?width=500",
+    "qid": "Q89188848",
+    "wikidata": "https://www.wikidata.org/wiki/Q89188848",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q89188848",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "bode-museum",
+    "location_src": "Bode Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.11944,
+     52.20028
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a man",
+    "year": "1630",
+    "location": "Fitzwilliam Museum",
+    "city": "Cambridge",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20a%20man%2C%20c1630%20-%20Fitzwilliam%20Museum.jpg?width=500",
+    "qid": "Q50812679",
+    "wikidata": "https://www.wikidata.org/wiki/Q50812679",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50812679",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fitzwilliam-museum",
+    "location_src": "Fitzwilliam Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1621",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20a%20Man%2C%20ca.%201620-1621.png?width=500",
+    "qid": "Q64576643",
+    "wikidata": "https://www.wikidata.org/wiki/Q64576643",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64576643",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.7369,
+     51.0528
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Lady",
+    "year": "1619",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Dresden",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Bildnis%20einer%20Dame%2C%20Um%201618-20.jpg?width=500",
+    "qid": "Q50324328",
+    "wikidata": "https://www.wikidata.org/wiki/Q50324328",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50324328",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-alte-meister",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.6044,
+     51.4839
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Three Eldest Children of Charles I",
+    "year": "1635",
+    "location": "Windsor Castle",
+    "city": "Windsor Castle",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/King-charles-spaniel.jpg?width=500",
+    "qid": "Q28026253",
+    "wikidata": "https://www.wikidata.org/wiki/Q28026253",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28026253",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "windsor-castle",
+    "location_src": "Windsor Castle",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.18782,
+     45.47196
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Lady",
+    "year": "1630",
+    "location": "Pinacoteca di Brera",
+    "city": "Milan",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20a%20Lady%20-%20WGA07402.jpg?width=500",
+    "qid": "Q88469916",
+    "wikidata": "https://www.wikidata.org/wiki/Q88469916",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q88469916",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "pinacoteca-di-brera",
+    "location_src": "Pinacoteca di Brera",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3594,
+     48.2225
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a man",
+    "year": "1635",
+    "location": "Liechtenstein Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20a%20man%2C%20Inv.-No.%20GE154.jpg?width=500",
+    "qid": "Q89674701",
+    "wikidata": "https://www.wikidata.org/wiki/Q89674701",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q89674701",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "liechtenstein-museum",
+    "location_src": "Liechtenstein Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     3.22447,
+     51.204648
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Crucifixion",
+    "year": "1626",
+    "location": "Church of Our Lady",
+    "city": "Bruges",
+    "country": "Belgium",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Antoon%20van%20Dijck.Kruisiging.JPG?width=500",
+    "qid": "Q90979156",
+    "wikidata": "https://www.wikidata.org/wiki/Q90979156",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q90979156",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "church-of-our-lady",
+    "location_src": "Church of Our Lady",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6.25255,
+     53.34091
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Lamentation",
+    "year": "",
+    "location": "National Gallery of Ireland",
+    "city": "Dublin City",
+    "country": "Ireland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Lamentation%20.PNG?width=500",
+    "qid": "Q77966741",
+    "wikidata": "https://www.wikidata.org/wiki/Q77966741",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q77966741",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-ireland",
+    "location_src": "National Gallery of Ireland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.05582,
+     51.54451
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Crucifixion",
+    "year": "",
+    "location": "Hackney Museum",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28copy%20after%29%20-%20The%20Crucifixion%20-%20CH%202008.42%20-%20Hackney%20Museum.jpg?width=500",
+    "qid": "Q119861618",
+    "wikidata": "https://www.wikidata.org/wiki/Q119861618",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119861618",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "hackney-museum",
+    "location_src": "Hackney Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "London Borough of Hackney"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.10092,
+     51.51698
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "The Crucifixion",
+    "year": "",
+    "location": "Barts Health Archives",
+    "city": "City of London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28after%29%20-%20The%20Crucifixion%20-%20SBHX7-59%20-%20Barts%20Health%20Archives.jpg?width=500",
+    "qid": "Q118877776",
+    "wikidata": "https://www.wikidata.org/wiki/Q118877776",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118877776",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "barts-health-archives",
+    "location_src": "Barts Health Archives",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.7369,
+     51.0528
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1628",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Dresden",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20a%20Gentleman%2C%20SP%20DBG%20HS%20vandyck%20bildnisherrn%2012413.jpg?width=500",
+    "qid": "Q90289096",
+    "wikidata": "https://www.wikidata.org/wiki/Q90289096",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q90289096",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-alte-meister",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.37083,
+     39.47917
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Equestrian portrait of Francisco de Moncada",
+    "year": "1630",
+    "location": "Museu de Belles Arts de València",
+    "city": "Valencia",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Portrait%20of%20Francesc%20de%20Montcada.jpg?width=500",
+    "qid": "Q44590364",
+    "wikidata": "https://www.wikidata.org/wiki/Q44590364",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q44590364",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museu-de-belles-arts-de-valencia",
+    "location_src": "Museu de Belles Arts de València",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.778,
+     51.5601
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Crucifixion",
+    "year": "",
+    "location": "Museum & Art Swindon",
+    "city": "Wiltshire",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28school%20of%29%20-%20Crucifixion%20-%20PCF10%20-%20Museum%20%5E%20Art%20Swindon.jpg?width=500",
+    "qid": "Q119496951",
+    "wikidata": "https://www.wikidata.org/wiki/Q119496951",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119496951",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-art-swindon",
+    "location_src": "Museum & Art Swindon",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1630",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20a%20Man%2C%20about%201630%2C%201964.33.jpg?width=500",
+    "qid": "Q92189288",
+    "wikidata": "https://www.wikidata.org/wiki/Q92189288",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q92189288",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.69635,
+     52.6325
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Crucifixion",
+    "year": "",
+    "location": "Tamworth Castle",
+    "city": "Tamworth",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20%28after%29%20-%20Crucifixion%20-%20PCF1%20-%20Tamworth%20Castle.jpg?width=500",
+    "qid": "Q119496863",
+    "wikidata": "https://www.wikidata.org/wiki/Q119496863",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119496863",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "tamworth-castle",
+    "location_src": "Tamworth Castle",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.48528,
+     49.19394
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Lady",
+    "year": "1630",
+    "location": "Musée Condé",
+    "city": "Chantilly",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Lady%20-%20Anton%20van%20Dyck%20-%20Mus%C3%A9e%20Cond%C3%A9.jpg?width=500",
+    "qid": "Q64651973",
+    "wikidata": "https://www.wikidata.org/wiki/Q64651973",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64651973",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-conde",
+    "location_src": "Musée Condé",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.25331,
+     51.99335
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a man",
+    "year": "1630",
+    "location": "Aynhoe Park",
+    "city": "Aynho",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20an%20unknown%20man%2C%20ca.%201628%20-%201632.jpg?width=500",
+    "qid": "Q89024082",
+    "wikidata": "https://www.wikidata.org/wiki/Q89024082",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q89024082",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "aynhoe-park",
+    "location_src": "Aynhoe Park",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Portrait of a Man",
+    "year": "1630",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Portrait%20of%20a%20Man%20c.%201630%2C%20RCIN%20406036.jpg?width=500",
+    "qid": "Q28037729",
+    "wikidata": "https://www.wikidata.org/wiki/Q28037729",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28037729",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Antwerp",
+    "creation_lat": 51.217778,
+    "creation_lon": 4.400278,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.343333333,
+     45.434722222
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Crucifixion",
+    "year": "1626",
+    "location": "San Zaccaria",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20-%20Crucifixion%20-%20WGA07434.jpg?width=500",
+    "qid": "Q92579322",
+    "wikidata": "https://www.wikidata.org/wiki/Q92579322",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q92579322",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "san-zaccaria",
+    "location_src": "San Zaccaria",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.7888,
+     45.16128
+    ]
+   },
+   "properties": {
+    "painter": "Anthony van Dyck",
+    "title": "Crucifixion",
+    "year": "1623",
+    "location": "Palazzo d'Arco",
+    "city": "Mantua",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anton%20van%20dyck%2C%20cristo%20in%20croce%2C%201623.jpg?width=500",
+    "qid": "Q96310983",
+    "wikidata": "https://www.wikidata.org/wiki/Q96310983",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q96310983",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "palazzo-d-arco",
+    "location_src": "Palazzo d'Arco",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

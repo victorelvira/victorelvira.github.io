@@ -3759,12 +3759,18 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q18573398 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "louvre",
     "location_src": "Department of Paintings of the Louvre",
     "form": "painting",
-    "city": "Paris"
+    "city": "Paris",
+    "qid": "Q18573398"
    }
   },
   {
@@ -10089,6 +10095,232 @@
     "kind": "museum",
     "form": "painting",
     "venue_of": "Bavarian State Painting Collections"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.3586,
+     51.3826
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "Landscape with Figures",
+    "year": "",
+    "location": "Victoria Art Gallery",
+    "city": "Bath",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Salvator%20Rosa%20%281615-1673%29%20%28circle%20of%29%20-%20Landscape%20with%20Figures%20-%20BATVG%20%2C%20P%20%2C%201939.76%20-%20Victoria%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119872331",
+    "wikidata": "https://www.wikidata.org/wiki/Q119872331",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119872331",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-art-gallery",
+    "location_src": "Victoria Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.292,
+     48.2901
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "Landscape with figures",
+    "year": "1651",
+    "location": "Führermuseum",
+    "city": "Linz",
+    "country": "German Reich",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Salvator%20Rosa%20%281615-1673%29%20-%20Landschaft%20mit%20Wasserfall%20und%20drei%20Figuren%20-%200395%20-%20F%C3%BChrermuseum.jpg?width=500",
+    "qid": "Q111637316",
+    "wikidata": "https://www.wikidata.org/wiki/Q111637316",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111637316",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fuhrermuseum",
+    "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.08639,
+     51.44611
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "Mountainous Landscape",
+    "year": "1650",
+    "location": "Dulwich Picture Gallery",
+    "city": "Dulwich",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rosa%2C%20Salvator%20-%20Mountainous%20Landscape%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28797118",
+    "wikidata": "https://www.wikidata.org/wiki/Q28797118",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28797118",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "dulwich-picture-gallery",
+    "location_src": "Dulwich Picture Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "Self-Portrait",
+    "year": "1650",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Salvator%20Rosa%20-%20Self-Portrait%20-%2066.191%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q64538684",
+    "wikidata": "https://www.wikidata.org/wiki/Q64538684",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64538684",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4065,
+     50.9085
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "A Mountain Landscape",
+    "year": "",
+    "location": "Southampton Art Gallery",
+    "city": "Southampton",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Salvator%20Rosa%20%281615-1673%29%20-%20A%20Mountain%20Landscape%20-%201-1961%20-%20Southampton%20City%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119862237",
+    "wikidata": "https://www.wikidata.org/wiki/Q119862237",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119862237",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "southampton-art-gallery",
+    "location_src": "Southampton Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Salvator Rosa",
+    "title": "Rocky Landscape with a Hunter",
+    "year": "1662",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Salvator%20Rosa%20-%20Rocky%20Landscape%20with%20a%20Huntsman%20and%20Warriors%20-%20WGA20063.jpg?width=500",
+    "qid": "Q18573406",
+    "wikidata": "https://www.wikidata.org/wiki/Q18573406",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18573406",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
    }
   }
  ]

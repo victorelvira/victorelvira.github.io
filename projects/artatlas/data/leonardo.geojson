@@ -1565,6 +1565,47 @@
     "museum_id": "mausoleo-trivulzio",
     "location_src": "Mausoleo Trivulzio"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.171111111,
+     45.465833333
+    ]
+   },
+   "properties": {
+    "painter": "Leonardo da Vinci",
+    "title": "The Last Supper",
+    "year": "1490",
+    "location": "Santa Maria delle Grazie",
+    "city": "Senigallia",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Leonardo%20da%20Vinci%20%281452-1519%29%20-%20The%20Last%20Supper%20%281495-1498%29.jpg?width=500",
+    "qid": "Q128910",
+    "wikidata": "https://www.wikidata.org/wiki/Q128910",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q128910",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Milan",
+    "creation_lat": 45.466944,
+    "creation_lon": 9.19,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "santa-maria-delle-grazie",
+    "location_src": "Santa Maria delle Grazie",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

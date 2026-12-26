@@ -4779,6 +4779,109 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.29449,
+     38.63931
+    ]
+   },
+   "properties": {
+    "painter": "Mattia Preti",
+    "title": "Christ and the Woman Taken in Adultery",
+    "year": "",
+    "location": "Saint Louis Art Museum",
+    "city": "St. Louis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mattia%20Preti%20-%20Christ%20and%20the%20Woman%20Taken%20in%20Adultery%20-%20113-2017%20-%20Saint%20Louis%20Art%20Museum.jpg?width=500",
+    "qid": "Q78643911",
+    "wikidata": "https://www.wikidata.org/wiki/Q78643911",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q78643911",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "saint-louis-art-museum",
+    "location_src": "Saint Louis Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.475305555,
+     35.830583333
+    ]
+   },
+   "properties": {
+    "painter": "Mattia Preti",
+    "title": "The Martyrdom of Saint Catherine",
+    "year": "1700",
+    "location": "Parish Church of St Catherine, Żurrieq",
+    "city": "Żurrieq",
+    "country": "Malta",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Martirio%20di%20santa%20Caterina%20-%20M.%20Preti.jpg?width=500",
+    "qid": "Q125256574",
+    "wikidata": "https://www.wikidata.org/wiki/Q125256574",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q125256574",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "parish-church-of-st-catherine-zurrieq",
+    "location_src": "Parish Church of St Catherine, Żurrieq",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.69493,
+     40.41604
+    ]
+   },
+   "properties": {
+    "painter": "Mattia Preti",
+    "title": "The Concert",
+    "year": "1630",
+    "location": "Thyssen-Bornemisza Museum",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mattia%20Preti%20-%20The%20Concert%20-%20WGA18388.jpg?width=500",
+    "qid": "Q21711480",
+    "wikidata": "https://www.wikidata.org/wiki/Q21711480",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21711480",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "thyssen-bornemisza-museum",
+    "location_src": "Thyssen-Bornemisza Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

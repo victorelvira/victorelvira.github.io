@@ -26010,6 +26010,966 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.22472,
+     46.79889
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Scène dans le Derbyshire",
+    "year": "1827",
+    "location": "Musée national des beaux-arts du Québec",
+    "city": "La Cité-Limoilou",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Turner%20-%20Sc%C3%A8ne%20dans%20le%20Derbyshire.%20Les%20Hauteurs%20d%E2%80%99Abraham%2C%20Matlock%20Bath%2C%201827%20ou%20avant%2C%201959.579.jpg?width=500",
+    "qid": "Q59562914",
+    "wikidata": "https://www.wikidata.org/wiki/Q59562914",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q59562914",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-national-des-beaux-arts-du-quebec",
+    "location_src": "Musée national des beaux-arts du Québec",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.9214,
+     53.3735
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Schloss Rosenau, Bavaria, Seat of HRH Prince Albert of Coburg",
+    "year": "1841",
+    "location": "Sudley House",
+    "city": "Liverpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Turner%20-%20Schloss%20Rosenau%2C%20Bavaria%2C%20Seat%20of%20HRH%20Prince%20Albert%20of%20Coburg%2C%20c.1841%2C%20WAG%20309.jpg?width=500",
+    "qid": "Q119052308",
+    "wikidata": "https://www.wikidata.org/wiki/Q119052308",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119052308",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "sudley-house",
+    "location_src": "Sudley House",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.12722,
+     51.49083
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "River Landscape with Distant Mountain",
+    "year": "",
+    "location": "Tate Britain",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20Extensive%20Landscape%20with%20River%20or%20Estuary%20and%20a%20Distant%20Mountain%20-%20N05542%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q18544683",
+    "wikidata": "https://www.wikidata.org/wiki/Q18544683",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18544683",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "tate-britain",
+    "location_src": "Tate Britain",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Tate"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.12722,
+     51.49083
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Rouen: the Gros-Horloge, with the Towers of the Cathedral Beyond",
+    "year": "",
+    "location": "Tate Britain",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/JMC%20Turner%2C%20The%20Gros%20Horloge%20at%20Rouen%2C%20Normandy%20c.1832.jpg?width=500",
+    "qid": "Q18562883",
+    "wikidata": "https://www.wikidata.org/wiki/Q18562883",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18562883",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "tate-britain",
+    "location_src": "Tate Britain",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Tate"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Whalers (Boiling Blubber) Entangled in Flaw Ice, Endeavouring to Extricate Themselves",
+    "year": "1846",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20Whalers%20%28Boiling%20Blubber%29%20Entangled%20in%20Flaw%20Ice%2C%20Endeavouring%20to%20Extricate%20Themselves%20-%20N00547%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q28538599",
+    "wikidata": "https://www.wikidata.org/wiki/Q28538599",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28538599",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Phryne Going to the Public Baths as Venus: Demosthenes Taunted by Aeschines",
+    "year": "1838",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20Phryne%20Going%20to%20the%20Public%20Baths%20as%20Venus%2C%20Demosthenes%20Taunted%20by%20Aeschines%20-%20N00522%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q28538564",
+    "wikidata": "https://www.wikidata.org/wiki/Q28538564",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28538564",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "The Chain Pier, Brighton",
+    "year": "1828",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20The%20Chain%20Pier%2C%20Brighton%20-%20N02064%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q28542093",
+    "wikidata": "https://www.wikidata.org/wiki/Q28542093",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28542093",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.46679,
+     53.37971
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Sheffield Galleries and Museums Trust",
+    "city": "Sheffield",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28attributed%20to%29%20-%20Seascape%20-%20VIS.1050%20-%20Sheffield%20Galleries%20and%20Museums%20Trust.jpg?width=500",
+    "qid": "Q119950843",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950843",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950843",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "sheffield-galleries-and-museums-trust",
+    "location_src": "Sheffield Galleries and Museums Trust",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.92783,
+     52.45033
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "The Sun Rising through Vapour.",
+    "year": "1809",
+    "location": "Barber Institute of Fine Arts",
+    "city": "Edgbaston",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Barber%20Institute%20of%20Fine%20Arts%20-%20Joseph%20Mallord%20William%20Turner%20-%20Sun%20Setting%20through%20Vapour.jpg?width=500",
+    "qid": "Q96195598",
+    "wikidata": "https://www.wikidata.org/wiki/Q96195598",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q96195598",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "barber-institute-of-fine-arts",
+    "location_src": "Barber Institute of Fine Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "The Thames near Windsor",
+    "year": "1807",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20The%20Thames%20near%20Windsor%20-%20N02305%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q28532614",
+    "wikidata": "https://www.wikidata.org/wiki/Q28532614",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28532614",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     174.76624,
+     -36.85135
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "The Wreck of a transport ship",
+    "year": "1810",
+    "location": "Auckland Art Gallery",
+    "city": "Auckland",
+    "country": "New Zealand",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20-%20The%20Wreck%20of%20a%20transport%20ship%20-%20M1956-1%20-%20Auckland%20Art%20Gallery.jpg?width=500",
+    "qid": "Q27882610",
+    "wikidata": "https://www.wikidata.org/wiki/Q27882610",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27882610",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "auckland-art-gallery",
+    "location_src": "Auckland Art Gallery",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Auckland Region"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.8707,
+     50.7176
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "St Michael's Mount, Cornwall",
+    "year": "1834",
+    "location": "Russell-Cotes Art Gallery & Museum",
+    "city": "Bournemouth",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Turner%20-%20St%20Michael%27s%20Mount%2C%20Cornwall%2C%20c.1834%2C%2002.jpg?width=500",
+    "qid": "Q119823355",
+    "wikidata": "https://www.wikidata.org/wiki/Q119823355",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119823355",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "russell-cotes-art-gallery-museum",
+    "location_src": "Russell-Cotes Art Gallery & Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Sunset",
+    "year": "1832",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20Sunset%20-%20N01876%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q28532674",
+    "wikidata": "https://www.wikidata.org/wiki/Q28532674",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28532674",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Margate",
+    "year": "1806",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Barcelona%29%20Margate%20-%20c.1806-7%20-%20William%20Turner%20-%20Tate%20Britain.jpg?width=500",
+    "qid": "Q28532508",
+    "wikidata": "https://www.wikidata.org/wiki/Q28532508",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28532508",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Newark Abbey",
+    "year": "1807",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Newark%20Abbey%20by%20Joseph%20Mallord%20William%20Turner%20-%20Tate%20N02302.jpg?width=500",
+    "qid": "Q28532605",
+    "wikidata": "https://www.wikidata.org/wiki/Q28532605",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28532605",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "The Deluge",
+    "year": "1805",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Turner-deluge.jpg?width=500",
+    "qid": "Q28540902",
+    "wikidata": "https://www.wikidata.org/wiki/Q28540902",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28540902",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.08639,
+     53.96306
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Wreck of a Transport Ship",
+    "year": "",
+    "location": "York Art Gallery",
+    "city": "City of York",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Wreck%20of%20a%20Transport%20Ship%20-%20YORAG%20%2C%20235%20-%20York%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119823331",
+    "wikidata": "https://www.wikidata.org/wiki/Q119823331",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119823331",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "york-art-gallery",
+    "location_src": "York Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     1.2964,
+     52.6286
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Walton Bridges",
+    "year": "1806",
+    "location": "Norfolk Museums Collections",
+    "city": "Norwich",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20-%20Walton%20Bridges%20-%20NWHCM%20%2C%202019.253%20-%20Norfolk%20Museums%20Collections.jpg?width=500",
+    "qid": "Q119028679",
+    "wikidata": "https://www.wikidata.org/wiki/Q119028679",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119028679",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "norfolk-museums-collections",
+    "location_src": "Norfolk Museums Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.19569,
+     55.9509
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Bell Rock Lighthouse",
+    "year": "1819",
+    "location": "Scottish National Gallery",
+    "city": "City of Edinburgh",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20-%20Bell%20Rock%20Lighthouse%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18685728",
+    "wikidata": "https://www.wikidata.org/wiki/Q18685728",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18685728",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "scottish-national-gallery",
+    "location_src": "National Galleries of Scotland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.355,
+     53.7411
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Venetian Scene",
+    "year": "",
+    "location": "Haworth Art Gallery",
+    "city": "Hyndburn",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Venetian%20Scene%20-%20HAG185%20-%20Haworth%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119823337",
+    "wikidata": "https://www.wikidata.org/wiki/Q119823337",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119823337",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "haworth-art-gallery",
+    "location_src": "Haworth Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.14858,
+     52.66065
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Welshpool Town Hall",
+    "city": "Welshpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Seascape%20-%20PCF15%20-%20Welshpool%20Town%20Hall.jpg?width=500",
+    "qid": "Q119950840",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950840",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950840",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "welshpool-town-hall",
+    "location_src": "Welshpool Town Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.14858,
+     52.66065
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Welshpool Town Hall",
+    "city": "Welshpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Seascape%20-%20PCF16%20-%20Welshpool%20Town%20Hall.jpg?width=500",
+    "qid": "Q119950842",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950842",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950842",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "welshpool-town-hall",
+    "location_src": "Welshpool Town Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.14858,
+     52.66065
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Welshpool Town Hall",
+    "city": "Welshpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Seascape%20-%20PCF18%20-%20Welshpool%20Town%20Hall.jpg?width=500",
+    "qid": "Q119950846",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950846",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950846",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "welshpool-town-hall",
+    "location_src": "Welshpool Town Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.14858,
+     52.66065
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Welshpool Town Hall",
+    "city": "Welshpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Seascape%20-%20PCF17%20-%20Welshpool%20Town%20Hall.jpg?width=500",
+    "qid": "Q119950848",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950848",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950848",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "welshpool-town-hall",
+    "location_src": "Welshpool Town Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.7156,
+     51.8131
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Seascape",
+    "year": "",
+    "location": "Monmouth Museum",
+    "city": "Monmouth",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Joseph%20Mallord%20William%20Turner%20%281775-1851%29%20%28after%29%20-%20Seascape%20-%20MNF23%20-%20Monmouth%20Museum.jpg?width=500",
+    "qid": "Q119891450",
+    "wikidata": "https://www.wikidata.org/wiki/Q119891450",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119891450",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "monmouth-museum",
+    "location_src": "Monmouth Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.12722,
+     51.49083
+    ]
+   },
+   "properties": {
+    "painter": "J.M.W. Turner",
+    "title": "Glaucus and Scylla",
+    "year": "",
+    "location": "Tate Britain",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Barcelona%29%20Glaucus%20and%20Scylla%20-%201810-15%20-%20William%20Turner%20-%20Tate%20Britain.jpg?width=500",
+    "qid": "Q18552565",
+    "wikidata": "https://www.wikidata.org/wiki/Q18552565",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18552565",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "tate-britain",
+    "location_src": "Tate Britain",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Tate"
+   }
   }
  ]
 }

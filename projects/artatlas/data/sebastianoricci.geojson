@@ -1321,7 +1321,15 @@
     "museum_id": "getty-center",
     "location_src": "J. Paul Getty Museum",
     "form": "painting",
-    "venue_of": "J. Paul Getty Museum"
+    "venue_of": "J. Paul Getty Museum",
+    "qid": "Q112611324",
+    "_overrides": {
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q112611324 by normalised title + year (±8), same creator (merge_wd_extras)"
+     }
+    }
    }
   },
   {
@@ -4083,11 +4091,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q18518789 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q18518789"
    }
   },
   {
@@ -5579,11 +5593,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q21725260 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "hermitage-museum",
     "location_src": "Hermitage Museum",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q21725260"
    }
   },
   {
@@ -9625,6 +9645,433 @@
     "location_src": "Führermuseum",
     "kind": "museum",
     "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.25861,
+     51.48361
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Bacchus and Ariadne",
+    "year": "1712",
+    "location": "Chiswick House",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20Bacchus%20and%20Ariadne%2C%201700%E2%80%931725%2C%2088003009%2C%20Chiswick%20House.jpg?width=500",
+    "qid": "Q118990237",
+    "wikidata": "https://www.wikidata.org/wiki/Q118990237",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118990237",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "chiswick-house",
+    "location_src": "Chiswick House",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "London Borough of Hounslow"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1675,
+     51.57139
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Diana and Endymion",
+    "year": "1716",
+    "location": "Kenwood House",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20Diana%20and%20Endymion%2C%20c.1716%2C%2088003020%2C%20English%20Heritage%2C%20Kenwood.jpg?width=500",
+    "qid": "Q118993512",
+    "wikidata": "https://www.wikidata.org/wiki/Q118993512",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118993512",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "London",
+    "creation_lat": 51.507222,
+    "creation_lon": -0.1275,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kenwood-house",
+    "location_src": "Kenwood House",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "London Borough of Camden"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Christ and the Woman of Samaria",
+    "year": "1717",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20Christ%20and%20the%20Woman%20of%20Samaria%2C%20about%201715-1720%2C%201971.5.jpg?width=500",
+    "qid": "Q78675998",
+    "wikidata": "https://www.wikidata.org/wiki/Q78675998",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q78675998",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Temptation of St Anthony",
+    "year": "1706",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20Peruzzini%20-%20Temptation%20of%20St%20Anthony%2C%201706-1707%2C%20%D0%93%D0%AD-5543.jpg?width=500",
+    "qid": "Q21727778",
+    "wikidata": "https://www.wikidata.org/wiki/Q21727778",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21727778",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.39054,
+     29.72561
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "The Last Supper",
+    "year": "",
+    "location": "Museum of Fine Arts, Houston",
+    "city": "Houston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20-%20The%20Last%20Supper%20-%20BF.1979.20%20-%20Museum%20of%20Fine%20Arts.jpg?width=500",
+    "qid": "Q28039353",
+    "wikidata": "https://www.wikidata.org/wiki/Q28039353",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28039353",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-houston",
+    "location_src": "Museum of Fine Arts, Houston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.69493,
+     40.41604
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Bacchus and Ariadne",
+    "year": "",
+    "location": "Thyssen-Bornemisza Museum",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20Bacchus%20and%20Ariadne%2C%20ca.%201691%20-%201694%2C%20341%20%281982.34%29.jpg?width=500",
+    "qid": "Q21711511",
+    "wikidata": "https://www.wikidata.org/wiki/Q21711511",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21711511",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "thyssen-bornemisza-museum",
+    "location_src": "Thyssen-Bornemisza Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "Bathsheba at Her Bath",
+    "year": "1724",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%201725%E2%80%93%20Bathsheba.jpg?width=500",
+    "qid": "Q50890343",
+    "wikidata": "https://www.wikidata.org/wiki/Q50890343",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50890343",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.8872,
+     52.3632
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "The Adoration of the Magi",
+    "year": "",
+    "location": "Lamport Hall",
+    "city": "Lamport",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ricci%20-%20The%20Adoration%20of%20the%20Magi%2C%2067%2C%20Lamport%20Hall.jpg?width=500",
+    "qid": "Q119950357",
+    "wikidata": "https://www.wikidata.org/wiki/Q119950357",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119950357",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "lamport-hall",
+    "location_src": "Lamport Hall",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "The Magdalen Anointing Christ's feet.",
+    "year": "1725",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%28Belluno%201659-Venice%201734%29%20-%20The%20Magdalen%20Anointing%20Christ%27s%20feet%20-%20RCIN%20404769%20-%20Royal%20Collection.jpg?width=500",
+    "qid": "Q28025153",
+    "wikidata": "https://www.wikidata.org/wiki/Q28025153",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28025153",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "The Magdalen Anointing Christ's Feet",
+    "year": "1725",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%28Belluno%201659-Venice%201734%29%20-%20The%20Magdalen%20Anointing%20Christ%27s%20Feet%20-%20RCIN%20405742%20-%20Royal%20Collection.jpg?width=500",
+    "qid": "Q28030029",
+    "wikidata": "https://www.wikidata.org/wiki/Q28030029",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28030029",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.142,
+     51.501
+    ]
+   },
+   "properties": {
+    "painter": "Sebastiano Ricci",
+    "title": "The Continence of Scipio",
+    "year": "1705",
+    "location": "Buckingham Palace",
+    "city": "England",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%28Belluno%201659-Venice%201734%29%20-%20The%20Continence%20of%20Scipio%20-%20RCIN%20404981%20-%20Royal%20Collection.jpg?width=500",
+    "qid": "Q28031037",
+    "wikidata": "https://www.wikidata.org/wiki/Q28031037",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28031037",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "location_src": "Royal Collection",
+    "museum_id": "buckingham-palace",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Royal Collection"
    }
   }
  ]

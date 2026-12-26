@@ -1886,6 +1886,37 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.88086,
+     43.46454
+    ]
+   },
+   "properties": {
+    "painter": "Piero della Francesca",
+    "title": "Death and Burial of Adam",
+    "year": "1452",
+    "location": "San Francesco, Arezzo",
+    "city": "Arezzo",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Piero%20della%20Francesca%20033.jpg?width=500",
+    "qid": "Q3863234",
+    "wikidata": "https://www.wikidata.org/wiki/Q3863234",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3863234",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "san-francesco-arezzo",
+    "location_src": "San Francesco, Arezzo",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

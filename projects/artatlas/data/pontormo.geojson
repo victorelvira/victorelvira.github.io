@@ -3279,6 +3279,170 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25245833,
+     43.76689722
+    ]
+   },
+   "properties": {
+    "painter": "Pontormo",
+    "title": "Annunciation",
+    "year": "1527",
+    "location": "Capponi Chapel",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20pontormo%2C%20annunciazione%2C%201527-28%2C%2001.jpg?width=500",
+    "qid": "Q3618187",
+    "wikidata": "https://www.wikidata.org/wiki/Q3618187",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3618187",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "capponi-chapel",
+    "location_src": "Capponi Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.18139,
+     39.96583
+    ]
+   },
+   "properties": {
+    "painter": "Pontormo",
+    "title": "Portrait of Alessandro de' Medici",
+    "year": "1534",
+    "location": "Philadelphia Museum of Art",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Pontormo%20056.jpg?width=500",
+    "qid": "Q20809811",
+    "wikidata": "https://www.wikidata.org/wiki/Q20809811",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20809811",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "philadelphia-museum-of-art",
+    "location_src": "Philadelphia Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.00228,
+     52.24215
+    ]
+   },
+   "properties": {
+    "painter": "Pontormo",
+    "title": "Virgin and Child",
+    "year": "1532",
+    "location": "Museum of John Paul II Collection",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pontormo%20Virgin%20and%20Child.jpg?width=500",
+    "qid": "Q118898381",
+    "wikidata": "https://www.wikidata.org/wiki/Q118898381",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118898381",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-john-paul-ii-collection",
+    "location_src": "Museum of John Paul II Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25,
+     43.7652
+    ]
+   },
+   "properties": {
+    "painter": "Pontormo",
+    "title": "The Ten Thousand Martyrs",
+    "year": "1529",
+    "location": "Galleria Palatina",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Pontormo%20018.jpg?width=500",
+    "qid": "Q4004623",
+    "wikidata": "https://www.wikidata.org/wiki/Q4004623",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q4004623",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "galleria-palatina",
+    "location_src": "Galleria Palatina",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

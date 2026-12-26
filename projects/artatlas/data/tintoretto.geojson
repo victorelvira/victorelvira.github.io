@@ -14602,6 +14602,960 @@
     "kind": "private",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.65583,
+     -23.56111
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Ecce Homo or Pontius Pilate Presenting Christ to the Crowd",
+    "year": "1546",
+    "location": "São Paulo Museum of Art",
+    "city": "São Paulo",
+    "country": "Brazil",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20-%20ecce%20homo%20masp.JPG?width=500",
+    "qid": "Q122155250",
+    "wikidata": "https://www.wikidata.org/wiki/Q122155250",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q122155250",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "sao-paulo-museum-of-art",
+    "location_src": "São Paulo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.25055,
+     45.66703
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait perhaps of Bartolomeo Cappello",
+    "year": "1550",
+    "location": "Complesso di santa Caterina",
+    "city": "Treviso",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Treviso%29%20Portrait%20of%20the%20Senator%20Bartolomeo%20Cappello%20by%20Il%20Tintoretto%20-%20Treviso%2C%20Museo%20Civico.jpg?width=500",
+    "qid": "Q141627962",
+    "wikidata": "https://www.wikidata.org/wiki/Q141627962",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141627962",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "complesso-di-santa-caterina",
+    "location_src": "Complesso di santa Caterina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.35005,
+     45.43256
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of governor Jacopo Soranzo",
+    "year": "1650",
+    "location": "Museo Storico Navale",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "copy or later version",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%28Venice%29%20Portrait%20of%20governor%20Jacopo%20Soranzo%20by%20Jacopo%20Tintoretto.jpg?width=500",
+    "qid": "Q141747972",
+    "wikidata": "https://www.wikidata.org/wiki/Q141747972",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141747972",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museo-storico-navale",
+    "location_src": "Museo Storico Navale",
+    "kind": "museum",
+    "form": "painting",
+    "_overrides": {
+     "attribution": {
+      "at": "2026-10-19",
+      "source": "tier-2 cleaning",
+      "was": "generally accepted",
+      "note": "dated 1650, after death (1518–1594) → later copy / not autograph at this date (Timeline anomaly)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "The Assumption of the Virgin",
+    "year": "",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20%28Jacopo%20Robusti%29%20-%20The%20Assumption%20of%20the%20Virgin%20-%2084.282%20-%20Museum%20of%20Fine%20Arts.jpg?width=500",
+    "qid": "Q20540288",
+    "wikidata": "https://www.wikidata.org/wiki/Q20540288",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20540288",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.47334,
+     51.91421
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "The Annunciation",
+    "year": "1577",
+    "location": "Museum Boijmans Van Beuningen",
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20-%20De%20verkondiging%20aan%20Maria%20-%202566%20%28OK%29%20-%20Museum%20Boijmans%20Van%20Beuningen.jpg?width=500",
+    "qid": "Q29846206",
+    "wikidata": "https://www.wikidata.org/wiki/Q29846206",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29846206",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-boijmans-van-beuningen",
+    "location_src": "Museum Boijmans Van Beuningen",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57178,
+     48.14958
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Déposition",
+    "year": "",
+    "location": "Bavarian State Painting Collections",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20%28Kopie%20nach%29%20-%20Kreuzabnahme%20Christi%20-%202563%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=500",
+    "qid": "Q30058539",
+    "wikidata": "https://www.wikidata.org/wiki/Q30058539",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q30058539",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "bavarian-state-painting-collections",
+    "location_src": "Bavarian State Painting Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.17281,
+     39.96064
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Gentleman",
+    "year": "",
+    "location": "Barnes Foundation",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20%28Jacopo%20Robusti%29%20-%20Portrait%20of%20a%20Gentleman%20-%20BF836%20-%20Barnes%20Foundation.jpg?width=500",
+    "qid": "Q28130920",
+    "wikidata": "https://www.wikidata.org/wiki/Q28130920",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28130920",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "barnes-foundation",
+    "location_src": "Barnes Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Man",
+    "year": "1548",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20-%20Portrait%20of%20a%20Man%20%28fragment%29%20-%20WGA22675.jpg?width=500",
+    "qid": "Q50941635",
+    "wikidata": "https://www.wikidata.org/wiki/Q50941635",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50941635",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Venetian Senator",
+    "year": "1570",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Venetian%20Senator%20G-000458-20110523.jpg?width=500",
+    "qid": "Q20176737",
+    "wikidata": "https://www.wikidata.org/wiki/Q20176737",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20176737",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.69493,
+     40.41604
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Paradise",
+    "year": "1588",
+    "location": "Thyssen-Bornemisza Museum",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giacopo%20Comin%20Il%20Tintoretto%20Paradiso%20Thyssen-Bornemisza%20Museum.jpg?width=500",
+    "qid": "Q21711456",
+    "wikidata": "https://www.wikidata.org/wiki/Q21711456",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21711456",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "thyssen-bornemisza-museum",
+    "location_src": "Thyssen-Bornemisza Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.48278,
+     41.89306
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Baptism of Christ",
+    "year": "1585",
+    "location": "Capitoline Museums",
+    "city": "Rome",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20-%20Baptism%20of%20Christ%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28797236",
+    "wikidata": "https://www.wikidata.org/wiki/Q28797236",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28797236",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "capitoline-museums",
+    "location_src": "Capitoline Museums",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6.25255,
+     53.34091
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Venetian Senator",
+    "year": "1577",
+    "location": "National Gallery of Ireland",
+    "city": "Dublin City",
+    "country": "Ireland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Venetian%20Senator%20.PNG?width=500",
+    "qid": "Q77884242",
+    "wikidata": "https://www.wikidata.org/wiki/Q77884242",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q77884242",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-ireland",
+    "location_src": "National Gallery of Ireland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Man",
+    "year": "1540",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Man%20MET%20DT11867.jpg?width=500",
+    "qid": "Q19905075",
+    "wikidata": "https://www.wikidata.org/wiki/Q19905075",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19905075",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.33208889,
+     45.439675
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Crucifixion",
+    "year": "1568",
+    "location": "San Cassiano",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20-%20The%20Crucifixion%20of%20Christ%20-%20WGA22477.jpg?width=500",
+    "qid": "Q88416397",
+    "wikidata": "https://www.wikidata.org/wiki/Q88416397",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q88416397",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "san-cassiano",
+    "location_src": "San Cassiano",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.88528,
+     52.36
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Man",
+    "year": "1550",
+    "location": "Rijksmuseum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20-%20Portret%20van%20een%20man.jpg?width=500",
+    "qid": "Q17334343",
+    "wikidata": "https://www.wikidata.org/wiki/Q17334343",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17334343",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "rijksmuseum",
+    "location_src": "Rijksmuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.25585,
+     51.7502
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Gentleman",
+    "year": "1550",
+    "location": "Christ Church Picture Gallery",
+    "city": "Oxford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacopo%20Tintoretto%20029.jpg?width=500",
+    "qid": "Q119457245",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457245",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457245",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "christ-church-picture-gallery",
+    "location_src": "Christ Church Picture Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.27417,
+     44.95861
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "The Raising of Lazarus",
+    "year": "1570",
+    "location": "Minneapolis Institute of Art",
+    "city": "Minneapolis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Studio%20of%20Jacopo%20Tintoretto%20-%20The%20Raising%20of%20Lazarus%20-%2083.74%20-%20Minneapolis%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q20891283",
+    "wikidata": "https://www.wikidata.org/wiki/Q20891283",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20891283",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "minneapolis-institute-of-art",
+    "location_src": "Minneapolis Institute of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.7369,
+     51.0528
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Christ and the Adulteress",
+    "year": "1547",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Dresden",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/4%20Cristo%20y%20la%20mujer%20ad%C3%BAltera%20%28Gem%C3%A4ldegalerie%20de%20Dresde%2C%20c.%201547%29%2C%20189%20x%20355%20cm.jpg?width=500",
+    "qid": "Q50322561",
+    "wikidata": "https://www.wikidata.org/wiki/Q50322561",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50322561",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gemaldegalerie-alte-meister",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.37566,
+     51.34245
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Raising of Lazarus",
+    "year": "1565",
+    "location": "Museum der bildenden Künste",
+    "city": "Leipzig",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Leipzig%2C%20Museum%20der%20bildenden%20K%C3%BCnste%2C%20Jacopo%20Tintoretto%2C%20Auferweckung%20des%20Lazarus.JPG?width=500",
+    "qid": "Q137641203",
+    "wikidata": "https://www.wikidata.org/wiki/Q137641203",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q137641203",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-der-bildenden-kunste",
+    "location_src": "Museum der bildenden Künste",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.60047,
+     54.94987
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Christ Washing the Disciples' Feet",
+    "year": "1548",
+    "location": "Shipley Art Gallery",
+    "city": "Gateshead",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20Christ%20washing%20feet%20Shipley%20gallery.jpg?width=500",
+    "qid": "Q96001420",
+    "wikidata": "https://www.wikidata.org/wiki/Q96001420",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q96001420",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "shipley-art-gallery",
+    "location_src": "Shipley Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     37.60603,
+     55.74703
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a Man",
+    "year": "1550",
+    "location": "Pushkin Museum",
+    "city": "Moscow",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico%20tintoretto%2C%20ritratto%20d%27uomo.JPG?width=500",
+    "qid": "Q141001449",
+    "wikidata": "https://www.wikidata.org/wiki/Q141001449",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141001449",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "pushkin-museum",
+    "location_src": "Pushkin Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Khamovniki District"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -79.39278,
+     43.65361
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Christ Washing the Disciples' Feet",
+    "year": "1540",
+    "location": "Art Gallery of Ontario",
+    "city": "Toronto",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20Christ%20washing%20feet%20Ontario.jpg?width=500",
+    "qid": "Q96002268",
+    "wikidata": "https://www.wikidata.org/wiki/Q96002268",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q96002268",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "art-gallery-of-ontario",
+    "location_src": "Art Gallery of Ontario",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.04267,
+     47.3216
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Portrait of a man",
+    "year": "1550",
+    "location": "Musée des Beaux-Arts de Dijon",
+    "city": "Dijon",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tintoretto%20-%20Portrait%20d%27homme%2C%20Inv.%201186.jpg?width=500",
+    "qid": "Q137721137",
+    "wikidata": "https://www.wikidata.org/wiki/Q137721137",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q137721137",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-des-beaux-arts-de-dijon",
+    "location_src": "Musée des Beaux-Arts de Dijon",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.45539,
+     43.30065
+    ]
+   },
+   "properties": {
+    "painter": "Tintoretto",
+    "title": "Adoration of the Magi",
+    "year": "1585",
+    "location": "Palace Buonaccorsi",
+    "city": "Macerata",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Adoration%20of%20the%20Magi-Tintoretto-Macerata.jpg?width=500",
+    "qid": "Q124312139",
+    "wikidata": "https://www.wikidata.org/wiki/Q124312139",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124312139",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "palace-buonaccorsi",
+    "location_src": "Palace Buonaccorsi",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

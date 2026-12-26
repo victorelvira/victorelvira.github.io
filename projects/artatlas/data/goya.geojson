@@ -22059,6 +22059,47 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Goya",
+    "title": "Majas on a Balcony",
+    "year": "1808",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Majas%20on%20Balcony%20by%20follower%20of%20Francisco%20de%20Goya.jpg?width=500",
+    "qid": "Q3218257",
+    "wikidata": "https://www.wikidata.org/wiki/Q3218257",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3218257",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Madrid",
+    "creation_lat": 40.4169,
+    "creation_lon": -3.7033,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

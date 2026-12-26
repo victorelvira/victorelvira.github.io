@@ -4176,11 +4176,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3605547 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "tosio-martinengo-gallery",
     "location_src": "Tosio Martinengo Gallery",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3605547"
    }
   },
   {
@@ -4985,11 +4991,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3851952 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "palazzo-barberini",
     "location_src": "Palazzo Barberini",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3851952"
    }
   },
   {
@@ -5030,12 +5042,18 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3851961 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "alte-pinakothek",
     "location_src": "Alte Pinakothek",
     "form": "painting",
-    "venue_of": "Bavarian State Painting Collections"
+    "venue_of": "Bavarian State Painting Collections",
+    "qid": "Q3851961"
    }
   },
   {
@@ -5076,11 +5094,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q3851965 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "accademia-carrara",
     "location_src": "Accademia Carrara",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q3851965"
    }
   },
   {
@@ -7203,11 +7227,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q4009580 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "metropolitan-museum-of-art",
     "location_src": "Metropolitan Museum of Art",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q4009580"
    }
   },
   {
@@ -8200,6 +8230,130 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.5107,
+     55.9269
+    ]
+   },
+   "properties": {
+    "painter": "Lorenzo Lotto",
+    "title": "Portrait of a Man",
+    "year": "1520",
+    "location": "Nivaagaard Museum",
+    "city": "Fredensborg",
+    "country": "Denmark",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lorenzo%20Lotto%20-%20Portrait%20of%20a%20Gentleman%20with%20a%20Rosary%20-%20WGA13673.jpg?width=500",
+    "qid": "Q47459646",
+    "wikidata": "https://www.wikidata.org/wiki/Q47459646",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q47459646",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bergamo",
+    "creation_lat": 45.695,
+    "creation_lon": 9.67,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "nivaagaard-museum",
+    "location_src": "Nivaagaard Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Fredensborg Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.15061,
+     45.7965
+    ]
+   },
+   "properties": {
+    "painter": "Lorenzo Lotto",
+    "title": "Saint Jerome penitent",
+    "year": "1513",
+    "location": "Brukenthal National Museum",
+    "city": "Sibiu",
+    "country": "Romania",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lorenzo%20lotto%2C%20san%20girolamo%20nel%20deserto%2002.JPG?width=500",
+    "qid": "Q3947315",
+    "wikidata": "https://www.wikidata.org/wiki/Q3947315",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3947315",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Bergamo",
+    "creation_lat": 45.695,
+    "creation_lon": 9.67,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "brukenthal-national-museum",
+    "location_src": "Brukenthal National Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.46631,
+     41.90304
+    ]
+   },
+   "properties": {
+    "painter": "Lorenzo Lotto",
+    "title": "Saint Jerome penitent",
+    "year": "1509",
+    "location": "Castel Sant'Angelo",
+    "city": "Rome",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lorenzo%20Lotto%20025.jpg?width=500",
+    "qid": "Q3947314",
+    "wikidata": "https://www.wikidata.org/wiki/Q3947314",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3947314",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "castel-sant-angelo",
+    "location_src": "Castel Sant'Angelo",
     "kind": "museum",
     "form": "painting"
    }

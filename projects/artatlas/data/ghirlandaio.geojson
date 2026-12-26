@@ -4472,6 +4472,150 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.150416,
+     43.795401
+    ]
+   },
+   "properties": {
+    "painter": "Domenico Ghirlandaio",
+    "title": "Baptism of Christ",
+    "year": "1473",
+    "location": "Church of St. Andrew in San Donnino",
+    "city": "Campi Bisenzio",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico%20ghirlandaio%2C%20battesimo%20di%20cristo%2C%20brozzi.jpg?width=500",
+    "qid": "Q3636750",
+    "wikidata": "https://www.wikidata.org/wiki/Q3636750",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3636750",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "church-of-st-andrew-in-san-donnino",
+    "location_src": "Church of St. Andrew in San Donnino",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Domenico Ghirlandaio",
+    "title": "Portrait of a Man",
+    "year": "",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico%20Ghirlandaio%20-%20Portrait%20of%20a%20Man%20-%2031.53%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q64514210",
+    "wikidata": "https://www.wikidata.org/wiki/Q64514210",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64514210",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Domenico Ghirlandaio",
+    "title": "Virgin and Child",
+    "year": "",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico%20Ghirlandaio%20-%20Virgin%20and%20Child%20-%2046.1429%20-%20Museum%20of%20Fine%20Arts.jpg?width=500",
+    "qid": "Q20539102",
+    "wikidata": "https://www.wikidata.org/wiki/Q20539102",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20539102",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.45277,
+     41.90573
+    ]
+   },
+   "properties": {
+    "painter": "Domenico Ghirlandaio",
+    "title": "Nativity",
+    "year": "1492",
+    "location": "Pinacoteca Vaticana",
+    "city": "Vatican City",
+    "country": "Vatican City",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Domenico%20Ghirlandaio%20-%20The%20Nativity%20-%20WGA08897.jpg?width=500",
+    "qid": "Q140774122",
+    "wikidata": "https://www.wikidata.org/wiki/Q140774122",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q140774122",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "pinacoteca-vaticana",
+    "location_src": "Pinacoteca Vaticana",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

@@ -10650,6 +10650,438 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.55639,
+     45.535
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Thetis Consoling Achilles",
+    "year": "1757",
+    "location": "Villa Valmarana ai Nani",
+    "city": "Vicenza",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Battista%20Tiepolo%20-%20Thetis%20Consoling%20Achilles%20-%20WGA22339.jpg?width=500",
+    "qid": "Q63675812",
+    "wikidata": "https://www.wikidata.org/wiki/Q63675812",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q63675812",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "villa-valmarana-ai-nani",
+    "location_src": "Villa Valmarana ai Nani",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.55639,
+     45.535
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Angelica and Medoro say good-bye to the shepherds",
+    "year": "1757",
+    "location": "Villa Valmarana ai Nani",
+    "city": "Vicenza",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Battista%20Tiepolo%20040.jpg?width=500",
+    "qid": "Q63646255",
+    "wikidata": "https://www.wikidata.org/wiki/Q63646255",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q63646255",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "villa-valmarana-ai-nani",
+    "location_src": "Villa Valmarana ai Nani",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.83361,
+     45.76694
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Portrait d'homme barbu âgé, la main posée sur une pièce d'armure",
+    "year": "1745",
+    "location": "Museum of Fine Arts of Lyon",
+    "city": "Lyon",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20d%27homme%20barbu%20%C3%A2g%C3%A9%2C%20la%20main%20pos%C3%A9e%20sur%20une%20pi%C3%A8ce%20d%27armure%2C%20par%20Giambattista%20Tiepolo.jpg?width=500",
+    "qid": "Q141589752",
+    "wikidata": "https://www.wikidata.org/wiki/Q141589752",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141589752",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-of-lyon",
+    "location_src": "Museum of Fine Arts of Lyon",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "1st arrondissement of Lyon"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "The Immaculate Conception",
+    "year": "1760",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovan%20battista%20tiepolo%2C%20bozzetti%20per%20la%20chiesa%20di%20san%20pascual%20baylon%20ad%20aranjuez%2C%201767%2C%2001.JPG?width=500",
+    "qid": "Q56062344",
+    "wikidata": "https://www.wikidata.org/wiki/Q56062344",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q56062344",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Martyrdom of Saint Agatha",
+    "year": "1734",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiepolo%20-%20Martyrdom%20of%20Saint%20Agatha%2C%20c.1734%2C%20P.1978.PG.449.jpg?width=500",
+    "qid": "Q118995699",
+    "wikidata": "https://www.wikidata.org/wiki/Q118995699",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118995699",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Immaculate Conception",
+    "year": "1767",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiepolo%20-%20Immaculate%20Conception%2C%201767%2C%20P.1978.PG.451.jpg?width=500",
+    "qid": "Q119009971",
+    "wikidata": "https://www.wikidata.org/wiki/Q119009971",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119009971",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Madrid",
+    "creation_lat": 40.4169,
+    "creation_lon": -3.7033,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "The Banquet of Cleopatra",
+    "year": "1744",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiepolo%20-%20The%20Banquet%20of%20Cleopatra%2C%201740s.jpg?width=500",
+    "qid": "Q26699491",
+    "wikidata": "https://www.wikidata.org/wiki/Q26699491",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26699491",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.33833333,
+     45.43694444
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Education of the Virgin",
+    "year": "1732",
+    "location": "Santa Maria della Fava, Venice",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Education%20of%20the%20Virgin%20%28c.%201732%29%20by%20Giovanni%20Battista%20Tiepolo.jpg?width=500",
+    "qid": "Q141507181",
+    "wikidata": "https://www.wikidata.org/wiki/Q141507181",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141507181",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "santa-maria-della-fava-venice",
+    "location_src": "Santa Maria della Fava, Venice",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "Last Supper",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Battista%20Tiepolo%20-%20Last%20Supper%20-%20M.Ob.7%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104538078",
+    "wikidata": "https://www.wikidata.org/wiki/Q104538078",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104538078",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.32528,
+     45.44323
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "The Banquet of Cleopatra",
+    "year": "",
+    "location": "Palazzo Labia",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiepolo%2C%20Giovanni%20Battista%20-%20The%20Banquet%20of%20Cleopatra%20-%201746-47.PNG?width=500",
+    "qid": "Q12899370",
+    "wikidata": "https://www.wikidata.org/wiki/Q12899370",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q12899370",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "palazzo-labia",
+    "location_src": "Palazzo Labia",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Battista Tiepolo",
+    "title": "The Last Supper",
+    "year": "1750",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Tiepolo%20Last%20Supper.jpg?width=500",
+    "qid": "Q22812884",
+    "wikidata": "https://www.wikidata.org/wiki/Q22812884",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q22812884",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

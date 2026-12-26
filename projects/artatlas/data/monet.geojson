@@ -30444,7 +30444,9 @@
     "museum_id": "matsushita-museum-of-art",
     "location_src": "Matsushita Museum of Art",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "city": "Kirishima",
+    "country": "Japan"
    }
   },
   {
@@ -47716,6 +47718,2329 @@
     },
     "museum_id": "mohamed-mahmoud-khalil-museum",
     "location_src": "Mohamed Mahmoud Khalil Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Branch of the Seine near Giverny (Mist), from the series \"Mornings on the Seine\"",
+    "year": "1897",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Branch%20of%20the%20Seine%20near%20Giverny%20%28Mist%29%2C%20from%20the%20series%20%E2%80%9CMornings%20on%20the%20Seine%E2%80%9D%2C%201897.jpg?width=500",
+    "qid": "Q20269967",
+    "wikidata": "https://www.wikidata.org/wiki/Q20269967",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20269967",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.32653,
+     48.85997
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Tempête sur les Côtes de Belle-Île",
+    "year": "1886",
+    "location": "Musée d'Orsay",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20Temp%C3%AAte%20sur%20les%20C%C3%B4tes%20de%20Belle-%C3%8Ele%201886.jpg?width=500",
+    "qid": "Q50819569",
+    "wikidata": "https://www.wikidata.org/wiki/Q50819569",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50819569",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-d-orsay",
+    "location_src": "Musée d'Orsay",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "7th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Glycines",
+    "year": "1919",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Glycines%20W1903%20-%20Mus%C3%A9e%20Marmottan-Monet.jpg?width=500",
+    "qid": "Q105099615",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099615",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099615",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Glycines",
+    "year": "1919",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Glycines%20W1903%20-%20Mus%C3%A9e%20Marmottan-Monet.jpg?width=500",
+    "qid": "Q63952039",
+    "wikidata": "https://www.wikidata.org/wiki/Q63952039",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q63952039",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.11472,
+     42.37417
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "View of the Seine, Lavacourt",
+    "year": "1880",
+    "location": "Harvard Art Museums",
+    "city": "Cambridge",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20View%20of%20the%20Seine%2C%20Lavacourt%2C%201880.jpg?width=500",
+    "qid": "Q106875235",
+    "wikidata": "https://www.wikidata.org/wiki/Q106875235",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106875235",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "harvard-art-museums",
+    "location_src": "Harvard Art Museums",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The rose-way in Giverny",
+    "year": "1920",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet-%20Der%20Rosenweg%20in%20Giverny.jpeg?width=500",
+    "qid": "Q50415971",
+    "wikidata": "https://www.wikidata.org/wiki/Q50415971",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50415971",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Venice, Palazzo Dario",
+    "year": "1908",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Venice%2C%20Palazzo%20Dario%2C%201908.jpg?width=500",
+    "qid": "Q20268687",
+    "wikidata": "https://www.wikidata.org/wiki/Q20268687",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20268687",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Agapanthes",
+    "year": "1900",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20Agapanthes%20Marmottan%20%28cropped%29.jpg?width=500",
+    "qid": "Q50415959",
+    "wikidata": "https://www.wikidata.org/wiki/Q50415959",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50415959",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.63638,
+     42.3185
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Field of Poppies",
+    "year": "1890",
+    "location": "Smith College Museum of Art",
+    "city": "Northampton",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Wildenstein%201996%2C%201251.png?width=500",
+    "qid": "Q83901250",
+    "wikidata": "https://www.wikidata.org/wiki/Q83901250",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q83901250",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "smith-college-museum-of-art",
+    "location_src": "Smith College Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -79.39278,
+     43.65361
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Vétheuil en été",
+    "year": "1879",
+    "location": "Art Gallery of Ontario",
+    "city": "Toronto",
+    "country": "Canada",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20V%C3%A9theuil%20in%20Summer%2C%201879.jpg?width=500",
+    "qid": "Q116241579",
+    "wikidata": "https://www.wikidata.org/wiki/Q116241579",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q116241579",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "art-gallery-of-ontario",
+    "location_src": "Art Gallery of Ontario",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.69222,
+     35.68972
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Snow in Argenteuil",
+    "year": "1875",
+    "location": "National Museum of Western Art",
+    "city": "Tokyo",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20Snow%20at%20Argenteuil.jpg?width=500",
+    "qid": "Q19013403",
+    "wikidata": "https://www.wikidata.org/wiki/Q19013403",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19013403",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-of-western-art",
+    "location_src": "National Museum of Western Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.06228,
+     52.39517
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Le Palais Contarini",
+    "year": "1908",
+    "location": "Museum Barberini",
+    "city": "Potsdam",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/MB-Mon-31%20Monet%20Der-Palazzo-Contarini.jpg?width=500",
+    "qid": "Q66486301",
+    "wikidata": "https://www.wikidata.org/wiki/Q66486301",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q66486301",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-barberini",
+    "location_src": "Museum Barberini",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.32653,
+     48.85997
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Chrysanths",
+    "year": "1878",
+    "location": "Musée d'Orsay",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20051.jpg?width=500",
+    "qid": "Q17491064",
+    "wikidata": "https://www.wikidata.org/wiki/Q17491064",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17491064",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-d-orsay",
+    "location_src": "Musée d'Orsay",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "7th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Bordighera",
+    "year": "1884",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bordighera.jpg?width=500",
+    "qid": "Q3236083",
+    "wikidata": "https://www.wikidata.org/wiki/Q3236083",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3236083",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57178,
+     48.14958
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Le Pont sur la Seine à Argenteuil",
+    "year": "1874",
+    "location": "Bavarian State Painting Collections",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20w313.jpg?width=500",
+    "qid": "Q30093031",
+    "wikidata": "https://www.wikidata.org/wiki/Q30093031",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q30093031",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "bavarian-state-painting-collections",
+    "location_src": "Bavarian State Painting Collections",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.69222,
+     35.68972
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1916",
+    "location": "National Museum of Western Art",
+    "city": "Tokyo",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%89%E3%83%BB%E3%83%A2%E3%83%8D%EF%BC%88Claude%20Monet%EF%BC%89%E3%80%8A%E7%9D%A1%E8%93%AE%EF%BC%88Water%20Lilies%EF%BC%89%E3%80%8B1916%EF%BC%88%E5%A4%A7%E6%AD%A35%EF%BC%89%E5%B9%B4%E3%80%81%E5%9B%BD%E7%AB%8B%E8%A5%BF%E6%B4%8B%E7%BE%8E%E8%A1%93%E9%A4%A8%EF%BC%88%E6%9D%BE%E6%96%B9%E3%82%B3%E3%83%AC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%EF%BC%89%E3%80%81%E6%9D%B1%E4%BA%AC.jpg?width=500",
+    "qid": "Q3877088",
+    "wikidata": "https://www.wikidata.org/wiki/Q3877088",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3877088",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-of-western-art",
+    "location_src": "National Museum of Western Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     6.95861,
+     50.9375
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Seine at Asnières",
+    "year": "1873",
+    "location": "Wallraf–Richartz Museum",
+    "city": "Cologne",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Seine%20%C3%A0%20Asni%C3%A8res%20-%20Claude%20Monet%20-%20Wallraf-Richartz-Museum%20%26%20Fondation%20Corboud-8633%20%28without%20frame%29.jpg?width=500",
+    "qid": "Q67183659",
+    "wikidata": "https://www.wikidata.org/wiki/Q67183659",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q67183659",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "wallraf-richartz-museum",
+    "location_src": "Wallraf–Richartz Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.89706,
+     43.04007
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Waterloo Bridge, Sunlight Effect",
+    "year": "1903",
+    "location": "Milwaukee Art Museum",
+    "city": "Milwaukee",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20monet%2C%20waterloo%20bridge%2C%20effetto%20di%20luce%20solare%2C%201900%20ca.%20%28datato%201903%29%2001.jpg?width=500",
+    "qid": "Q73825182",
+    "wikidata": "https://www.wikidata.org/wiki/Q73825182",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q73825182",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "milwaukee-art-museum",
+    "location_src": "Milwaukee Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     135.67964,
+     34.89556
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1916",
+    "location": "Asahi Group Oyamazaki Villa Museum of Art",
+    "city": "Ōyamazaki-chō",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Lilies%20%281914-1917%29%20Claude%20Monet%20-%20Asahi%20Group%20Sanso%20Museum%20%28W%201793%29.jpg?width=500",
+    "qid": "Q95689720",
+    "wikidata": "https://www.wikidata.org/wiki/Q95689720",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q95689720",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "asahi-group-oyamazaki-villa-museum-of-art",
+    "location_src": "Asahi Group Oyamazaki Villa Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Houses of Parliament (Effect of Fog)",
+    "year": "1903",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Houses%20of%20Parliament%20%28Effect%20of%20Fog%29%20MET%20DT1893.jpg?width=500",
+    "qid": "Q19912126",
+    "wikidata": "https://www.wikidata.org/wiki/Q19912126",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19912126",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Charing Cross Bridge",
+    "year": "1900",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Charing%20Cross%20Bridge%20%28W1554%29%20-%20Marmottan-Monet.jpg?width=500",
+    "qid": "Q105099601",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099601",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099601",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     34.78667,
+     32.0775
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Pond at Montgeron",
+    "year": "1876",
+    "location": "Tel Aviv Museum of Art",
+    "city": "Tel Aviv",
+    "country": "Israel",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/1876%20Monet%20Corner%20of%20a%20Lake%20in%20Montgeron%20Tel%20Aviv%20Museum%20of%20Art%20anagoria.jpg?width=500",
+    "qid": "Q133276561",
+    "wikidata": "https://www.wikidata.org/wiki/Q133276561",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q133276561",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "tel-aviv-museum-of-art",
+    "location_src": "Tel Aviv Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Rouen Cathedral, Portal, Sunlight",
+    "year": "1892",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Rouen%20Cathedral%2C%20West%20Facade%2C%20Sunlight.jpg?width=500",
+    "qid": "Q17436669",
+    "wikidata": "https://www.wikidata.org/wiki/Q17436669",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17436669",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "weeping willow",
+    "year": "1921",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Weeping%20Willow%20by%20Claude%20Monet%2C%20Mus%C3%A9e%20Marmottan%20Monet%205107.JPG?width=500",
+    "qid": "Q105099606",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099606",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099606",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Weeping Willow",
+    "year": "1918",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Weeping%20Willow%20by%20Claude%20Monet%2C%20Mus%C3%A9e%20Marmottan%20Monet%205078.JPG?width=500",
+    "qid": "Q105099583",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099583",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099583",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.58096,
+     39.04497
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1920",
+    "location": "The Nelson-Atkins Museum of Art",
+    "city": "Kansas City",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Water%20Lilies%20-%20Google%20Art%20Project%20%28431238%29.jpg?width=500",
+    "qid": "Q28796931",
+    "wikidata": "https://www.wikidata.org/wiki/Q28796931",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28796931",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "the-nelson-atkins-museum-of-art",
+    "location_src": "The Nelson-Atkins Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.18565,
+     39.82602
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Charing Cross Bridge",
+    "year": "1900",
+    "location": "Indianapolis Museum of Art",
+    "city": "Indianapolis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%2C%20Claude%20-%20Charing%20Cross%20Bridge%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q27895187",
+    "wikidata": "https://www.wikidata.org/wiki/Q27895187",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27895187",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "indianapolis-museum-of-art",
+    "location_src": "Indianapolis Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.29449,
+     38.63931
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1920",
+    "location": "Saint Louis Art Museum",
+    "city": "St. Louis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Water%20Lilies%20-%20134-1956%20-%20Saint%20Louis%20Art%20Museum.jpg?width=500",
+    "qid": "Q78749603",
+    "wikidata": "https://www.wikidata.org/wiki/Q78749603",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q78749603",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "saint-louis-art-museum",
+    "location_src": "Saint Louis Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.98777,
+     39.96438
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Seine at Port-Villez",
+    "year": "1890",
+    "location": "Columbus Museum of Art",
+    "city": "Columbus",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20The%20Seine%20at%20Port-Villez%20%28c.%201883-90%29.jpg?width=500",
+    "qid": "Q20854513",
+    "wikidata": "https://www.wikidata.org/wiki/Q20854513",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20854513",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "columbus-museum-of-art",
+    "location_src": "Columbus Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15916,
+     34.14623
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Artist’s Garden at Vétheuil",
+    "year": "1881",
+    "location": "Norton Simon Museum",
+    "city": "Pasadena",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Artist%27s%20garden%20at%20Vetheuil%20by%20Claude%20Monet.jpg?width=500",
+    "qid": "Q124365357",
+    "wikidata": "https://www.wikidata.org/wiki/Q124365357",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124365357",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "norton-simon-museum",
+    "location_src": "Norton Simon Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9775,
+     40.7617
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1914",
+    "location": "Museum of Modern Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/WLA%20moma%20Monet%20Reflections%20of%20Clouds%20on%20the%20Water-Lily%20Pond.jpg?width=500",
+    "qid": "Q3877090",
+    "wikidata": "https://www.wikidata.org/wiki/Q3877090",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3877090",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-modern-art",
+    "location_src": "Museum of Modern Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Waterloo Bridge",
+    "year": "1901",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%2C%20Waterloo%20Bridge%2C%201901%2C%20NGA%20142268.jpg?width=500",
+    "qid": "Q64540144",
+    "wikidata": "https://www.wikidata.org/wiki/Q64540144",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64540144",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Japanese bridge",
+    "year": "1921",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20The%20Japanese%20bridge%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28797613",
+    "wikidata": "https://www.wikidata.org/wiki/Q28797613",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28797613",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.6511,
+     47.5881
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Japanese Bridge",
+    "year": "1921",
+    "location": "Beyeler Foundation",
+    "city": "Riehen",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20The%20Japanese%20Bridge%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q74425851",
+    "wikidata": "https://www.wikidata.org/wiki/Q74425851",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q74425851",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "beyeler-foundation",
+    "location_src": "Beyeler Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.69493,
+     40.41604
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Charing Cross Bridge",
+    "year": "1899",
+    "location": "Thyssen-Bornemisza Museum",
+    "city": "Madrid",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Charing%20Cross%20Bridge%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18683967",
+    "wikidata": "https://www.wikidata.org/wiki/Q18683967",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18683967",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "thyssen-bornemisza-museum",
+    "location_src": "Thyssen-Bornemisza Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Seine at Port-Villez",
+    "year": "1894",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20The%20Seine%20at%20Port-Villez.jpg?width=500",
+    "qid": "Q24953848",
+    "wikidata": "https://www.wikidata.org/wiki/Q24953848",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q24953848",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     130.82548,
+     31.65455
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Waterloo Bridge",
+    "year": "1899",
+    "location": "Matsushita Museum of Art",
+    "city": "Kirishima",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Waterloo%20Bridge%20by%20Monet%20%28Matsushita%20Museum%20of%20Art%29.jpg?width=500",
+    "qid": "Q96198895",
+    "wikidata": "https://www.wikidata.org/wiki/Q96198895",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q96198895",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "matsushita-museum-of-art",
+    "location_src": "Matsushita Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1922",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Water%20Lilies%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28777018",
+    "wikidata": "https://www.wikidata.org/wiki/Q28777018",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28777018",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1919",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/WLA%20metmuseum%20Water%20Lilies%20by%20Claude%20Monet.jpg?width=500",
+    "qid": "Q7973309",
+    "wikidata": "https://www.wikidata.org/wiki/Q7973309",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q7973309",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.6511,
+     47.5881
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1917",
+    "location": "Beyeler Foundation",
+    "city": "Riehen",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Lilies%20by%20Claude%20Monet%2C%20Fondation%20Beyeler%2003.2.JPG?width=500",
+    "qid": "Q74425855",
+    "wikidata": "https://www.wikidata.org/wiki/Q74425855",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q74425855",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "beyeler-foundation",
+    "location_src": "Beyeler Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     132.45806,
+     34.39867
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Morning on the Seine",
+    "year": "1897",
+    "location": "Hiroshima Museum of Art",
+    "city": "Motomachi",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Matin%C3%A9e%20sur%20la%20Seine%2C%201897.jpg?width=500",
+    "qid": "Q83179679",
+    "wikidata": "https://www.wikidata.org/wiki/Q83179679",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q83179679",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "hiroshima-museum-of-art",
+    "location_src": "Hiroshima Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.29449,
+     38.63931
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Charing Cross Bridge",
+    "year": "1903",
+    "location": "Saint Louis Art Museum",
+    "city": "St. Louis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Charing%20Cross%20Bridge%2C%201903.jpg?width=500",
+    "qid": "Q78643172",
+    "wikidata": "https://www.wikidata.org/wiki/Q78643172",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q78643172",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "saint-louis-art-museum",
+    "location_src": "Saint Louis Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Weeping Willow",
+    "year": "1918",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20Saule%20pleureur.jpg?width=500",
+    "qid": "Q50415952",
+    "wikidata": "https://www.wikidata.org/wiki/Q50415952",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50415952",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Irises",
+    "year": "1920",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Irises%2C%201914-17%2C%201956.1202.jpg?width=500",
+    "qid": "Q20268037",
+    "wikidata": "https://www.wikidata.org/wiki/Q20268037",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20268037",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.33222,
+     50.98028
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Rouen Cathedral, Portal",
+    "year": "1893",
+    "location": "Schloss Weimar",
+    "city": "Weimar",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet-RouenKathedrale%20von%20Rouen%20DSC8884.jpg?width=500",
+    "qid": "Q17436686",
+    "wikidata": "https://www.wikidata.org/wiki/Q17436686",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17436686",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "schloss-weimar",
+    "location_src": "Schloss Weimar",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.36833,
+     48.20472
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "View of Vétheuil",
+    "year": "1881",
+    "location": "Albertina",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Blick%20auf%20V%C3%A9theuil%20-%201881.jpeg?width=500",
+    "qid": "Q50818701",
+    "wikidata": "https://www.wikidata.org/wiki/Q50818701",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50818701",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "albertina",
+    "location_src": "Albertina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9775,
+     40.7617
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1914",
+    "location": "Museum of Modern Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Wildenstein%201996%2C%201813.png?width=500",
+    "qid": "Q141170950",
+    "wikidata": "https://www.wikidata.org/wiki/Q141170950",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141170950",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-modern-art",
+    "location_src": "Museum of Modern Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.77194,
+     35.67889
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Argenteuil",
+    "year": "1874",
+    "location": "Artizon Museum",
+    "city": "Kyōbashi",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Argenteuil%20-%20Artizon%20Museum.jpg?width=500",
+    "qid": "Q141221472",
+    "wikidata": "https://www.wikidata.org/wiki/Q141221472",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141221472",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "artizon-museum",
+    "location_src": "Artizon Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1916",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Lilies%20MET%20DT1856.jpg?width=500",
+    "qid": "Q19912256",
+    "wikidata": "https://www.wikidata.org/wiki/Q19912256",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19912256",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.32908,
+     35.6863
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1908",
+    "location": "Tokyo Fuji Art Museum",
+    "city": "Yanomachi",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Nymph%C3%A9as%20%281908%29.jpg?width=500",
+    "qid": "Q79889775",
+    "wikidata": "https://www.wikidata.org/wiki/Q79889775",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q79889775",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "tokyo-fuji-art-museum",
+    "location_src": "Tokyo Fuji Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     139.02114,
+     35.25671
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Sunset at Etretat",
+    "year": "1885",
+    "location": "Pola Museum of Art",
+    "city": "Sengokuhara",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Wildenstein%201996%2C%201016.png?width=500",
+    "qid": "Q79790771",
+    "wikidata": "https://www.wikidata.org/wiki/Q79790771",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q79790771",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "pola-museum-of-art",
+    "location_src": "Pola Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9775,
+     40.7617
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "",
+    "location": "Museum of Modern Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Water%20Lilies%2C%201914-26%2C%20712.1959.jpg?width=500",
+    "qid": "Q19883730",
+    "wikidata": "https://www.wikidata.org/wiki/Q19883730",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19883730",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-modern-art",
+    "location_src": "Museum of Modern Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -97.365,
+     32.74861
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Weeping Willow",
+    "year": "1918",
+    "location": "Kimbell Art Museum",
+    "city": "Fort Worth",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20Weeping%20Willow.jpg?width=500",
+    "qid": "Q2450237",
+    "wikidata": "https://www.wikidata.org/wiki/Q2450237",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q2450237",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "kimbell-art-museum",
+    "location_src": "Kimbell Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Weeping Willow",
+    "year": "1918",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20w1875.jpg?width=500",
+    "qid": "Q105099585",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099585",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099585",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water-Lilies",
+    "year": "1916",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20044.jpg?width=500",
+    "qid": "Q26492648",
+    "wikidata": "https://www.wikidata.org/wiki/Q26492648",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26492648",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.80089,
+     32.78756
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1908",
+    "location": "Dallas Museum of Art",
+    "city": "Dallas",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Water%20Lilies%2C%201908.jpg?width=500",
+    "qid": "Q79162790",
+    "wikidata": "https://www.wikidata.org/wiki/Q79162790",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q79162790",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "dallas-museum-of-art",
+    "location_src": "Dallas Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.26738,
+     48.85928
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Nymphéas",
+    "year": "1916",
+    "location": "Musée Marmottan Monet",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20w1816.jpg?width=500",
+    "qid": "Q105099613",
+    "wikidata": "https://www.wikidata.org/wiki/Q105099613",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q105099613",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "musee-marmottan-monet",
+    "location_src": "Musée Marmottan Monet",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "16th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     133.9858,
+     34.44976
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1915",
+    "location": "Chichu Art Museum",
+    "city": "Naoshima",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet-Water-lilies-Chichu-museum.tif?width=500",
+    "qid": "Q56809139",
+    "wikidata": "https://www.wikidata.org/wiki/Q56809139",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q56809139",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "chichu-art-museum",
+    "location_src": "Chichu Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.06228,
+     52.39517
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1914",
+    "location": "Museum Barberini",
+    "city": "Potsdam",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/MB-Mon-33%20Monet%20Seerosen.jpg?width=500",
+    "qid": "Q106872137",
+    "wikidata": "https://www.wikidata.org/wiki/Q106872137",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q106872137",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-barberini",
+    "location_src": "Museum Barberini",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.6511,
+     47.5881
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1914",
+    "location": "Beyeler Foundation",
+    "city": "Riehen",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20w1814.jpg?width=500",
+    "qid": "Q141170951",
+    "wikidata": "https://www.wikidata.org/wiki/Q141170951",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141170951",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "beyeler-foundation",
+    "location_src": "Beyeler Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.44333,
+     46.95111
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Waterloo Bridge",
+    "year": "1903",
+    "location": "Kunstmuseum Bern",
+    "city": "Bern",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20w1562.jpg?width=500",
+    "qid": "Q92787519",
+    "wikidata": "https://www.wikidata.org/wiki/Q92787519",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q92787519",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "kunstmuseum-bern",
+    "location_src": "Kunstmuseum Bern",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.06228,
+     52.39517
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Frost",
+    "year": "1875",
+    "location": "Museum Barberini",
+    "city": "Potsdam",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/MB-Mon-05%20Monet%20Raureif.jpg?width=500",
+    "qid": "Q108479164",
+    "wikidata": "https://www.wikidata.org/wiki/Q108479164",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q108479164",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-barberini",
+    "location_src": "Museum Barberini",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     1.44206,
+     43.6003
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Boats on the beach at Etretat",
+    "year": "1883",
+    "location": "Fondation Bemberg",
+    "city": "Toulouse",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bemberg%20Fondation%20Toulouse%20-%20Bateaux%20sur%20la%20plage%20%C3%A0%20Etretat%20-%20Claude%20Monet%20-%201883%2065x81%20Inv.2077.jpg?width=500",
+    "qid": "Q72691311",
+    "wikidata": "https://www.wikidata.org/wiki/Q72691311",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q72691311",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fondation-bemberg",
+    "location_src": "Fondation Bemberg",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.03611,
+     34.00583
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Seine at Giverny",
+    "year": "1897",
+    "location": "Columbia Museum of Art",
+    "city": "US",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20The%20Seine%20at%20Giverny%20%28L%27%C3%8Ele%20aux%20Orties%2C%20Giverny%29%2C%201897.png?width=500",
+    "qid": "Q85039819",
+    "wikidata": "https://www.wikidata.org/wiki/Q85039819",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q85039819",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "columbia-museum-of-art",
+    "location_src": "Columbia Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     37.60603,
+     55.74703
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Vétheuil",
+    "year": "1901",
+    "location": "Pushkin Museum",
+    "city": "Moscow",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%27V%C3%A9theuil%27%20by%20Claude%20Monet%2C%201901%2C%20Pushkin%20Museum.JPG?width=500",
+    "qid": "Q50433790",
+    "wikidata": "https://www.wikidata.org/wiki/Q50433790",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50433790",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "pushkin-museum",
+    "location_src": "Pushkin Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Khamovniki District"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -119.703,
+     34.4228
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Waterloo Bridge",
+    "year": "1900",
+    "location": "Santa Barbara Museum of Art",
+    "city": "Santa Barbara",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Monet%20-%20Waterloo%20Bridge%20%28W%201555%29.jpg?width=500",
+    "qid": "Q47782162",
+    "wikidata": "https://www.wikidata.org/wiki/Q47782162",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q47782162",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "santa-barbara-museum-of-art",
+    "location_src": "Santa Barbara Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.67309,
+     41.76371
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Beach at Trouville",
+    "year": "1870",
+    "location": "Wadsworth Atheneum",
+    "city": "Hartford",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Beach%20at%20Trouville%201948.116.jpg?width=500",
+    "qid": "Q67183663",
+    "wikidata": "https://www.wikidata.org/wiki/Q67183663",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q67183663",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "wadsworth-atheneum",
+    "location_src": "Wadsworth Atheneum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4065,
+     50.9085
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "The Church at Vétheuil",
+    "year": "1880",
+    "location": "Southampton Art Gallery",
+    "city": "Southampton",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20The%20Church%20V%C3%A9theuil.jpg?width=500",
+    "qid": "Q90598726",
+    "wikidata": "https://www.wikidata.org/wiki/Q90598726",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q90598726",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "southampton-art-gallery",
+    "location_src": "Southampton Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -122.50084,
+     37.78447
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water Lilies",
+    "year": "1914",
+    "location": "Legion of Honor",
+    "city": "San Francisco",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Monet%20-%20Water%20Lilies%2C%20ca.%201914%E2%80%931917.jpg?width=500",
+    "qid": "Q20198390",
+    "wikidata": "https://www.wikidata.org/wiki/Q20198390",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20198390",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "legion-of-honor",
+    "location_src": "Legion of Honor",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -98.45675,
+     29.48552
+    ]
+   },
+   "properties": {
+    "painter": "Claude Monet",
+    "title": "Water-Lilies",
+    "year": "1916",
+    "location": "McNay Art Museum",
+    "city": "San Antonio",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Los%20nen%C3%BAfares%20%28Monet%29.jpg?width=500",
+    "qid": "Q141170953",
+    "wikidata": "https://www.wikidata.org/wiki/Q141170953",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141170953",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "mcnay-art-museum",
+    "location_src": "McNay Art Museum",
     "kind": "museum",
     "form": "painting"
    }

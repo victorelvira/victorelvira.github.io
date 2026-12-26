@@ -1,59 +1,59 @@
 {
  "_doc": "numbers for the statistics page (build_stats.py). No ranking of who painted most: that would measure who is best documented.",
- "built": "2026-10-18",
+ "built": "2026-12-25",
  "totals": {
-  "works": 25634,
+  "works": 26588,
   "painters": 108,
-  "venues": 2220,
-  "cities": 1155,
+  "venues": 2262,
+  "cities": 1178,
   "countries": 64,
-  "with_qid": 23536,
-  "with_image": 24575,
-  "dated": 23445,
-  "accepted": 21254,
+  "with_qid": 24520,
+  "with_image": 25529,
+  "dated": 24254,
+  "accepted": 22197,
   "forms": {
-   "painting": 25069,
+   "painting": 26022,
    "sculpture": 478,
-   "architecture": 87
+   "architecture": 88
   },
   "kinds": {
-   "museum": 24468,
-   "church": 1045,
-   "public": 61,
+   "museum": 25373,
+   "church": 1092,
+   "public": 63,
    "private": 60
   }
  },
  "travel": {
-  "travelled": 12709,
-  "stayed": 5353,
+  "travelled": 13106,
+  "stayed": 5471,
   "from": [
    [
     "Italy",
-    5091
+    5268
    ],
    [
     "France",
-    3461
+    3545
    ],
    [
     "Belgium",
-    1476
+    1534
    ],
    [
     "Spain",
-    898
+    918
    ],
    [
     "Netherlands",
-    691
+    741
    ],
    [
     "United Kingdom",
-    529
+    536
    ],
    [
     "Germany",
-    448
+    449
    ],
    [
     "Austria",
@@ -83,110 +83,115 @@
   "to": [
    [
     "United States",
-    3876
+    3994
    ],
    [
     "United Kingdom",
-    1805
+    1868
    ],
    [
     "Germany",
-    1539
+    1585
    ],
    [
     "France",
-    1002
+    1027
    ],
    [
     "Spain",
-    573
+    589
    ],
    [
     "Russia",
-    456
+    471
    ],
    [
     "Netherlands",
-    448
+    464
    ],
    [
     "Austria",
-    412
+    425
    ],
    [
     "Switzerland",
-    370
+    377
    ],
    [
     "Norway",
-    348
+    353
    ],
    [
     "Japan",
-    235
+    240
    ],
    [
     "Denmark",
-    168
+    176
    ],
    [
     "Vatican City",
-    143
+    148
    ],
    [
     "Italy",
-    136
+    143
    ],
    [
     "Canada",
-    114
+    118
    ]
   ],
   "pairs": [
    {
     "from": "France",
     "to": "United States",
-    "works": 1684
+    "works": 1718
    },
    {
     "from": "Italy",
     "to": "United Kingdom",
-    "works": 1074
+    "works": 1105
    },
    {
     "from": "Italy",
     "to": "United States",
-    "works": 1042
+    "works": 1089
    },
    {
     "from": "Italy",
     "to": "Germany",
-    "works": 754
+    "works": 773
    },
    {
     "from": "Italy",
     "to": "France",
-    "works": 657
+    "works": 675
    },
    {
     "from": "Spain",
     "to": "United States",
-    "works": 379
+    "works": 385
    },
    {
     "from": "Italy",
     "to": "Spain",
-    "works": 373
+    "works": 382
    },
    {
     "from": "Germany",
     "to": "Norway",
-    "works": 323
+    "works": 324
    },
    {
     "from": "Belgium",
     "to": "Germany",
-    "works": 294
+    "works": 304
+   },
+   {
+    "from": "France",
+    "to": "United Kingdom",
+    "works": 281
    },
    {
     "from": "United Kingdom",
@@ -195,83 +200,78 @@
    },
    {
     "from": "France",
-    "to": "United Kingdom",
-    "works": 276
-   },
-   {
-    "from": "France",
     "to": "Switzerland",
-    "works": 265
+    "works": 271
    },
    {
     "from": "France",
     "to": "Netherlands",
-    "works": 235
+    "works": 241
    },
    {
     "from": "Belgium",
     "to": "United Kingdom",
-    "works": 222
-   },
-   {
-    "from": "Belgium",
-    "to": "United States",
-    "works": 218
+    "works": 237
    },
    {
     "from": "Netherlands",
     "to": "United States",
-    "works": 214
+    "works": 236
+   },
+   {
+    "from": "Belgium",
+    "to": "United States",
+    "works": 227
    },
    {
     "from": "France",
     "to": "Germany",
-    "works": 211
+    "works": 218
    },
    {
     "from": "France",
     "to": "Japan",
-    "works": 199
-   },
-   {
-    "from": "Italy",
-    "to": "Austria",
-    "works": 186
+    "works": 203
    },
    {
     "from": "Italy",
     "to": "Russia",
-    "works": 185
+    "works": 192
+   },
+   {
+    "from": "Italy",
+    "to": "Austria",
+    "works": 191
    }
   ],
   "made_in": [
    [
     "Paris",
-    2892
+    2984
    ],
    [
     "Venice",
-    2327
+    2438
    ],
    [
     "Rome",
-    1842
+    1897
    ],
    [
     "Antwerp",
-    1457
-   ],
-   [
-    "London",
-    1202
+    1513
    ],
    [
     "Florence",
-    1191
+    1251
+   ],
+   [
+    "London",
+    1228
    ],
    [
     "Madrid",
-    1118
+    1125
    ],
    [
     "Oslo",
@@ -279,11 +279,11 @@
    ],
    [
     "Amsterdam",
-    531
+    553
    ],
    [
     "Seville",
-    487
+    508
    ],
    [
     "Aix-en-Provence",
@@ -291,15 +291,15 @@
    ],
    [
     "Naples",
-    440
+    444
    ],
    [
     "Berlin",
-    427
+    428
    ],
    [
     "Kragerø",
-    326
+    327
    ],
    [
     "Giverny",
@@ -323,7 +323,7 @@
    ],
    [
     "Bologna",
-    151
+    158
    ]
   ]
  },
@@ -331,30 +331,30 @@
   "most": [
    {
     "painter": "Edvard Munch",
-    "works": 1417,
-    "share": 0.766,
+    "works": 1420,
+    "share": 0.765,
     "museum": "Munch Museum",
     "city": "Oslo",
-    "there": 1086,
+    "there": 1087,
     "venues": 90
    },
    {
     "painter": "Julio Romero de Torres",
-    "works": 130,
-    "share": 0.546,
+    "works": 133,
+    "share": 0.541,
     "museum": "Museo Julio Romero de Torres",
     "city": "Córdoba",
-    "there": 71,
+    "there": 72,
     "venues": 18
    },
    {
     "painter": "J.M.W. Turner",
-    "works": 637,
-    "share": 0.496,
+    "works": 663,
+    "share": 0.481,
     "museum": "Tate Britain",
     "city": "London",
-    "there": 316,
-    "venues": 95
+    "there": 319,
+    "venues": 100
    },
    {
     "painter": "Joaquín Sorolla",
@@ -366,6 +366,15 @@
     "venues": 59
    },
    {
+    "painter": "Giotto",
+    "works": 146,
+    "share": 0.37,
+    "museum": "Scrovegni Chapel",
+    "city": "Padua",
+    "there": 54,
+    "venues": 42
+   },
+   {
     "painter": "Gustav Klimt",
     "works": 113,
     "share": 0.345,
@@ -375,49 +384,40 @@
     "venues": 38
    },
    {
-    "painter": "Giotto",
-    "works": 130,
-    "share": 0.323,
-    "museum": "Scrovegni Chapel",
-    "city": "Padua",
-    "there": 42,
-    "venues": 38
+    "painter": "Vincent van Gogh",
+    "works": 875,
+    "share": 0.315,
+    "museum": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "there": 276,
+    "venues": 153
+   },
+   {
+    "painter": "Fra Angelico",
+    "works": 210,
+    "share": 0.314,
+    "museum": "Museum of San Marco",
+    "city": "Florence",
+    "there": 66,
+    "venues": 67
+   },
+   {
+    "painter": "Velázquez",
+    "works": 193,
+    "share": 0.306,
+    "museum": "Museo del Prado",
+    "city": "Madrid",
+    "there": 59,
+    "venues": 71
    },
    {
     "painter": "Masaccio",
-    "works": 31,
-    "share": 0.323,
+    "works": 33,
+    "share": 0.303,
     "museum": "Gemäldegalerie Berlin",
     "city": "Berlin",
     "there": 10,
     "venues": 17
-   },
-   {
-    "painter": "Vincent van Gogh",
-    "works": 840,
-    "share": 0.32,
-    "museum": "Van Gogh Museum",
-    "city": "Amsterdam",
-    "there": 269,
-    "venues": 148
-   },
-   {
-    "painter": "Fra Angelico",
-    "works": 202,
-    "share": 0.312,
-    "museum": "Museum of San Marco",
-    "city": "Florence",
-    "there": 63,
-    "venues": 66
-   },
-   {
-    "painter": "Velázquez",
-    "works": 188,
-    "share": 0.309,
-    "museum": "Museo del Prado",
-    "city": "Madrid",
-    "there": 58,
-    "venues": 71
    },
    {
     "painter": "Joan Miró",
@@ -441,30 +441,39 @@
   "least": [
    {
     "painter": "Bernardo Strozzi",
-    "works": 165,
-    "share": 0.048,
+    "works": 172,
+    "share": 0.047,
     "museum": "Palazzo Rosso",
     "city": "Genoa",
     "there": 8,
-    "venues": 94
+    "venues": 95
    },
    {
     "painter": "Anthony van Dyck",
-    "works": 1040,
-    "share": 0.053,
+    "works": 1074,
+    "share": 0.051,
     "museum": "Bavarian State Painting Collections",
     "city": "Munich",
     "there": 55,
-    "venues": 337
+    "venues": 346
+   },
+   {
+    "painter": "Claude Lorrain",
+    "works": 209,
+    "share": 0.057,
+    "museum": "National Gallery",
+    "city": "London",
+    "there": 12,
+    "venues": 120
    },
    {
     "painter": "Rembrandt",
-    "works": 598,
-    "share": 0.057,
+    "works": 637,
+    "share": 0.058,
     "museum": "Metropolitan Museum of Art",
     "city": "New York",
-    "there": 34,
-    "venues": 171
+    "there": 37,
+    "venues": 178
    },
    {
     "painter": "Pompeo Batoni",
@@ -477,61 +486,43 @@
    },
    {
     "painter": "Lucas Cranach the Elder",
-    "works": 680,
+    "works": 775,
     "share": 0.059,
     "museum": "Bavarian State Painting Collections",
     "city": "Munich",
-    "there": 40,
-    "venues": 197
-   },
-   {
-    "painter": "Claude Lorrain",
-    "works": 199,
-    "share": 0.06,
-    "museum": "National Gallery",
-    "city": "London",
-    "there": 12,
-    "venues": 111
+    "there": 46,
+    "venues": 218
    },
    {
     "painter": "Annibale Carracci",
-    "works": 199,
-    "share": 0.06,
+    "works": 203,
+    "share": 0.059,
     "museum": "Louvre",
     "city": "Paris",
     "there": 12,
-    "venues": 82
-   },
-   {
-    "painter": "Veronese",
-    "works": 308,
-    "share": 0.062,
-    "museum": "Kunsthistorisches Museum",
-    "city": "Vienna",
-    "there": 19,
-    "venues": 111
-   },
-   {
-    "painter": "Sebastiano del Piombo",
-    "works": 81,
-    "share": 0.062,
-    "museum": "Gemäldegalerie Berlin",
-    "city": "Berlin",
-    "there": 5,
-    "venues": 49
+    "venues": 83
    },
    {
     "painter": "Guercino",
-    "works": 223,
-    "share": 0.063,
+    "works": 228,
+    "share": 0.061,
     "museum": "Louvre",
     "city": "Paris",
     "there": 14,
-    "venues": 108
+    "venues": 111
+   },
+   {
+    "painter": "Veronese",
+    "works": 325,
+    "share": 0.062,
+    "museum": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "there": 20,
+    "venues": 118
    },
    {
     "painter": "Francesco Guardi",
-    "works": 347,
+    "works": 350,
     "share": 0.063,
     "museum": "National Gallery",
     "city": "London",
@@ -540,12 +531,21 @@
    },
    {
     "painter": "Mattia Preti",
-    "works": 107,
-    "share": 0.065,
+    "works": 110,
+    "share": 0.064,
     "museum": "Bavarian State Painting Collections",
     "city": "Munich",
     "there": 7,
     "venues": 69
+   },
+   {
+    "painter": "Guido Reni",
+    "works": 276,
+    "share": 0.065,
+    "museum": "Louvre",
+    "city": "Paris",
+    "there": 18,
+    "venues": 129
    }
   ]
  },
@@ -554,303 +554,303 @@
    "museum": "Munch Museum",
    "city": "Oslo",
    "country": "Norway",
-   "works": 1086,
+   "works": 1087,
    "painters": 1
   },
   {
    "museum": "Museo del Prado",
    "city": "Madrid",
    "country": "Spain",
-   "works": 799,
+   "works": 813,
    "painters": 57
   },
   {
    "museum": "National Gallery",
    "city": "London",
    "country": "United Kingdom",
-   "works": 654,
+   "works": 679,
    "painters": 94
   },
   {
    "museum": "Metropolitan Museum of Art",
    "city": "New York",
    "country": "United States",
-   "works": 634,
+   "works": 670,
    "painters": 94
   },
   {
    "museum": "Louvre",
    "city": "Paris",
    "country": "France",
-   "works": 630,
+   "works": 644,
    "painters": 91
   },
   {
    "museum": "National Gallery of Art",
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 501,
+   "works": 518,
    "painters": 89
   },
   {
    "museum": "Hermitage Museum",
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 443,
+   "works": 458,
    "painters": 75
   },
   {
    "museum": "Musée d'Orsay",
    "city": "Paris",
    "country": "France",
-   "works": 435,
+   "works": 442,
    "painters": 14
   },
   {
    "museum": "Gemäldegalerie Berlin",
    "city": "Berlin",
    "country": "Germany",
-   "works": 399,
+   "works": 411,
    "painters": 69
   },
   {
    "museum": "Bavarian State Painting Collections",
    "city": "Munich",
    "country": "Germany",
-   "works": 390,
-   "painters": 48
+   "works": 405,
+   "painters": 50
   },
   {
    "museum": "Kunsthistorisches Museum",
    "city": "Vienna",
    "country": "Austria",
-   "works": 353,
+   "works": 360,
    "painters": 58
   },
   {
    "museum": "Tate Britain",
    "city": "London",
    "country": "United Kingdom",
-   "works": 347,
+   "works": 350,
    "painters": 15
-  },
-  {
-   "museum": "Barnes Foundation",
-   "city": "Philadelphia",
-   "country": "United States",
-   "works": 291,
-   "painters": 19
-  },
-  {
-   "museum": "Alte Pinakothek",
-   "city": "Munich",
-   "country": "Germany",
-   "works": 290,
-   "painters": 57
-  },
-  {
-   "museum": "Van Gogh Museum",
-   "city": "Amsterdam",
-   "country": "Netherlands",
-   "works": 290,
-   "painters": 8
   },
   {
    "museum": "Uffizi Gallery",
    "city": "Florence",
    "country": "Italy",
-   "works": 288,
+   "works": 303,
    "painters": 66
+  },
+  {
+   "museum": "Barnes Foundation",
+   "city": "Philadelphia",
+   "country": "United States",
+   "works": 299,
+   "painters": 20
+  },
+  {
+   "museum": "Van Gogh Museum",
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "works": 298,
+   "painters": 8
+  },
+  {
+   "museum": "Alte Pinakothek",
+   "city": "Munich",
+   "country": "Germany",
+   "works": 297,
+   "painters": 58
   },
   {
    "museum": "Museum of Fine Arts Boston",
    "city": "Boston",
    "country": "United States",
-   "works": 280,
+   "works": 289,
    "painters": 66
   },
   {
    "museum": "Art Institute of Chicago",
    "city": "Chicago",
    "country": "United States",
-   "works": 230,
+   "works": 244,
    "painters": 57
   },
   {
    "museum": "Philadelphia Museum of Art",
    "city": "Philadelphia",
    "country": "United States",
-   "works": 217,
-   "painters": 56
+   "works": 222,
+   "painters": 57
   },
   {
    "museum": "Buckingham Palace",
    "city": "England",
    "country": "United Kingdom",
-   "works": 173,
-   "painters": 32
+   "works": 182,
+   "painters": 34
   },
   {
    "museum": "Gemäldegalerie Alte Meister",
    "city": "Dresden",
    "country": "Germany",
-   "works": 167,
-   "painters": 48
-  },
-  {
-   "museum": "Kröller-Müller Museum",
-   "city": "Otterlo",
-   "country": "Netherlands",
-   "works": 157,
-   "painters": 10
-  },
-  {
-   "museum": "Statens Museum for Kunst",
-   "city": "Copenhagen",
-   "country": "Denmark",
-   "works": 156,
-   "painters": 51
+   "works": 178,
+   "painters": 49
   },
   {
    "museum": "Courtauld Gallery",
    "city": "London",
    "country": "United Kingdom",
-   "works": 156,
-   "painters": 33
+   "works": 170,
+   "painters": 35
   },
   {
-   "museum": "Gallerie dell'Accademia",
-   "city": "Venice",
-   "country": "Italy",
-   "works": 155,
-   "painters": 25
+   "museum": "Detroit Institute of Arts",
+   "city": "Detroit",
+   "country": "United States",
+   "works": 165,
+   "painters": 68
+  },
+  {
+   "museum": "Statens Museum for Kunst",
+   "city": "Copenhagen",
+   "country": "Denmark",
+   "works": 162,
+   "painters": 51
+  },
+  {
+   "museum": "Kröller-Müller Museum",
+   "city": "Otterlo",
+   "country": "Netherlands",
+   "works": 159,
+   "painters": 10
   }
  ],
  "cities": [
   {
    "city": "London",
    "country": "United Kingdom",
-   "works": 1471
+   "works": 1524
   },
   {
    "city": "Paris",
    "country": "France",
-   "works": 1457
+   "works": 1494
   },
   {
    "city": "Oslo",
    "country": "Norway",
-   "works": 1222
+   "works": 1231
   },
   {
    "city": "Madrid",
    "country": "Spain",
-   "works": 1200
+   "works": 1226
   },
   {
    "city": "New York",
    "country": "United States",
-   "works": 811
+   "works": 852
   },
   {
    "city": "Florence",
    "country": "Italy",
-   "works": 788
+   "works": 823
   },
   {
    "city": "Munich",
    "country": "Germany",
-   "works": 725
+   "works": 747
   },
   {
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 548
+   "works": 565
   },
   {
    "city": "Berlin",
    "country": "Germany",
-   "works": 517
+   "works": 533
   },
   {
    "city": "Philadelphia",
    "country": "United States",
-   "works": 510
+   "works": 523
   },
   {
    "city": "Vienna",
    "country": "Austria",
-   "works": 489
+   "works": 504
   },
   {
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 443
+   "works": 458
   },
   {
    "city": "Amsterdam",
    "country": "Netherlands",
-   "works": 431
+   "works": 447
   },
   {
    "city": "Rome",
    "country": "Italy",
-   "works": 397
+   "works": 409
   },
   {
    "city": "Venice",
    "country": "Italy",
-   "works": 393
+   "works": 404
   },
   {
    "city": "Boston",
    "country": "United States",
-   "works": 329
+   "works": 342
   },
   {
    "city": "Chicago",
    "country": "United States",
-   "works": 231
+   "works": 245
   },
   {
    "city": "Oxford",
    "country": "United Kingdom",
-   "works": 229
+   "works": 241
   },
   {
    "city": "Copenhagen",
    "country": "Denmark",
-   "works": 217
+   "works": 225
   },
   {
    "city": "Los Angeles",
    "country": "United States",
-   "works": 212
-  },
-  {
-   "city": "Manhattan",
-   "country": "United States",
-   "works": 194
+   "works": 218
   },
   {
    "city": "Dresden",
    "country": "Germany",
-   "works": 193
+   "works": 204
   },
   {
    "city": "England",
    "country": "United Kingdom",
-   "works": 190
+   "works": 201
+  },
+  {
+   "city": "Manhattan",
+   "country": "United States",
+   "works": 200
   },
   {
    "city": "New Haven",
    "country": "United States",
-   "works": 179
+   "works": 186
   },
   {
    "city": "Antwerp",
    "country": "Belgium",
-   "works": 176
+   "works": 180
   }
  ],
  "by_century": [
@@ -880,35 +880,35 @@
   },
   {
    "century": 13,
-   "works": 72
+   "works": 78
   },
   {
    "century": 14,
-   "works": 114
+   "works": 124
   },
   {
    "century": 15,
-   "works": 1775
+   "works": 1863
   },
   {
    "century": 16,
-   "works": 3511
+   "works": 3734
   },
   {
    "century": 17,
-   "works": 5854
+   "works": 6091
   },
   {
    "century": 18,
-   "works": 1949
+   "works": 1980
   },
   {
    "century": 19,
-   "works": 6124
+   "works": 6290
   },
   {
    "century": 20,
-   "works": 2859
+   "works": 2907
   }
  ],
  "themes": [
@@ -916,39 +916,39 @@
    "id": "the-virgin",
    "label": "The Virgin",
    "family": "christ",
-   "works": 1348,
+   "works": 1466,
    "top_venue": "Louvre",
-   "top_venue_works": 74
+   "top_venue_works": 77
   },
   {
    "id": "the-christ-child",
    "label": "The Christ Child",
    "family": "christ",
-   "works": 1058,
+   "works": 1163,
    "top_venue": "National Gallery",
-   "top_venue_works": 57
+   "top_venue_works": 62
   },
   {
    "id": "christ",
    "label": "Christ",
    "family": "christ",
-   "works": 977,
+   "works": 1062,
    "top_venue": "Metropolitan Museum of Art",
-   "top_venue_works": 44
+   "top_venue_works": 48
   },
   {
    "id": "madonna-and-child",
    "label": "Madonna and Child",
    "family": "theme",
-   "works": 619,
+   "works": 693,
    "top_venue": "Louvre",
-   "top_venue_works": 38
+   "top_venue_works": 40
   },
   {
    "id": "angel",
    "label": "Angel",
    "family": "myth",
-   "works": 382,
+   "works": 399,
    "top_venue": "Louvre",
    "top_venue_works": 58
   },
@@ -956,15 +956,15 @@
    "id": "john-the-baptist",
    "label": "John the Baptist",
    "family": "bible",
-   "works": 360,
+   "works": 371,
    "top_venue": "Louvre",
-   "top_venue_works": 21
+   "top_venue_works": 22
   },
   {
    "id": "mary-magdalene",
    "label": "Mary Magdalene",
    "family": "bible",
-   "works": 265,
+   "works": 274,
    "top_venue": "Louvre",
    "top_venue_works": 16
   },
@@ -972,15 +972,15 @@
    "id": "jerome",
    "label": "Jerome",
    "family": "saint",
-   "works": 258,
+   "works": 268,
    "top_venue": "National Gallery",
-   "top_venue_works": 15
+   "top_venue_works": 16
   },
   {
    "id": "saint-peter",
    "label": "Saint Peter",
    "family": "saint",
-   "works": 220,
+   "works": 234,
    "top_venue": "National Gallery",
    "top_venue_works": 8
   },
@@ -988,7 +988,7 @@
    "id": "crucifixion",
    "label": "Crucifixion",
    "family": "theme",
-   "works": 209,
+   "works": 232,
    "top_venue": "Bavarian State Painting Collections",
    "top_venue_works": 10
   },
@@ -996,31 +996,31 @@
    "id": "francis-of-assisi",
    "label": "Francis of Assisi",
    "family": "saint",
-   "works": 209,
+   "works": 215,
    "top_venue": "Museo del Prado",
-   "top_venue_works": 12
-  },
-  {
-   "id": "venice",
-   "label": "Venice",
-   "family": "place",
-   "works": 193,
-   "top_venue": "Buckingham Palace",
-   "top_venue_works": 26
+   "top_venue_works": 13
   },
   {
    "id": "holy-family",
    "label": "Holy Family",
    "family": "theme",
-   "works": 188,
+   "works": 195,
    "top_venue": "Museo del Prado",
    "top_venue_works": 14
+  },
+  {
+   "id": "venice",
+   "label": "Venice",
+   "family": "place",
+   "works": 194,
+   "top_venue": "Buckingham Palace",
+   "top_venue_works": 26
   },
   {
    "id": "saint-joseph",
    "label": "Saint Joseph",
    "family": "bible",
-   "works": 176,
+   "works": 183,
    "top_venue": "Museo del Prado",
    "top_venue_works": 12
   },
@@ -1028,15 +1028,23 @@
    "id": "seine",
    "label": "Seine",
    "family": "place",
-   "works": 172,
+   "works": 181,
    "top_venue": "Musée d'Orsay",
-   "top_venue_works": 27
+   "top_venue_works": 28
+  },
+  {
+   "id": "annunciation",
+   "label": "Annunciation",
+   "family": "theme",
+   "works": 171,
+   "top_venue": "Uffizi Gallery",
+   "top_venue_works": 6
   },
   {
    "id": "catherine-of-alexandria",
    "label": "Catherine of Alexandria",
    "family": "saint",
-   "works": 162,
+   "works": 168,
    "top_venue": "Louvre",
    "top_venue_works": 9
   },
@@ -1044,23 +1052,23 @@
    "id": "venus",
    "label": "Venus",
    "family": "myth",
-   "works": 150,
+   "works": 162,
    "top_venue": "Louvre",
    "top_venue_works": 13
   },
   {
-   "id": "annunciation",
-   "label": "Annunciation",
+   "id": "adoration-of-the-magi",
+   "label": "Adoration of the Magi",
    "family": "theme",
-   "works": 146,
+   "works": 129,
    "top_venue": "Uffizi Gallery",
-   "top_venue_works": 5
+   "top_venue_works": 10
   },
   {
    "id": "sacra-conversazione",
    "label": "Sacra conversazione",
    "family": "theme",
-   "works": 127,
+   "works": 129,
    "top_venue": "Uffizi Gallery",
    "top_venue_works": 12
   },
@@ -1068,7 +1076,7 @@
    "id": "saint-sebastian",
    "label": "Saint Sebastian",
    "family": "saint",
-   "works": 124,
+   "works": 128,
    "top_venue": "Louvre",
    "top_venue_works": 10
   },
@@ -1076,7 +1084,7 @@
    "id": "infant-saint-john",
    "label": "Infant Saint John",
    "family": "theme",
-   "works": 122,
+   "works": 123,
    "top_venue": "Uffizi Gallery",
    "top_venue_works": 7
   },
@@ -1084,7 +1092,7 @@
    "id": "cupid",
    "label": "Cupid",
    "family": "myth",
-   "works": 117,
+   "works": 122,
    "top_venue": "Louvre",
    "top_venue_works": 13
   },
@@ -1092,23 +1100,23 @@
    "id": "john-the-evangelist",
    "label": "John the Evangelist",
    "family": "bible",
-   "works": 113,
+   "works": 118,
    "top_venue": "Museo del Prado",
    "top_venue_works": 8
   },
   {
-   "id": "adoration-of-the-magi",
-   "label": "Adoration of the Magi",
-   "family": "theme",
-   "works": 110,
-   "top_venue": "Uffizi Gallery",
-   "top_venue_works": 9
+   "id": "water-lilies",
+   "label": "Water Lilies",
+   "family": "series",
+   "works": 116,
+   "top_venue": "Musée Marmottan Monet",
+   "top_venue_works": 17
   },
   {
    "id": "paul-the-apostle",
    "label": "Paul the Apostle",
    "family": "saint",
-   "works": 109,
+   "works": 110,
    "top_venue": "Museo del Prado",
    "top_venue_works": 11
   },
@@ -1116,25 +1124,25 @@
    "id": "john-the-apostle",
    "label": "John the Apostle",
    "family": "bible",
-   "works": 104,
+   "works": 106,
    "top_venue": "Louvre",
    "top_venue_works": 8
-  },
-  {
-   "id": "water-lilies",
-   "label": "Water Lilies",
-   "family": "series",
-   "works": 96,
-   "top_venue": "Musée Marmottan Monet",
-   "top_venue_works": 16
   },
   {
    "id": "lamentation",
    "label": "Lamentation",
    "family": "theme",
-   "works": 94,
-   "top_venue": "Gemäldegalerie Berlin",
-   "top_venue_works": 5
+   "works": 102,
+   "top_venue": "Bavarian State Painting Collections",
+   "top_venue_works": 6
+  },
+  {
+   "id": "adoration-of-the-shepherds",
+   "label": "Adoration of the Shepherds",
+   "family": "theme",
+   "works": 97,
+   "top_venue": "National Gallery",
+   "top_venue_works": 6
   },
   {
    "id": "grand-canal",
@@ -1143,51 +1151,67 @@
    "works": 92,
    "top_venue": "Wallace Collection",
    "top_venue_works": 7
-  },
-  {
-   "id": "saint-george",
-   "label": "Saint George",
-   "family": "saint",
-   "works": 88,
-   "top_venue": "Louvre",
-   "top_venue_works": 8
   }
  ],
  "coverage": [
   {
-   "slug": "artemisia",
-   "name": "Artemisia Gentileschi",
-   "ours": 67,
-   "wikidata": 133,
-   "wikidata_with_image": 135,
-   "ratio": 0.5,
-   "from_list": 42,
-   "forms": {
-    "painting": 67
-   }
-  },
-  {
    "slug": "renoir",
    "name": "Pierre-Auguste Renoir",
-   "ours": 1036,
-   "wikidata": 2147,
-   "wikidata_with_image": 2078,
-   "ratio": 0.5,
+   "ours": 1041,
+   "wikidata": 2416,
+   "wikidata_with_image": 2378,
+   "ratio": 0.44,
    "from_list": 113,
    "forms": {
-    "painting": 1036
+    "painting": 1041
    }
   },
   {
-   "slug": "elgreco",
-   "name": "El Greco",
-   "ours": 346,
-   "wikidata": 604,
-   "wikidata_with_image": 540,
-   "ratio": 0.64,
-   "from_list": 118,
+   "slug": "rivera",
+   "name": "Diego Rivera",
+   "ours": 32,
+   "wikidata": 125,
+   "wikidata_with_image": 72,
+   "ratio": 0.44,
+   "from_list": 0,
    "forms": {
-    "painting": 346
+    "painting": 32
+   }
+  },
+  {
+   "slug": "artemisia",
+   "name": "Artemisia Gentileschi",
+   "ours": 75,
+   "wikidata": 135,
+   "wikidata_with_image": 135,
+   "ratio": 0.56,
+   "from_list": 42,
+   "forms": {
+    "painting": 75
+   }
+  },
+  {
+   "slug": "romerodetorres",
+   "name": "Julio Romero de Torres",
+   "ours": 133,
+   "wikidata": 230,
+   "wikidata_with_image": 214,
+   "ratio": 0.62,
+   "from_list": 0,
+   "forms": {
+    "painting": 133
+   }
+  },
+  {
+   "slug": "pissarro",
+   "name": "Camille Pissarro",
+   "ours": 562,
+   "wikidata": 827,
+   "wikidata_with_image": 826,
+   "ratio": 0.68,
+   "from_list": 24,
+   "forms": {
+    "painting": 562
    }
   },
   {
@@ -1203,617 +1227,520 @@
    }
   },
   {
-   "slug": "pissarro",
-   "name": "Camille Pissarro",
-   "ours": 562,
-   "wikidata": 807,
-   "wikidata_with_image": 803,
-   "ratio": 0.7,
-   "from_list": 24,
+   "slug": "elgreco",
+   "name": "El Greco",
+   "ours": 388,
+   "wikidata": 603,
+   "wikidata_with_image": 540,
+   "ratio": 0.72,
+   "from_list": 118,
    "forms": {
-    "painting": 562
-   }
-  },
-  {
-   "slug": "cranach",
-   "name": "Lucas Cranach the Elder",
-   "ours": 680,
-   "wikidata": 1037,
-   "wikidata_with_image": 957,
-   "ratio": 0.71,
-   "from_list": 0,
-   "forms": {
-    "painting": 680
-   }
-  },
-  {
-   "slug": "romerodetorres",
-   "name": "Julio Romero de Torres",
-   "ours": 130,
-   "wikidata": 204,
-   "wikidata_with_image": 174,
-   "ratio": 0.75,
-   "from_list": 0,
-   "forms": {
-    "painting": 130
-   }
-  },
-  {
-   "slug": "rubens",
-   "name": "Rubens",
-   "ours": 1262,
-   "wikidata": 2023,
-   "wikidata_with_image": 1678,
-   "ratio": 0.75,
-   "from_list": 0,
-   "forms": {
-    "painting": 1262
-   }
-  },
-  {
-   "slug": "leonardo",
-   "name": "Leonardo da Vinci",
-   "ours": 35,
-   "wikidata": 45,
-   "wikidata_with_image": 46,
-   "ratio": 0.76,
-   "from_list": 0,
-   "forms": {
-    "painting": 33,
-    "architecture": 2
+    "painting": 388
    }
   },
   {
    "slug": "munch",
    "name": "Edvard Munch",
-   "ours": 1417,
+   "ours": 1420,
    "wikidata": 1834,
-   "wikidata_with_image": 1870,
+   "wikidata_with_image": 1869,
    "ratio": 0.76,
    "from_list": 0,
    "forms": {
-    "painting": 1417
+    "painting": 1420
+   }
+  },
+  {
+   "slug": "rubens",
+   "name": "Rubens",
+   "ours": 1331,
+   "wikidata": 2008,
+   "wikidata_with_image": 1678,
+   "ratio": 0.79,
+   "from_list": 0,
+   "forms": {
+    "painting": 1331
    }
   },
   {
    "slug": "vandyck",
    "name": "Anthony van Dyck",
-   "ours": 1040,
-   "wikidata": 1622,
-   "wikidata_with_image": 1372,
-   "ratio": 0.76,
+   "ours": 1074,
+   "wikidata": 1616,
+   "wikidata_with_image": 1368,
+   "ratio": 0.79,
    "from_list": 111,
    "forms": {
-    "painting": 1040
+    "painting": 1074
+   }
+  },
+  {
+   "slug": "leonardo",
+   "name": "Leonardo da Vinci",
+   "ours": 36,
+   "wikidata": 45,
+   "wikidata_with_image": 45,
+   "ratio": 0.8,
+   "from_list": 0,
+   "forms": {
+    "painting": 34,
+    "architecture": 2
    }
   },
   {
    "slug": "manet",
    "name": "Édouard Manet",
-   "ours": 315,
-   "wikidata": 391,
-   "wikidata_with_image": 403,
-   "ratio": 0.78,
+   "ours": 322,
+   "wikidata": 387,
+   "wikidata_with_image": 404,
+   "ratio": 0.8,
    "from_list": 77,
    "forms": {
-    "painting": 315
+    "painting": 322
    }
   },
   {
-   "slug": "rembrandt",
-   "name": "Rembrandt",
-   "ours": 600,
-   "wikidata": 751,
-   "wikidata_with_image": 753,
-   "ratio": 0.8,
-   "from_list": 235,
-   "forms": {
-    "painting": 600
-   }
-  },
-  {
-   "slug": "oraziogentileschi",
-   "name": "Orazio Gentileschi",
-   "ours": 67,
-   "wikidata": 83,
-   "wikidata_with_image": 83,
+   "slug": "cranach",
+   "name": "Lucas Cranach the Elder",
+   "ours": 775,
+   "wikidata": 1040,
+   "wikidata_with_image": 959,
    "ratio": 0.81,
    "from_list": 0,
    "forms": {
-    "painting": 67
-   }
-  },
-  {
-   "slug": "franshals",
-   "name": "Frans Hals",
-   "ours": 257,
-   "wikidata": 307,
-   "wikidata_with_image": 315,
-   "ratio": 0.82,
-   "from_list": 150,
-   "forms": {
-    "painting": 257
-   }
-  },
-  {
-   "slug": "memling",
-   "name": "Hans Memling",
-   "ours": 147,
-   "wikidata": 209,
-   "wikidata_with_image": 179,
-   "ratio": 0.82,
-   "from_list": 0,
-   "forms": {
-    "painting": 147
-   }
-  },
-  {
-   "slug": "murillo",
-   "name": "Murillo",
-   "ours": 271,
-   "wikidata": 359,
-   "wikidata_with_image": 332,
-   "ratio": 0.82,
-   "from_list": 0,
-   "forms": {
-    "painting": 271
-   }
-  },
-  {
-   "slug": "weyden",
-   "name": "Rogier van der Weyden",
-   "ours": 78,
-   "wikidata": 91,
-   "wikidata_with_image": 95,
-   "ratio": 0.82,
-   "from_list": 29,
-   "forms": {
-    "painting": 78
-   }
-  },
-  {
-   "slug": "degas",
-   "name": "Edgar Degas",
-   "ours": 379,
-   "wikidata": 496,
-   "wikidata_with_image": 455,
-   "ratio": 0.83,
-   "from_list": 0,
-   "forms": {
-    "painting": 379
-   }
-  },
-  {
-   "slug": "guercino",
-   "name": "Guercino",
-   "ours": 223,
-   "wikidata": 285,
-   "wikidata_with_image": 268,
-   "ratio": 0.83,
-   "from_list": 0,
-   "forms": {
-    "painting": 223
-   }
-  },
-  {
-   "slug": "correggio",
-   "name": "Correggio",
-   "ours": 112,
-   "wikidata": 150,
-   "wikidata_with_image": 133,
-   "ratio": 0.84,
-   "from_list": 0,
-   "forms": {
-    "painting": 112
+    "painting": 775
    }
   },
   {
    "slug": "sorolla",
    "name": "Joaquín Sorolla",
    "ours": 287,
-   "wikidata": 361,
-   "wikidata_with_image": 342,
-   "ratio": 0.84,
+   "wikidata": 363,
+   "wikidata_with_image": 347,
+   "ratio": 0.83,
    "from_list": 0,
    "forms": {
     "painting": 287
    }
   },
   {
-   "slug": "bellini",
-   "name": "Giovanni Bellini",
-   "ours": 159,
-   "wikidata": 195,
-   "wikidata_with_image": 186,
+   "slug": "guercino",
+   "name": "Guercino",
+   "ours": 228,
+   "wikidata": 288,
+   "wikidata_with_image": 272,
+   "ratio": 0.84,
+   "from_list": 0,
+   "forms": {
+    "painting": 228
+   }
+  },
+  {
+   "slug": "memling",
+   "name": "Hans Memling",
+   "ours": 153,
+   "wikidata": 210,
+   "wikidata_with_image": 180,
    "ratio": 0.85,
    "from_list": 0,
    "forms": {
-    "painting": 159
+    "painting": 153
    }
   },
   {
-   "slug": "tiepolo",
-   "name": "Giovanni Battista Tiepolo",
-   "ours": 257,
-   "wikidata": 359,
-   "wikidata_with_image": 303,
+   "slug": "rembrandt",
+   "name": "Rembrandt",
+   "ours": 639,
+   "wikidata": 749,
+   "wikidata_with_image": 750,
    "ratio": 0.85,
-   "from_list": 0,
+   "from_list": 235,
    "forms": {
-    "painting": 257
-   }
-  },
-  {
-   "slug": "titian",
-   "name": "Titian",
-   "ours": 345,
-   "wikidata": 411,
-   "wikidata_with_image": 404,
-   "ratio": 0.85,
-   "from_list": 150,
-   "forms": {
-    "painting": 345
-   }
-  },
-  {
-   "slug": "vangogh",
-   "name": "Vincent van Gogh",
-   "ours": 841,
-   "wikidata": 968,
-   "wikidata_with_image": 988,
-   "ratio": 0.85,
-   "from_list": 600,
-   "forms": {
-    "painting": 841
-   }
-  },
-  {
-   "slug": "delacroix",
-   "name": "Eugène Delacroix",
-   "ours": 395,
-   "wikidata": 523,
-   "wikidata_with_image": 461,
-   "ratio": 0.86,
-   "from_list": 0,
-   "forms": {
-    "painting": 395
+    "painting": 639
    }
   },
   {
    "slug": "gauguin",
    "name": "Paul Gauguin",
-   "ours": 452,
-   "wikidata": 515,
-   "wikidata_with_image": 525,
+   "ours": 454,
+   "wikidata": 518,
+   "wikidata_with_image": 528,
    "ratio": 0.86,
    "from_list": 245,
    "forms": {
-    "painting": 452
-   }
-  },
-  {
-   "slug": "lorrain",
-   "name": "Claude Lorrain",
-   "ours": 199,
-   "wikidata": 261,
-   "wikidata_with_image": 232,
-   "ratio": 0.86,
-   "from_list": 0,
-   "forms": {
-    "painting": 199
-   }
-  },
-  {
-   "slug": "perugino",
-   "name": "Pietro Perugino",
-   "ours": 156,
-   "wikidata": 192,
-   "wikidata_with_image": 182,
-   "ratio": 0.86,
-   "from_list": 0,
-   "forms": {
-    "painting": 156
-   }
-  },
-  {
-   "slug": "bronzino",
-   "name": "Bronzino",
-   "ours": 111,
-   "wikidata": 140,
-   "wikidata_with_image": 127,
-   "ratio": 0.87,
-   "from_list": 33,
-   "forms": {
-    "painting": 111
-   }
-  },
-  {
-   "slug": "david",
-   "name": "Jacques-Louis David",
-   "ours": 125,
-   "wikidata": 166,
-   "wikidata_with_image": 144,
-   "ratio": 0.87,
-   "from_list": 69,
-   "forms": {
-    "painting": 125
+    "painting": 454
    }
   },
   {
    "slug": "batoni",
    "name": "Pompeo Batoni",
    "ours": 189,
-   "wikidata": 221,
-   "wikidata_with_image": 216,
-   "ratio": 0.88,
+   "wikidata": 223,
+   "wikidata_with_image": 218,
+   "ratio": 0.87,
    "from_list": 0,
    "forms": {
     "painting": 189
    }
   },
   {
+   "slug": "delacroix",
+   "name": "Eugène Delacroix",
+   "ours": 409,
+   "wikidata": 525,
+   "wikidata_with_image": 463,
+   "ratio": 0.88,
+   "from_list": 0,
+   "forms": {
+    "painting": 409
+   }
+  },
+  {
+   "slug": "tiepolo",
+   "name": "Giovanni Battista Tiepolo",
+   "ours": 268,
+   "wikidata": 359,
+   "wikidata_with_image": 304,
+   "ratio": 0.88,
+   "from_list": 0,
+   "forms": {
+    "painting": 268
+   }
+  },
+  {
+   "slug": "weyden",
+   "name": "Rogier van der Weyden",
+   "ours": 84,
+   "wikidata": 92,
+   "wikidata_with_image": 96,
+   "ratio": 0.88,
+   "from_list": 29,
+   "forms": {
+    "painting": 84
+   }
+  },
+  {
    "slug": "carracci",
    "name": "Annibale Carracci",
-   "ours": 199,
+   "ours": 203,
    "wikidata": 259,
-   "wikidata_with_image": 226,
-   "ratio": 0.88,
-   "from_list": 0,
-   "forms": {
-    "painting": 199
-   }
-  },
-  {
-   "slug": "giotto",
-   "name": "Giotto",
-   "ours": 130,
-   "wikidata": 151,
-   "wikidata_with_image": 147,
-   "ratio": 0.88,
-   "from_list": 0,
-   "forms": {
-    "painting": 127,
-    "architecture": 3
-   }
-  },
-  {
-   "slug": "monet",
-   "name": "Claude Monet",
-   "ours": 1165,
-   "wikidata": 1285,
-   "wikidata_with_image": 1326,
-   "ratio": 0.88,
-   "from_list": 572,
-   "forms": {
-    "painting": 1165
-   }
-  },
-  {
-   "slug": "piero",
-   "name": "Piero della Francesca",
-   "ours": 46,
-   "wikidata": 50,
-   "wikidata_with_image": 52,
-   "ratio": 0.88,
-   "from_list": 0,
-   "forms": {
-    "painting": 46
-   }
-  },
-  {
-   "slug": "guardi",
-   "name": "Francesco Guardi",
-   "ours": 347,
-   "wikidata": 416,
-   "wikidata_with_image": 388,
+   "wikidata_with_image": 227,
    "ratio": 0.89,
    "from_list": 0,
    "forms": {
-    "painting": 347
+    "painting": 203
    }
   },
   {
-   "slug": "pontormo",
-   "name": "Pontormo",
-   "ours": 71,
-   "wikidata": 94,
-   "wikidata_with_image": 80,
+   "slug": "degas",
+   "name": "Edgar Degas",
+   "ours": 407,
+   "wikidata": 497,
+   "wikidata_with_image": 456,
    "ratio": 0.89,
    "from_list": 0,
    "forms": {
-    "painting": 71
-   }
-  },
-  {
-   "slug": "cezanne",
-   "name": "Paul Cézanne",
-   "ours": 704,
-   "wikidata": 761,
-   "wikidata_with_image": 781,
-   "ratio": 0.9,
-   "from_list": 302,
-   "forms": {
-    "painting": 704
+    "painting": 407
    }
   },
   {
    "slug": "parmigianino",
    "name": "Parmigianino",
    "ours": 62,
-   "wikidata": 72,
-   "wikidata_with_image": 69,
-   "ratio": 0.9,
+   "wikidata": 73,
+   "wikidata_with_image": 70,
+   "ratio": 0.89,
    "from_list": 0,
    "forms": {
     "painting": 62
    }
   },
   {
-   "slug": "reni",
-   "name": "Guido Reni",
-   "ours": 267,
-   "wikidata": 361,
-   "wikidata_with_image": 297,
-   "ratio": 0.9,
-   "from_list": 29,
+   "slug": "vangogh",
+   "name": "Vincent van Gogh",
+   "ours": 876,
+   "wikidata": 966,
+   "wikidata_with_image": 986,
+   "ratio": 0.89,
+   "from_list": 600,
    "forms": {
-    "painting": 267
-   }
-  },
-  {
-   "slug": "tintoretto",
-   "name": "Tintoretto",
-   "ours": 345,
-   "wikidata": 433,
-   "wikidata_with_image": 384,
-   "ratio": 0.9,
-   "from_list": 0,
-   "forms": {
-    "painting": 345
+    "painting": 876
    }
   },
   {
    "slug": "zurbaran",
    "name": "Zurbarán",
    "ours": 277,
-   "wikidata": 310,
-   "wikidata_with_image": 309,
-   "ratio": 0.9,
+   "wikidata": 311,
+   "wikidata_with_image": 310,
+   "ratio": 0.89,
    "from_list": 0,
    "forms": {
     "painting": 277
    }
   },
   {
-   "slug": "masaccio",
-   "name": "Masaccio",
-   "ours": 31,
-   "wikidata": 35,
-   "wikidata_with_image": 34,
-   "ratio": 0.91,
-   "from_list": 0,
-   "forms": {
-    "painting": 31
-   }
-  },
-  {
-   "slug": "vaneyck",
-   "name": "Jan van Eyck",
-   "ours": 58,
-   "wikidata": 71,
-   "wikidata_with_image": 64,
-   "ratio": 0.91,
-   "from_list": 30,
-   "forms": {
-    "painting": 58
-   }
-  },
-  {
    "slug": "caravaggio",
    "name": "Caravaggio",
    "ours": 97,
-   "wikidata": 113,
-   "wikidata_with_image": 106,
-   "ratio": 0.92,
+   "wikidata": 114,
+   "wikidata_with_image": 108,
+   "ratio": 0.9,
    "from_list": 0,
    "forms": {
     "painting": 97
    }
   },
   {
-   "slug": "ghirlandaio",
-   "name": "Domenico Ghirlandaio",
-   "ours": 109,
-   "wikidata": 134,
-   "wikidata_with_image": 119,
-   "ratio": 0.92,
-   "from_list": 0,
+   "slug": "david",
+   "name": "Jacques-Louis David",
+   "ours": 129,
+   "wikidata": 166,
+   "wikidata_with_image": 144,
+   "ratio": 0.9,
+   "from_list": 69,
    "forms": {
-    "painting": 109
+    "painting": 129
    }
   },
   {
-   "slug": "uccello",
-   "name": "Paolo Uccello",
-   "ours": 33,
-   "wikidata": 39,
-   "wikidata_with_image": 36,
-   "ratio": 0.92,
-   "from_list": 0,
+   "slug": "franshals",
+   "name": "Frans Hals",
+   "ours": 282,
+   "wikidata": 307,
+   "wikidata_with_image": 315,
+   "ratio": 0.9,
+   "from_list": 150,
    "forms": {
-    "painting": 33
-   }
-  },
-  {
-   "slug": "fraangelico",
-   "name": "Fra Angelico",
-   "ours": 202,
-   "wikidata": 233,
-   "wikidata_with_image": 217,
-   "ratio": 0.93,
-   "from_list": 0,
-   "forms": {
-    "painting": 202
-   }
-  },
-  {
-   "slug": "delsarto",
-   "name": "Andrea del Sarto",
-   "ours": 106,
-   "wikidata": 121,
-   "wikidata_with_image": 113,
-   "ratio": 0.94,
-   "from_list": 0,
-   "forms": {
-    "painting": 106
+    "painting": 282
    }
   },
   {
    "slug": "giordano",
    "name": "Luca Giordano",
    "ours": 336,
-   "wikidata": 439,
-   "wikidata_with_image": 357,
-   "ratio": 0.94,
+   "wikidata": 456,
+   "wikidata_with_image": 375,
+   "ratio": 0.9,
    "from_list": 0,
    "forms": {
     "painting": 336
    }
   },
   {
-   "slug": "turner",
-   "name": "J.M.W. Turner",
-   "ours": 637,
-   "wikidata": 3727,
-   "wikidata_with_image": 675,
-   "ratio": 0.94,
-   "from_list": 407,
+   "slug": "guardi",
+   "name": "Francesco Guardi",
+   "ours": 350,
+   "wikidata": 415,
+   "wikidata_with_image": 387,
+   "ratio": 0.9,
+   "from_list": 0,
    "forms": {
-    "painting": 637
+    "painting": 350
    }
   },
   {
-   "slug": "veronese",
-   "name": "Veronese",
-   "ours": 308,
-   "wikidata": 365,
-   "wikidata_with_image": 324,
+   "slug": "lorrain",
+   "name": "Claude Lorrain",
+   "ours": 209,
+   "wikidata": 261,
+   "wikidata_with_image": 232,
+   "ratio": 0.9,
+   "from_list": 0,
+   "forms": {
+    "painting": 209
+   }
+  },
+  {
+   "slug": "murillo",
+   "name": "Murillo",
+   "ours": 299,
+   "wikidata": 359,
+   "wikidata_with_image": 333,
+   "ratio": 0.9,
+   "from_list": 0,
+   "forms": {
+    "painting": 299
+   }
+  },
+  {
+   "slug": "piero",
+   "name": "Piero della Francesca",
+   "ours": 47,
+   "wikidata": 50,
+   "wikidata_with_image": 52,
+   "ratio": 0.9,
+   "from_list": 0,
+   "forms": {
+    "painting": 47
+   }
+  },
+  {
+   "slug": "titian",
+   "name": "Titian",
+   "ours": 366,
+   "wikidata": 412,
+   "wikidata_with_image": 405,
+   "ratio": 0.9,
+   "from_list": 150,
+   "forms": {
+    "painting": 366
+   }
+  },
+  {
+   "slug": "fraangelico",
+   "name": "Fra Angelico",
+   "ours": 210,
+   "wikidata": 247,
+   "wikidata_with_image": 231,
+   "ratio": 0.91,
+   "from_list": 0,
+   "forms": {
+    "painting": 210
+   }
+  },
+  {
+   "slug": "bronzino",
+   "name": "Bronzino",
+   "ours": 117,
+   "wikidata": 142,
+   "wikidata_with_image": 127,
+   "ratio": 0.92,
+   "from_list": 33,
+   "forms": {
+    "painting": 117
+   }
+  },
+  {
+   "slug": "oraziogentileschi",
+   "name": "Orazio Gentileschi",
+   "ours": 76,
+   "wikidata": 84,
+   "wikidata_with_image": 83,
+   "ratio": 0.92,
+   "from_list": 0,
+   "forms": {
+    "painting": 76
+   }
+  },
+  {
+   "slug": "reni",
+   "name": "Guido Reni",
+   "ours": 276,
+   "wikidata": 362,
+   "wikidata_with_image": 299,
+   "ratio": 0.92,
+   "from_list": 29,
+   "forms": {
+    "painting": 276
+   }
+  },
+  {
+   "slug": "monet",
+   "name": "Claude Monet",
+   "ours": 1235,
+   "wikidata": 1292,
+   "wikidata_with_image": 1330,
+   "ratio": 0.93,
+   "from_list": 572,
+   "forms": {
+    "painting": 1235
+   }
+  },
+  {
+   "slug": "perugino",
+   "name": "Pietro Perugino",
+   "ours": 171,
+   "wikidata": 194,
+   "wikidata_with_image": 184,
+   "ratio": 0.93,
+   "from_list": 0,
+   "forms": {
+    "painting": 171
+   }
+  },
+  {
+   "slug": "cezanne",
+   "name": "Paul Cézanne",
+   "ours": 739,
+   "wikidata": 763,
+   "wikidata_with_image": 783,
+   "ratio": 0.94,
+   "from_list": 302,
+   "forms": {
+    "painting": 739
+   }
+  },
+  {
+   "slug": "correggio",
+   "name": "Correggio",
+   "ours": 122,
+   "wikidata": 147,
+   "wikidata_with_image": 130,
+   "ratio": 0.94,
+   "from_list": 0,
+   "forms": {
+    "painting": 122
+   }
+  },
+  {
+   "slug": "pontormo",
+   "name": "Pontormo",
+   "ours": 75,
+   "wikidata": 94,
+   "wikidata_with_image": 80,
+   "ratio": 0.94,
+   "from_list": 0,
+   "forms": {
+    "painting": 75
+   }
+  },
+  {
+   "slug": "vaneyck",
+   "name": "Jan van Eyck",
+   "ours": 59,
+   "wikidata": 70,
+   "wikidata_with_image": 63,
+   "ratio": 0.94,
+   "from_list": 30,
+   "forms": {
+    "painting": 59
+   }
+  },
+  {
+   "slug": "delsarto",
+   "name": "Andrea del Sarto",
+   "ours": 107,
+   "wikidata": 121,
+   "wikidata_with_image": 113,
    "ratio": 0.95,
    "from_list": 0,
    "forms": {
-    "painting": 308
+    "painting": 107
    }
   },
   {
-   "slug": "bruegel",
-   "name": "Pieter Bruegel the Elder",
-   "ours": 52,
-   "wikidata": 51,
-   "wikidata_with_image": 54,
-   "ratio": 0.96,
-   "from_list": 42,
+   "slug": "ghirlandaio",
+   "name": "Domenico Ghirlandaio",
+   "ours": 113,
+   "wikidata": 134,
+   "wikidata_with_image": 119,
+   "ratio": 0.95,
+   "from_list": 0,
    "forms": {
-    "painting": 52
+    "painting": 113
+   }
+  },
+  {
+   "slug": "bellini",
+   "name": "Giovanni Bellini",
+   "ours": 180,
+   "wikidata": 194,
+   "wikidata_with_image": 187,
+   "ratio": 0.96,
+   "from_list": 0,
+   "forms": {
+    "painting": 180
    }
   },
   {
@@ -1829,39 +1756,27 @@
    }
   },
   {
+   "slug": "tintoretto",
+   "name": "Tintoretto",
+   "ours": 369,
+   "wikidata": 431,
+   "wikidata_with_image": 384,
+   "ratio": 0.96,
+   "from_list": 0,
+   "forms": {
+    "painting": 369
+   }
+  },
+  {
    "slug": "lotto",
    "name": "Lorenzo Lotto",
-   "ours": 175,
+   "ours": 178,
    "wikidata": 182,
    "wikidata_with_image": 183,
-   "ratio": 0.96,
-   "from_list": 0,
-   "forms": {
-    "painting": 175
-   }
-  },
-  {
-   "slug": "strozzi",
-   "name": "Bernardo Strozzi",
-   "ours": 165,
-   "wikidata": 180,
-   "wikidata_with_image": 172,
-   "ratio": 0.96,
-   "from_list": 0,
-   "forms": {
-    "painting": 165
-   }
-  },
-  {
-   "slug": "domenichino",
-   "name": "Domenichino",
-   "ours": 120,
-   "wikidata": 131,
-   "wikidata_with_image": 124,
    "ratio": 0.97,
    "from_list": 0,
    "forms": {
-    "painting": 120
+    "painting": 178
    }
   },
   {
@@ -1877,27 +1792,15 @@
    }
   },
   {
-   "slug": "bosch",
-   "name": "Hieronymus Bosch",
-   "ours": 95,
-   "wikidata": 98,
-   "wikidata_with_image": 97,
-   "ratio": 0.98,
-   "from_list": 49,
+   "slug": "uccello",
+   "name": "Paolo Uccello",
+   "ours": 35,
+   "wikidata": 39,
+   "wikidata_with_image": 36,
+   "ratio": 0.97,
+   "from_list": 0,
    "forms": {
-    "painting": 95
-   }
-  },
-  {
-   "slug": "botticelli",
-   "name": "Botticelli",
-   "ours": 182,
-   "wikidata": 188,
-   "wikidata_with_image": 185,
-   "ratio": 0.98,
-   "from_list": 104,
-   "forms": {
-    "painting": 182
+    "painting": 35
    }
   },
   {
@@ -1913,18 +1816,6 @@
    }
   },
   {
-   "slug": "duccio",
-   "name": "Duccio",
-   "ours": 61,
-   "wikidata": 67,
-   "wikidata_with_image": 62,
-   "ratio": 0.98,
-   "from_list": 0,
-   "forms": {
-    "painting": 61
-   }
-  },
-  {
    "slug": "giorgione",
    "name": "Giorgione",
    "ours": 45,
@@ -1937,15 +1828,100 @@
    }
   },
   {
-   "slug": "rivera",
-   "name": "Diego Rivera",
-   "ours": 32,
-   "wikidata": 84,
-   "wikidata_with_image": 32,
+   "slug": "turner",
+   "name": "J.M.W. Turner",
+   "ours": 663,
+   "wikidata": 3729,
+   "wikidata_with_image": 679,
+   "ratio": 0.98,
+   "from_list": 407,
+   "forms": {
+    "painting": 663
+   }
+  },
+  {
+   "slug": "veronese",
+   "name": "Veronese",
+   "ours": 325,
+   "wikidata": 372,
+   "wikidata_with_image": 331,
+   "ratio": 0.98,
+   "from_list": 0,
+   "forms": {
+    "painting": 325
+   }
+  },
+  {
+   "slug": "domenichino",
+   "name": "Domenichino",
+   "ours": 123,
+   "wikidata": 131,
+   "wikidata_with_image": 124,
+   "ratio": 0.99,
+   "from_list": 0,
+   "forms": {
+    "painting": 123
+   }
+  },
+  {
+   "slug": "giotto",
+   "name": "Giotto",
+   "ours": 146,
+   "wikidata": 151,
+   "wikidata_with_image": 147,
+   "ratio": 0.99,
+   "from_list": 0,
+   "forms": {
+    "painting": 143,
+    "architecture": 3
+   }
+  },
+  {
+   "slug": "strozzi",
+   "name": "Bernardo Strozzi",
+   "ours": 172,
+   "wikidata": 182,
+   "wikidata_with_image": 173,
+   "ratio": 0.99,
+   "from_list": 0,
+   "forms": {
+    "painting": 172
+   }
+  },
+  {
+   "slug": "bruegel",
+   "name": "Pieter Bruegel the Elder",
+   "ours": 54,
+   "wikidata": 51,
+   "wikidata_with_image": 54,
+   "ratio": 1.0,
+   "from_list": 42,
+   "forms": {
+    "painting": 54
+   }
+  },
+  {
+   "slug": "duccio",
+   "name": "Duccio",
+   "ours": 61,
+   "wikidata": 67,
+   "wikidata_with_image": 61,
    "ratio": 1.0,
    "from_list": 0,
    "forms": {
-    "painting": 32
+    "painting": 61
+   }
+  },
+  {
+   "slug": "masaccio",
+   "name": "Masaccio",
+   "ours": 33,
+   "wikidata": 35,
+   "wikidata_with_image": 33,
+   "ratio": 1.0,
+   "from_list": 0,
+   "forms": {
+    "painting": 33
    }
   },
   {
@@ -1961,88 +1937,15 @@
    }
   },
   {
-   "slug": "cima",
-   "name": "Cima da Conegliano",
-   "ours": 130,
-   "wikidata": 133,
-   "wikidata_with_image": 129,
-   "ratio": 1.01,
-   "from_list": 0,
-   "forms": {
-    "painting": 130
-   }
-  },
-  {
-   "slug": "crivelli",
-   "name": "Carlo Crivelli",
-   "ours": 126,
-   "wikidata": 131,
-   "wikidata_with_image": 125,
-   "ratio": 1.01,
-   "from_list": 0,
-   "forms": {
-    "painting": 126
-   }
-  },
-  {
    "slug": "filippinolippi",
    "name": "Filippino Lippi",
-   "ours": 81,
+   "ours": 82,
    "wikidata": 85,
    "wikidata_with_image": 80,
-   "ratio": 1.01,
-   "from_list": 0,
-   "forms": {
-    "painting": 81
-   }
-  },
-  {
-   "slug": "antonello",
-   "name": "Antonello da Messina",
-   "ours": 51,
-   "wikidata": 54,
-   "wikidata_with_image": 50,
    "ratio": 1.02,
    "from_list": 0,
    "forms": {
-    "painting": 51
-   }
-  },
-  {
-   "slug": "giulioromano",
-   "name": "Giulio Romano",
-   "ours": 64,
-   "wikidata": 72,
-   "wikidata_with_image": 63,
-   "ratio": 1.02,
-   "from_list": 0,
-   "forms": {
-    "painting": 64
-   }
-  },
-  {
-   "slug": "raphael",
-   "name": "Raphael",
-   "ours": 262,
-   "wikidata": 298,
-   "wikidata_with_image": 256,
-   "ratio": 1.02,
-   "from_list": 116,
-   "forms": {
-    "painting": 253,
-    "architecture": 9
-   }
-  },
-  {
-   "slug": "durer",
-   "name": "Albrecht Dürer",
-   "ours": 167,
-   "wikidata": 167,
-   "wikidata_with_image": 162,
-   "ratio": 1.03,
-   "from_list": 65,
-   "forms": {
-    "painting": 167
+    "painting": 82
    }
   },
   {
@@ -2060,58 +1963,83 @@
   {
    "slug": "carpaccio",
    "name": "Vittore Carpaccio",
-   "ours": 86,
+   "ours": 87,
    "wikidata": 87,
-   "wikidata_with_image": 82,
+   "wikidata_with_image": 83,
    "ratio": 1.05,
    "from_list": 0,
    "forms": {
-    "painting": 86
+    "painting": 87
    }
   },
   {
-   "slug": "velazquez",
-   "name": "Velázquez",
-   "ours": 193,
-   "wikidata": 188,
-   "wikidata_with_image": 183,
+   "slug": "raphael",
+   "name": "Raphael",
+   "ours": 266,
+   "wikidata": 297,
+   "wikidata_with_image": 253,
    "ratio": 1.05,
-   "from_list": 112,
+   "from_list": 116,
    "forms": {
-    "painting": 193
+    "painting": 257,
+    "architecture": 9
    }
   },
   {
-   "slug": "pietrodacortona",
-   "name": "Pietro da Cortona",
-   "ours": 94,
-   "wikidata": 92,
-   "wikidata_with_image": 89,
+   "slug": "bosch",
+   "name": "Hieronymus Bosch",
+   "ours": 102,
+   "wikidata": 98,
+   "wikidata_with_image": 96,
+   "ratio": 1.06,
+   "from_list": 49,
+   "forms": {
+    "painting": 102
+   }
+  },
+  {
+   "slug": "botticelli",
+   "name": "Botticelli",
+   "ours": 197,
+   "wikidata": 190,
+   "wikidata_with_image": 186,
+   "ratio": 1.06,
+   "from_list": 104,
+   "forms": {
+    "painting": 197
+   }
+  },
+  {
+   "slug": "crivelli",
+   "name": "Carlo Crivelli",
+   "ours": 132,
+   "wikidata": 131,
+   "wikidata_with_image": 125,
    "ratio": 1.06,
    "from_list": 0,
    "forms": {
-    "painting": 94
+    "painting": 132
    }
   },
   {
-   "slug": "friedrich",
-   "name": "Caspar David Friedrich",
-   "ours": 213,
-   "wikidata": 200,
-   "wikidata_with_image": 198,
-   "ratio": 1.08,
-   "from_list": 75,
+   "slug": "durer",
+   "name": "Albrecht Dürer",
+   "ours": 171,
+   "wikidata": 167,
+   "wikidata_with_image": 161,
+   "ratio": 1.06,
+   "from_list": 65,
    "forms": {
-    "painting": 213
+    "painting": 171
    }
   },
   {
    "slug": "lippi",
    "name": "Fra Filippo Lippi",
    "ours": 92,
-   "wikidata": 95,
-   "wikidata_with_image": 85,
-   "ratio": 1.08,
+   "wikidata": 96,
+   "wikidata_with_image": 86,
+   "ratio": 1.07,
    "from_list": 0,
    "forms": {
     "painting": 92
@@ -2121,96 +2049,181 @@
    "slug": "ribera",
    "name": "Ribera",
    "ours": 289,
-   "wikidata": 310,
-   "wikidata_with_image": 268,
-   "ratio": 1.08,
+   "wikidata": 312,
+   "wikidata_with_image": 270,
+   "ratio": 1.07,
    "from_list": 0,
    "forms": {
     "painting": 289
    }
   },
   {
-   "slug": "canaletto",
-   "name": "Canaletto",
-   "ours": 470,
-   "wikidata": 481,
-   "wikidata_with_image": 432,
-   "ratio": 1.09,
-   "from_list": 123,
+   "slug": "velazquez",
+   "name": "Velázquez",
+   "ours": 198,
+   "wikidata": 190,
+   "wikidata_with_image": 185,
+   "ratio": 1.07,
+   "from_list": 112,
    "forms": {
-    "painting": 470
+    "painting": 198
+   }
+  },
+  {
+   "slug": "friedrich",
+   "name": "Caspar David Friedrich",
+   "ours": 214,
+   "wikidata": 199,
+   "wikidata_with_image": 198,
+   "ratio": 1.08,
+   "from_list": 75,
+   "forms": {
+    "painting": 214
    }
   },
   {
    "slug": "goya",
    "name": "Goya",
-   "ours": 582,
-   "wikidata": 540,
-   "wikidata_with_image": 535,
-   "ratio": 1.09,
+   "ours": 583,
+   "wikidata": 543,
+   "wikidata_with_image": 538,
+   "ratio": 1.08,
    "from_list": 244,
    "forms": {
-    "painting": 582
+    "painting": 583
+   }
+  },
+  {
+   "slug": "canaletto",
+   "name": "Canaletto",
+   "ours": 471,
+   "wikidata": 479,
+   "wikidata_with_image": 432,
+   "ratio": 1.09,
+   "from_list": 123,
+   "forms": {
+    "painting": 471
+   }
+  },
+  {
+   "slug": "pietrodacortona",
+   "name": "Pietro da Cortona",
+   "ours": 99,
+   "wikidata": 92,
+   "wikidata_with_image": 90,
+   "ratio": 1.1,
+   "from_list": 0,
+   "forms": {
+    "painting": 94,
+    "architecture": 5
+   }
+  },
+  {
+   "slug": "preti",
+   "name": "Mattia Preti",
+   "ours": 110,
+   "wikidata": 103,
+   "wikidata_with_image": 97,
+   "ratio": 1.13,
+   "from_list": 0,
+   "forms": {
+    "painting": 110
+   }
+  },
+  {
+   "slug": "antonello",
+   "name": "Antonello da Messina",
+   "ours": 58,
+   "wikidata": 54,
+   "wikidata_with_image": 51,
+   "ratio": 1.14,
+   "from_list": 0,
+   "forms": {
+    "painting": 58
+   }
+  },
+  {
+   "slug": "cima",
+   "name": "Cima da Conegliano",
+   "ours": 150,
+   "wikidata": 134,
+   "wikidata_with_image": 130,
+   "ratio": 1.15,
+   "from_list": 0,
+   "forms": {
+    "painting": 150
+   }
+  },
+  {
+   "slug": "salvatorrosa",
+   "name": "Salvator Rosa",
+   "ours": 239,
+   "wikidata": 238,
+   "wikidata_with_image": 208,
+   "ratio": 1.15,
+   "from_list": 0,
+   "forms": {
+    "painting": 239
    }
   },
   {
    "slug": "sebastianodelpiombo",
    "name": "Sebastiano del Piombo",
-   "ours": 81,
+   "ours": 85,
    "wikidata": 86,
    "wikidata_with_image": 74,
-   "ratio": 1.09,
+   "ratio": 1.15,
    "from_list": 0,
    "forms": {
-    "painting": 81
+    "painting": 85
    }
   },
   {
    "slug": "signorelli",
    "name": "Luca Signorelli",
-   "ours": 95,
-   "wikidata": 96,
-   "wikidata_with_image": 86,
-   "ratio": 1.1,
+   "ours": 100,
+   "wikidata": 97,
+   "wikidata_with_image": 87,
+   "ratio": 1.15,
    "from_list": 0,
    "forms": {
-    "painting": 95
+    "painting": 100
    }
   },
   {
    "slug": "maratta",
    "name": "Carlo Maratta",
-   "ours": 139,
+   "ours": 144,
    "wikidata": 148,
    "wikidata_with_image": 124,
-   "ratio": 1.12,
+   "ratio": 1.16,
    "from_list": 0,
    "forms": {
-    "painting": 139
+    "painting": 144
    }
   },
   {
    "slug": "moroni",
    "name": "Giovanni Battista Moroni",
-   "ours": 128,
+   "ours": 132,
    "wikidata": 131,
-   "wikidata_with_image": 114,
-   "ratio": 1.12,
+   "wikidata_with_image": 113,
+   "ratio": 1.17,
    "from_list": 0,
    "forms": {
-    "painting": 128
+    "painting": 132
    }
   },
   {
-   "slug": "sebastianoricci",
-   "name": "Sebastiano Ricci",
-   "ours": 220,
-   "wikidata": 219,
-   "wikidata_with_image": 196,
-   "ratio": 1.12,
-   "from_list": 0,
+   "slug": "poussin",
+   "name": "Nicolas Poussin",
+   "ours": 292,
+   "wikidata": 240,
+   "wikidata_with_image": 250,
+   "ratio": 1.17,
+   "from_list": 136,
    "forms": {
-    "painting": 220
+    "painting": 292
    }
   },
   {
@@ -2218,59 +2231,23 @@
    "name": "Agostino Carracci",
    "ours": 44,
    "wikidata": 48,
-   "wikidata_with_image": 39,
-   "ratio": 1.13,
+   "wikidata_with_image": 37,
+   "ratio": 1.19,
    "from_list": 0,
    "forms": {
     "painting": 44
    }
   },
   {
-   "slug": "poussin",
-   "name": "Nicolas Poussin",
-   "ours": 283,
-   "wikidata": 243,
-   "wikidata_with_image": 250,
-   "ratio": 1.13,
-   "from_list": 136,
-   "forms": {
-    "painting": 283
-   }
-  },
-  {
-   "slug": "preti",
-   "name": "Mattia Preti",
-   "ours": 107,
-   "wikidata": 101,
-   "wikidata_with_image": 95,
-   "ratio": 1.13,
+   "slug": "sebastianoricci",
+   "name": "Sebastiano Ricci",
+   "ours": 231,
+   "wikidata": 219,
+   "wikidata_with_image": 194,
+   "ratio": 1.19,
    "from_list": 0,
    "forms": {
-    "painting": 107
-   }
-  },
-  {
-   "slug": "salvatorrosa",
-   "name": "Salvator Rosa",
-   "ours": 233,
-   "wikidata": 238,
-   "wikidata_with_image": 207,
-   "ratio": 1.13,
-   "from_list": 0,
-   "forms": {
-    "painting": 233
-   }
-  },
-  {
-   "slug": "panini",
-   "name": "Giovanni Paolo Panini",
-   "ours": 227,
-   "wikidata": 235,
-   "wikidata_with_image": 185,
-   "ratio": 1.23,
-   "from_list": 0,
-   "forms": {
-    "painting": 227
+    "painting": 231
    }
   },
   {
@@ -2286,12 +2263,37 @@
    }
   },
   {
+   "slug": "giulioromano",
+   "name": "Giulio Romano",
+   "ours": 78,
+   "wikidata": 72,
+   "wikidata_with_image": 63,
+   "ratio": 1.24,
+   "from_list": 0,
+   "forms": {
+    "painting": 64,
+    "architecture": 14
+   }
+  },
+  {
+   "slug": "panini",
+   "name": "Giovanni Paolo Panini",
+   "ours": 239,
+   "wikidata": 235,
+   "wikidata_with_image": 186,
+   "ratio": 1.28,
+   "from_list": 0,
+   "forms": {
+    "painting": 239
+   }
+  },
+  {
    "slug": "holbein",
    "name": "Hans Holbein the Younger",
    "ours": 222,
-   "wikidata": 167,
-   "wikidata_with_image": 165,
-   "ratio": 1.35,
+   "wikidata": 164,
+   "wikidata_with_image": 162,
+   "ratio": 1.37,
    "from_list": 77,
    "forms": {
     "painting": 222
@@ -2301,9 +2303,9 @@
    "slug": "zuloaga",
    "name": "Ignacio Zuloaga",
    "ours": 86,
-   "wikidata": 91,
-   "wikidata_with_image": 50,
-   "ratio": 1.72,
+   "wikidata": 92,
+   "wikidata_with_image": 51,
+   "ratio": 1.69,
    "from_list": 0,
    "forms": {
     "painting": 86
@@ -2312,15 +2314,15 @@
   {
    "slug": "michelangelo",
    "name": "Michelangelo",
-   "ours": 131,
+   "ours": 135,
    "wikidata": 64,
    "wikidata_with_image": 65,
-   "ratio": 2.02,
+   "ratio": 2.08,
    "from_list": 0,
    "forms": {
-    "painting": 54,
+    "painting": 57,
     "sculpture": 63,
-    "architecture": 14
+    "architecture": 15
    }
   },
   {
@@ -2339,14 +2341,15 @@
   {
    "slug": "ghiberti",
    "name": "Lorenzo Ghiberti",
-   "ours": 16,
+   "ours": 17,
    "wikidata": 2,
    "wikidata_with_image": 3,
-   "ratio": 5.33,
+   "ratio": 5.67,
    "from_list": 0,
    "forms": {
     "painting": 2,
-    "sculpture": 14
+    "sculpture": 14,
+    "architecture": 1
    }
   },
   {
@@ -2365,26 +2368,27 @@
   {
    "slug": "bernini",
    "name": "Bernini",
-   "ours": 137,
-   "wikidata": 28,
-   "wikidata_with_image": 14,
-   "ratio": 9.79,
+   "ours": 150,
+   "wikidata": 29,
+   "wikidata_with_image": 15,
+   "ratio": 10.0,
    "from_list": 0,
    "forms": {
-    "sculpture": 137
+    "sculpture": 137,
+    "painting": 13
    }
   },
   {
    "slug": "canova",
    "name": "Antonio Canova",
-   "ours": 107,
+   "ours": 108,
    "wikidata": 11,
    "wikidata_with_image": 10,
-   "ratio": 10.7,
+   "ratio": 10.8,
    "from_list": 0,
    "forms": {
     "sculpture": 98,
-    "painting": 7,
+    "painting": 8,
     "architecture": 2
    }
   },
@@ -2392,7 +2396,7 @@
    "slug": "miro",
    "name": "Joan Miró",
    "ours": 83,
-   "wikidata": 312,
+   "wikidata": 313,
    "wikidata_with_image": 6,
    "ratio": 13.83,
    "from_list": 0,
@@ -2416,9 +2420,9 @@
    "slug": "picasso",
    "name": "Pablo Picasso",
    "ours": 238,
-   "wikidata": 1839,
-   "wikidata_with_image": 6,
-   "ratio": 39.67,
+   "wikidata": 1844,
+   "wikidata_with_image": 7,
+   "ratio": 34.0,
    "from_list": 0,
    "forms": {
     "painting": 238
@@ -2429,8 +2433,8 @@
    "name": "Frida Kahlo",
    "ours": 108,
    "wikidata": 35,
-   "wikidata_with_image": 1,
-   "ratio": 108.0,
+   "wikidata_with_image": 3,
+   "ratio": 36.0,
    "from_list": 108,
    "forms": {
     "painting": 108
@@ -2452,13 +2456,14 @@
   {
    "slug": "giovannipisano",
    "name": "Giovanni Pisano",
-   "ours": 14,
+   "ours": 17,
    "wikidata": 0,
    "wikidata_with_image": 0,
    "ratio": null,
    "from_list": 0,
    "forms": {
-    "sculpture": 14
+    "sculpture": 14,
+    "architecture": 3
    }
   }
  ]

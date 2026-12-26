@@ -4505,6 +4505,47 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.28602,
+     43.77163
+    ]
+   },
+   "properties": {
+    "painter": "Andrea del Sarto",
+    "title": "Last Supper of Andrea del Sarto",
+    "year": "1520",
+    "location": "Museum of the Last Supper of Andrea del Sarto",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Andrea%20del%20Sarto%20-%20The%20Last%20Supper%20-%20WGA00389.jpg?width=500",
+    "qid": "Q2790378",
+    "wikidata": "https://www.wikidata.org/wiki/Q2790378",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q2790378",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-the-last-supper-of-andrea-del-sarto",
+    "location_src": "Museum of the Last Supper of Andrea del Sarto",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

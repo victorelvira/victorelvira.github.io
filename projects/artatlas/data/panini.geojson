@@ -9863,6 +9863,470 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.24139,
+     53.47861
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman Ruins with Figures",
+    "year": "",
+    "location": "Manchester Art Gallery",
+    "city": "Manchester",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Panini%20%281691-1765%29%20%28follower%20of%29%20-%20Roman%20Ruins%20with%20Figures%20-%201903.18%20-%20Manchester%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119795549",
+    "wikidata": "https://www.wikidata.org/wiki/Q119795549",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119795549",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "manchester-art-gallery",
+    "location_src": "Manchester Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.57861,
+     55.68889
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Interior of the Pantheon, Rome",
+    "year": "1735",
+    "location": "Statens Museum for Kunst",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20-%20Interior%20of%20the%20Pantheon%2C%20Rome%20-%20KMS4594%20-%20Statens%20Museum%20for%20Kunst.jpg?width=500",
+    "qid": "Q20278011",
+    "wikidata": "https://www.wikidata.org/wiki/Q20278011",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20278011",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "statens-museum-for-kunst",
+    "location_src": "Statens Museum for Kunst",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Copenhagen Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman Ruins with Figures",
+    "year": "1730",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Panini%20%281691-1765%29%20-%20Roman%20Ruins%20with%20Figures%20-%20NG138%20-%20National%20Gallery.jpg?width=500",
+    "qid": "Q26689437",
+    "wikidata": "https://www.wikidata.org/wiki/Q26689437",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26689437",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.27936,
+     51.94936
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Classical Landscape",
+    "year": "",
+    "location": "North Hertfordshire Museum",
+    "city": "Hitchin",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Panini%20%281691-1765%29%20%28attributed%20to%29%20-%20Classical%20Landscape%20-%201995.9%20-%20North%20Hertfordshire%20Museum.jpg?width=500",
+    "qid": "Q120134984",
+    "wikidata": "https://www.wikidata.org/wiki/Q120134984",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q120134984",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "north-hertfordshire-museum",
+    "location_src": "North Hertfordshire Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4595,
+     53.7842
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman Ruins",
+    "year": "",
+    "location": "Temple Newsam",
+    "city": "Leeds",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Panini%20%281691-1765%29%20%28style%20of%29%20-%20Roman%20Ruins%20-%20LEEAG.PA.1948.0022.0067%20-%20Temple%20Newsam.jpg?width=500",
+    "qid": "Q119930465",
+    "wikidata": "https://www.wikidata.org/wiki/Q119930465",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119930465",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "temple-newsam",
+    "location_src": "Temple Newsam",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.4595,
+     53.7842
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman Ruins",
+    "year": "1730",
+    "location": "Temple Newsam",
+    "city": "Leeds",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Panini%20%281691-1765%29%20-%20Roman%20Ruins%20-%20LEEAG.PA.1858.0249%20-%20Temple%20Newsam.jpg?width=500",
+    "qid": "Q118996409",
+    "wikidata": "https://www.wikidata.org/wiki/Q118996409",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118996409",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "temple-newsam",
+    "location_src": "Temple Newsam",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     18.07806,
+     59.32861
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman Ruins",
+    "year": "1734",
+    "location": "Nationalmuseum",
+    "city": "Stockholm",
+    "country": "Sweden",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Roman%20Ruins%20%28Giovanni%20Paolo%20Panini%29%20-%20Nationalmuseum%20-%2094378.tif?width=500",
+    "qid": "Q18601115",
+    "wikidata": "https://www.wikidata.org/wiki/Q18601115",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18601115",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "nationalmuseum",
+    "location_src": "Nationalmuseum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Stockholm Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Interior of Saint Peter's, Rome",
+    "year": "1754",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Interior%20of%20Saint%20Peter%27s%2C%20Rome%20SC-001576.jpg?width=500",
+    "qid": "Q20178073",
+    "wikidata": "https://www.wikidata.org/wiki/Q20178073",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20178073",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Ancient Rome",
+    "year": "1758",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Galerie%20de%20vues%20de%20la%20Rome%20antique%20-%20Giovanni%20Paolo%20Pannini%20-%20Mus%C3%A9e%20du%20Louvre%20Peintures%20RF%201944%2021.jpg?width=500",
+    "qid": "Q14619165",
+    "wikidata": "https://www.wikidata.org/wiki/Q14619165",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q14619165",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Modern Rome",
+    "year": "1757",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Galerie%20de%20vues%20de%20la%20Rome%20moderne%20-%20Giovanni%20Paolo%20Pannini%20-%20Mus%C3%A9e%20du%20Louvre%20Peintures%20RF%201944%2022.jpg?width=500",
+    "qid": "Q18611883",
+    "wikidata": "https://www.wikidata.org/wiki/Q18611883",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18611883",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Roman ruins",
+    "year": "1745",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/N%C3%AEmes%2CBeaux%20Arts176.jpg?width=500",
+    "qid": "Q111651208",
+    "wikidata": "https://www.wikidata.org/wiki/Q111651208",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q111651208",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.18688,
+     48.78023
+    ]
+   },
+   "properties": {
+    "painter": "Giovanni Paolo Panini",
+    "title": "Ancient Rome",
+    "year": "1754",
+    "location": "Staatsgalerie Stuttgart",
+    "city": "Stuttgart",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/PanniniMusImagin.jpg?width=500",
+    "qid": "Q27445638",
+    "wikidata": "https://www.wikidata.org/wiki/Q27445638",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27445638",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "staatsgalerie-stuttgart",
+    "location_src": "Staatsgalerie Stuttgart",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

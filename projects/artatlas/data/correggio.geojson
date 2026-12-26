@@ -4471,6 +4471,347 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36626,
+     55.81176
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "The Mystic Marriage of Saint Catherine",
+    "year": "",
+    "location": "Glasgow Museums Resource Centre",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28after%29%20-%20The%20Mystic%20Marriage%20of%20Saint%20Catherine%20-%20127%20-%20Glasgow%20Museums%20Resource%20Centre.jpg?width=500",
+    "qid": "Q118874443",
+    "wikidata": "https://www.wikidata.org/wiki/Q118874443",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118874443",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "glasgow-museums-resource-centre",
+    "location_src": "Glasgow Museums Resource Centre",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Glasgow Museums"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "The Mystic Marriage of Saint Catherine",
+    "year": "",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28Antonio%20Allegri%29%20-%20The%20Mystic%20Marriage%20of%20Saint%20Catherine%20-%2012.378%20-%20Museum%20of%20Fine%20Arts.jpg?width=500",
+    "qid": "Q20539034",
+    "wikidata": "https://www.wikidata.org/wiki/Q20539034",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20539034",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Madonna and Child",
+    "year": "1515",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Circle%20of%20Correggio%20-%20Madonna%20and%20Child%2C%20between%201515%20and%201535%2C%2028.63.jpg?width=500",
+    "qid": "Q64515611",
+    "wikidata": "https://www.wikidata.org/wiki/Q64515611",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64515611",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Parma",
+    "creation_lat": 44.801472,
+    "creation_lon": 10.328,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.28861,
+     55.87194
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "The Madonna of the Basket",
+    "year": "",
+    "location": "Hunterian Museum and Art Gallery",
+    "city": "Glasgow City",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28style%20of%29%20-%20The%20Madonna%20of%20the%20Basket%20-%20GLAHA%2043520%20-%20Hunterian%20Museum%20and%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119455720",
+    "wikidata": "https://www.wikidata.org/wiki/Q119455720",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119455720",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "hunterian-museum-and-art-gallery",
+    "location_src": "Hunterian Museum and Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.13944,
+     51.50917
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Madonna and Child",
+    "year": "",
+    "location": "Royal Academy of Arts",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28follower%20of%29%20-%20Madonna%20and%20Child%20-%2006-857%20-%20Royal%20Academy%20of%20Arts.jpg?width=500",
+    "qid": "Q119008917",
+    "wikidata": "https://www.wikidata.org/wiki/Q119008917",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119008917",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "royal-academy-of-arts",
+    "location_src": "Royal Academy of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.9664,
+     53.4061
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Madonna and Child",
+    "year": "",
+    "location": "Victoria Gallery & Museum",
+    "city": "Liverpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28after%29%20-%20Madonna%20and%20Child%20-%20FA.969%20-%20Victoria%20Gallery%20%5E%20Museum.jpg?width=500",
+    "qid": "Q119455460",
+    "wikidata": "https://www.wikidata.org/wiki/Q119455460",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119455460",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-gallery-museum",
+    "location_src": "Victoria Gallery & Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.76612,
+     55.9509
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Nativity",
+    "year": "",
+    "location": "McLean Museum and Art Gallery",
+    "city": "Inverclyde",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28after%29%20-%20Nativity%20-%201977.722%20-%20McLean%20Museum%20and%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119455367",
+    "wikidata": "https://www.wikidata.org/wiki/Q119455367",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119455367",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "mclean-museum-and-art-gallery",
+    "location_src": "McLean Museum and Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.25585,
+     51.7502
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "The Nativity",
+    "year": "",
+    "location": "Christ Church Picture Gallery",
+    "city": "Oxford",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20%28c.1489-1534%29%20%28copy%20after%29%20-%20The%20Nativity%20-%20JBS%20160%20-%20Christ%20Church.jpg?width=500",
+    "qid": "Q119455435",
+    "wikidata": "https://www.wikidata.org/wiki/Q119455435",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119455435",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "christ-church-picture-gallery",
+    "location_src": "Christ Church Picture Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Head of Christ",
+    "year": "1520",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20Head%20of%20Christ.jpg?width=500",
+    "qid": "Q21974439",
+    "wikidata": "https://www.wikidata.org/wiki/Q21974439",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21974439",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Parma",
+    "creation_lat": 44.801472,
+    "creation_lon": 10.328,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.32586,
+     44.80472
+    ]
+   },
+   "properties": {
+    "painter": "Correggio",
+    "title": "Madonna with child",
+    "year": "1523",
+    "location": "Parma National Gallery",
+    "city": "Parma",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio%20040.jpg?width=500",
+    "qid": "Q3842687",
+    "wikidata": "https://www.wikidata.org/wiki/Q3842687",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3842687",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Parma",
+    "creation_lat": 44.801472,
+    "creation_lon": 10.328,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "parma-national-gallery",
+    "location_src": "Galleria nazionale di Parma",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

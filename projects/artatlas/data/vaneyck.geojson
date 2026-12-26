@@ -2081,6 +2081,37 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.68548,
+     45.0711
+    ]
+   },
+   "properties": {
+    "painter": "Jan van Eyck",
+    "title": "Birth of John the Baptist",
+    "year": "1420",
+    "location": "Turin City Museum of Ancient Art",
+    "city": "Turin",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/14th-century%20painters%20-%20Les%20Tr%C3%A8s%20Belles%20Heures%20de%20Notre%20Dame%20de%20Jean%20de%20Berry%20-%20WGA16014.jpg?width=500",
+    "qid": "Q11789743",
+    "wikidata": "https://www.wikidata.org/wiki/Q11789743",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q11789743",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "turin-city-museum-of-ancient-art",
+    "location_src": "Turin City Museum of Ancient Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

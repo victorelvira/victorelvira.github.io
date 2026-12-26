@@ -38087,6 +38087,1294 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Seascape near Les Saintes-Maries-de-la-Mer",
+    "year": "1888",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Zeegezicht%20bij%20Les%20Saintes-Maries-de-la-Mer%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q19836177",
+    "wikidata": "https://www.wikidata.org/wiki/Q19836177",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19836177",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Bridge in the rain, after Hiroshige",
+    "year": "1887",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Brug%20in%20de%20regen-%20naar%20Hiroshige%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q18689448",
+    "wikidata": "https://www.wikidata.org/wiki/Q18689448",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18689448",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -118.15916,
+     34.14623
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Winter (The Vicarage Garden under Snow)",
+    "year": "1885",
+    "location": "Norton Simon Museum",
+    "city": "Pasadena",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Der%20Pfarrgarten%20in%20Nuenen%20im%20Schnee1.jpeg?width=500",
+    "qid": "Q26220167",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220167",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220167",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "norton-simon-museum",
+    "location_src": "Norton Simon Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "The Yellow House (Vincent's House)",
+    "year": "1888",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Das%20gelbe%20Haus%20%28Vincents%20Haus%291.jpeg?width=500",
+    "qid": "Q26221303",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221303",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221303",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Ravine with a Small Stream",
+    "year": "1889",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ravijn%20met%20beekje%20-%20s0118V1962%20-%20Van%20Gogh%20Museum.jpg?width=500",
+    "qid": "Q19836211",
+    "wikidata": "https://www.wikidata.org/wiki/Q19836211",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19836211",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.81694,
+     52.09583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Les Peiroulets Ravine",
+    "year": "1889",
+    "location": "Kröller-Müller Museum",
+    "city": "Otterlo",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ravine%20-%20Vincent%20Van%20Gogh.jpg?width=500",
+    "qid": "Q24022746",
+    "wikidata": "https://www.wikidata.org/wiki/Q24022746",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q24022746",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "kroller-muller-museum",
+    "location_src": "Kröller-Müller Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.73539,
+     47.49643
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "The Night Cafe in Arles",
+    "year": "1888",
+    "location": "Hahnloser Collection in Villa Flora",
+    "city": "Mattenbach",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Le%20Caf%C3%A9%20de%20nuit%20%C3%A0%20Arles%20%281888%29%20watercolor.jpeg?width=500",
+    "qid": "Q26221319",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221319",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221319",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hahnloser-collection-in-villa-flora",
+    "location_src": "Hahnloser Collection in Villa Flora",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "L'Arlésienne",
+    "year": "1888",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/L%27Arl%C3%A9sienne-%20Madame%20Joseph-Michel%20Ginoux%20%28Marie%20Julien%2C%201848%E2%80%931911%29%20MET%20DT1396.jpg?width=500",
+    "qid": "Q17519173",
+    "wikidata": "https://www.wikidata.org/wiki/Q17519173",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17519173",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.1283,
+     51.5089
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "A Wheatfield, with Cypresses",
+    "year": "1889",
+    "location": "National Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Wheat%20Field%20with%20Cypresses%20%28National%20Gallery%20version%29.jpg?width=500",
+    "qid": "Q26221169",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221169",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221169",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery",
+    "location_src": "National Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     5.81694,
+     52.09583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Le Moulin de la Galette",
+    "year": "1886",
+    "location": "Kröller-Müller Museum",
+    "city": "Otterlo",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Le%20Moulin%20de%20la%20Galette%20%281886%29%20-%20Kr%C3%B6ller-M%C3%BCller%20Museum.jpg?width=500",
+    "qid": "Q24020494",
+    "wikidata": "https://www.wikidata.org/wiki/Q24020494",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q24020494",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kroller-muller-museum",
+    "location_src": "Kröller-Müller Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.56176,
+     47.35305
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Head of a Peasant Woman with White Cap",
+    "year": "1885",
+    "location": "Foundation E.G. Bührle Collection",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Head%20of%20a%20Peasant%20Woman%20with%20White%20Cap%20with%20frame.jpg?width=500",
+    "qid": "Q26220115",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220115",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220115",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "foundation-e-g-buhrle-collection",
+    "location_src": "Foundation E.G. Bührle Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Self-Portrait",
+    "year": "1887",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Self-Portrait%20-%201954.326%20-%20Art%20Institute%20of%20Chicago.jpg?width=500",
+    "qid": "Q9162657",
+    "wikidata": "https://www.wikidata.org/wiki/Q9162657",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q9162657",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.39835,
+     52.52081
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Le Moulin de la Galette",
+    "year": "1886",
+    "location": "Alte Nationalgalerie",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Le%20Moulin%20de%20la%20Galette%20%281886%29%20-%20Berlin.jpg?width=500",
+    "qid": "Q26220186",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220186",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220186",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "alte-nationalgalerie",
+    "location_src": "Alte Nationalgalerie",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Portrait of Camille Roulin",
+    "year": "1888",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20Camille%20Roulin%20-%20Vincent%20van%20Gogh%20%28Unframed%29.jpg?width=500",
+    "qid": "Q19836185",
+    "wikidata": "https://www.wikidata.org/wiki/Q19836185",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19836185",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.32653,
+     48.85997
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "L'Arlésienne",
+    "year": "1888",
+    "location": "Musée d'Orsay",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20The%20Arlesienne%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q26221124",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221124",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221124",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-d-orsay",
+    "location_src": "Musée d'Orsay",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "7th arrondissement of Paris"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Self-Portrait with Straw Hat",
+    "year": "1887",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Selbstbildnis%20mit%20Strohhut2.jpeg?width=500",
+    "qid": "Q26221136",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221136",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221136",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.75566,
+     37.98123
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Head of a Peasant with Cap",
+    "year": "1885",
+    "location": "Collection Stavros Niarchos",
+    "city": "Paris",
+    "country": "Greece",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Kopf%20eines%20Bauern%20mit%20M%C3%BCtze2.jpeg?width=500",
+    "qid": "Q28146903",
+    "wikidata": "https://www.wikidata.org/wiki/Q28146903",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28146903",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "collection-stavros-niarchos",
+    "location_src": "Collection Stavros Niarchos",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Olive Grove",
+    "year": "1889",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Olive%20grove%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q19836234",
+    "wikidata": "https://www.wikidata.org/wiki/Q19836234",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19836234",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.09417,
+     42.33944
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Weaver",
+    "year": "1884",
+    "location": "Museum of Fine Arts Boston",
+    "city": "Boston",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Weaver%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q20630408",
+    "wikidata": "https://www.wikidata.org/wiki/Q20630408",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20630408",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-fine-arts-boston",
+    "location_src": "Museum of Fine Arts Boston",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "The Olive Orchard",
+    "year": "1889",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20The%20Olive%20Orchard.jpg?width=500",
+    "qid": "Q20190016",
+    "wikidata": "https://www.wikidata.org/wiki/Q20190016",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20190016",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.75566,
+     37.98123
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Les Alyscamps",
+    "year": "1888",
+    "location": "Collection Stavros Niarchos",
+    "city": "Paris",
+    "country": "Greece",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Les%20Alyscamps%2C%20Allee%20in%20Arles.jpeg?width=500",
+    "qid": "Q26220290",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220290",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220290",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "collection-stavros-niarchos",
+    "location_src": "Collection Stavros Niarchos",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Irises",
+    "year": "1890",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Irises%20%281890%29.jpg?width=500",
+    "qid": "Q19911667",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911667",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911667",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.56176,
+     47.35305
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Self-Portrait",
+    "year": "1887",
+    "location": "Foundation E.G. Bührle Collection",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Selbstbildnis%2029.jpeg?width=500",
+    "qid": "Q26220249",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220249",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220249",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "foundation-e-g-buhrle-collection",
+    "location_src": "Foundation E.G. Bührle Collection",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.8811,
+     52.3583
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "The Zouave",
+    "year": "1888",
+    "location": "Van Gogh Museum",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Der%20Zuave%20%28Halbfigur%29.jpeg?width=500",
+    "qid": "Q7776916",
+    "wikidata": "https://www.wikidata.org/wiki/Q7776916",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q7776916",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "van-gogh-museum",
+    "location_src": "Van Gogh Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Shoes",
+    "year": "1888",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20Van%20Gogh%20-%20Shoes%202.jpg?width=500",
+    "qid": "Q19911520",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911520",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911520",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     132.45806,
+     34.39867
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Daubigny's Garden",
+    "year": "1890",
+    "location": "Hiroshima Museum of Art",
+    "city": "Motomachi",
+    "country": "Japan",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20Willem%20van%20Gogh%20021.jpg?width=500",
+    "qid": "Q27700844",
+    "wikidata": "https://www.wikidata.org/wiki/Q27700844",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27700844",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "hiroshima-museum-of-art",
+    "location_src": "Hiroshima Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Roses",
+    "year": "1890",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Vase%20of%20Roses.jpg?width=500",
+    "qid": "Q19904856",
+    "wikidata": "https://www.wikidata.org/wiki/Q19904856",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19904856",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.67388,
+     50.10322
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Portrait of Dr. Gachet",
+    "year": "1890",
+    "location": "Städel Museum",
+    "city": "Frankfurt",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Bildnis%20Doktor%20Gachet.jpeg?width=500",
+    "qid": "Q17023940",
+    "wikidata": "https://www.wikidata.org/wiki/Q17023940",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q17023940",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "stadel-museum",
+    "location_src": "Städel Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -76.6195,
+     39.326
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Pair of Shoes, A",
+    "year": "1887",
+    "location": "Baltimore Museum of Art",
+    "city": "Baltimore",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Shoes%20-%20My%20Dream.jpg?width=500",
+    "qid": "Q26220236",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220236",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220236",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "baltimore-museum-of-art",
+    "location_src": "Baltimore Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.30754,
+     47.48138
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Le Moulin de la Galette",
+    "year": "1886",
+    "location": "Museum Langmatt",
+    "city": "Baden",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Le%20Moulin%20de%20la%20Galette%20-%20Museum%20Langmatt-8617%20%28without%20frame%29.jpg?width=500",
+    "qid": "Q26220185",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220185",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220185",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-langmatt",
+    "location_src": "Museum Langmatt",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.56662,
+     48.14521
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "The Langlois Bridge at Arles",
+    "year": "1888",
+    "location": "Munich Central Collecting Point",
+    "city": "Munich",
+    "country": "allied-occupied Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Die%20Br%C3%BCcke%20von%20Langlois%20in%20Arles2.jpeg?width=500",
+    "qid": "Q26221154",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221154",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221154",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "munich-central-collecting-point",
+    "location_src": "Munich Central Collecting Point",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.19569,
+     55.9509
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Head of a Peasant Woman",
+    "year": "1885",
+    "location": "Scottish National Gallery",
+    "city": "City of Edinburgh",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Head%20of%20a%20Peasant%20Woman%20%281885%29.jpg?width=500",
+    "qid": "Q26220146",
+    "wikidata": "https://www.wikidata.org/wiki/Q26220146",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26220146",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "scottish-national-gallery",
+    "location_src": "National Galleries of Scotland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     10.72917,
+     59.91167
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Self-portrait",
+    "year": "1889",
+    "location": "National Museum of Norway",
+    "city": "Oslo",
+    "country": "Norway",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Self-portrait%2C%201889%20%28Nasjonalmuseet%2C%20Oslo%29.jpg?width=500",
+    "qid": "Q9162686",
+    "wikidata": "https://www.wikidata.org/wiki/Q9162686",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q9162686",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-of-norway",
+    "location_src": "National Museum of Norway",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.7426,
+     37.96982
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Les Alyscamps",
+    "year": "1888",
+    "location": "Basil and Elise Goulandris Foundation",
+    "city": "Athens",
+    "country": "Greece",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vincent%20van%20Gogh%20-%20Les%20Alyscamps%20%28Goulandris%20Foundation%29.jpg?width=500",
+    "qid": "Q26221152",
+    "wikidata": "https://www.wikidata.org/wiki/Q26221152",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q26221152",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "basil-and-elise-goulandris-foundation",
+    "location_src": "Basil and Elise Goulandris Foundation",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Athens Municipality"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.38083,
+     48.19139
+    ]
+   },
+   "properties": {
+    "painter": "Vincent van Gogh",
+    "title": "Self-portrait",
+    "year": "1888",
+    "location": "Österreichische Galerie Belvedere",
+    "city": "Landstraße",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Gogh%20-%20Selbstbildnis27.jpeg?width=500",
+    "qid": "Q32809202",
+    "wikidata": "https://www.wikidata.org/wiki/Q32809202",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q32809202",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "osterreichische-galerie-belvedere",
+    "location_src": "Österreichische Galerie Belvedere",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

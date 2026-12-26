@@ -1441,6 +1441,78 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.2489,
+     43.7746
+    ]
+   },
+   "properties": {
+    "painter": "Paolo Uccello",
+    "title": "Creation of Adam, animals, and Eve, and the Original Sin",
+    "year": "1420",
+    "location": "Chiostro Verde",
+    "city": "Basilica of Santa Maria Novella",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Uccello%20%E2%80%94%20Creation%20and%20the%20Fall.jpg?width=500",
+    "qid": "Q15965567",
+    "wikidata": "https://www.wikidata.org/wiki/Q15965567",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q15965567",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "chiostro-verde",
+    "location_src": "Chiostro Verde",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.25933,
+     43.7782
+    ]
+   },
+   "properties": {
+    "painter": "Paolo Uccello",
+    "title": "Madonna and Child",
+    "year": "",
+    "location": "Museum of San Marco",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Virgem%20com%20o%20Menino%20Paolo%20Uccello.jpg?width=500",
+    "qid": "Q77266493",
+    "wikidata": "https://www.wikidata.org/wiki/Q77266493",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q77266493",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museum-of-san-marco",
+    "location_src": "Museum of San Marco",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

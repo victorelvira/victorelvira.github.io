@@ -393,13 +393,19 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q141118099 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "national-museum-of-abruzzo",
     "location_src": "National Museum of Abruzzo",
     "form": "painting",
     "_title_was": "Q141118099",
-    "_title_src": "wikidata label (fr)"
+    "_title_src": "wikidata label (fr)",
+    "qid": "Q141118099"
    }
   },
   {
@@ -740,11 +746,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q19911551 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "metropolitan-museum-of-art",
     "location_src": "Metropolitan Museum of Art",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q19911551"
    }
   },
   {
@@ -1012,11 +1024,17 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "qid": {
+      "at": "2026-10-19",
+      "source": "Wikidata reconciliation",
+      "note": "matched to Q25403919 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
     "museum_id": "civic-pinacotheca-of-reggio-calabria",
     "location_src": "Civic Pinacotheca of Reggio Calabria",
-    "form": "painting"
+    "form": "painting",
+    "qid": "Q25403919"
    }
   },
   {
@@ -2383,6 +2401,285 @@
     },
     "museum_id": "national-museum-of-abruzzo",
     "location_src": "National Museum of Abruzzo",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     15.56112,
+     38.2088
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Ecce homo",
+    "year": "",
+    "location": "Regional museum of Messina",
+    "city": "Messina",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Museo%20regionale%20di%20messina%2C%20antonello%20da%20messina%2C%20madonna%20col%20bambino%20e%20cristo%20in%20piet%C3%A0%2002.JPG?width=500",
+    "qid": "Q141107713",
+    "wikidata": "https://www.wikidata.org/wiki/Q141107713",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141107713",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "regional-museum-of-messina",
+    "location_src": "Regional museum of Messina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Portrait of a Young Man",
+    "year": "1470",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Young%20Man%20MET%20DP120669.jpg?width=500",
+    "qid": "Q19911579",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911579",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911579",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Messina",
+    "creation_lat": 38.193611,
+    "creation_lon": 15.554167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.49214,
+     41.91421
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Portrait of a Man",
+    "year": "1476",
+    "location": "Galleria Borghese",
+    "city": "Rome",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Antonello%20da%20messina%2C%20ritratto%20d%27uomo%2C%201474-75%2C%2002.jpg?width=500",
+    "qid": "Q98852368",
+    "wikidata": "https://www.wikidata.org/wiki/Q98852368",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q98852368",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "galleria-borghese",
+    "location_src": "Galleria Borghese",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Roma Capitale"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Portrait of a Young Man",
+    "year": "1477",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Portrait%20of%20a%20Young%20Man%20A22187.jpg?width=500",
+    "qid": "Q20174221",
+    "wikidata": "https://www.wikidata.org/wiki/Q20174221",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20174221",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Messina",
+    "creation_lat": 38.193611,
+    "creation_lon": 15.554167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.93024,
+     44.41083
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Ecce Homo",
+    "year": "1474",
+    "location": "National Galleries of Palazzo Spinola",
+    "city": "Genoa",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Antonello%20da%20Messina%20003.jpg?width=500",
+    "qid": "Q19966573",
+    "wikidata": "https://www.wikidata.org/wiki/Q19966573",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19966573",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Messina",
+    "creation_lat": 38.193611,
+    "creation_lon": 15.554167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-galleries-of-palazzo-spinola",
+    "location_src": "National Galleries of Palazzo Spinola",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57,
+     48.14833
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Virgin Annunciate",
+    "year": "1473",
+    "location": "Alte Pinakothek",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Antonello%20da%20Messina%20036.jpg?width=500",
+    "qid": "Q7933882",
+    "wikidata": "https://www.wikidata.org/wiki/Q7933882",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q7933882",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Messina",
+    "creation_lat": 38.193611,
+    "creation_lon": 15.554167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "alte-pinakothek",
+    "location_src": "Alte Pinakothek",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Bavarian State Painting Collections"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.5,
+     42.5
+    ]
+   },
+   "properties": {
+    "painter": "Antonello da Messina",
+    "title": "Portrait of a Man",
+    "year": "1475",
+    "location": "Italy",
+    "city": "",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Antonello%20da%20Messina%20-%20Portrait%20of%20a%20Man%20-%20National%20Gallery%20London.jpg?width=500",
+    "qid": "Q3937397",
+    "wikidata": "https://www.wikidata.org/wiki/Q3937397",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3937397",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "italy",
+    "location_src": "Italy",
     "kind": "museum",
     "form": "painting"
    }

@@ -2045,6 +2045,86 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.7369,
+     51.0528
+    ]
+   },
+   "properties": {
+    "painter": "Pieter Bruegel the Elder",
+    "title": "John the Baptist preaching",
+    "year": "1600",
+    "location": "Gemäldegalerie Alte Meister",
+    "city": "Dresden",
+    "country": "Germany",
+    "attribution": "copy or later version",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pieter%20Brueghel%20%28I%29%20-%20Die%20Predigt%20Johannes%20des%20T%C3%A4ufers%2C%20Gal.-Nr.%20819%20A.jpg?width=500",
+    "qid": "Q141741628",
+    "wikidata": "https://www.wikidata.org/wiki/Q141741628",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q141741628",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-alte-meister",
+    "location_src": "Gemäldegalerie Alte Meister",
+    "kind": "museum",
+    "form": "painting",
+    "_overrides": {
+     "attribution": {
+      "at": "2026-10-19",
+      "source": "tier-2 cleaning",
+      "was": "generally accepted",
+      "note": "dated 1600, after death (1525–1569) → later copy / not autograph at this date (Timeline anomaly)"
+     }
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.47334,
+     51.91421
+    ]
+   },
+   "properties": {
+    "painter": "Pieter Bruegel the Elder",
+    "title": "The Tower of Babel",
+    "year": "1568",
+    "location": "Museum Boijmans Van Beuningen",
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pieter%20Bruegel%20the%20Elder%20-%20The%20Tower%20of%20Babel%20%28Rotterdam%29%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q15295671",
+    "wikidata": "https://www.wikidata.org/wiki/Q15295671",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q15295671",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Brussels",
+    "creation_lat": 50.846667,
+    "creation_lon": 4.3525,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-boijmans-van-beuningen",
+    "location_src": "Museum Boijmans Van Beuningen",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

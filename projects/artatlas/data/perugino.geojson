@@ -6480,6 +6480,512 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.26474,
+     43.77423
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Pazzi Crucifixion",
+    "year": "1495",
+    "location": "Church of Santa Maria Maddalena dei Pazzi",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%2C%20crocifissione%20con%20la%20maddalena%2C%20la%20madonna%2C%20s.%20giovanni%20e%20i%20ss.%20bernardo%20e%20benedetto%2C%201493-96%2C%2001%20%28cropped%29.JPG?width=500",
+    "qid": "Q3207987",
+    "wikidata": "https://www.wikidata.org/wiki/Q3207987",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3207987",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "church-of-santa-maria-maddalena-dei-pazzi",
+    "location_src": "Church of Santa Maria Maddalena dei Pazzi",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.00393,
+     42.95479
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Adoration of the Magi 2",
+    "year": "1504",
+    "location": "Oratory of Santa Maria dei Bianchi",
+    "city": "Città della Pieve",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20cat68.jpg?width=500",
+    "qid": "Q3201475",
+    "wikidata": "https://www.wikidata.org/wiki/Q3201475",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3201475",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "oratory-of-santa-maria-dei-bianchi",
+    "location_src": "Oratory of Santa Maria dei Bianchi",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -87.62389,
+     41.87944
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Baptism of Christ",
+    "year": "1506",
+    "location": "Art Institute of Chicago",
+    "city": "Chicago",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%20-%20The%20Baptism%20of%20Christ%20-%201933.1023%20-%20Art%20Institute%20of%20Chicago.jpg?width=500",
+    "qid": "Q20268470",
+    "wikidata": "https://www.wikidata.org/wiki/Q20268470",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20268470",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "art-institute-of-chicago",
+    "location_src": "Art Institute of Chicago",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.36472,
+     52.50861
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Virgin and Child",
+    "year": "",
+    "location": "Gemäldegalerie Berlin",
+    "city": "Berlin",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nachahmer%2C%20Pietro%20Perugino%20-%20The%20Virgin%20and%20Child%20-%20III.461%20-%20Gem%C3%A4ldegalerie.jpg?width=500",
+    "qid": "Q107435892",
+    "wikidata": "https://www.wikidata.org/wiki/Q107435892",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q107435892",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "gemaldegalerie-berlin",
+    "location_src": "Gemäldegalerie Berlin",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Bezirk Mitte"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.454433,
+     41.902956
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Baptism of Christ",
+    "year": "1482",
+    "location": "Sistine Chapel",
+    "city": "Vatican City",
+    "country": "Vatican City",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20-%20Baptism%20of%20Christ%20-%20Sistine%20Chapel%20-%20cat13a.jpg?width=500",
+    "qid": "Q3220286",
+    "wikidata": "https://www.wikidata.org/wiki/Q3220286",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3220286",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "sistine-chapel",
+    "location_src": "Sistine Chapel",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.31361,
+     59.94056
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Portrait of a Young Man",
+    "year": "1500",
+    "location": "Hermitage Museum",
+    "city": "Saint Petersburg",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20-%20portr%C3%A9t%20mlad%C3%A9ho%20mu%C5%BEe.jpg?width=500",
+    "qid": "Q21727868",
+    "wikidata": "https://www.wikidata.org/wiki/Q21727868",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q21727868",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "hermitage-museum",
+    "location_src": "Hermitage Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.38845,
+     43.11156
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Baptism of Christ",
+    "year": "1507",
+    "location": "National Gallery of Umbria",
+    "city": "Perugia",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20cat87b.jpg?width=500",
+    "qid": "Q108544761",
+    "wikidata": "https://www.wikidata.org/wiki/Q108544761",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q108544761",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-gallery-of-umbria",
+    "location_src": "National Gallery of Umbria",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     1.08139,
+     51.27881
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Baptism of Christ",
+    "year": "",
+    "location": "Canterbury Museums and Galleries",
+    "city": "Canterbury",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%20%28c.1450-1523%29%20%28after%29%20-%20The%20Baptism%20of%20Christ%20-%20CANCM-4030%20-%20Canterbury%20Museums%20and%20Galleries.jpg?width=500",
+    "qid": "Q120013379",
+    "wikidata": "https://www.wikidata.org/wiki/Q120013379",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q120013379",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "canterbury-museums-and-galleries",
+    "location_src": "Canterbury Museums and Galleries",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.40754,
+     41.8269
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Madonna and Child",
+    "year": "",
+    "location": "Rhode Island School of Design Museum",
+    "city": "Providence",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20-%20Madonna%20and%20Child%20-%2016.236%20-%20Rhode%20Island%20School%20of%20Design%20Museum.jpg?width=500",
+    "qid": "Q64514536",
+    "wikidata": "https://www.wikidata.org/wiki/Q64514536",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64514536",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "rhode-island-school-of-design-museum",
+    "location_src": "Rhode Island School of Design Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -6.25255,
+     53.34091
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Lamentation over the Dead Christ",
+    "year": "1495",
+    "location": "National Gallery of Ireland",
+    "city": "Dublin City",
+    "country": "Ireland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%20-%20The%20Lamentation%20over%20the%20Dead%20Christ%2C%20c.1495.jpg?width=500",
+    "qid": "Q77990379",
+    "wikidata": "https://www.wikidata.org/wiki/Q77990379",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q77990379",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Florence",
+    "creation_lat": 43.771389,
+    "creation_lon": 11.254167,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-ireland",
+    "location_src": "National Gallery of Ireland",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.15331,
+     41.36833
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Virgin and Child",
+    "year": "",
+    "location": "Museu Nacional d'Art de Catalunya",
+    "city": "Sants-Montjuïc",
+    "country": "Spain",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/School%20of%20Perugino%20-%20Virgin%20and%20Child%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q23933499",
+    "wikidata": "https://www.wikidata.org/wiki/Q23933499",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q23933499",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "museu-nacional-d-art-de-catalunya",
+    "location_src": "Museu Nacional d'Art de Catalunya",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -76.6165,
+     39.29642
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Madonna and Child",
+    "year": "1520",
+    "location": "Walters Art Museum",
+    "city": "Baltimore",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%20-%20Madonna%20and%20Child%20-%20Walters%2037475.jpg?width=500",
+    "qid": "Q18749332",
+    "wikidata": "https://www.wikidata.org/wiki/Q18749332",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q18749332",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "walters-art-museum",
+    "location_src": "Walters Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.26128,
+     43.7769
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "The Assumption of the Virgin",
+    "year": "",
+    "location": "Santissima Annunziata",
+    "city": "Florence",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Perugino%2C%20assunta%20dell%27annunziata%2001.jpg?width=500",
+    "qid": "Q71664838",
+    "wikidata": "https://www.wikidata.org/wiki/Q71664838",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q71664838",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "santissima-annunziata",
+    "location_src": "Santissima Annunziata",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.705037844,
+     42.956205662
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Baptism of Christ",
+    "year": "1510",
+    "location": "Oratorio della Nunziatella",
+    "city": "Foligno",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Foligno064.jpg?width=500",
+    "qid": "Q25410351",
+    "wikidata": "https://www.wikidata.org/wiki/Q25410351",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q25410351",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "oratorio-della-nunziatella",
+    "location_src": "Oratorio della Nunziatella",
+    "kind": "church",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.1898,
+     43.0253
+    ]
+   },
+   "properties": {
+    "painter": "Pietro Perugino",
+    "title": "Madonna and Child",
+    "year": "1522",
+    "location": "Chiesa dell'Annunziata",
+    "city": "Perugia",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20Perugino%20cat98.jpg?width=500",
+    "qid": "Q3213782",
+    "wikidata": "https://www.wikidata.org/wiki/Q3213782",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q3213782",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "chiesa-dell-annunziata",
+    "location_src": "Chiesa dell'Annunziata",
+    "kind": "church",
+    "form": "painting"
+   }
   }
  ]
 }

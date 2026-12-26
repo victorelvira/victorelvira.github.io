@@ -39157,6 +39157,212 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.02,
+     38.89139
+    ]
+   },
+   "properties": {
+    "painter": "Pierre-Auguste Renoir",
+    "title": "Camille Monet und ihr Sohn Jean in Argenteuil",
+    "year": "1874",
+    "location": "National Gallery of Art",
+    "city": "Washington, D.C.",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Auguste%20Renoir%20-%20Madame%20Monet%20and%20her%20Son.jpg?width=500",
+    "qid": "Q139895039",
+    "wikidata": "https://www.wikidata.org/wiki/Q139895039",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q139895039",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "national-gallery-of-art",
+    "location_src": "National Gallery of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.54806,
+     47.37028
+    ]
+   },
+   "properties": {
+    "painter": "Pierre-Auguste Renoir",
+    "title": "Seascape",
+    "year": "1879",
+    "location": "Kunsthaus Zürich",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Auguste%20Renoir%20-%20Marine%20-%202634%20-%20Kunsthaus%20Z%C3%BCrich.jpg?width=500",
+    "qid": "Q108515220",
+    "wikidata": "https://www.wikidata.org/wiki/Q108515220",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q108515220",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthaus-zurich",
+    "location_src": "Kunsthaus Zürich",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.2136,
+     42.7078
+    ]
+   },
+   "properties": {
+    "painter": "Pierre-Auguste Renoir",
+    "title": "Self-Portrait",
+    "year": "1875",
+    "location": "Clark Art Institute",
+    "city": "Massachusetts",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierre-Auguste%20Renoir%20-%20Autoportrait%2C%201875.jpg?width=500",
+    "qid": "Q104773695",
+    "wikidata": "https://www.wikidata.org/wiki/Q104773695",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104773695",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "clark-art-institute",
+    "location_src": "Clark Art Institute",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.73167,
+     47.51111
+    ]
+   },
+   "properties": {
+    "painter": "Pierre-Auguste Renoir",
+    "title": "La Grenouillère",
+    "year": "1869",
+    "location": "Am Römerholz",
+    "city": "Winterthur",
+    "country": "Switzerland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Renoir%20-%20La%20Grenouill%C3%A8re%20-%20Am%20R%C3%B6merholz.jpg?width=500",
+    "qid": "Q91932601",
+    "wikidata": "https://www.wikidata.org/wiki/Q91932601",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q91932601",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "am-romerholz-2",
+    "location_src": "Am Römerholz",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     37.60603,
+     55.74703
+    ]
+   },
+   "properties": {
+    "painter": "Pierre-Auguste Renoir",
+    "title": "La Grenouillere",
+    "year": "1869",
+    "location": "Pushkin Museum",
+    "city": "Moscow",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bathing%20in%20the%20Siene%20IMG%206906.JPG?width=500",
+    "qid": "Q104233019",
+    "wikidata": "https://www.wikidata.org/wiki/Q104233019",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104233019",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "pushkin-museum",
+    "location_src": "Pushkin Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Khamovniki District"
+   }
   }
  ]
 }

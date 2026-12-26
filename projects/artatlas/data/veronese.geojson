@@ -12445,6 +12445,625 @@
     "kind": "church",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3616,
+     48.20388
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Venus and Adonis",
+    "year": "1586",
+    "location": "Kunsthistorisches Museum",
+    "city": "Vienna",
+    "country": "Austria",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Caliari%2C%20gen.%20Veronese%2C%20%2C%20Kunsthistorisches%20Museum%20Wien%2C%20Gem%C3%A4ldegalerie%20-%20Venus%20und%20Adonis%20-%20GG%201527%20-%20Kunsthistorisches%20Museum.jpg?width=500",
+    "qid": "Q27979456",
+    "wikidata": "https://www.wikidata.org/wiki/Q27979456",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27979456",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "kunsthistorisches-museum",
+    "location_src": "Kunsthistorisches Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.13804,
+     50.8237
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Family of Darius Before Alexander",
+    "year": "",
+    "location": "Brighton Museum & Art Gallery",
+    "city": "Brighton and Hove",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-1588%29%20%28after%29%20-%20The%20Family%20of%20Darius%20Before%20Alexander%20-%20FA000207%20-%20Brighton%20Museum%20%5E%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119457526",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457526",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457526",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "brighton-museum-art-gallery",
+    "location_src": "Brighton Museum & Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.06472,
+     42.35944
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Mystic Marriage of St. Catherine",
+    "year": "1550",
+    "location": "Detroit Institute of Arts",
+    "city": "Detroit",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20-%20The%20Mystic%20Marriage%20of%20St.%20Catherine%20-%2044.265%20-%20Detroit%20Institute%20of%20Arts.jpg?width=500",
+    "qid": "Q64515805",
+    "wikidata": "https://www.wikidata.org/wiki/Q64515805",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q64515805",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "detroit-institute-of-arts",
+    "location_src": "Detroit Institute of Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     14.292,
+     48.2901
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Portrait of a man",
+    "year": "1553",
+    "location": "Führermuseum",
+    "city": "Linz",
+    "country": "German Reich",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%28Paolo%20Caliari%2C%20gen.%29%20%281528-1588%29%20-%20Bildnis%20eines%20Mannes%20im%20pelzbesetztem%20Mantel%20-%201403%20-%20F%C3%BChrermuseum.jpg?width=500",
+    "qid": "Q28071195",
+    "wikidata": "https://www.wikidata.org/wiki/Q28071195",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28071195",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "fuhrermuseum",
+    "location_src": "Führermuseum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     4.47334,
+     51.91421
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Supper at Emmaus",
+    "year": "1567",
+    "location": "Museum Boijmans Van Beuningen",
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20-%20De%20maaltijd%20te%20Emmaus%20-%202571%20%28OK%29%20-%20Museum%20Boijmans%20Van%20Beuningen.jpg?width=500",
+    "qid": "Q19925857",
+    "wikidata": "https://www.wikidata.org/wiki/Q19925857",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19925857",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-boijmans-van-beuningen",
+    "location_src": "Museum Boijmans Van Beuningen",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.17281,
+     39.96064
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Baptism of Christ",
+    "year": "",
+    "location": "Barnes Foundation",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Veronese%20%28Paolo%20Caliari%29%20-%20Baptism%20of%20Christ%20-%20BF800%20-%20Barnes%20Foundation.jpg?width=500",
+    "qid": "Q28131028",
+    "wikidata": "https://www.wikidata.org/wiki/Q28131028",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28131028",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "barnes-foundation",
+    "location_src": "Barnes Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.57,
+     48.14833
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Mystic marriage of Saint Catherine of Alexandria",
+    "year": "1558",
+    "location": "Alte Pinakothek",
+    "city": "Munich",
+    "country": "Germany",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/VERONESE-PAOLO-VERMAEHLUNG-DER-HL-KATHARINA-2789%20BSTGS.jpg?width=500",
+    "qid": "Q30095370",
+    "wikidata": "https://www.wikidata.org/wiki/Q30095370",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q30095370",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "alte-pinakothek",
+    "location_src": "Alte Pinakothek",
+    "kind": "museum",
+    "form": "painting",
+    "venue_of": "Bavarian State Painting Collections"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     19.07678,
+     47.51587
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Crucifixion",
+    "year": "1580",
+    "location": "Museum of Fine Arts, Budapest",
+    "city": "Budapest",
+    "country": "Hungary",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%2C%20Crocifissione%20Budapest.jpg?width=500",
+    "qid": "Q50975717",
+    "wikidata": "https://www.wikidata.org/wiki/Q50975717",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q50975717",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "museum-of-fine-arts-budapest",
+    "location_src": "Museum of Fine Arts, Budapest",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Budapest district XIV"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.32814,
+     45.43108
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Crucifixion",
+    "year": "1580",
+    "location": "Gallerie dell'Accademia",
+    "city": "Venice",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Accademia%20-%20Crucifixion%20by%20Veronese.jpg?width=500",
+    "qid": "Q124251835",
+    "wikidata": "https://www.wikidata.org/wiki/Q124251835",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q124251835",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "gallerie-dell-accademia",
+    "location_src": "Gallerie dell'Accademia",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.1274,
+     53.5207
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Annunciation",
+    "year": "",
+    "location": "Danum Gallery, Library and Museum",
+    "city": "Doncaster",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-1588%29%20%28attributed%20to%29%20-%20The%20Annunciation%20-%20DONMG%20%2C%20218.48%20-%20Danum%20Gallery%2C%20Library%20and%20Museum.jpg?width=500",
+    "qid": "Q119457588",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457588",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457588",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "danum-gallery-library-and-museum",
+    "location_src": "Danum Gallery, Library and Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.97967,
+     53.41007
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Feast in the House of Levi",
+    "year": "",
+    "location": "Walker Art Gallery",
+    "city": "Liverpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-1588%29%20%28after%29%20-%20The%20Feast%20in%20the%20House%20of%20Levi%20-%20WAG%202855%20-%20Walker%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119457529",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457529",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457529",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "walker-art-gallery",
+    "location_src": "Walker Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.02035,
+     51.5913
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Venus and Adonis",
+    "year": "1570",
+    "location": "William Morris Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-1588%29%20%28attributed%20to%29%20-%20Venus%20and%20Adonis%20-%20BrO57%20-%20William%20Morris%20Gallery.jpg?width=500",
+    "qid": "Q119457517",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457517",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457517",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "william-morris-gallery",
+    "location_src": "William Morris Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -58.39297,
+     -34.58399
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Mystic marriage of Saint Catherine of Alexandria",
+    "year": "",
+    "location": "National Museum of Fine Arts, Argentina",
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/El%20matrimonio%20m%C3%ADstico%20de%20Santa%20Catalina%20-%20Paolo%20Caliari%20%28Atribu%C3%ADdo%29.jpg?width=500",
+    "qid": "Q27950541",
+    "wikidata": "https://www.wikidata.org/wiki/Q27950541",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q27950541",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-of-fine-arts-argentina",
+    "location_src": "National Museum of Fine Arts, Argentina",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.97967,
+     53.41007
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "The Crucifixion",
+    "year": "",
+    "location": "Walker Art Gallery",
+    "city": "Liverpool",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-1588%29%20%28after%29%20-%20The%20Crucifixion%20-%20WAG%206943%20-%20Walker%20Art%20Gallery.jpg?width=500",
+    "qid": "Q119457573",
+    "wikidata": "https://www.wikidata.org/wiki/Q119457573",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119457573",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "walker-art-gallery",
+    "location_src": "Walker Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.93214,
+     44.41128
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Judith and Holofernes",
+    "year": "1580",
+    "location": "Musei di Strada Nuova",
+    "city": "Genoa",
+    "country": "Italy",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Veronese%20%28Paolo%20Caliari%29%20-%20Judith%20and%20Holofernes%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q28810765",
+    "wikidata": "https://www.wikidata.org/wiki/Q28810765",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28810765",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musei-di-strada-nuova",
+    "location_src": "Musei di Strada Nuova",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.11771,
+     51.51157
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Baptism of Christ",
+    "year": "1580",
+    "location": "Courtauld Gallery",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Veronese%20%28and%20workshop%29%20-%20Baptism%20of%20Christ%2C%201580%E2%80%931588.jpg?width=500",
+    "qid": "Q118876353",
+    "wikidata": "https://www.wikidata.org/wiki/Q118876353",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q118876353",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Venice",
+    "creation_lat": 45.4375,
+    "creation_lon": 12.335833,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "courtauld-gallery",
+    "location_src": "Courtauld Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.55944,
+     41.65833
+    ]
+   },
+   "properties": {
+    "painter": "Veronese",
+    "title": "Christ and the Centurion",
+    "year": "",
+    "location": "Toledo Museum of Art",
+    "city": "Toledo",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Christ%20and%20the%20Centurion%20.jpg?width=500",
+    "qid": "Q78675326",
+    "wikidata": "https://www.wikidata.org/wiki/Q78675326",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q78675326",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "toledo-museum-of-art",
+    "location_src": "Toledo Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

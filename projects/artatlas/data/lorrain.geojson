@@ -8191,6 +8191,387 @@
     "kind": "museum",
     "form": "painting"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.9631,
+     40.7794
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "The Ford",
+    "year": "1648",
+    "location": "Metropolitan Museum of Art",
+    "city": "New York",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Ford%20MET%20DP123844.jpg?width=500",
+    "qid": "Q19911635",
+    "wikidata": "https://www.wikidata.org/wiki/Q19911635",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q19911635",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "metropolitan-museum-of-art",
+    "location_src": "Metropolitan Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.17162,
+     51.49685
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral Landscape",
+    "year": "",
+    "location": "Victoria and Albert Museum",
+    "city": "London",
+    "country": "United Kingdom",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20%281604-1682%29%20%28style%20of%29%20-%20Pastoral%20Landscape%20-%201345-1869%20-%20Victoria%20and%20Albert%20Museum.jpg?width=500",
+    "qid": "Q119625965",
+    "wikidata": "https://www.wikidata.org/wiki/Q119625965",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q119625965",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "victoria-and-albert-museum",
+    "location_src": "Victoria and Albert Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Royal Borough of Kensington and Chelsea"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.27417,
+     44.95861
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral Landscape",
+    "year": "1638",
+    "location": "Minneapolis Institute of Art",
+    "city": "Minneapolis",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Gell%C3%A9e%20%28called%20Le%20Lorrain%29%20-%20Pastoral%20Landscape%20-%20Google%20Art%20Project.jpg?width=500",
+    "qid": "Q20891370",
+    "wikidata": "https://www.wikidata.org/wiki/Q20891370",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q20891370",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "minneapolis-institute-of-art",
+    "location_src": "Minneapolis Institute of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -72.93096,
+     41.30839
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral Landscape",
+    "year": "1648",
+    "location": "Yale University Art Gallery",
+    "city": "New Haven",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Gell%C3%A9e%20-%20Pastoral%20Landscape%20-%201959.47%20-%20Yale%20University%20Art%20Gallery.jpg?width=500",
+    "qid": "Q49213104",
+    "wikidata": "https://www.wikidata.org/wiki/Q49213104",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q49213104",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "yale-university-art-gallery",
+    "location_src": "Yale University Art Gallery",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.7524,
+     48.5799
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Landscape with the Flight into Egypt",
+    "year": "1639",
+    "location": "Musée des Beaux-Arts de Strasbourg",
+    "city": "Strasbourg",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lorrain%20-%20Fuite%20en%20Egypte.%20Flight%20into%20Egypt.%20vers%201640.%20Strasbourg.jpg?width=500",
+    "qid": "Q92998856",
+    "wikidata": "https://www.wikidata.org/wiki/Q92998856",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q92998856",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "musee-des-beaux-arts-de-strasbourg",
+    "location_src": "Musée des Beaux-Arts de Strasbourg",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Landscape with shepherds",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20-%20Landscape%20with%20shepherds%20-%20186694%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104532606",
+    "wikidata": "https://www.wikidata.org/wiki/Q104532606",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104532606",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -117.1496,
+     32.7318
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral Landscape",
+    "year": "1646",
+    "location": "Timken Museum of Art",
+    "city": "San Diego",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pastoral%20Landscape%20by%20Claude%20Lorrain%2C%20Timken%20Museum%20of%20Art.JPG?width=500",
+    "qid": "Q83742729",
+    "wikidata": "https://www.wikidata.org/wiki/Q83742729",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q83742729",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "timken-museum-of-art",
+    "location_src": "Timken Museum of Art",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -75.17281,
+     39.96064
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral Landscape",
+    "year": "",
+    "location": "Barnes Foundation",
+    "city": "Philadelphia",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20-%20Pastoral%20Landscape%20-%20BF78%20-%20Barnes%20Foundation.jpg?width=500",
+    "qid": "Q28127940",
+    "wikidata": "https://www.wikidata.org/wiki/Q28127940",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q28127940",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "barnes-foundation",
+    "location_src": "Barnes Foundation",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.67556,
+     -23.57361
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Pastoral landscape",
+    "year": "1647",
+    "location": "The Ema Klabin House Museum",
+    "city": "São Paulo",
+    "country": "Brazil",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20-%20Paisagem%20Pastoral.jpg?width=500",
+    "qid": "Q76322973",
+    "wikidata": "https://www.wikidata.org/wiki/Q76322973",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q76322973",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "the-ema-klabin-house-museum",
+    "location_src": "The Ema Klabin House Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -77.47471,
+     37.55642
+    ]
+   },
+   "properties": {
+    "painter": "Claude Lorrain",
+    "title": "Battle on a Bridge",
+    "year": "1655",
+    "location": "Virginia Museum of Fine Arts",
+    "city": "Richmond",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20Richmond.jpg?width=500",
+    "qid": "Q85225476",
+    "wikidata": "https://www.wikidata.org/wiki/Q85225476",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q85225476",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Rome",
+    "creation_lat": 41.893333,
+    "creation_lon": 12.482778,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "virginia-museum-of-fine-arts",
+    "location_src": "Virginia Museum of Fine Arts",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }

@@ -5083,6 +5083,161 @@
     "form": "painting",
     "city_src": "1st arrondissement of Paris"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     21.02472,
+     52.23167
+    ]
+   },
+   "properties": {
+    "painter": "Jacques-Louis David",
+    "title": "Lictors bring to Brutus the bodies of his sons",
+    "year": "",
+    "location": "National Museum in Warsaw",
+    "city": "Śródmieście",
+    "country": "Poland",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jacques-Louis%20David%20-%20Lictors%20bring%20to%20Brutus%20the%20bodies%20of%20his%20sons%20-%20M.Ob.1258%20MNW%20-%20National%20Museum%20in%20Warsaw.jpg?width=500",
+    "qid": "Q104546987",
+    "wikidata": "https://www.wikidata.org/wiki/Q104546987",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q104546987",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "museum_id": "national-museum-in-warsaw",
+    "location_src": "National Museum in Warsaw",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     37.60603,
+     55.74703
+    ]
+   },
+   "properties": {
+    "painter": "Jacques-Louis David",
+    "title": "Andromache Mourning Hector",
+    "year": "1783",
+    "location": "Pushkin Museum",
+    "city": "Moscow",
+    "country": "Russia",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Andromache%20Mourning%20Hector%20%28The%20Sorrow%20of%20Andromache%29%20by%20Jacques-Louis%20David%2C%201783%2C%20Pushkin%20Museum.JPG?width=500",
+    "qid": "Q137939688",
+    "wikidata": "https://www.wikidata.org/wiki/Q137939688",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q137939688",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "pushkin-museum",
+    "location_src": "Pushkin Museum",
+    "kind": "museum",
+    "form": "painting",
+    "city_src": "Khamovniki District"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -74.6578,
+     40.3472
+    ]
+   },
+   "properties": {
+    "painter": "Jacques-Louis David",
+    "title": "The Death of Socrates",
+    "year": "1787",
+    "location": "Princeton Art Museum",
+    "city": "Princeton",
+    "country": "United States",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/David%20and%20studio%2C%20Jacques-Louis%2C%20The%20Death%20of%20Socrates%2C%20after%201787.jpg?width=500",
+    "qid": "Q52828271",
+    "wikidata": "https://www.wikidata.org/wiki/Q52828271",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q52828271",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "princeton-art-museum",
+    "location_src": "Princeton Art Museum",
+    "kind": "museum",
+    "form": "painting"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.3358,
+     48.8611
+    ]
+   },
+   "properties": {
+    "painter": "Jacques-Louis David",
+    "title": "Belisarius Begging for Alms",
+    "year": "1784",
+    "location": "Louvre",
+    "city": "Paris",
+    "country": "France",
+    "attribution": "generally accepted",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Louvre%20david%20belisaire%20reconnu.JPG?width=500",
+    "qid": "Q29862495",
+    "wikidata": "https://www.wikidata.org/wiki/Q29862495",
+    "_source": {
+     "source": "Wikidata",
+     "url": "https://www.wikidata.org/wiki/Q29862495",
+     "note": "harvested: painting by this creator with an image and a documented collection"
+    },
+    "creation_place": "Paris",
+    "creation_lat": 48.8567,
+    "creation_lon": 2.3522,
+    "_overrides": {
+     "creation": {
+      "at": "2026-10-19",
+      "source": "derived",
+      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     }
+    },
+    "museum_id": "louvre",
+    "location_src": "Louvre",
+    "kind": "museum",
+    "form": "painting"
+   }
   }
  ]
 }
