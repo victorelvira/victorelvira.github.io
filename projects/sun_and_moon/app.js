@@ -1,0 +1,437 @@
+// Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
+import './tips.js?v=0.1.1';
+import { track } from './counts.js?v=0.1.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.1.1';
+import { phase, mod, RAD } from './astro.mjs?v=0.1.1';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.1.1';
+import { horizon, mosaic, heightAt, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.1.1';
+
+const DATA_V = '0.1.1', BUILD_AT = '2026-12-26 23:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+{ const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
+
+// Names of places are data: the same in every language.
+const PLACES = [
+  { name: 'Laredo', lat: 43.4145, lon: -3.4235, tz: 'Europe/Madrid' },
+  { name: 'Santander, La Magdalena', lat: 43.4690, lon: -3.7660, tz: 'Europe/Madrid' },
+  { name: 'San Vicente de la Barquera', lat: 43.3890, lon: -4.3900, tz: 'Europe/Madrid' },
+  { name: 'Vigo, Samil (Illas Cíes)', lat: 42.2100, lon: -8.7765, tz: 'Europe/Madrid' }];
+const SEA = '#2f86b8', LAND = '#c8641b', SUN = '#f2a900', MOON = '#8f9fe0', TARGET = '#d0217a', INK = '#241a12';
+const REACH = 150000, NEAR = 40;      // metres: how far the terrain is read, and from where
+
+const $ = id => document.getElementById(id);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+const S = { ...PLACES[0], eyes: 2, date: '', minute: 0, az: 270, fov: 100, alt: 9, H: null, sky: null, ev: null, year: null, all: null,
+  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', mapLat: PLACES[0].lat, mapLon: PLACES[0].lon, mapZ: 11 };
+
+/* ---------- local time, numbers and names ---------- */
+const clocks = {};
+function parts(ms) {
+  const f = clocks[S.tz] ||= new Intl.DateTimeFormat('en-CA', { timeZone: S.tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const o = {}; for (const p of f.formatToParts(ms)) o[p.type] = p.value; return o;
+}
+const offset = ms => { const o = parts(ms); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - Math.floor(ms / 1000) * 1000; };
+function dayStart(date) { const g = Date.parse(date + 'T00:00Z'); return g - offset(g - offset(g)); }
+const addDays = (date, n) => new Date(Date.parse(date + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const hhmm = ms => { const o = parts(ms + 30000); return `${o.hour}:${o.minute}`; };
+const dateOf = ms => { const o = parts(ms); return `${o.year}-${o.month}-${o.day}`; };
+const today = () => dateOf(Date.now());
+const human = (date, options) => new Date(date + 'T00:00Z').toLocaleDateString(lang, { timeZone: 'UTC', day: 'numeric', month: 'short', ...options });
+const num = (x, digits = 1) => x.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const km = d => d < 1000 ? `${Math.round(d / 10) * 10} m` : `${num(d / 1000, d < 1e4 ? 1 : 0)} km`;
+const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const point = az => { const p = POINTS[Math.round(az / 22.5) % 16]; return lang === 'es' ? p.replaceAll('W', 'O') : p; };
+const now = () => S.d0 + S.minute * MIN;
+
+/* ---------- the day ---------- */
+function track24(body, a, b) { const r = []; for (let x = a; x <= b; x += 4 * MIN) { const p = S.sky.pos(body, x); r.push([p.az, p.app, x]); } return r; }
+function computeDay() {
+  S.d0 = dayStart(S.date); S.d1 = dayStart(addDays(S.date, 1));
+  $('time').max = Math.round((S.d1 - S.d0) / MIN) - 1; S.minute = Math.min(S.minute, +$('time').max);
+  S.sky = skyAt(S.lat, S.lon, S.H);
+  const y = S.date.slice(0, 4), solstice = d => { const x = dayStart(y + d); return track24('sun', x, x + 864e5); };
+  S.paths = { sun: track24('sun', S.d0, S.d1), moon: track24('moon', S.d0, S.d1), solstices: [solstice('-06-21'), solstice('-12-21')] };
+  S.ev = S.H ? { sun: S.sky.day('sun', S.d0, S.d1, MIN), moon: S.sky.day('moon', S.d0, S.d1, MIN) } : null;
+  drawCards(); draw();
+}
+
+/* ---------- the four cards ---------- */
+function card(title, x, flat, none) {
+  if (!x) return `<div class="card"><h3>${title}</h3><b>·</b><p>${none}</p></div>`;
+  const diff = flat ? Math.round((x.t - flat) / MIN) : 0;
+  const where = x.sea ? t('Over the open <strong>sea</strong>, no land in front.') : fill(t('Behind the <strong>terrain</strong>: land {d} away, {h} m high.'), { d: km(x.d), h: Math.round(x.height) });
+  const gap = { n: Math.abs(diff), at: flat ? hhmm(flat) : '' };
+  const versus = !flat ? '' : diff === 0 ? t('Same time as with a flat horizon.') : diff < 0 ? fill(t('{n} min before a flat horizon ({at}).'), gap) : fill(t('{n} min after a flat horizon ({at}).'), gap);
+  return `<div class="card"><h3>${title}</h3><b>${hhmm(x.t)}</b><p>${fill(t('Bearing {az}° ({p}), {alt}° high.'), { az: num(x.az), p: point(x.az), alt: num(x.alt) })}</p><p>${where}</p><p>${versus}</p></div>`;
+}
+function drawCards() {
+  if (!S.ev) { $('cards').innerHTML = ''; return; }
+  const { sun, moon } = S.ev, f = phase(S.d0 + 432e5);
+  const name = f.frac < .03 ? t('new') : f.frac > .97 ? t('full') : f.elong < 180 ? t('waxing') : t('waning');
+  $('cards').innerHTML = card(t('Sunrise'), sun.rise, sun.riseFlat, t('It does not appear today.')) + card(t('Sunset'), sun.set, sun.setFlat, t('It does not hide today.'))
+    + card(`${t('Moonrise')} · ${name}, ${Math.round(f.frac * 100)} %`, moon.rise, moon.riseFlat, t('It does not appear today.')) + card(t('Moonset'), moon.set, moon.setFlat, t('It does not hide today.'));
+  const between = sun.others.map(x => fill(x.rises ? t('back at {at}') : t('hidden at {at}'), { at: hhmm(x.t) }));
+  if (between.length) $('cards').insertAdjacentHTML('beforeend', `<div class="card"><h3>${t('The sun, in between')}</h3><p>${t('The terrain covers it for a while:')} ${between.join(', ')}.</p></div>`);
+}
+
+/* ---------- canvases ---------- */
+const FONT = 'Inter, system-ui, sans-serif';
+function prepare(id) {
+  const c = $(id), r = window.devicePixelRatio || 1, W = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(W * r) || c.height !== Math.round(h * r)) { c.width = Math.round(W * r); c.height = Math.round(h * r); }
+  const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, h); return [g, W, h];
+}
+// Sun altitude, colour at the top of the sky, colour at the horizon.
+const SKY = [[-18, [9, 13, 32], [16, 22, 46]], [-9, [18, 28, 66], [52, 62, 104]], [-4, [40, 62, 118], [188, 132, 118]], [0, [84, 122, 176], [246, 176, 108]], [7, [98, 154, 212], [222, 226, 222]], [20, [84, 150, 218], [196, 222, 240]]];
+function skyColours(a) {
+  let i = 0; while (i < SKY.length - 2 && a > SKY[i + 1][0]) i++;
+  const p = SKY[i], q = SKY[i + 1], u = Math.max(0, Math.min(1, (a - p[0]) / (q[0] - p[0])));
+  return [1, 2].map(k => `rgb(${p[k].map((v, j) => Math.round(v + (q[k][j] - v) * u))})`);
+}
+const lens = (W, h) => { const ppd = W / S.fov; return { ppd, X: az => W / 2 + angleDiff(az, S.az) * ppd, Y: a => h / 2 - (a - S.alt) * ppd }; };
+function line(g, W, v, pts) {
+  g.beginPath(); let last = null;
+  for (const p of pts) { const x = v.X(p[0]), y = v.Y(p[1]); if (last === null || Math.abs(x - last) > W * .7) g.moveTo(x, y); else g.lineTo(x, y); last = x; }
+}
+function outline(g, W, h, v) {
+  g.beginPath(); g.moveTo(-2, h + 2);
+  for (let x = -2; x <= W + 2; x++) g.lineTo(x, v.Y(skyline(S.H, S.az + (x - W / 2) / v.ppd)));
+  g.lineTo(W + 2, h + 2); g.closePath();
+}
+function drawMoon(g, x, y, r, ms, p) {
+  const s = S.sky.pos('sun', ms), f = phase(ms), da = (s.az - p.az) * RAD, a1 = p.alt * RAD, a2 = s.alt * RAD;
+  const turn = Math.atan2(-(Math.sin(a2) * Math.cos(a1) - Math.cos(a2) * Math.sin(a1) * Math.cos(da)), Math.cos(a2) * Math.sin(da));
+  g.save(); g.translate(x, y); g.rotate(turn);
+  g.fillStyle = 'rgba(70,78,100,.85)'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = '#fbf8ea'; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+  g.ellipse(0, 0, r * Math.abs(2 * f.frac - 1), r, 0, Math.PI / 2, 1.5 * Math.PI, f.frac < .5); g.fill(); g.restore();
+}
+function drawPanorama() {
+  const [g, W, h] = prepare('pano'), v = lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), [c1, c2] = skyColours(s.app);
+  const gr = g.createLinearGradient(0, Math.min(0, v.Y(35)), 0, v.Y(0)); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, h);
+  const paths = () => {
+    g.lineWidth = 1.2; g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,240,200,.75)'; for (const c of S.paths.solstices) { line(g, W, v, c); g.stroke(); } g.setLineDash([]);
+    g.lineWidth = 2; g.strokeStyle = MOON; line(g, W, v, S.paths.moon); g.stroke(); g.strokeStyle = SUN; line(g, W, v, S.paths.sun); g.stroke();
+  };
+  paths(); g.font = `11px ${FONT}`; g.textAlign = 'center';
+  for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (let x = S.d0; x < S.d1; x += 60 * MIN) {
+    const p = S.sky.pos(body, x), px = v.X(p.az), py = v.Y(p.app); if (px < 0 || px > W || (S.H && p.app < skyline(S.H, p.az))) continue;
+    g.fillStyle = colour; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.fillStyle = s.app > -4 ? INK : '#e8ecf5'; g.fillText(parts(x).hour + 'h', px, py - 7);
+  }
+  const xs = v.X(s.az), ys = v.Y(s.app), rs = Math.max(3, s.r * v.ppd);
+  if (s.app > -3) { const glow = g.createRadialGradient(xs, ys, rs, xs, ys, rs * 7 + 25); glow.addColorStop(0, 'rgba(255,236,170,.85)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, h); }
+  g.fillStyle = '#fff6cf'; g.beginPath(); g.arc(xs, ys, rs, 0, 7); g.fill(); g.strokeStyle = SUN; g.lineWidth = 1; g.stroke();
+  drawMoon(g, v.X(m.az), v.Y(m.app), Math.max(4, m.r * v.ppd), ms, m);
+  if (S.H) {
+    const H = S.H, w = 360 * v.ppd, x0 = W / 2 - mod(S.az, 360) * v.ppd;
+    g.save(); outline(g, W, h, v); g.fillStyle = 'rgb(62,82,84)'; g.fill(); g.clip();
+    for (const k of [-1, 0, 1]) g.drawImage(H.tex, x0 + k * w - v.ppd * .025, v.Y(H.topEdge), w, (H.topEdge - H.bottom) * v.ppd);
+    g.fillStyle = `rgba(8,12,30,${Math.max(0, Math.min(.78, (6 - s.app) / 18))})`; g.fillRect(0, 0, W, h);
+    g.globalAlpha = .28; paths(); g.restore();
+    outline(g, W, h, v); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
+    for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
+      const x = S.ev?.[body][side]; if (!x) continue; const px = v.X(x.az), py = v.Y(skyline(H, x.az)); if (px < 0 || px > W) continue;
+      g.fillStyle = colour; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 6, py + 11); g.lineTo(px + 6, py + 11); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.fillText(hhmm(x.t), px, py + 24);
+    }
+    if (S.target) {
+      const x = v.X(S.target.az), y = v.Y(skyline(H, S.target.az)), half = S.margin * v.ppd;
+      g.fillStyle = 'rgba(208,33,122,.16)'; g.fillRect(x - half, 0, 2 * half, h); g.strokeStyle = TARGET; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y); g.stroke();
+      g.fillStyle = TARGET; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke();
+    }
+  }
+  g.fillStyle = 'rgba(15,22,30,.6)'; g.fillRect(0, h - 20, W, 20); g.fillStyle = '#fff';
+  const step = [1, 2, 5, 10, 15, 30, 45].find(p => p * v.ppd > 46) || 90;
+  for (let a = Math.ceil((S.az - S.fov / 2) / step) * step; a < S.az + S.fov / 2; a += step) { const b = mod(a, 360); g.fillText(b % 22.5 === 0 ? `${point(b)} ${b}°` : b + '°', W / 2 + (a - S.az) * v.ppd, h - 6); }
+  $('clock').textContent = hhmm(ms); $('time').value = S.minute;
+  const state = (body, p) => !S.H ? '' : S.sky.clear(body, ms) > 0 ? t('in sight') : p.app > 0 ? t('behind the terrain') : t('below the horizon');
+  const say = (name, body, p) => fill(t('{name}: bearing {az}°, altitude {alt}°'), { name, az: num(p.az), alt: num(p.app) }) + (S.H ? `, ${state(body, p)}.` : '.');
+  $('status').textContent = say(t('Sun'), 'sun', s) + ' ' + say(t('Moon'), 'moon', m);
+}
+
+/* ---------- the map ---------- */
+let ground = null, mapTurn = 0;
+async function loadMap() {
+  const mine = ++mapTurn, c = $('map'), { mapLat, mapLon, mapZ } = S;
+  const met = 40075017 * Math.cos(mapLat * RAD) / 2 ** mapZ / 256;
+  let m; try { m = await mosaic(mapLat, mapLon, mapZ, (Math.max(c.clientWidth, c.clientHeight) / 2 + 300) * met); } catch { return; }
+  if (mine !== mapTurn) return;
+  const im = new ImageData(m.w, m.h), p = im.data, d = m.d, relief = Math.min(3, 60 / m.step + .6);
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const k = y * m.w + x, h = d[k], j = k * 4; let r, g, b;
+    if (h <= 0) { const u = Math.min(1, -h / 200); r = 168 - 50 * u; g = 205 - 40 * u; b = 222 - 26 * u; }
+    else {
+      const gx = (d[k + (x < m.w - 1 ? 1 : 0)] - d[k - (x ? 1 : 0)]) / 2 / m.step, gy = (d[k + (y < m.h - 1 ? m.w : 0)] - d[k - (y ? m.w : 0)]) / 2 / m.step;
+      const l = Math.max(.5, Math.min(1.12, .96 + .5 * relief * (gx + gy) / Math.sqrt(1 + gx * gx + gy * gy))), u = Math.min(1, h / 1500);
+      r = (214 + 16 * u) * l; g = (224 - 14 * u) * l; b = (196 - 6 * u) * l;
+    }
+    p[j] = r; p[j + 1] = g; p[j + 2] = b; p[j + 3] = 255;
+  }
+  const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; cv.getContext('2d').putImageData(im, 0, 0); ground = { cv, m, z: mapZ }; drawMap();
+}
+function drawMap() {
+  const [g, W, h] = prepare('map'), size = 256 * 2 ** S.mapZ, cx = mx(S.mapLon) * size, cy = my(S.mapLat) * size;
+  const at = (la, lo) => [mx(lo) * size - cx + W / 2, my(la) * size - cy + h / 2];
+  g.fillStyle = '#cfdde4'; g.fillRect(0, 0, W, h);
+  if (ground) { const k = 2 ** (S.mapZ - ground.z); g.drawImage(ground.cv, ground.m.x0 * k - cx + W / 2, ground.m.y0 * k - cy + h / 2, ground.m.w * k, ground.m.h * k); }
+  const [ox, oy] = at(S.lat, S.lon); g.font = `600 12px ${FONT}`;
+  const ray = (az, colour, d, label, dashed) => {
+    g.beginPath(); g.moveTo(ox, oy); let q; for (let i = 1; i <= 12; i++) { q = at(...destination(S.lat, S.lon, az, (d || REACH) * i / 12)); g.lineTo(q[0], q[1]); }
+    g.setLineDash(dashed ? [5, 5] : []); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = colour; g.stroke(); g.setLineDash([]);
+    if (d) { g.fillStyle = colour; g.strokeStyle = '#fff'; g.beginPath(); g.arc(q[0], q[1], 6, 0, 7); g.fill(); g.stroke(); }
+    if (label) { const L = Math.max(48, Math.min(Math.hypot(q[0] - ox, q[1] - oy) * .6, 130)), a = az * RAD, x = ox + L * Math.sin(a), y = oy - L * Math.cos(a); g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(label, x, y - 6); g.fillStyle = INK; g.fillText(label, x, y - 6); }
+  };
+  if (S.ev) {
+    const names = { sun: { rise: t('Sunrise'), set: t('Sunset') }, moon: { rise: t('Moonrise'), set: t('Moonset') } };
+    for (const [body, colour] of [['moon', '#5a6bc0'], ['sun', '#c98600']]) for (const side of ['rise', 'set']) { const x = S.ev[body][side]; if (x) ray(x.az, colour, x.sea ? 0 : x.d, names[body][side]); }
+  }
+  const s = S.sky.pos('sun', now()); if (s.app > -1) ray(s.az, '#c98600', 0, '', true);
+  if (S.H && S.target) ray(S.target.az, TARGET, S.target.sea ? 0 : S.target.d, t('Target'));
+  g.fillStyle = '#c0282d'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 7, 0, 7); g.fill(); g.stroke();
+  const mpp = 40075017 * Math.cos(S.mapLat * RAD) / size, bar = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(x => x / mpp > 50) || 100000;
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(8, h - 28, bar / mpp + 16, 20); g.fillStyle = INK; g.fillRect(16, h - 12, bar / mpp, 2); g.textAlign = 'left'; g.fillText(bar < 1000 ? `${bar} m` : `${bar / 1000} km`, 16, h - 15);
+}
+function draw() { if (!S.d0) return; drawPanorama(); drawMap(); drawYear(); }
+
+/* ---------- the year ---------- */
+let yearTurn = 0;
+const breathe = () => new Promise(r => setTimeout(r));
+async function computeYear() {
+  const mine = ++yearTurn, y = S.date.slice(0, 4), sky = S.sky, days = []; S.year = null; drawYear(); let t0 = performance.now();
+  for (let f = y + '-01-01'; f.startsWith(y); f = addDays(f, 1)) {
+    days.push({ date: f, ...sky.day('sun', dayStart(f), dayStart(addDays(f, 1)), 4 * MIN) });
+    if (performance.now() - t0 > 30) { await breathe(); if (mine !== yearTurn) return; t0 = performance.now(); }
+  }
+  S.year = { y, days }; drawYear();
+}
+const localHour = ms => { const o = parts(ms); return +o.hour + o.minute / 60 + o.second / 3600; };
+function axes(id, y0, y1, marks, label, title) {
+  const [g, W, h] = prepare(id), L = 44, R = 8, T = 22, B = 20, n = S.year.days.length;
+  const X = i => L + i / (n - 1) * (W - L - R), Y = y => T + (y1 - y) / (y1 - y0) * (h - T - B);
+  g.font = `11px ${FONT}`; g.fillStyle = '#6d6256'; g.strokeStyle = '#ebe6dc'; g.lineWidth = 1; g.textAlign = 'right';
+  for (const m of marks) { g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke(); g.fillText(label(m), L - 5, Y(m) + 4); }
+  g.textAlign = 'left';
+  S.year.days.forEach((d, i) => { if (d.date.endsWith('-01')) g.fillText(new Date(d.date).toLocaleDateString(lang, { month: 'short', timeZone: 'UTC' }), X(i), h - 5); });
+  g.fillStyle = INK; g.font = `600 12px ${FONT}`; g.fillText(title, L, 14);
+  const i = S.year.days.findIndex(d => d.date === S.date);
+  if (i >= 0) { g.strokeStyle = INK; g.beginPath(); g.moveTo(X(i), T); g.lineTo(X(i), h - B); g.stroke(); }
+  return { g, X, Y };
+}
+function range(values, steps) {
+  const lo = Math.min(...values), hi = Math.max(...values), p = steps.find(q => (hi - lo) / q <= 6) || 60, a = Math.floor(lo / p) * p, b = Math.max(a + p, Math.ceil(hi / p) * p), m = [];
+  for (let x = a; x <= b + 1e-9; x += p) m.push(x); return [a, b, m];
+}
+function drawYear() {
+  const side = S.side, Y = S.year; $('year-title').textContent = side === 'set' ? t('Sunset through the year') : t('Sunrise through the year');
+  for (const b of document.querySelectorAll('[data-side]')) b.setAttribute('aria-pressed', String(b.dataset.side === side));
+  const say = x => { $('year-summary').textContent = x; };
+  if (!Y) { prepare('chart-az'); prepare('chart-time'); return say(S.H ? t('Computing the year…') : ''); }
+  const list = Y.days.filter(d => d[side]);
+  if (!list.length) { prepare('chart-az'); prepare('chart-time'); return say(t('There is none this year.')); }
+  const spells = []; for (const d of list) { const last = spells.at(-1); if (last && last.sea === d[side].sea) last.b = d.date; else spells.push({ sea: d[side].sea, a: d.date, b: d.date }); }
+  const wet = list.filter(d => d[side].sea).length, seas = spells.filter(x => x.sea), sorted = [...list].sort((a, b) => a[side].az - b[side].az), lo = sorted[0], hi = sorted.at(-1);
+  const out = [fill(side === 'set' ? t('In {y} the sun sets over the sea on {sea} days and behind the terrain on {land}.') : t('In {y} the sun rises over the sea on {sea} days and behind the terrain on {land}.'), { y: Y.y, sea: wet, land: list.length - wet })];
+  if (wet && seas.length <= 4) out.push(fill(t('Over the sea: {when}.'), { when: seas.map(x => x.a === x.b ? human(x.a) : `${human(x.a)} – ${human(x.b)}`).join(', ') }));
+  out.push(fill(t('It goes from {a}° ({da}) to {b}° ({db}).'), { a: num(lo[side].az), da: human(lo.date), b: num(hi[side].az), db: human(hi.date) }));
+  say(out.join(' '));
+  const dots = (z, f) => Y.days.forEach((d, i) => { if (!d[side]) return; z.g.fillStyle = d[side].sea ? SEA : LAND; z.g.beginPath(); z.g.arc(z.X(i), z.Y(f(d[side])), 2.2, 0, 7); z.g.fill(); });
+  let r = range(list.map(d => d[side].az), [1, 2, 5, 10, 15, 30, 60]);
+  dots(axes('chart-az', r[0], r[1], r[2], m => m + '°', t('Bearing (degrees from north)')), x => x.az);
+  const flat = side + 'Flat'; r = range(list.flatMap(d => [localHour(d[side].t), ...(d[flat] ? [localHour(d[flat])] : [])]), [.5, 1, 2, 4]);
+  const z = axes('chart-time', r[0], r[1], r[2], m => `${Math.floor(m)}:${m % 1 ? '30' : '00'}`, t('Local time'));
+  z.g.strokeStyle = '#8a949e'; z.g.lineWidth = 1.5; z.g.setLineDash([4, 4]); z.g.beginPath(); let last = null;
+  Y.days.forEach((d, i) => { if (!d[flat]) { last = null; return; } const q = localHour(d[flat]); if (last === null || Math.abs(q - last) > .5) z.g.moveTo(z.X(i), z.Y(q)); else z.g.lineTo(z.X(i), z.Y(q)); last = q; });
+  z.g.stroke(); z.g.setLineDash([]); dots(z, x => localHour(x.t));
+}
+function bubble(id, canvas, ev, text) {
+  const b = $(id), box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+  b.textContent = text; b.hidden = false; b.style.left = Math.max(0, Math.min(x + 12, box.width - b.offsetWidth - 4)) + 'px'; b.style.top = Math.max(0, y - 34) + 'px';
+}
+for (const id of ['chart-az', 'chart-time']) {
+  const c = $(id), tip = id + '-tip', dayAt = ev => { const b = c.getBoundingClientRect(); return S.year?.days[Math.round(Math.max(0, Math.min(1, (ev.clientX - b.left - 44) / (b.width - 52))) * (S.year.days.length - 1))]; };
+  c.addEventListener('pointermove', ev => { const d = dayAt(ev), x = d?.[S.side]; if (x) bubble(tip, c, ev, `${human(d.date)}: ${hhmm(x.t)}, ${num(x.az)}°, ${x.sea ? t('over the sea') : fill(t('land {d} away'), { d: km(x.d) })}`); });
+  c.addEventListener('pointerleave', () => { $(tip).hidden = true; });
+  c.addEventListener('click', ev => { const d = dayAt(ev); if (d) { setDate(d.date); look('sun-' + S.side); track('year-day'); } });
+}
+
+/* ---------- the inverse search: which days a body falls in one direction ---------- */
+let searchTurn = 0;
+// A target is kept as a place, so it is still the same hill after the reader moves.
+function aim(az) {
+  const f = facing(S.H, az); az = mod(az, 360);
+  if (f.sea) S.target = { az, sea: true };
+  else { const [lat, lon] = destination(S.lat, S.lon, az, f.d); S.target = { az, lat, lon, d: f.d, h: f.height, seen: true }; }
+  track('target'); drawSearch(); drawPanorama(); drawMap(); save(true);
+}
+async function aimAt(lat, lon, quiet) {
+  const H = S.H; if (!H) return;
+  const p = towards(S.lat, S.lon, lat, lon);
+  if (p.d < NEAR || p.d > REACH) { if (!quiet) $('target-text').textContent = t('That point is out of reach: choose one more than 40 m and less than 150 km away.'); return; }
+  let m; try { m = await mosaic(lat, lon, p.d < 6000 ? 13 : p.d < 30000 ? 11 : 9, 100); } catch { $('target-text').textContent = t('The height of that point could not be downloaded.'); return; }
+  if (H !== S.H) return;
+  const h = Math.max(0, heightAt(m, mx(lon), my(lat)));
+  S.target = { az: p.az, lat, lon, d: p.d, h, seen: skyline(H, p.az) - angleTo(h, H.eye, p.d) < .15, front: facing(H, p.az).d };
+  if (!quiet) { S.az = p.az; track('target'); save(true); }
+  drawSearch(); draw();
+}
+function describe() {
+  const o = S.target; $('target-controls').hidden = !o;
+  if (!o) { $('target-text').textContent = t('Tap a hill, an island or a gap of sea in the panorama, or choose it on the map with "Choose a target".'); return; }
+  const v = { az: num(o.az), p: point(o.az) };
+  if (o.sea) { $('target-text').textContent = fill(t('Target at bearing {az}° ({p}): sea horizon.'), v); return; }
+  let text = fill(t('Target at bearing {az}° ({p}): land {d} away, {h} m high.'), { ...v, d: km(o.d), h: Math.round(o.h) });
+  if (!o.seen) text += ' ' + fill(o.front < o.d ? t('You cannot see it from here: the land {f} away covers it. The days are those of that direction.') : t('Higher land shows behind it, {f} away. The body hides behind that one, in the same direction.'), { f: km(o.front) });
+  $('target-text').textContent = text;
+}
+async function computeSearch() {
+  const mine = ++searchTurn, sky = S.sky, from = today(), r = { sun: [], moon: [] }; S.all = null; drawSearch(); let t0 = performance.now();
+  for (let n = 0, f = from; n < 365; n++, f = addDays(f, 1)) {
+    const a = dayStart(f), b = dayStart(addDays(f, 1));
+    for (const body of ['sun', 'moon']) for (const x of sky.all(body, a, b, 2 * MIN)) r[body].push({ ...x, date: f });
+    if (performance.now() - t0 > 30) { await breathe(); if (mine !== searchTurn) return; t0 = performance.now(); }
+  }
+  S.all = { from, to: addDays(from, 364), ...r }; drawSearch();
+}
+const daylight = a => a > 6 ? t('daylight') : a > 0 ? t('golden hour') : a > -6 ? t('blue hour') : a > -18 ? t('twilight') : t('night');
+const sideOf = off => Math.abs(off) < .1 ? t('centred') : fill(off < 0 ? t('{n}° to the left') : t('{n}° to the right'), { n: num(Math.abs(off)) });
+const withYear = date => human(date, { year: 'numeric' });
+function drawSearch() {
+  describe(); const box = $('days'), say = x => { $('search-summary').textContent = x; }, moon = S.body === 'moon'; box.hidden = true; $('full-label').hidden = !moon;
+  $('body').value = S.body; $('margin').value = String(S.margin); $('full').checked = S.full;
+  if (!S.target) return say(''); if (!S.all) return say(t('Computing the next 12 months…'));
+  const r = search(S.all[S.body], S.target.az, S.margin, moon && S.full), span = { a: withYear(S.all.from), b: withYear(S.all.to) };
+  if (!r.hits.length) {
+    const q = r.nearest;
+    return say(fill(t('No day between {a} and {b}: it never appears or hides less than {m}° from there.'), { ...span, m: num(S.margin) }) + (q ? ' ' + fill(t('The closest: {d} at {at}, {side}.'), { d: withYear(q.date), at: hhmm(q.t), side: sideOf(q.off) }) : ''));
+  }
+  say(fill(t('Between {a} and {b}: days, {n}; passes, {p}. In yellow, the best centred of each pass. Tap a date to see it in the panorama.'), { ...span, n: new Set(r.hits.map(x => x.date)).size, p: r.passes }));
+  box.innerHTML = `<table><thead><tr>${[t('Day'), t('Time'), t('What it does'), t('From the target'), ...(moon ? [t('Lit'), t('Light')] : [])].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>`
+    + r.hits.map((x, i) => `<tr${x.best ? ' class="best"' : ''}><td><button type="button" class="link" data-day="${i}">${human(x.date, { weekday: 'short', year: 'numeric' })}</button></td><td>${hhmm(x.t)}</td><td>${x.rises ? t('appears') : t('hides')}</td><td>${sideOf(x.off)}</td>${moon ? `<td>${Math.round(x.lit * 100)} %</td><td>${daylight(x.sunAlt)}</td>` : ''}</tr>`).join('') + '</tbody></table>';
+  box.hidden = false; box.scrollTop = 0;
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-day]'); if (!b) return; const x = r.hits[b.dataset.day], pano = $('pano');
+    if (S.date !== x.date) setDate(x.date);
+    S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (x.rises ? 2 : -2)));
+    S.az = S.target.az; S.fov = Math.min(S.fov, 25); const tall = pano.clientHeight / pano.clientWidth * S.fov; S.alt = Math.max(skyline(S.H, S.az) + tall * .24, tall / 2 - 8);
+    draw(); save(); track('search-day'); if (pano.getBoundingClientRect().top < 0) pano.scrollIntoView({ block: 'start' });
+  };
+}
+
+/* ---------- actions ---------- */
+let placeTurn = 0;
+function showPlace() {
+  $('coords').value = `${S.lat.toFixed(5)}, ${S.lon.toFixed(5)}`; $('tz').value = S.tz; $('eyes').value = S.eyes; $('date').value = S.date;
+  $('place').value = PLACES.findIndex(p => Math.abs(p.lat - S.lat) < 1e-5 && Math.abs(p.lon - S.lon) < 1e-5);
+}
+async function loadPlace(keepView) {
+  const mine = ++placeTurn; ++yearTurn; ++searchTurn; S.H = null; S.year = null; S.all = null; showPlace();
+  $('loading').hidden = false; $('progress').hidden = false; $('loading-text').textContent = t('Computing the horizon…'); computeDay(); drawSearch(); loadMap();
+  try {
+    const H = await horizon(S.lat, S.lon, S.eyes, p => { if (mine === placeTurn) $('progress').value = p; }, () => mine === placeTurn);
+    if (!H || mine !== placeTurn) return;
+    S.H = H; $('loading').hidden = true; computeDay(); if (!keepView) look('sun-set');
+    const o = S.target; if (o && o.lat !== undefined) { S.target = null; await aimAt(o.lat, o.lon, true); } else if (o && !keepView) S.target = null;
+    if (mine !== placeTurn) return;
+    if (keepView && S.target) { S.az = S.target.az; S.fov = Math.min(S.fov, 60); frame(skyline(H, S.az)); }
+    drawSearch(); draw(); save(); await computeYear(); if (mine === placeTurn) computeSearch();
+  } catch (err) {
+    if (mine !== placeTurn) return; console.error(err); $('progress').hidden = true;
+    $('loading-text').textContent = t('The terrain could not be downloaded, and without it there is no real horizon. Check your connection and choose the place again.');
+  }
+}
+function move(lat, lon) { S.lat = Math.max(-80, Math.min(80, lat)); S.lon = mod(lon + 180, 360) - 180; save(true); loadPlace(); }
+function setDate(date) { const y = S.date.slice(0, 4); S.date = date; $('date').value = date; computeDay(); if (S.H && date.slice(0, 4) !== y) computeYear(); save(); }
+function frame(alt) { const c = $('pano'), tall = c.clientHeight / c.clientWidth * S.fov; S.alt = Math.max(alt + tall * .24, tall / 2 - 8); }
+function look(what) {
+  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); S.az = S.sky.pos('sun', x).az; }
+  else {
+    const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
+    S.az = x.az; S.fov = Math.min(S.fov, 100); S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
+  }
+  draw(); save();
+}
+function zoom(k) { const f = Math.max(6, Math.min(360, S.fov * k)); S.alt *= f / S.fov; S.fov = f; drawPanorama(); }
+$('closer').onclick = () => zoom(1 / 1.5); $('wider').onclick = () => zoom(1.5); $('round').onclick = () => { S.fov = 360; S.az = 180; S.alt = 30; drawPanorama(); };
+for (const b of document.querySelectorAll('[data-look]')) b.onclick = () => { look(b.dataset.look); track('look-' + b.dataset.look); };
+for (const b of document.querySelectorAll('[data-side]')) b.onclick = () => { S.side = b.dataset.side; drawYear(); save(); };
+for (const b of document.querySelectorAll('[data-tap]')) b.onclick = () => { S.tap = b.dataset.tap; for (const x of document.querySelectorAll('[data-tap]')) x.setAttribute('aria-pressed', String(x === b)); };
+$('time').oninput = ev => { S.minute = +ev.target.value; drawPanorama(); drawMap(); save(); };
+let ticking = null;
+$('play').onclick = () => {
+  if (ticking) { clearInterval(ticking); ticking = null; save(); } else { ticking = setInterval(() => { S.minute = (S.minute + 1) % (+$('time').max + 1); drawPanorama(); drawMap(); }, 60); track('play'); }
+  $('play').textContent = ticking ? '❚❚' : '▶';
+};
+$('date').onchange = ev => { if (ev.target.value) setDate(ev.target.value); };
+$('eyes').onchange = ev => { S.eyes = Math.max(1, Math.min(500, +ev.target.value || 2)); loadPlace(true); };
+$('tz').onchange = ev => { S.tz = ev.target.value; computeDay(); save(); if (S.H) computeYear().then(computeSearch); };
+$('place').onchange = ev => { const p = PLACES[ev.target.value]; if (!p) return; Object.assign(S, { tz: p.tz, mapLat: p.lat, mapLon: p.lon }); track('place'); move(p.lat, p.lon); };
+$('coords').onchange = ev => {
+  const m = ev.target.value.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
+  if (m?.length === 2 && Math.abs(m[0]) <= 80 && Math.abs(m[1]) <= 180) { S.mapLat = m[0]; S.mapLon = m[1]; move(m[0], m[1]); } else showPlace();
+};
+$('body').onchange = ev => { S.body = ev.target.value; drawSearch(); save(); };
+$('margin').onchange = ev => { S.margin = +ev.target.value; drawSearch(); drawPanorama(); save(); };
+$('full').onchange = ev => { S.full = ev.target.checked; drawSearch(); save(); };
+$('drop').onclick = () => { S.target = null; drawSearch(); drawPanorama(); drawMap(); save(true); };
+
+function draggable(c, onMove, onTap) {
+  let p = null, far = 0;
+  c.addEventListener('pointerdown', ev => { p = [ev.clientX, ev.clientY]; far = 0; c.setPointerCapture(ev.pointerId); });
+  c.addEventListener('pointermove', ev => { if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; far += Math.hypot(dx, dy); if (far > 4) onMove(dx, dy); p = [ev.clientX, ev.clientY]; });
+  c.addEventListener('pointerup', ev => { if (p && far <= 4) onTap(ev); p = null; }); c.addEventListener('pointercancel', () => { p = null; });
+}
+const pano = $('pano'), map = $('map');
+const bearingAt = ev => { const b = pano.getBoundingClientRect(); return mod(S.az + (ev.clientX - b.left - b.width / 2) * S.fov / b.width, 360); };
+draggable(pano, (dx, dy) => { const k = S.fov / pano.clientWidth; S.az = mod(S.az - dx * k, 360); S.alt = Math.max(-10, Math.min(80, S.alt + dy * k)); drawPanorama(); }, ev => { if (S.H) aim(bearingAt(ev)); });
+pano.addEventListener('pointermove', ev => {
+  if (!S.H) return; const az = bearingAt(ev), f = facing(S.H, az);
+  bubble('pano-tip', pano, ev, `${num(az)}° ${point(az)} · ${fill(t('skyline at {alt}°'), { alt: num(f.alt) })}: ${f.sea ? t('sea') : fill(t('land {d} away, {h} m high'), { d: km(f.d), h: Math.round(f.height) })}`);
+});
+pano.addEventListener('pointerleave', () => { $('pano-tip').hidden = true; });
+const geo = (dx, dy) => { const size = 256 * 2 ** S.mapZ; return [invLat(my(S.mapLat) + dy / size), (mx(S.mapLon) + dx / size) * 360 - 180]; };
+let later; const soon = () => { clearTimeout(later); later = setTimeout(loadMap, 200); };
+draggable(map, (dx, dy) => { [S.mapLat, S.mapLon] = geo(-dx, -dy); drawMap(); soon(); }, ev => { const b = map.getBoundingClientRect(); (S.tap === 'target' ? aimAt : move)(...geo(ev.clientX - b.left - b.width / 2, ev.clientY - b.top - b.height / 2)); });
+const mapZoom = d => { S.mapZ = Math.max(5, Math.min(14, S.mapZ + d)); drawMap(); loadMap(); }; $('map-in').onclick = () => mapZoom(1); $('map-out').onclick = () => mapZoom(-1);
+addEventListener('resize', () => { draw(); soon(); });
+
+/* ---------- the address bar: every screen is a link ---------- */
+let pending;
+function address() {
+  const q = new URLSearchParams({ at: `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
+  if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side);
+  if (S.target) { q.set('to', S.target.sea ? S.target.az.toFixed(2) : `${S.target.lat.toFixed(5)},${S.target.lon.toFixed(5)}`); q.set('body', S.body); q.set('margin', S.margin); if (S.full) q.set('full', 1); }
+  if (chosen()) q.set('lang', lang);
+  return '?' + q.toString().replaceAll('%2C', ',').replaceAll('%2F', '/');
+}
+// A place or a target is a step back can undo. Everything else replaces, a little later: a slider writes often.
+function save(step) {
+  clearTimeout(pending);
+  if (step) history.pushState(null, '', address()); else pending = setTimeout(() => history.replaceState(null, '', address()), 250);
+}
+const pair = (s, a, b) => { const m = (s || '').split(',').map(Number); return s && m.length === 2 && Math.abs(m[0]) <= a && Math.abs(m[1]) <= b ? m : null; };
+function restore() {
+  const q = new URLSearchParams(location.search), at = pair(q.get('at'), 80, 180);
+  Object.assign(S, at ? { lat: at[0], lon: at[1] } : { lat: PLACES[0].lat, lon: PLACES[0].lon }); S.mapLat = S.lat; S.mapLon = S.lon;
+  try { new Intl.DateTimeFormat('en', { timeZone: q.get('tz') || '' }); S.tz = q.get('tz') || PLACES[0].tz; } catch { S.tz = PLACES[0].tz; }
+  const date = q.get('date'); S.date = /^\d{4}-\d\d-\d\d$/.test(date || '') && !isNaN(Date.parse(date + 'T00:00Z')) ? date : today();
+  const time = /^([01]\d|2[0-3])([0-5]\d)$/.exec(q.get('time') || ''); S.minute = time ? +time[1] * 60 + +time[2] : 0;
+  S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set';
+  S.body = q.get('body') === 'moon' ? 'moon' : 'sun'; S.full = q.get('full') === '1'; S.margin = [.3, .5, 1, 2, 5].includes(+q.get('margin')) ? +q.get('margin') : 1;
+  const to = q.get('to'), place = pair(to, 85, 180); S.target = place ? { lat: place[0], lon: place[1], az: 0 } : to && !isNaN(+to) ? { az: mod(+to, 360), sea: true } : null;
+  return !!time;
+}
+async function start() {
+  const kept = restore();
+  if (kept && !S.target) { const p = skyAt(S.lat, S.lon, null).pos('sun', dayStart(S.date) + S.minute * MIN); S.az = p.az; S.fov = 100; frame(Math.max(0, Math.min(p.app, 20))); }
+  await loadPlace(kept);
+}
+addEventListener('popstate', start);
+
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); drawCards(); draw(); drawSearch(); save(); });
+// The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
+document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
+
+$('place').insertAdjacentHTML('beforeend', PLACES.map((p, i) => `<option value="${i}">${p.name}</option>`).join(''));
+const zones = [...new Set(['UTC', ...PLACES.map(p => p.tz), ...Intl.supportedValuesOf('timeZone')])]; $('tz').innerHTML = zones.map(z => `<option>${z}</option>`).join('');
+applyStatic();
+document.fonts.ready.then(() => draw());
+start();

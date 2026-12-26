@@ -130,8 +130,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.36.8";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-26 23:45";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.36.11";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-27 00:04";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -3856,16 +3856,26 @@ function gNewQuestion() {
 
 function gRender() {
   const stage = document.getElementById("game-stage"); if (!stage) return;
-  if (!gPool().length) { stage.innerHTML = `<div class="g-empty">Loading works…</div>`; return; }
+  if (!gPool().length) { stage.innerHTML = `<div class="g-empty">${esc(t("Loading works…"))}</div>`; return; }
   const q = G.q;
   stage.className = "g-kind-" + q.kind;   // wide layout differs for image vs pick questions
   const fig = q.kind === "img" ? `<div class="g-figure"><img src="${esc(q.image)}" alt=""></div>` : "";
   const body = q.kind === "pick"
-    ? `<div class="g-picks">` + q.options.map((o, i) => `<button class="g-pick" type="button" data-i="${i}"><img src="${esc(o.img)}" data-full="${esc(fullImage(o.img))}" alt="" loading="lazy"><span class="g-zoom" title="See the full painting">🔍</span></button>`).join("") + `</div>`
+    // The 🔍 used to be a 24px span lying ON the picture, inside the same button: a thumb that
+    // missed it answered the question and ended the round (Víctor, 2026-12-26: "if I click the
+    // magnifier it should not count as having chosen; put it underneath so there is no doubt").
+    // It is now a button of its own, below the picture, outside the one you press to answer.
+    ? `<div class="g-picks">` + q.options.map((o, i) =>
+        `<div class="g-pickwrap">` +
+        `<button class="g-pick" type="button" data-i="${i}"><img src="${esc(o.img)}" data-full="${esc(fullImage(o.img))}" alt="" loading="lazy"></button>` +
+        `<button class="g-zoom" type="button" title="${esc(t("See the full painting"))}">🔍 <span>${esc(t("Enlarge"))}</span></button>` +
+        `</div>`).join("") + `</div>`
     : `<div class="g-options">` + q.options.map((o, i) => `<button class="g-opt" type="button" data-i="${i}">${esc(o.text)}</button>`).join("") + `</div>`;
   stage.innerHTML = fig +
     `<div class="g-answer"><div class="g-prompt">${q.prompt}</div>${body}` +
-    `<div class="g-foot"><span class="g-feedback"></span><button class="g-next" type="button" hidden>Next →</button></div></div>` +
+    `<div class="g-foot"><span class="g-feedback"></span>` +
+    `<button class="g-more" type="button" hidden>${esc(t("Tell me more"))}</button>` +
+    `<button class="g-next" type="button" hidden>${esc(t("Next"))} →</button></div></div>` +
     `<aside class="g-info"></aside>`;   // always in the layout (reserves its column): invisible while empty
 }
 
@@ -3875,7 +3885,7 @@ function gInfoHTML(p, kind) {
   if (!p) return "";
   const wp = p.wikipedia_en || p.wikipedia || p.wiki;
   const where = [p.location, p.city, p.country].filter(Boolean).join(", ");
-  let h = `<div class="gi-h">About this painting</div>`;
+  let h = `<div class="gi-h">${esc(t("About this painting"))}</div>`;
   if (kind === "pick" && p.image) h += `<img class="gi-img" src="${esc(p.image)}" alt="">`;
   h += `<div class="gi-title">${esc(wTitle(p) || t("Untitled"))}</div>`;
   const by = [p.painter, p.year].filter(Boolean).join(" · ");
@@ -3896,12 +3906,16 @@ function gAnswer(i) {
   btns.forEach((b, idx) => { b.disabled = true; if (q.options[idx].correct) b.classList.add("correct"); });
   if (!chosen.correct) btns[i].classList.add("wrong");
   const fb = stage.querySelector(".g-feedback");
-  fb.textContent = chosen.correct ? "✓ Correct" : (q.answer ? `✗ ${q.answer}` : "✗ Not that one");
+  fb.textContent = chosen.correct ? "✓ " + t("Correct") : (q.answer ? `✗ ${q.answer}` : "✗ " + t("Not that one"));
   fb.className = "g-feedback " + (chosen.correct ? "ok" : "no");
   stage.querySelector(".g-next").hidden = false;
   stage.classList.add("answered");        // on a phone the verdict rises over the picture
-  const info = stage.querySelector(".g-info");
-  if (info) info.innerHTML = gInfoHTML(q.work, q.kind);   // fills the reserved column; empty→invisible via CSS
+  // The card about the painting used to appear in the same instant as the green and the red, so
+  // the eye landed on a screen that was still moving (Víctor, 2026-12-26: "first let nothing
+  // change except the greens and reds"). It waits behind a button now: one tap in the rounds you
+  // want it, and nothing moves in the rounds you do not.
+  const more = stage.querySelector(".g-more");
+  if (more) more.hidden = false;
   gScore();
 }
 // ── records, saved on this device (localStorage), kept SEPARATELY per difficulty ──
@@ -3989,8 +4003,16 @@ function setGameView(on) {
   const stage = document.getElementById("game-stage");
   stage.addEventListener("click", e => {
     const zoom = e.target.closest(".g-zoom");   // 🔍 → full painting (works on mobile tap too), never selects
-    if (zoom) { e.stopPropagation(); const im = zoom.parentElement.querySelector("img"); if (im) openLightbox(im.dataset.full || im.src, ""); return; }
+    if (zoom) { e.stopPropagation(); const im = (zoom.closest(".g-pickwrap") || zoom.parentElement).querySelector("img");
+                if (im) openLightbox(im.dataset.full || im.src, ""); return; }
     const opt = e.target.closest(".g-opt, .g-pick"); if (opt) { gAnswer(+opt.dataset.i); return; }
+    const more = e.target.closest(".g-more");
+    if (more && G.q) {
+      const info = stage.querySelector(".g-info");
+      if (info) info.innerHTML = gInfoHTML(G.q.work, G.q.kind);
+      more.hidden = true;
+      return;
+    }
     if (e.target.closest(".g-next")) gNewQuestion();
   });
   // PC: hover a picture option → floating preview of the FULL (uncropped) painting

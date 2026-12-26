@@ -1,0 +1,72 @@
+/* Sun and Moon. --accent is this project's own colour. */
+@font-face { font-family: Inter; src: url(vendor/fonts/inter-latin-var.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(vendor/fonts/sourceserif4-latin-var.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+:root { --accent: #4a3f8c; --bg: #f6f3ee; --paper: #fff; --ink: #241a12; --muted: #6d6256; --line: #e5e0d6; --edge: #dcd4c7;
+        --font-text: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; --font-title: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+        font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-size: 15px; line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+h1, h2, h3 { font-family: var(--font-title); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* thin identity navbar, the same on every project (CONVENTIONS.md section 2) */
+#navbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; padding: 5px 12px; background: var(--ink); font-size: 12.5px; }
+#navbar .wordmark { color: #fff; font-weight: 700; text-decoration: none; letter-spacing: .2px; white-space: nowrap; }
+#navbar .nav-sep { color: #8a7f72; }
+#navbar .nav-home { color: #cbbfae; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#navbar a:hover { text-decoration: underline; }
+#navbar .build { margin-left: 8px; color: #8a7f72; font-size: 6.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* the language switch sits in the navbar, same place in every project */
+#navbar .langs { margin-left: auto; display: flex; border: 1px solid #5a4f44; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+#navbar .langs button { border: 0; background: none; padding: 4px 9px; min-height: 26px; font-size: 11px; font-weight: 600; letter-spacing: .05em; color: #cbbfae; }
+#navbar .langs button[aria-pressed=true] { background: #f3ece1; color: var(--ink); }
+
+#bar { padding: 9px 14px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand strong { display: block; font: 600 19px/1.2 var(--font-title); }
+.brand small { display: block; color: var(--muted); font-size: 11.5px; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 14px; }
+main > section { margin-bottom: 20px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.controls label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.controls label.check { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13.5px; color: var(--ink); }
+main :is(input:not([type=range], [type=checkbox]), select), main button { min-height: 36px; padding: 5px 10px; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); color: var(--ink); font-size: 14px; }
+main button:hover { border-color: var(--muted); }
+main button[aria-pressed=true] { background: var(--ink); color: #fff; }
+#eyes { width: 90px; } #coords { width: 185px; } #tz { max-width: 200px; } #place { max-width: 250px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .gap { flex: 1; }
+.stage { position: relative; margin-bottom: 8px; }
+canvas { display: block; width: 100%; border-radius: 6px; }
+#pano { height: 440px; touch-action: pan-y; cursor: grab; }
+#map { height: 440px; touch-action: none; cursor: crosshair; }
+.chart { height: 210px; background: var(--paper); cursor: pointer; }
+.tip { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; border-radius: 5px; background: rgba(36, 26, 18, .93); color: #fff; font-size: 12.5px; white-space: nowrap; }
+.loading { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: grid; gap: 6px; padding: 12px 18px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 12px #0003; }
+.clock { display: flex; align-items: center; gap: 10px; } .clock input { flex: 1; min-width: 0; accent-color: var(--accent); } output { min-width: 48px; font-weight: 600; }
+.note { margin: 6px 0; font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.legend i { display: inline-block; width: 14px; height: 4px; margin: 0 5px 3px 0; border-radius: 2px; }
+.legend i.dash { height: 0; border-top: 2px dashed #8a949e; border-radius: 0; }
+.panel, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+.panel h2 { margin-bottom: 4px; } #target-text { margin: 0 0 10px; }
+.days { max-height: 300px; overflow: auto; border-top: 1px solid var(--line); }
+.days table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.days th { position: sticky; top: 0; background: var(--paper); text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); }
+.days :is(th, td) { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.days .best td { background: #fff5d9; }
+button.link, main button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-align: left; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
+.card h3 { margin: 0; font-size: 15px; } .card b { display: block; font-size: 26px; font-weight: 600; } .card p { margin: 3px 0 0; font-size: 13.5px; }
+.zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .two > div { min-width: 0; }
+footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); background: #fcfaf6; }
+
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } #pano, #map { height: 340px; } }
+@media (max-width: 640px) { .brand small { display: none; } .brand strong { font-size: 16px; } main { padding: 10px; } .days table { font-size: 13px; } .tip { white-space: normal; max-width: 90%; } }
