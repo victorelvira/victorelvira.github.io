@@ -1,7 +1,7 @@
 // Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, three topics alone, one speech to read and the drawing of Explore.
 // The state is a number from 0 to 15 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.25.0';
+import { t } from './i18n.js?v=0.26.0';
 
 const STEPS = 16, SOLO = 11, PAGE = 14, phase = step => [0, 0, 0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6, 6, 6, 7, 8][step],      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
@@ -11,6 +11,9 @@ const ORDER = [4, 0, 2, 1, 3, 5, -2];              // the topics from the most s
 let c, root, canvas, pen, parts = [], size = { W: 0, H: 0 }, places = [], colors = {}, at = 0, shown = -1, seen = null, blend = null, frame = 0, over = null, playing = 0, later = 0, keep = () => {};
 const opt = { two: false, count: false }, FIRST = [0, 3, 2], themes = [...FIRST];      // the topics that go by alone: one that grows, one that fades and one that comes and goes
 const turnOf = step => clamp(step - SOLO, 0, themes.length - 1), landing = { timer: 0 }, stay = () => clearTimeout(landing.timer);
+
+// The shade of a sentence inside its speech: from the first, dark (0), to the last, pale (1). Explore uses the same one.
+export const shade = (base, f) => base.map(v => f < .4 ? v * (.58 + f / .4 * .42) : v + (255 - v) * (f - .4) / .6 * .62);
 
 // --- the squares and what they add up to --------------------------------------------
 function build() {
@@ -160,7 +163,7 @@ function dye() {
   colors = { plain: rgb('var(--n-soft)'), ink: rgb('var(--ink)'), way: rgb('var(--way)'), muted: rgb('var(--muted)'), grid: rgb('var(--grid)'), back: rgb('var(--paper)') };
   for (const k of ORDER) colors[k] = rgb(c.topicColor(k));
   for (const k of Object.keys(c.KING)) { colors[k] = rgb(c.KING[k]); }
-  const shades = {}; for (const p of parts) { const n = c.pieces(c.data.messages[p.i]).length, f = Math.round(p.k / Math.max(1, n - 1) * 40) / 40, base = colors[p.king]; p.shade = shades[`${p.king}${f}`] ||= base.map(v => f < .4 ? v * (.58 + f / .4 * .42) : v + (255 - v) * (f - .4) / .6 * .62); }
+  const shades = {}; for (const p of parts) { const n = c.pieces(c.data.messages[p.i]).length, f = Math.round(p.k / Math.max(1, n - 1) * 40) / 40, base = colors[p.king]; p.shade = shades[`${p.king}${f}`] ||= shade(base, f); }
   probe.remove();
 }
 const tint = (a, alpha = 1) => `rgba(${a.map(Math.round).join(',')},${alpha})`;

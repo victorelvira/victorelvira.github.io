@@ -388,7 +388,7 @@ svg .lines { transition: opacity .12s; } svg.on .lines { opacity: .22; } .xmas s
 .night .caption { min-height: 66px; } .xmas .night h2 { margin: 0 0 6px; font-size: 32px; line-height: 1.1; } .night .caption p { margin: 0; max-width: 130ch; font-size: 15.5px; line-height: 1.5; color: var(--n-soft); }
 .xmas .night svg { display: block; width: 100%; max-width: 100%; max-height: none; overflow: visible; margin: 0; }
 .night svg text { font-size: 11.5px; fill: var(--n-soft); }
-.win { fill: var(--n-off); stroke: var(--night); stroke-width: .9; cursor: pointer; transition: fill .5s var(--d, 0ms); } .win.on { fill: var(--k); } .night.few .win.on { stroke: var(--k); stroke-width: 2.4; stroke-opacity: .5; }
+.win { fill: var(--n-off); stroke: var(--night); stroke-width: var(--w, .9); cursor: pointer; transition: fill .5s var(--d, 0ms); } .win.on { fill: var(--k); } .night.few .win.on { stroke: var(--k); stroke-width: 2.4; stroke-opacity: .5; }
 .xmas .night + .legend { max-width: none; } .night + .legend span { white-space: nowrap; } .win:hover { stroke: var(--n-ink); stroke-width: 1.4; }
 .night .ask { margin: 16px 0 0; } .night .chip, .xmas .night input { border-color: var(--n-line); background: var(--n-chip); color: var(--n-ink); } .night .chip[aria-pressed=true] { background: var(--n-ink); color: var(--night); } .night input::placeholder { color: var(--n-soft); }
 #p-echo .hit { cursor: pointer; } .xmas #p-echo svg { width: auto; max-width: 100%; max-height: calc(var(--room) - 400px); min-height: 270px; overflow: visible; }
@@ -558,7 +558,7 @@ html { touch-action: manipulation; }
 .flow-stage { padding-top: 6px; } .flow-stage header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; } .flow-stage header p { grid-column: 1 / -1; min-height: 1.45em; } .flow-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 @media (max-width: 760px) { .flow-dots .tour { width: 34px; margin: 0; } .flow-dots button { width: 17px; height: 34px; } }
 /* on a phone the drawing comes first: one line of title, one or two of text */
-@media (max-width: 760px) { .brand strong { font-size: 14.5px; white-space: nowrap; } .night:has(.way button:first-child[aria-pressed=true]) > .ask { display: none; } #bar { padding-top: 6px; padding-bottom: 6px; row-gap: 5px; }
+@media (max-width: 760px) { .brand strong { font-size: 14.5px; white-space: nowrap; } .night:has(.steps .way button:first-child[aria-pressed=true]) > .ask:not(.key) { display: none; } #bar { padding-top: 6px; padding-bottom: 6px; row-gap: 5px; }
   [data-section=home] .night { padding-top: 8px; } .night .top { gap: 7px; margin-bottom: 8px; } .xmas .night #lit { height: 40px; } .wipe { height: 40px; } .xmas .night .steps .tour, .night .steps button { height: 38px; } .xmas .night .steps .way button { height: 32px; }
   .xmas .night h2 { margin: 0 0 1px; font-size: 16.5px; line-height: 1.25; } .night .caption { min-height: 0; } .night .caption p { font-size: 13.5px; line-height: 1.38; } .night .ask { margin: 7px 0 8px; }
   .xmas header h2 { font-size: 18px; } .xmas header p { font-size: 13px; line-height: 1.38; }
@@ -605,3 +605,19 @@ html { touch-action: manipulation; }
 }
 @media (min-width: 761px) { .flow-stage:is([data-step="7"], [data-step="8"]) .flow-topics { align-items: center; gap: 18px; margin-top: 8px; } .flow-stage[data-step="7"] .flow-topics { flex-wrap: wrap; } }
 @media (min-width: 761px) { .flow-dots button:not(.tour), .flow-tight .flow-dots button:not(.tour) { width: 17px; } .flow-dots .tour { margin-right: 8px; } .flow-tight .flow-dots button:not(.tour) { width: 13px; } }
+
+/* Explore looks like the end of the animation: the shades of each speech, the axis and the years of each king */
+.night.shaded .win.on { fill: var(--s); } #city .rule { stroke: var(--grid); } #city text { font-size: 13px; } #city .end { text-anchor: end; } #city .reign { font-size: 14px; font-weight: 600; }
+.night.shaded #city .win.held { fill: var(--way); stroke: var(--way); }
+@media (max-width: 760px) { #city text { font-size: 11.5px; } #city .reign { font-size: 12.5px; } }
+/* its two switches, and the topics as the key of the colours */
+.look { display: flex; align-items: center; gap: 8px; } .look b { font-size: 13px; font-weight: 500; color: var(--n-soft); } .look .way + b { margin-left: 10px; }
+.look .way { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--n-line); border-radius: 999px; background: var(--n-chip); } .look .way button { min-height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: none; color: var(--n-ink); font-size: 13px; white-space: nowrap; cursor: pointer; } .look .way [aria-pressed=true] { background: var(--n-ink); color: var(--night); font-weight: 600; }
+.night .key[hidden] { display: none; } .night.shaded.few .win.on { stroke: var(--s); }
+@media (min-width: 761px) { .night .top { flex-wrap: wrap; } .look { margin-left: auto; } .night .key { margin-top: 8px; gap: 5px; } .night .key .chip { padding: 2px 8px; font-size: 12.5px; } .night .key small { display: none; } .night .key ~ .ask { margin-top: 8px; } .docked .look { margin-left: 0; } }
+@media (max-width: 760px) { .look { margin: 6px 0 8px; gap: 6px; } .look b { display: none; } .look .way button { min-height: 32px; padding: 0 10px; } .night > .key.ask:not([hidden]) { display: flex; order: 1; margin: 0 0 8px; } }
+@media (max-width: 374px) { .look .way button { padding: 0 8px; font-size: 12.5px; } }
+/* A speech can be read without the colours of its topics: only the text, what was searched and the sentence that was chosen */
+#creader #cr-legend .hue { flex: none; min-height: 26px; padding: 1px 10px; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#creader.bare #cr-legend :is(.chip, .read) { display: none; } #creader.bare .meta .key { display: none; }
+#creader.bare .body .s:not(.here, .now) { background: none; box-shadow: none; opacity: 1; } .reading #creader.bare .body .s.now:not(.here) { background: var(--hover); color: var(--ink); outline: 0; }

@@ -1,9 +1,10 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.25.0';
-import { tokens, spots } from './search.mjs?v=0.25.0';
-import { says } from './words.js?v=0.25.0';
-import { findings } from './findings.js?v=0.25.0';
+import { t, lang } from './i18n.js?v=0.26.0';
+import { tokens, spots } from './search.mjs?v=0.26.0';
+import { says } from './words.js?v=0.26.0';
+import { findings } from './findings.js?v=0.26.0';
+import { shade } from './flow.js?v=0.26.0';
 
 const JUAN = 'Juan Carlos I';
 const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen
@@ -22,28 +23,41 @@ const FOUND = ['god', 'patria', 'law', 'eta', 'father', 'catalonia', 'self', 'mo
 export const isScene = id => FOUND.includes(id) || SCENES.some(s => s.id === id);
 let told = null;
 const finds = c => told?.lang === lang ? told.list : (told = { lang, list: findings(c) }).list;
-// On a phone, a row per message from the first year down, all from the same edge on the left, so their lengths can be compared.
-function rows(c) {
-  const ms = c.data.messages, W = 380, L = 36, step = 7.6, most = Math.max(...ms.map(m => c.pieces(m).length)), u = (W - L) / most;
-  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per speech, a bar per sentence')}">${ms.map((m, i) => {
-    const all = c.pieces(m), y = i * step + 2, x = L;
-    return `${m.year % 5 === 0 || !i ? `<text x="0" y="${(y + 6.5).toFixed(1)}">${m.year}</text>` : ''}<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 10}ms">${all.map((s, k) => `<rect x="${(x + k * u).toFixed(1)}" y="${y.toFixed(1)}" width="${u.toFixed(2)}" height="${step - 1.2}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>`;
+// Two switches, as in the animation: `size`, whether a bar is a sentence or as long as its words, and `tint`, whether the colour is the king's or the topic's.
+export const switches = c => [['size', 'Size', [['same', 'By sentences'], ['words', 'By words']]], ['tint', 'Colour', [['king', 'By king'], ['topic', 'By topic']]]].map(([key, name, list]) => `<b>${t(name)}</b><span class="way" role="group" aria-label="${t(name)}">${list.map(([v, label]) => `<button type="button" data-look="${key}" data-to="${v}" aria-pressed="${c.state[key] === v}">${t(label)}</button>`).join('')}</span>`).join('');
+// Each sentence has the shade it has in the animation: its king's colour, dark at the start of the speech and pale at its end.
+const tones = (c, m, n) => { if (c.state.tint === 'topic') return c.pieces(m).map(s => c.topicColor(s.topic)); const base = c.KING[m.king].match(/\w\w/g).map(x => parseInt(x, 16)); return Array.from({ length: n }, (_, k) => `rgb(${shade(base, k / Math.max(1, n - 1)).map(Math.round)})`); };
+// Where each sentence starts and how long it is, in sentences or in words, and how much the longest speech has.
+const sizes = c => { const by = c.state.size === 'words', all = c.data.messages.map(m => { let at = 0; return c.pieces(m).map(s => { const n = by ? s.n : 1, from = at; at += n; return [from, n]; }); }), ends = all.map(l => l.at(-1)[0] + l.at(-1)[1]); return { by, all, ends, most: Math.max(...ends) }; };
+const reigns = c => Object.keys(c.KING).map(king => { const at = c.data.messages.flatMap((m, i) => m.king === king ? [i] : []), y = i => c.data.messages[i].year; return { king, a: at[0], b: at.at(-1) + 1, n: at.length, years: `${y(at[0])}-${y(at.at(-1))}`, color: c.KING[king] }; });
+const bar = (m, i, s, k, tone, x, y, w, h, thin) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" class="win" style="--s:${tone}${thin ? `;--w:${Math.min(.9, Math.min(w, h) * .22).toFixed(2)}` : ''}" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`;
+const group = (m, wait, bars) => `<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${wait}ms">${bars}</g>`;
+// On a phone, a row per message from the first year down, all from the same edge on the left, so their lengths can be compared. In the margin, whose they are.
+function rows(c, wide) {
+  const ms = c.data.messages, W = wide > 430 ? Math.round(wide) : 380, L = 59, step = 7.6, { by, all: at, most } = sizes(c), u = (W - L) / most;
+  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per speech, a bar per sentence')}">${reigns(c).map(r => { const y = 2 + r.a * step, end = 1 + r.b * step - 1.2; return `<path d="M${L - 5} ${y}V${end}" stroke="${r.color}" stroke-width="3"/><text transform="translate(10 ${(y + end) / 2}) rotate(-90)" class="mid reign" style="fill:${r.color}">${r.king}${(end - y) > 150 ? ` · ${r.years}` : ''}</text>`; }).join('')}${ms.map((m, i) => {
+    const all = c.pieces(m), y = i * step + 2, tone = tones(c, m, all.length);
+    return `${m.year % 5 === 0 || !i ? `<text x="${L - 10}" y="${(y + 6.5).toFixed(1)}" class="end">${m.year}</text>` : ''}${group(m, i * 10, all.map((s, k) => bar(m, i, s, k, tone[k], L + at[i][k][0] * u, y, at[i][k][1] * u, step - 1.2, by)).join(''))}`;
   }).join('')}</svg>`;
 }
-// On a wide screen, a column per message, one sentence on top of another: the first on the ground, the last at the top, as in the animation. The gap between
-// sentences is the outline of each one, so there is no dead space between them to miss with the pointer. It takes the room there is, `wide` by `high` pixels, so each bar is as tall as it can be.
+// On a wide screen, a column per message, one sentence on top of another: the first on the ground, the last at the top, as at the end of the animation, with the same axis
+// and the same line under the years of each king. The gap between sentences is the outline of each one, so there is no dead space between them to miss with the pointer.
+// It takes the room there is, `wide` by `high` pixels, so each bar is as tall as it can be and the letters keep their size.
 export function city(c, wide, high) {
-  if (small()) return rows(c);
-  const ms = c.data.messages, W = 1200, step = W / ms.length, body = 18, most = Math.max(...ms.map(m => c.pieces(m).length)), tall = Math.round(high * W / wide) - 28, h = tall / most;
+  if (small()) return rows(c, wide);
+  const ms = c.data.messages, W = Math.round(wide), H = Math.round(high), L = 58, step = (W - L) / ms.length, body = step - 1, { by, all: at, ends, most } = sizes(c), tall = H - 54, h = (tall - 14) / most;
   // Snow on the roofs and on the ground, and a star over the latest message. The snow is always of the same height: it says nothing.
-  const roof = (x, y) => `<path d="M${x - 1.5} ${y}q0 -5 5 -5h${body - 7}q5 0 5 5v1.5q-2.5 2.5 -5 0t-5 0t-5 0t-5 0z" class="snow"/>`;
-  const last = ms.length - 1, sx = last * step + step / 2, sy = tall - c.pieces(ms[last]).length * h - 22, star = [...Array(10)].map((_, k) => { const r = k % 2 ? 4.6 : 11, a = Math.PI * (k / 5 - .5); return `${(sx + r * Math.cos(a)).toFixed(1)} ${(sy + r * Math.sin(a)).toFixed(1)}`; }).join('L');
-  const ground = `<path d="M0 ${tall + 9}V${tall + 4}${[...Array(12)].map((_, k) => `Q${k * W / 12 + W / 24} ${tall - 3 - (k % 3)} ${(k + 1) * W / 12} ${tall + 4}`).join('')}V${tall + 9}Z" class="snow"/>`;
-  return `<svg viewBox="0 0 ${W} ${tall + 28}" role="img" aria-label="${t('A column per speech, a bar per sentence')}"><path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest speech')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
-    const all = c.pieces(m), x = i * step + (step - body) / 2, top = tall - all.length * h + 2;
-    return `<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${i * 14}ms">${all.map((s, k) => `<rect x="${x.toFixed(1)}" y="${(top + (all.length - 1 - k) * h).toFixed(2)}" width="${body}" height="${h.toFixed(2)}" class="win" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`).join('')}</g>${roof(x, top)}`
-      + ((m.year % 5 === 0 && i < ms.length - 3) || !i || i === ms.length - 1 ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 20}" class="mid">${m.year}</text>` : '');
-  }).join('')}${ground}</svg>`;
+  const hump = (body + 3) / 4, roof = (x, y) => `<path d="M${x - 1.5} ${y}q0 -5 5 -5h${body - 7}q5 0 5 5v1.5${`q${-hump / 2} 2.5 ${-hump} 0`.repeat(4)}z" class="snow"/>`;
+  const last = ms.length - 1, sx = L + last * step + step / 2, sy = tall - ends[last] * h - 22, star = [...Array(10)].map((_, k) => { const r = k % 2 ? 4.6 : 11, a = Math.PI * (k / 5 - .5); return `${(sx + r * Math.cos(a)).toFixed(1)} ${(sy + r * Math.sin(a)).toFixed(1)}`; }).join('L');
+  const drift = (W - L) / 12, ground = `<path d="M${L} ${tall + 5}V${tall}${[...Array(12)].map((_, k) => `Q${L + (k + .5) * drift} ${tall - 7 - (k % 3)} ${L + (k + 1) * drift} ${tall}`).join('')}V${tall + 5}Z" class="snow"/>`;
+  const tick = [20, 50, 100, 200, 500, 1000].find(n => most / n <= 5) || 1000, axis = Array.from({ length: Math.floor(most / tick) }, (_, k) => (k + 1) * tick).map(n => `<path d="M${L} ${(tall - n * h).toFixed(1)}H${W}" class="rule"/><text x="${L - 8}" y="${(tall - n * h + 4).toFixed(1)}" class="end">${c.fmt(n)}</text>`).join('') + `<text x="${L - 8}" y="${tall}" class="end">${t(by ? 'words' : 'sentences')}</text>`;
+  const feet = reigns(c).map(r => { const a = L + r.a * step + 1, b = L + r.b * step - 2, room = b - a, says = [`${r.king} · ${r.years} · ${r.n} ${t('speeches')}`, `${r.king} · ${r.years}`, r.king].find(x => x.length * 7.4 < room) || r.king;
+    return `<path d="M${a.toFixed(1)} ${tall + 28}H${b.toFixed(1)}" stroke="${r.color}" stroke-width="3"/><text x="${((a + b) / 2).toFixed(1)}" y="${tall + 47}" class="mid reign" style="fill:${r.color}">${says}</text>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('A column per speech, a bar per sentence')}">${axis}<path d="M${star}Z" class="star" data-year="${ms[last].year}"><title>${t('The latest speech')}: ${ms[last].year}</title></path>${ms.map((m, i) => {
+    const all = c.pieces(m), x = L + i * step, tone = tones(c, m, all.length);
+    return group(m, i * 14, all.map((s, k) => bar(m, i, s, k, tone[k], x, tall - (at[i][k][0] + at[i][k][1]) * h, body, at[i][k][1] * h, by)).join('')) + roof(x, tall - ends[i] * h)
+      + ((m.year % 5 === 0 && i < ms.length - 1) || !i ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 18}" class="mid">${m.year}</text>` : '');
+  }).join('')}${ground}${feet}</svg>`;
 }
 // What the reader types on the front page also finds the words that begin like it: "democra" lights democracia and democrático.
 // Up to three letters, only the whole word (paz, rey, ETA are not pazo, reyerta, etapa); in quotation marks, only the whole words.
@@ -62,7 +76,7 @@ export function light(c, box, { scene, word }) {
   else if (says) ms.forEach((m, i) => { if (!s.king || m.king === s.king) toksOf(c, m).forEach((ts, k) => { if (says(ts, c.pieces(m)[k])) on.add(`${i} ${k}`); }); });
   const all = s.id === 'all';
   for (const w of box.querySelectorAll('.win')) w.classList.toggle('on', all || on.has(`${w.dataset.i} ${w.dataset.piece}`));
-  box.classList.toggle('few', !all && on.size < 160);
+  box.classList.toggle('few', !all && on.size < 160); box.classList.toggle('shaded', all || c.state.tint === 'topic');      // the shades say the order; when something is searched, the colour only says where it is
   const years = [...new Set([...on].map(x => Number(x.split(' ')[0])))].sort((a, b) => a - b), n = k => [...on].filter(x => ms[x.split(' ')[0]].king === k).length;
   const count = !on.size ? t('Never said in a Christmas speech.')
     : `${on.size} ${t(on.size === 1 ? 'sentence' : 'sentences')} ${t('in')} ${years.length} ${t(years.length === 1 ? 'speech' : 'speeches')}: ${n(JUAN)} ${t('of')} Juan Carlos I, ${n('Felipe VI')} ${t('of')} Felipe VI. ${t('The last time, in')} ${ms[years.at(-1)].year}.`;
