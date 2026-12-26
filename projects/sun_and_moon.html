@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.1.1">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.2.0">
 </head>
 <body>
 <nav id="navbar">
@@ -40,9 +40,11 @@
 <section id="filters" class="controls" aria-label="Place and date" data-i18n-label>
   <label><span data-i18n>Place</span> <select id="place"><option value="-1" data-i18n>A point of your own</option></select></label>
   <label><span data-i18n>Latitude, longitude</span> <input id="coords" name="coords" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore></label>
+  <button type="button" id="locate">📍 <span id="locate-text" data-i18n>Where I am</span></button>
   <label><span data-i18n>Eyes above the ground (m)</span> <input id="eyes" type="number" min="1" max="500" step="1" value="2" autocomplete="off" inputmode="numeric"></label>
-  <label><span data-i18n>Time zone</span> <select id="tz"></select></label>
+  <label><span data-i18n>Time zone (automatic)</span> <select id="tz"></select></label>
   <label><span data-i18n>Date</span> <input id="date" type="date" autocomplete="off"></label>
+  <p id="locate-note" class="note" role="status"></p>
 </section>
 
 <section>
@@ -93,15 +95,15 @@
 </section>
 
 <section class="note">
-  <p data-i18n>The terrain has no buildings or trees, and nothing closer than 40 m is seen. Land below sea level counts as sea. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.</p>
+  <p data-i18n>The terrain has no buildings or trees, and nothing closer than 40 m is seen. Land below sea level counts as sea. The time zone is worked out from the point: next to a border, check it. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.</p>
 </section>
 </main>
 
 <footer><a href="https://victorelvira.github.io" data-goatcounter-click="sun_and_moon/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span data-i18n>Elevation: Terrain Tiles (Mapzen, AWS Open Data), with SRTM, EU-DEM, GMTED2010, ETOPO1 and other data. Astronomy: algorithms by Jean Meeus, checked against JPL Horizons.</span></footer>
 
-<script type="module" src="sun_and_moon/app.js?v=0.1.1"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.2.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
-<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>
 <script async src="https://www.statcounter.com/counter/counter.js"></script>
 <script data-goatcounter="https://victorelvira.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

@@ -4,9 +4,14 @@
    one pin per museum/church/collection, with the number of works held there. */
 
 const KIND_LABEL = { museum: "Museum", church: "Church", private: "Private collection" };
-const STATUS_LABEL = { lost: "lost", stolen: "stolen", destroyed: "destroyed" };
+const STATUS_LABEL = { lost: "lost", stolen: "stolen", destroyed: "destroyed",
+                       unknown: "whereabouts unknown" };
 const ATTR_ACCEPTED = new Set(["certain", "generally accepted"]);
-const GONE = new Set(["lost", "stolen", "destroyed"]);
+// "unknown" is the softest of the four and arrives by a different door: not that the work was
+// destroyed or taken, but that every museum Wikidata ever gave it has an end date, so nobody
+// says where it is. It belongs here all the same: the work is not in the room the atlas draws
+// it in, so it cannot be the best thing in that museum nor hold a place in that city's ranking.
+const GONE = new Set(["lost", "stolen", "destroyed", "unknown"]);
 const WIKI_LANGS = ["es", "en", "it"];
 
 // painters loaded onto the (shared) map 1. Add a painter = add a line here.
@@ -130,8 +135,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.36.11";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-27 00:04";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.37.0";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-27 00:41";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────

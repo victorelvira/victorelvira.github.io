@@ -17,7 +17,7 @@ const ES = {
   'A point of your own': 'Un punto elegido por ti',
   'Latitude, longitude': 'Latitud, longitud',
   'Eyes above the ground (m)': 'Ojos sobre el suelo (m)',
-  'Time zone': 'Zona horaria',
+  'Time zone (automatic)': 'Zona horaria (automática)',
   'Date': 'Fecha',
   'Sunset': 'Puesta de sol',
   'Sunrise': 'Salida del sol',
@@ -52,7 +52,7 @@ const ES = {
   'behind the terrain': 'tras el relieve',
   'with a flat horizon': 'con horizonte plano',
   'Tap a day to open it.': 'Toca un día para abrirlo.',
-  'The terrain has no buildings or trees, and nothing closer than 40 m is seen. Land below sea level counts as sea. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.': 'El relieve no incluye edificios ni árboles, y lo que está a menos de 40 m no se ve. La tierra por debajo del nivel del mar cuenta como mar. La refracción cambia con el tiempo que haga: cerca del horizonte la hora puede variar un par de minutos.',
+  'The terrain has no buildings or trees, and nothing closer than 40 m is seen. Land below sea level counts as sea. The time zone is worked out from the point: next to a border, check it. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.': 'El relieve no incluye edificios ni árboles, y lo que está a menos de 40 m no se ve. La tierra por debajo del nivel del mar cuenta como mar. La zona horaria se deduce del punto: junto a una frontera, compruébala. La refracción cambia con el tiempo que haga: cerca del horizonte la hora puede variar un par de minutos.',
   'Elevation: Terrain Tiles (Mapzen, AWS Open Data), with SRTM, EU-DEM, GMTED2010, ETOPO1 and other data. Astronomy: algorithms by Jean Meeus, checked against JPL Horizons.': 'Elevación: Terrain Tiles (Mapzen, AWS Open Data), con datos de SRTM, EU-DEM, GMTED2010, ETOPO1 y otros. Astronomía: algoritmos de Jean Meeus, contrastados con JPL Horizons.',
   'Over the open <strong>sea</strong>, no land in front.': 'Sobre el <strong>mar</strong>, sin tierra delante.',
   'Behind the <strong>terrain</strong>: land {d} away, {h} m high.': 'Tras el <strong>relieve</strong>: terreno a {d}, a {h} m de altitud.',
@@ -116,6 +116,13 @@ const ES = {
   'skyline at {alt}°': 'horizonte a {alt}°',
   'sea': 'mar',
   'land {d} away, {h} m high': 'terreno a {d}, a {h} m de altitud',
+  'Where I am': 'Dónde estoy',
+  'Locating…': 'Localizando…',
+  'Your position, give or take {d}.': 'Tu posición, con un margen de {d}.',
+  'This browser cannot give your position here.': 'Este navegador no puede dar tu posición aquí.',
+  'Latitudes beyond 80° are not covered.': 'Las latitudes de más de 80° no están cubiertas.',
+  'You have not given permission to use your position. You can tap the map instead.': 'No has dado permiso para usar tu posición. También puedes tocar el mapa.',
+  'Your position could not be found. Try again, or tap the map.': 'No se ha podido encontrar tu posición. Inténtalo otra vez o toca el mapa.',
 };
 
 export const DICTS = { es: ES };

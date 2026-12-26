@@ -1,12 +1,13 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.1.1';
-import { track } from './counts.js?v=0.1.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.1.1';
-import { phase, mod, RAD } from './astro.mjs?v=0.1.1';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.1.1';
-import { horizon, mosaic, heightAt, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.1.1';
+import './tips.js?v=0.2.0';
+import { track } from './counts.js?v=0.2.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.2.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.2.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.2.0';
+import { horizon, mosaic, heightAt, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.2.0';
 
-const DATA_V = '0.1.1', BUILD_AT = '2026-12-26 23:59';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.2.0', BUILD_AT = '2026-12-27 00:17';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -318,8 +319,10 @@ function drawSearch() {
 
 /* ---------- actions ---------- */
 let placeTurn = 0;
+// The list is the browser's own, and it may spell a zone the old way (Kiev, Kyiv): add what is missing.
+function showZone() { const list = $('tz'); if (![...list.options].some(o => o.value === S.tz)) list.add(new Option(S.tz, S.tz)); list.value = S.tz; }
 function showPlace() {
-  $('coords').value = `${S.lat.toFixed(5)}, ${S.lon.toFixed(5)}`; $('tz').value = S.tz; $('eyes').value = S.eyes; $('date').value = S.date;
+  $('coords').value = `${S.lat.toFixed(5)}, ${S.lon.toFixed(5)}`; showZone(); $('eyes').value = S.eyes; $('date').value = S.date;
   $('place').value = PLACES.findIndex(p => Math.abs(p.lat - S.lat) < 1e-5 && Math.abs(p.lon - S.lon) < 1e-5);
 }
 async function loadPlace(keepView) {
@@ -338,7 +341,30 @@ async function loadPlace(keepView) {
     $('loading-text').textContent = t('The terrain could not be downloaded, and without it there is no real horizon. Check your connection and choose the place again.');
   }
 }
-function move(lat, lon) { S.lat = Math.max(-80, Math.min(80, lat)); S.lon = mod(lon + 180, 360) - 180; save(true); loadPlace(); }
+function move(lat, lon, zone, me = false) {
+  S.lat = Math.max(-80, Math.min(80, lat)); S.lon = mod(lon + 180, 360) - 180; S.tz = zone || zoneAt(S.lat, S.lon); S.me = me;   // before save(): the address must not show it, not even once
+  $('locate-note').textContent = ''; ++locateTurn; locating(false); save(true); loadPlace();
+}
+/* Where the reader is: asked once per tap, kept in this tab only, never written in the address bar. */
+let locateTurn = 0;
+const ME = 'sun_and_moon.me';
+const locating = on => { $('locate').disabled = on; $('locate-text').textContent = on ? t('Locating…') : t('Where I am'); };
+function locate() {
+  const mine = ++locateTurn, say = x => { $('locate-note').textContent = x; };
+  if (!navigator.geolocation || !window.isSecureContext) return say(t('This browser cannot give your position here.'));
+  say(''); locating(true); track('locate');
+  navigator.geolocation.getCurrentPosition(p => {
+    if (mine !== locateTurn) return;
+    const { latitude, longitude, accuracy } = p.coords;
+    if (Math.abs(latitude) > 80) { locating(false); return say(t('Latitudes beyond 80° are not covered.')); }
+    Object.assign(S, { mapLat: latitude, mapLon: longitude, mapZ: Math.max(S.mapZ, 11) });
+    try { sessionStorage.setItem(ME, JSON.stringify([latitude, longitude])); } catch {}
+    move(latitude, longitude, deviceZone(), true);
+    say(fill(t('Your position, give or take {d}.'), { d: km(Math.max(10, accuracy)) }));
+  }, e => { if (mine !== locateTurn) return; locating(false); say(e.code === 1 ? t('You have not given permission to use your position. You can tap the map instead.') : t('Your position could not be found. Try again, or tap the map.')); },
+  { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+$('locate').onclick = locate;
 function setDate(date) { const y = S.date.slice(0, 4); S.date = date; $('date').value = date; computeDay(); if (S.H && date.slice(0, 4) !== y) computeYear(); save(); }
 function frame(alt) { const c = $('pano'), tall = c.clientHeight / c.clientWidth * S.fov; S.alt = Math.max(alt + tall * .24, tall / 2 - 8); }
 function look(what) {
@@ -363,7 +389,7 @@ $('play').onclick = () => {
 $('date').onchange = ev => { if (ev.target.value) setDate(ev.target.value); };
 $('eyes').onchange = ev => { S.eyes = Math.max(1, Math.min(500, +ev.target.value || 2)); loadPlace(true); };
 $('tz').onchange = ev => { S.tz = ev.target.value; computeDay(); save(); if (S.H) computeYear().then(computeSearch); };
-$('place').onchange = ev => { const p = PLACES[ev.target.value]; if (!p) return; Object.assign(S, { tz: p.tz, mapLat: p.lat, mapLon: p.lon }); track('place'); move(p.lat, p.lon); };
+$('place').onchange = ev => { const p = PLACES[ev.target.value]; if (!p) return; Object.assign(S, { mapLat: p.lat, mapLon: p.lon }); track('place'); move(p.lat, p.lon, p.tz); };
 $('coords').onchange = ev => {
   const m = ev.target.value.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
   if (m?.length === 2 && Math.abs(m[0]) <= 80 && Math.abs(m[1]) <= 180) { S.mapLat = m[0]; S.mapLon = m[1]; move(m[0], m[1]); } else showPlace();
@@ -396,7 +422,7 @@ addEventListener('resize', () => { draw(); soon(); });
 /* ---------- the address bar: every screen is a link ---------- */
 let pending;
 function address() {
-  const q = new URLSearchParams({ at: `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
+  const q = new URLSearchParams({ at: S.me ? 'me' : `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
   if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side);
   if (S.target) { q.set('to', S.target.sea ? S.target.az.toFixed(2) : `${S.target.lat.toFixed(5)},${S.target.lon.toFixed(5)}`); q.set('body', S.body); q.set('margin', S.margin); if (S.full) q.set('full', 1); }
   if (chosen()) q.set('lang', lang);
@@ -409,9 +435,12 @@ function save(step) {
 }
 const pair = (s, a, b) => { const m = (s || '').split(',').map(Number); return s && m.length === 2 && Math.abs(m[0]) <= a && Math.abs(m[1]) <= b ? m : null; };
 function restore() {
-  const q = new URLSearchParams(location.search), at = pair(q.get('at'), 80, 180);
+  const q = new URLSearchParams(location.search); let at = pair(q.get('at'), 80, 180); S.me = false;
+  // "at=me": the position this tab already has. Someone else's link never asks for theirs.
+  if (q.get('at') === 'me') { try { at = pair((JSON.parse(sessionStorage.getItem(ME)) || []).join(','), 80, 180); S.me = !!at; } catch {} }
+  ++locateTurn; locating(false); $('locate-note').textContent = '';
   Object.assign(S, at ? { lat: at[0], lon: at[1] } : { lat: PLACES[0].lat, lon: PLACES[0].lon }); S.mapLat = S.lat; S.mapLon = S.lon;
-  try { new Intl.DateTimeFormat('en', { timeZone: q.get('tz') || '' }); S.tz = q.get('tz') || PLACES[0].tz; } catch { S.tz = PLACES[0].tz; }
+  S.tz = known(q.get('tz')) || zoneAt(S.lat, S.lon);
   const date = q.get('date'); S.date = /^\d{4}-\d\d-\d\d$/.test(date || '') && !isNaN(Date.parse(date + 'T00:00Z')) ? date : today();
   const time = /^([01]\d|2[0-3])([0-5]\d)$/.exec(q.get('time') || ''); S.minute = time ? +time[1] * 60 + +time[2] : 0;
   S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set';
@@ -426,7 +455,7 @@ async function start() {
 }
 addEventListener('popstate', start);
 
-for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); drawCards(); draw(); drawSearch(); save(); });
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; drawCards(); draw(); drawSearch(); save(); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 
