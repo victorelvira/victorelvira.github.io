@@ -621,3 +621,4 @@ html { touch-action: manipulation; }
 #creader #cr-legend .hue { flex: none; min-height: 26px; padding: 1px 10px; border: 1px solid var(--edge); border-radius: 999px; background: none; color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 #creader.bare #cr-legend :is(.chip, .read) { display: none; } #creader.bare .meta .key { display: none; }
 #creader.bare .body .s:not(.here, .now) { background: none; box-shadow: none; opacity: 1; } .reading #creader.bare .body .s.now:not(.here) { background: var(--hover); color: var(--ink); outline: 0; }
+#city .order text { font-size: 13px; font-weight: 500; fill: var(--ink); } #city .order path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

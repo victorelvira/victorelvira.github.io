@@ -1,10 +1,10 @@
 // The four big pictures: the city of Christmas Eves, what happened against what was said, two messages face to face, and the map.
 // Everything arrives in `c`, as in timeplots.js. A sentence on the screen carries data-year and data-piece: a click reads it in its place.
-import { t, lang } from './i18n.js?v=0.26.1';
-import { tokens, spots } from './search.mjs?v=0.26.1';
-import { says } from './words.js?v=0.26.1';
-import { findings } from './findings.js?v=0.26.1';
-import { shade } from './flow.js?v=0.26.1';
+import { t, lang } from './i18n.js?v=0.26.2';
+import { tokens, spots } from './search.mjs?v=0.26.2';
+import { says } from './words.js?v=0.26.2';
+import { findings } from './findings.js?v=0.26.2';
+import { shade } from './flow.js?v=0.26.2';
 
 const JUAN = 'Juan Carlos I';
 const DEEP = { 'Juan Carlos I': 'var(--jc-deep)', 'Felipe VI': 'var(--fvi-deep)' };   // and stronger, for the sentence that was chosen
@@ -33,12 +33,14 @@ const reigns = c => Object.keys(c.KING).map(king => { const at = c.data.messages
 const bar = (m, i, s, k, tone, x, y, w, h, thin) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" class="win" style="--s:${tone}${thin ? `;--w:${Math.min(.9, Math.min(w, h) * .22).toFixed(2)}` : ''}" data-plot="win" data-year="${m.year}" data-i="${i}" data-piece="${k}" data-t="${s.topic}"/>`;
 const group = (m, wait, bars) => `<g data-g="${m.year}" style="--k:${LIT[m.king]};--deep:${DEEP[m.king]};--d:${wait}ms">${bars}</g>`;
 // On a phone, a row per message from the first year down, all from the same edge on the left, so their lengths can be compared. In the margin, whose they are.
+// The order in which a speech is read, as the animation draws it: up beside the axis or, on a phone, to the right over the first row, where it is seen without scrolling.
+const order = (x, y, up) => { const text = t('reading order'), from = text.length * 6.7 + 8, to = from + 40; return `<g transform="translate(${x} ${y})${up ? ' rotate(-90)' : ''}" class="order"><text y="4" textLength="${from - 8}">${text}</text><path d="M${from} 0H${to}M${to - 5} -4L${to} 0L${to - 5} 4"/></g>`; };
 function rows(c, wide) {
   const ms = c.data.messages, W = wide > 430 ? Math.round(wide) : 380, L = 59, step = 7.6, { by, all: at, most } = sizes(c), u = (W - L) / most;
-  return `<svg viewBox="0 0 ${W} ${(ms.length * step + 4).toFixed(1)}" role="img" aria-label="${t('A row per speech, a bar per sentence')}">${reigns(c).map(r => { const y = 2 + r.a * step, end = 1 + r.b * step - 1.2; return `<path d="M${L - 5} ${y}V${end}" stroke="${r.color}" stroke-width="3"/><text transform="translate(10 ${(y + end) / 2}) rotate(-90)" class="mid reign" style="fill:${r.color}">${r.king}${(end - y) > 150 ? ` · ${r.years}` : ''}</text>`; }).join('')}${ms.map((m, i) => {
+  return `<svg viewBox="0 -20 ${W} ${(ms.length * step + 24).toFixed(1)}" role="img" aria-label="${t('A row per speech, a bar per sentence')}">${reigns(c).map(r => { const y = 2 + r.a * step, end = 1 + r.b * step - 1.2; return `<path d="M${L - 5} ${y}V${end}" stroke="${r.color}" stroke-width="3"/><text transform="translate(10 ${(y + end) / 2}) rotate(-90)" class="mid reign" style="fill:${r.color}">${r.king}${(end - y) > 150 ? ` · ${r.years}` : ''}</text>`; }).join('')}${ms.map((m, i) => {
     const all = c.pieces(m), y = i * step + 2, tone = tones(c, m, all.length);
     return `${m.year % 5 === 0 || !i ? `<text x="${L - 10}" y="${(y + 6.5).toFixed(1)}" class="end">${m.year}</text>` : ''}${group(m, i * 10, all.map((s, k) => bar(m, i, s, k, tone[k], L + at[i][k][0] * u, y, at[i][k][1] * u, step - 1.2, by)).join(''))}`;
-  }).join('')}</svg>`;
+  }).join('')}${order(L, -10, false)}</svg>`;
 }
 // On a wide screen, a column per message, one sentence on top of another: the first on the ground, the last at the top, as at the end of the animation, with the same axis
 // and the same line under the years of each king. The gap between sentences is the outline of each one, so there is no dead space between them to miss with the pointer.
@@ -57,7 +59,7 @@ export function city(c, wide, high) {
     const all = c.pieces(m), x = L + i * step, tone = tones(c, m, all.length);
     return group(m, i * 14, all.map((s, k) => bar(m, i, s, k, tone[k], x, tall - (at[i][k][0] + at[i][k][1]) * h, body, at[i][k][1] * h, by)).join('')) + roof(x, tall - ends[i] * h)
       + ((m.year % 5 === 0 && i < ms.length - 1) || !i ? `<text x="${(x + body / 2).toFixed(1)}" y="${tall + 18}" class="mid">${m.year}</text>` : '');
-  }).join('')}${ground}${feet}</svg>`;
+  }).join('')}${ground}${feet}${order(7, tall - 18, true)}</svg>`;
 }
 // What the reader types on the front page also finds the words that begin like it: "democra" lights democracia and democrático.
 // Up to three letters, only the whole word (paz, rey, ETA are not pazo, reyerta, etapa); in quotation marks, only the whole words.
