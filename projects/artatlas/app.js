@@ -130,8 +130,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.36.6";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-26 23:36";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.36.8";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-26 23:45";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -3935,9 +3935,11 @@ function gScore() {
   const s = GSTATS[G.diff];
   if (rec) {
     if (s.day.date !== gToday()) s.day = { date: gToday(), right: 0, total: 0 };   // roll over at midnight
-    const lvl = `<span class="grec-lvl">${G.diff}</span>`;
+    // the level and the four little words were the last English left on the Spanish game screen
+    const lvlName = t(G.diff.charAt(0).toUpperCase() + G.diff.slice(1));
+    const lvl = `<span class="grec-lvl">${esc(lvlName)}</span>`;
     rec.innerHTML = s.all.total
-      ? `${lvl} 🔥 ${gStreak}<i>streak</i> <b>·</b> ${s.best}<i>best</i> <b>·</b> ${gPct(s.day.right, s.day.total)}%<i>today</i> <b>·</b> ${gPct(s.all.right, s.all.total)}%<i>all-time</i>`
+      ? `${lvl} 🔥 ${gStreak}<i>${esc(t("streak"))}</i> <b>·</b> ${s.best}<i>${esc(t("best"))}</i> <b>·</b> ${gPct(s.day.right, s.day.total)}%<i>${esc(t("today"))}</i> <b>·</b> ${gPct(s.all.right, s.all.total)}%<i>${esc(t("all-time"))}</i>`
       : `${lvl} <span class="grec-none">${esc(t("no games yet"))}</span>`;
   }
 }
