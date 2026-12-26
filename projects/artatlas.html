@@ -22,7 +22,7 @@
   <meta property="og:url" content="https://victorelvira.github.io/projects/artatlas.html">
   <link rel="stylesheet" href="artatlas/vendor/leaflet.css">
   <link rel="stylesheet" href="artatlas/vendor/MarkerCluster.css">
-  <link rel="stylesheet" href="artatlas/style.css?v=1.34.0">
+  <link rel="stylesheet" href="artatlas/style.css?v=1.36.6">
 <link rel="canonical" href="https://victorelvira.github.io/projects/artatlas.html">
 </head>
 <body>
@@ -51,11 +51,20 @@
          phone is always (Víctor). -->
     <button type="button" id="share-view" class="chip btn" title="Share what you are looking at: the map, the filters, the years" aria-label="Share"><svg class="ic-share" viewBox="0 0 16 16" aria-hidden="true"><circle cx="12.5" cy="3.5" r="2.1"/><circle cx="3.5" cy="8" r="2.1"/><circle cx="12.5" cy="12.5" r="2.1"/><path d="M5.4 6.9 10.6 4.3M5.4 9.1l5.2 2.6" stroke-width="1.5" fill="none"/></svg><span class="lbl">Share</span></button>
     <button type="button" id="locate" class="chip btn" title="Show a live dot where you are">📍<span class="lbl"> Where I am</span></button>
+    <!-- the languages and the "?" travel together: on a phone the bar wraps, and the mark must
+         stay beside them and not fall to a line of its own -->
+    <span class="barhelp">
     <span id="langsel" class="langsel" title="Language · Idioma" aria-label="Language">
       <button type="button" class="langbtn active" data-lang="en">EN</button>
       <button type="button" class="langbtn" data-lang="es">ES</button>
       <button type="button" class="langbtn" data-lang="fr">FR</button>
       <button type="button" class="langbtn" data-lang="it">IT</button>
+    </span>
+    <!-- Everything the footer used to say now lives behind this one quiet mark, beside the
+         languages: what the atlas is, where the data comes from, the numbers, and the way to tell
+         Víctor that a work is missing. The bottom bar is gone (Víctor, 2026-12-26). -->
+    <button type="button" id="about-btn" class="abtn" title="About this atlas" aria-label="About"
+            aria-expanded="false" aria-controls="about-pop">?</button>
     </span>
     <!-- on a phone these three become one sideways-scrolling rail; on a desktop the wrapper
          disappears (display:contents) and the layout is exactly as it was -->
@@ -317,14 +326,17 @@
     </div>
   </div>
 
-  <footer id="foot">
-    <a class="home" href="https://victorelvira.github.io">← victorelvira.github.io</a>
-    · Data: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>
-    · <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>
-    · <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>
-    · <a href="artatlas-numbers.html">📊 The atlas in numbers</a>
-    · <button type="button" id="report-open" class="linkbtn">Missing a work or spotted an error?</button>
-  </footer>
+  <div id="about-pop" class="about-pop" hidden>
+    <h3>About this atlas</h3>
+    <p>Where the masterpieces of the great painters are today, and where they were made.</p>
+    <p class="ab-src">Data: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>
+      · <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>
+      · <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a></p>
+    <p><a href="artatlas-numbers.html">📊 The atlas in numbers</a></p>
+    <p><button type="button" id="report-open" class="linkbtn">Missing a work or spotted an error?</button></p>
+    <p class="ab-foot"><a class="home" href="https://victorelvira.github.io">← victorelvira.github.io</a>
+      <span id="about-build" class="ab-v"></span></p>
+  </div>
 
   <div id="report-panel" hidden>
     <form id="report-form">
@@ -353,7 +365,7 @@
 
   <script src="artatlas/vendor/leaflet.js"></script>
   <script src="artatlas/vendor/leaflet.markercluster.js"></script>
-  <script src="artatlas/app.js?v=1.34.0"></script>
+  <script src="artatlas/app.js?v=1.36.6"></script>
 <!-- Tracking: Google Analytics tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>

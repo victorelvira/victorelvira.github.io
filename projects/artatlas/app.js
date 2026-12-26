@@ -130,8 +130,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.34.0";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-25 17:55";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.36.6";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-26 23:36";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -480,6 +480,33 @@ document.getElementById("report-form")?.addEventListener("submit", e => {
     .catch(() => { msg.textContent = t("Couldn't send. Please try again later."); })
     .finally(() => { send.disabled = false; });
 });
+
+// ── About: the one quiet mark beside the languages ──────────────────────────────────────────────
+// The footer said where the data comes from, offered the numbers page and the way to report a
+// missing work, and it took a line off every screen to do it. Víctor, 2026-12-26: "the bottom bar,
+// out... let us put an about behind a very discreet question mark, up beside the languages".
+(() => {
+  const btn = document.getElementById("about-btn"), pop = document.getElementById("about-pop");
+  if (!btn || !pop) return;
+  const place = () => {
+    const r = btn.getBoundingClientRect();
+    pop.style.top = Math.round(r.bottom + 8) + "px";
+    // it opens under the mark and stays on the screen on a phone, where the mark is near the edge
+    const w = pop.offsetWidth || 320;
+    pop.style.left = Math.round(Math.max(12, Math.min(r.right - w, window.innerWidth - w - 12))) + "px";
+  };
+  const show = on => {
+    pop.hidden = !on;
+    btn.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) { place(); const b = document.getElementById("about-build"); if (b) b.textContent = `v${DATA_V}`; }
+  };
+  btn.addEventListener("click", e => { e.stopPropagation(); show(pop.hidden); });
+  document.addEventListener("click", e => {
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) show(false);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) show(false); });
+  window.addEventListener("resize", () => { if (!pop.hidden) place(); });
+})();
 
 // ── mobile bottom sheet: hosts marker popups on phones (see the popupopen handler) ──
 const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
@@ -961,6 +988,29 @@ function orderFeats(feats) {
   return feats.slice().sort((a, z) => cmp({ p: a.properties }, { p: z.properties }));
 }
 
+// "destroyed 1945": the year comes from Wikidata's P576 when it has one (harvest_status.py).
+function goneLabel(p) {
+  return t(STATUS_LABEL[p.status] || p.status) + (p.status_year ? " " + p.status_year : "");
+}
+// The red tag, in the three places a work is named: the venue card, the table and the ficha. A work
+// that burned in 1945 must not read as if it still hung there (Víctor, 2026-12-26), and the ficha is
+// where somebody has stopped to read, so it is the one place that cannot stay silent.
+function goneTag(p) {
+  return p.status && GONE.has(p.status) ? ` <span class="tag gone">${esc(goneLabel(p))}</span>` : "";
+}
+// In the ficha the tag gets a sentence, because the row below it still names a museum: the atlas
+// keeps the last place the work is recorded in, which is not where it is.
+// On a picture tile there is room for one word, not a sentence: the status alone, with the year in
+// the tooltip. Enough that a red word stops the eye on a grid of two hundred pictures.
+function goneMini(p) {
+  return p.status && GONE.has(p.status)
+    ? ` <span class="tag gone mini" title="${esc(goneLabel(p))}">${esc(t(STATUS_LABEL[p.status] || p.status))}</span>` : "";
+}
+function goneLine(p) {
+  if (!p.status || !GONE.has(p.status)) return "";
+  return `<div class="wc-gone">${goneTag(p).trim()}` +
+    `<span class="wc-gone-note">${t("not there any more: the atlas keeps the last place it is recorded in")}</span></div>`;
+}
 function placePopup(feats) {
   const p0 = feats[0].properties;
   const painted = state.mode === "painted";
@@ -985,8 +1035,7 @@ function placePopup(feats) {
     const yr = p.year ? ` <span class="yr">${esc(p.year)}</span>` : "";
     const att = p.attribution && !ATTR_ACCEPTED.has(p.attribution)
       ? ` <span class="tag att">${esc(p.attribution)}</span>` : "";
-    const st = p.status && GONE.has(p.status)
-      ? ` <span class="tag gone">${esc(STATUS_LABEL[p.status] || p.status)}</span>` : "";
+    const st = goneTag(p);
     const factBits = [p.medium, p.dimensions];
     if (painted && p.location) factBits.push(`now in ${locName(p)}${p.city ? `, ${ctyName(p.city)}` : ""}`);
     const facts = factBits.filter(Boolean).map(esc).join(" · ");
@@ -1951,7 +2000,7 @@ function renderWorksTable() {
     return `<tr data-ri="${i}">` +
       `<td class="c-img">${thumb}</td>` +
       `<td class="c-painter"><span class="sw" style="background:${colorFor(p.painter)}"></span>${painterLink(p.painter)}</td>` +
-      `<td class="c-title">${esc(wTitle(p) || t("Untitled"))}${favMark(p)}${mtMark(p)}${modelTag(p)}</td>` +
+      `<td class="c-title">${esc(wTitle(p) || t("Untitled"))}${favMark(p)}${mtMark(p)}${modelTag(p)}${goneTag(p)}</td>` +
       `<td class="c-year">${esc(p.year || "")}</td>` +
       `<td class="c-medium">${esc(p.medium || "")}</td>` +
       `<td class="c-dim">${esc(p.dimensions || "")}</td>` +
@@ -2331,7 +2380,11 @@ function buildRankIndex() {
     seen.add(id);
     const add = (m, k) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push([id, r]); };
     add(painter, w.p.painter);
-    add(city, w.p.city ? `${w.p.city}|${w.p.country || ""}` : "");
+    // The painter's rank is about an oeuvre and holds whatever became of the work: Caravaggio's
+    // *Saint Matthew and the Angel* is still his second painting. The city's rank is about what you
+    // can walk up to, so a work that burned in Berlin in 1945 is not the second thing in Berlin.
+    if (!GONE.has(w.p.status))
+      add(city, w.p.city ? `${w.p.city}|${w.p.country || ""}` : "");
   }
   const fold = m => {
     const out = new Map();
@@ -2453,7 +2506,7 @@ function tileHTML(w, vis, grp) {
   // every tile of a museum carries the same data-mus, so hovering the colour field can light up the
   // museum's whole run (data-place stays on the FIRST tile only: it is the marker→list scroll target)
   const musAttr = grp && grp.mus != null ? ` data-mus="${grp.mus}"` : "";
-  return `<li class="gcell" data-i="${i}" title="${esc(cap)}"${style}${placeAttr}${musAttr}>${share}${heart}${nameTag}` +
+  return `<li class="gcell" data-i="${i}" title="${esc(cap)}"${style}${placeAttr}${musAttr}>${share}${heart}${nameTag}${goneMini(p)}` +
     `<div class="gcard">${img}<div class="gmeta">` +
     // under a painter's colour field their name is already written above the whole run, so the card
     // spends its two lines on what is not known yet: the title, and where the work hangs
@@ -2616,7 +2669,7 @@ function panelRowHTML(w, grpKey) {
   // with no venue headers above it, a row has to say where the work is itself
   const venue = panelSort === "museum" ? "" : locName(p);
   return `<li data-i="${i}"${fold}>${thumb}<div>` +
-    `<div class="wt">${esc(wTitle(p) || t("Untitled"))}${bestMark(w)}${favMark(p)}${mtMark(p)}${p.year ? ` <span class="sub">${esc(p.year)}</span>` : ""}${modelTag(p)}${disputedMark(p)}</div>` +
+    `<div class="wt">${esc(wTitle(p) || t("Untitled"))}${bestMark(w)}${favMark(p)}${mtMark(p)}${p.year ? ` <span class="sub">${esc(p.year)}</span>` : ""}${modelTag(p)}${disputedMark(p)}${goneTag(p)}</div>` +
     `<div class="sub">${painterTag(p)}${p.medium ? " · " + esc(p.medium) : ""}</div>` +
     (venue ? `<div class="sub wvenue">${museumLink(p, esc(venue))}${p.city ? ", " + cityLink(p.city, p.country) : ""}</div>` : "") +
     `</div></li>`;
@@ -2688,9 +2741,14 @@ function renderPanel() {
   // question a reader standing in a city is asking; ties go to the one with more works that matter
   // at all. In any other inner order the alphabet stands, which is what makes a venue findable.
   const byRelevance = panelSort === "museum" && museumInner === "relevance";
+  // A museum is worth its best work, and a work that burned in 1945 is not a work you can see
+  // there: the lost, the stolen and the destroyed keep their place in the list and their score, and
+  // they stop deciding which museum comes first (Víctor, 2026-12-26, on Caravaggio's Saint Matthew
+  // standing second in Berlin forty years after the fire).
+  const here = w => !GONE.has(w.p.status);
   const groupScore = g => {
     let best = 0, good = 0;
-    for (const w of g.items) { const r = relOf(w.p); if (r > best) best = r; if (r >= 50) good++; }
+    for (const w of g.items) { if (!here(w)) continue; const r = relOf(w.p); if (r > best) best = r; if (r >= 50) good++; }
     return best * 1000 + Math.min(999, good);
   };
   const ordered = [...groups.values()].sort((a, z) => byRelevance
@@ -2705,7 +2763,7 @@ function renderPanel() {
     for (const g of ordered) {
       if (g.items.length < 3) continue;
       let best = null, top = 0;
-      for (const w of g.items) { const r = relOf(w.p); if (r > top) { top = r; best = w; } }
+      for (const w of g.items) { if (!here(w)) continue; const r = relOf(w.p); if (r > top) { top = r; best = w; } }
       if (best) panelBest.add(best);
     }
   }
@@ -3011,7 +3069,10 @@ function commonsPage(url) {
 // museum's run you could not tell who painted what: the painter is the first thing people ask.
 function capOf(p, where) {
   const head = `${wTitle(p)}${mtTitle(p) ? " 🤖" : ""}${p.year ? ` (${p.year})` : ""}`.trim();
-  return [head, pName(p.painter), where === undefined ? locName(p) : where].filter(Boolean).join(" · ");
+  // a shared enlargement is read by somebody who has only this line: if the work burned, the line
+  // says so, otherwise the museum's name is the last thing they read about it
+  const gone = p.status && GONE.has(p.status) ? goneLabel(p) : "";
+  return [head, pName(p.painter), where === undefined ? locName(p) : where, gone].filter(Boolean).join(" · ");
 }
 // data-cap plus what the enlarged picture needs to turn the painter and the museum into links
 function capAttrs(p, where) {
@@ -3357,6 +3418,7 @@ function openWorkCard(w) {
     `<div class="wc-imgwrap">${img}</div>` +
     `<div class="wc-info"><h3 class="wc-title">${esc(wTitle(p) || t("Untitled"))}${mtMark(p)}${modelTag(p)}</h3>` +
     rankLineHTML(p) +                                         // where it stands, if it stands high
+    goneLine(p) +                                             // destroyed, lost or stolen: say it here
     `<div class="wc-themes" id="wc-themes"></div>` +          // what it shows, right under its name
     // The few lines Wikipedia opens with. The popup had them and the ficha did not, which is the
     // wrong way round (Víctor, 2026-10-18: "that text should be quite high up in the ficha"): the
@@ -3837,6 +3899,7 @@ function gAnswer(i) {
   fb.textContent = chosen.correct ? "✓ Correct" : (q.answer ? `✗ ${q.answer}` : "✗ Not that one");
   fb.className = "g-feedback " + (chosen.correct ? "ok" : "no");
   stage.querySelector(".g-next").hidden = false;
+  stage.classList.add("answered");        // on a phone the verdict rises over the picture
   const info = stage.querySelector(".g-info");
   if (info) info.innerHTML = gInfoHTML(q.work, q.kind);   // fills the reserved column; empty→invisible via CSS
   gScore();
