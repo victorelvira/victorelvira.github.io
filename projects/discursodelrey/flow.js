@@ -1,15 +1,16 @@
-// Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, one topic alone.
-// The state is a number from 0 to 11 that comes from the scroll; between two whole numbers the squares are on their way.
+// Every sentence is a square, and the scroll moves them: one heap, the two kings, where each message ends, the 52 messages, their topics, the topics heaped up, each king, three topics alone, one speech to read and the drawing of Explore.
+// The state is a number from 0 to 15 that comes from the scroll; between two whole numbers the squares are on their way.
 // It draws on a canvas because there are 2,685 of them, twice when each one is split between its two topics.
-import { t } from './i18n.js?v=0.24.5';
+import { t } from './i18n.js?v=0.25.0';
 
-const STEPS = 12, phase = step => [0, 0, 0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6][step],      // the first three steps are the same block: grey, by king, cut into messages
+const STEPS = 16, SOLO = 11, PAGE = 14, phase = step => [0, 0, 0, 0, 0, 1, 1.5, 2, 3, 4, 5, 6, 6, 6, 7, 8][step],      // the first three steps are the same block: grey, by king, cut into messages
    HOLD = .3, small = () => innerWidth <= 760, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => x * x * (3 - 2 * x);
 const brief = () => small() || size.W < 1060;       // a narrow gap on a wide screen, as beside an open speech: shorter labels
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORDER = [4, 0, 2, 1, 3, 5, -2];              // the topics from the most said to the least; the greetings at the end
 let c, root, canvas, pen, parts = [], size = { W: 0, H: 0 }, places = [], colors = {}, at = 0, shown = -1, seen = null, blend = null, frame = 0, over = null, playing = 0, later = 0, keep = () => {};
-const opt = { two: false, count: false, topic: 0 };
+const opt = { two: false, count: false }, FIRST = [0, 3, 2], themes = [...FIRST];      // the topics that go by alone: one that grows, one that fades and one that comes and goes
+const turnOf = step => clamp(step - SOLO, 0, themes.length - 1), landing = { timer: 0 }, stay = () => clearTimeout(landing.timer);
 
 // --- the squares and what they add up to --------------------------------------------
 function build() {
@@ -66,13 +67,16 @@ function layouts() {
   const half = thick / 2 - (S ? 1 : 4), top = opt.count ? Math.max(...by.flatMap(b => ORDER.map(b.of))) : Math.max(...by.flatMap(b => ORDER.map(k => b.of(k) / b.n))), k2 = Math.max(1, Math.round(Math.sqrt(high / mean * half / bars)));
   const rise = by.map(b => bars * k2 / (opt.count ? top : top * b.n)), split = from(ORDER.flatMap((k, j) => kings.flatMap((q, g) => flow(parts.filter(p => p.topic === k && p.king === q), j * slot + off + g * (half + (S ? 2 : 8)), half, k2, rise[g]))));
   // 6. one topic, year by year
-  const mine = parts.filter(p => p.topic === opt.topic), sums = ms.map((_, i) => mine.reduce((s, p) => s + (p.i === i ? load(p) : 0), 0)), rate = ms.map((m, i) => sums[i] / totalWords[i]), peak = Math.max(...(opt.count ? sums : rate)) || 1;
-  const lone = column(mine, i => tall * .96 / peak / (opt.count ? 1 : totalWords[i])), alone = parts.map((p, j) => lone.get(p) || split[j]);
-  places = [heap, heap, heap, apart, tiled, said, spoken, spoken, sorted, heaped, split, alone];
-  places.about = { grid, seats, cols, roof, broad, lines, apart: gapped, boxes: open.boxes.map(([x, y, w, h]) => [left + x, roof + y, w, h]), first: [left, roof + (rows - 2) * cell, cell, cell], totalWords, mostWords, oneWord, long, z, head, side, beside, left, cell, most, one, S, W, H, L, T, B, room, year, slot, off, thick, half, k1, du1, k2, rise, all, by, kings, put, low, sums, rate, peak, tall };
+  const solo = themes.map(k => {
+    const mine = parts.filter(p => p.topic === k), sums = ms.map((_, i) => mine.reduce((s, p) => s + (p.i === i ? load(p) : 0), 0)), rate = ms.map((m, i) => sums[i] / totalWords[i]), peak = Math.max(...(opt.count ? sums : rate)) || 1;
+    const lone = column(mine, i => tall * .96 / peak / (opt.count ? 1 : totalWords[i])); return { sums, rate, peak, seats: parts.map((p, j) => lone.get(p) || split[j]) }; });
+  // 7. the last speech as a page: each sentence, a stripe of its topic beside its words. Then all of them again, as Explore draws them.
+  const sheet = page(ms, S, W, H, z), open_ = parts.map((p, j) => p.i === sheet.i && !p.extra ? sheet.seats[p.k] : said[j]);
+  places = [heap, heap, heap, apart, tiled, said, spoken, spoken, sorted, heaped, split, ...solo.map(x => x.seats), open_, said];
+  places.about = { sheet, solo, grid, seats, cols, roof, broad, lines, apart: gapped, boxes: open.boxes.map(([x, y, w, h]) => [left + x, roof + y, w, h]), first: [left, roof + (rows - 2) * cell, cell, cell], totalWords, mostWords, oneWord, long, z, head, side, beside, left, cell, most, one, S, W, H, L, T, B, room, year, slot, off, thick, half, k1, du1, k2, rise, all, by, kings, put, low, tall };
 }
-const paint = (step, p) => step === 0 ? colors.plain : step === 1 ? colors[p.king] : step <= 6 ? p.shade : colors[p.topic];      // inside a speech, from its first sentence, dark, to its last, pale
-const strength = (step, p) => (weight(p) ? 1 : 0) * (phase(step) === 6 && p.topic !== opt.topic ? 0 : 1);
+const paint = (step, p) => step === 0 ? colors.plain : step === 1 ? colors[p.king] : step <= 6 || step > PAGE ? p.shade : colors[p.topic];      // inside a speech, from its first sentence, dark, to its last, pale
+const strength = (step, p) => (weight(p) ? 1 : 0) * (phase(step) === 6 && p.topic !== themes[turnOf(step)] || step === PAGE && !(p.i === places.about.sheet.i && p.k < places.about.sheet.fits) ? 0 : 1);
 
 // The 52 speeches, one by one: where the base of each is, with room for its year below.
 const ACROSS = 7, LINE = 13;
@@ -100,6 +104,15 @@ function wall(ms, lines, W, H, gap, cell) {
       pieces[i] = own; boxes[i] = [back ? W - x - w : x, y, w, h]; x += w + gap; }
     y += h + gap; }
   return { pieces, boxes };
+}
+// The beginning of the last speech, in lines that fit the width, as much of it as the screen holds.
+function page(ms, S, W, H, z) {
+  const i = ms.length - 1, m = ms[i], px = S ? 15 : Math.round(17 * z), high = Math.round(px * 1.5), font = `400 ${px}px "Source Serif 4", Georgia, serif`, beside = S ? 0 : Math.min(340 * z, W * .32), wide = Math.min(S ? W - 18 : W - beside - 70, px * 38), left = S ? 2 : beside + 40 + (W - beside - 40 - wide) / 3, seats = [], lines = [];
+  pen.font = font; let y = S ? 4 : 12, para = 0, fits = 0; const floor = H - (S ? 4 : 14);
+  for (const s of c.pieces(m)) { if (s.para !== para) { y += high * .45; para = s.para; }
+    const top = y, rows = ['']; for (const w of m.paras[s.para].slice(s.from, s.end).trim().split(/\s+/)) { const next = `${rows.at(-1)} ${w}`.trim(); if (rows.at(-1) && pen.measureText(next).width > wide - 16) rows.push(w); else rows[rows.length - 1] = next; }
+    y += rows.length * high; seats.push([left, top + 2, 6, y - top - 4]); if (y <= floor && fits === s.k) { fits++; rows.forEach((r, n) => lines.push([r, top + n * high + px * 1.08])); } }
+  return { i, year: m.year, seats, lines, font, left, wide, beside, fits };
 }
 // The year of each speech, at the middle of its piece.
 function names(g, alpha, middles) {
@@ -171,6 +184,7 @@ function draw() {
   if (at > 1.26 && at < 2.32) { const out = 1 - clamp((at - 2.2) / .1), turn = (from, long) => at < 2 ? clamp((at - from) / long) : out; snake(g, turn(1.28, .14), turn(1.44, .3), turn(1.78, .14)); }      // first the border, then the shades, year by year, and the years last
   if (Math.abs(at - 3) < .32) { const a = at < 3 ? clamp((at - 2.8) / .15) : 1 - clamp((at - 3.2) / .1); corridor(g, a); names(g, a, g.boxes.map(([x, y, w, h]) => [x + w / 2, y + h / 2])); }
   if (g.mark && Math.abs(at - 6) < .4) { const a = at < 6 ? clamp((at - 5.8) / .12) : 1 - clamp((at - 6.25) / .1); pen.strokeStyle = tint(colors.ink, a); pen.lineWidth = 2; pen.strokeRect(...g.mark); }      // the longest sentence
+  if (Math.abs(at - PAGE) < .3) { const a = at < PAGE ? clamp((at - PAGE + .18) / .16) : 1 - clamp((at - PAGE - .2) / .1), { lines, font, left } = g.sheet; pen.font = font; pen.textAlign = 'left'; pen.fillStyle = tint(colors.ink, a); for (const [text, y] of lines) pen.fillText(text, left + 16, y); }
   if (mix < 1) ask(); else blend = null;
 }
 const ask = () => { frame ||= requestAnimationFrame(draw); };
@@ -182,15 +196,15 @@ function labels(s, mix) {
   if (real === 4) years(g, ms, alpha * mix);
   if (!g.S) scale(real, near, alpha * mix, say);
   const share = (n, all) => opt.count ? c.fmt(n) : `${c.fmt(n / all * 100)} %`;
-  if ([1, 1.5, 2].includes(near)) reading(g, alpha * mix);
-  if ([1, 1.5, 2, 3, 6].includes(near)) ms.forEach((m, k) => {
+  if ([1, 1.5, 2, 8].includes(near)) reading(g, alpha * mix);
+  if ([1, 1.5, 2, 3, 6, 8].includes(near)) ms.forEach((m, k) => {
     if (m.year % (g.S ? 5 : 5) && k) return;
     const a = (k + .5) * g.year; if (!k && !g.S) return;
     if (g.S) say(String(m.year), g.L - 6, g.T + a + 4, 'right'); else say(String(m.year), g.L + a, g.H - g.B + 18, 'center', colors.muted, false, 13);
   });
   if (near === 1) extremes(g, ms, say, alpha * mix, ms.map(m => c.pieces(m).length), g.one, 'sentences');
   if (near === 1.5) { extremes(g, ms, say, alpha * mix, g.totalWords, g.oneWord, 'words'); const [x, y, w, h] = places[6][g.long]; g.mark = [g.S ? x - 1 : g.L + parts[g.long].i * g.year - 1, y - 1, g.S ? w + 2 : g.year + 2, g.S ? g.year + 2 : h + 2]; }
-  if (near === 6) { const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), u = g.tall * .96 * v[best] / g.peak, text = `${ms[best].year}: ${opt.count ? c.fmt(v[best]) : `${c.fmt(v[best] * 100)} %`}`;
+  if (near === 6) { const one = g.solo[turnOf(real)], v = opt.count ? one.sums : one.rate, best = v.indexOf(Math.max(...v)), u = g.tall * .96 * v[best] / one.peak, text = `${ms[best].year}: ${opt.count ? c.fmt(v[best]) : `${c.fmt(v[best] * 100)} %`}`;
     if (g.S) say(text, g.W - 2, g.T + Math.min(g.room - 4, (best + .5) * g.year + 14 + g.year), 'right', colors.ink, true); else say(text, clamp(g.L + (best + .5) * g.year, 60, g.W - 60), g.H - g.B - u - 8, 'center', colors.ink, true, 15); }
   if (near === 4 || near === 5) ORDER.forEach((k, j) => {
     const a = j * g.slot, name = c.topicName(k), mid = g.L + a + g.slot / 2;
@@ -236,12 +250,13 @@ function reading(g, alpha) {
 // Wide screens: the axis, whose messages they are and what one piece is, written on the drawing itself.
 function scale(real, near, alpha, say) {
   const g = places.about, ms = c.data.messages, base = g.H - g.B, line = (x1, y1, x2, y2, tone, w = 1) => { pen.strokeStyle = tint(tone, alpha); pen.lineWidth = w; pen.beginPath(); pen.moveTo(x1, y1); pen.lineTo(x2, y2); pen.stroke(); };
+  if (near === 7) return;
   if (!near) {
     if (real || g.beside < 330) return; const [fx, fy, fw, fh] = g.first, y = fy + fh / 2, x = g.left - 6; line(x - 54, y, x, y, colors.ink, 1.5); say(t('one sentence'), x - 62, y + 5, 'right', colors.ink, true, 15 * g.z);
     pen.strokeStyle = tint(colors.ink, alpha); pen.lineWidth = 2; pen.strokeRect(fx - 1.5, fy - 1.5, fw + 2.5, fh + 2.5); return;
   }
-  if ([1, 1.5, 2, 3, 6].includes(near)) {
-    const last = near === 6, part = last && !opt.count, spoken = near > 1, top = last ? g.peak / .96 : spoken ? g.mostWords : g.most, by = [.05, .1, .2, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(x => part ? x < 1 : x >= 1).find(x => top / x <= 5) || 20;
+  if ([1, 1.5, 2, 3, 6, 8].includes(near)) {
+    const last = near === 6, part = last && !opt.count, spoken = near > 1 && near < 8, top = last ? g.solo[turnOf(real)].peak / .96 : spoken ? g.mostWords : g.most, by = [.05, .1, .2, 1, 2, 5, 10, 20, 50, 100, 200, 500].filter(x => part ? x < 1 : x >= 1).find(x => top / x <= 5) || 20;
     for (let v = by, first = true; v <= top; v += by) { const y = base - v / top * g.tall; line(g.L, y, g.W - 10, y, colors.grid); say(part ? `${c.fmt(v * 100)} %` : c.fmt(v), g.L - 8, y + 4, 'right', colors.muted, false, 13); if (first && !part) say(t(spoken ? 'words' : 'sentences'), g.L - (spoken ? 3 : 8), base + 1, 'right', colors.muted, false, spoken ? 10 : 11); first = false; }
     for (const q of g.kings) { const own = ms.flatMap((m, i) => m.king === q ? [i] : []), a = g.L + own[0] * g.year + 2, b = g.L + (own.at(-1) + 1) * g.year - 2; line(a, base + 29, b, base + 29, colors[q], 3); say(brief() ? q : `${q} · ${own.length} ${t('speeches')}`, (a + b) / 2, base + 49, 'center', colors[q], true, 14); }
   }
@@ -251,7 +266,8 @@ function scale(real, near, alpha, say) {
 function wording(step) {
   const g = places.about, ms = c.data.messages, name = k => `<b><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</b>`, king = q => `<b><i style="background:${c.KING[q]}"></i>${q}</b>`, pct = x => `${c.fmt(x * 100)} %`;
   const real = ORDER.filter(k => k >= 0), first = [...real].sort((a, b) => g.all.of(b) - g.all.of(a))[0], move = real.map(k => ({ k, a: g.by[0].of(k) / g.by[0].n, b: g.by[1].of(k) / g.by[1].n })).sort((x, y) => (y.b - y.a) - (x.b - x.a)), up = move[0], down = move.at(-1);
-  const v = opt.count ? g.sums : g.rate, best = v.indexOf(Math.max(...v)), none = g.sums.filter(x => x < .005).length;
+  const alone = (title, q) => { const { sums, rate } = g.solo[q], v = opt.count ? sums : rate, best = v.indexOf(Math.max(...v)), none = sums.filter(x => x < .005).length;
+    return [t(title), `${name(themes[q])}. ${t('The peak:')} ${ms[best].year}. ${!small() && brief() ? '' : none ? `${t('Speeches without a sentence about it:')} ${none}.` : t('It is in every speech.')}`]; };
   return [
     [`${c.fmt(c.data.messages.reduce((a, m) => a + c.pieces(m).length, 0))} ${t('sentences')}`, `${t('Each piece is a sentence of the Christmas speeches of the two kings.')} ${small() ? t('Tap one to read it.') : t('Move the pointer over one to read it.')}`],
     [t('Two kings'), g.kings.map(q => `<span class="flow-line">${king(q)} <span>${ms.filter(m => m.king === q).length} ${t('speeches')}, ${c.fmt(parts.filter(p => !p.extra && p.king === q).length)} ${t('sentences')}</span></span>`).join('')],
@@ -264,7 +280,9 @@ function wording(step) {
     [t('Sorted by topic'), t('The same sentences of each speech, put together by topic.')],
     [t('Each topic, one heap'), `${t('The largest:')} ${name(first)}, ${pct(g.all.of(first) / g.all.n)} ${t('of the words.')}${small() ? '' : ` ${t('Click a name to see that topic alone.')}`}`],
     [t('With each king'), `${name(up.k)} ${t('goes from')} ${pct(up.a)} ${t('up to')} ${pct(up.b)}${brief() ? '' : `; ${name(down.k)}, ${t('down from')} ${pct(down.a)} ${t('to just')} ${pct(down.b)}`}. ${g.kings.map(king).join(' ')}`],
-    [t('One topic, year by year'), `${name(opt.topic)}. ${t('The peak:')} ${ms[best].year}. ${!small() && brief() ? '' : none ? `${t('Speeches without a sentence about it:')} ${none}.` : t('It is in every speech.')}`],
+    alone('One topic, year by year', 0), alone('Another topic, year by year', 1), alone('And one more, year by year', 2),
+    [t('One speech, to read'), t('This is how the one from {year} starts. The colour beside each sentence is its topic.').replace('{year}', g.sheet.year)],
+    [t('Now explore it yourself'), t('Search for a word, compare two speeches or open the one from the year you were born.')],
   ][step];
 }
 // Wide screens: the words sit where each drawing leaves room, beside the square, over the years or in the gap that the short bars leave.
@@ -273,20 +291,21 @@ function seat(step) {
   s.style.setProperty('--cue', `${root.querySelector('.flow-ways').offsetTop}px`);
   if (g.S) { say.style.cssText = chips.style.cssText = ''; return; }
   const roof = canvas.offsetTop;
-  const [x, w] = grid ? [grid.left - grid.beside - 30, grid.beside] : !step ? [g.left - g.beside - 40, g.beside] : step === 4 || step === 5 ? [g.L + 2 * g.slot + g.off, 5 * g.slot - g.off - 10] : [g.L, g.W - g.L - 10];
+  const [x, w] = step === 7 ? [20, g.sheet.beside] : grid ? [grid.left - grid.beside - 30, grid.beside] : !step ? [g.left - g.beside - 40, g.beside] : step === 4 || step === 5 ? [g.L + 2 * g.slot + g.off, 5 * g.slot - g.off - 10] : [g.L, g.W - g.L - 10];
   say.style.left = `${x}px`; say.style.width = `${w}px`; say.style.top = step ? `${roof + 4}px` : `${roof + (g.H - say.offsetHeight) / 2 - 20 * g.z}px`;
-  chips.style.left = `${g.L}px`; chips.style.width = `${g.W - g.L - 10}px`; chips.style.top = `${roof + say.offsetHeight + 10}px`;
+  chips.style.left = `${step === 7 ? x : g.L}px`; chips.style.width = `${step === 7 ? w : g.W - g.L - 10}px`; chips.style.top = `${roof + say.offsetHeight + 10}px`;
 }
 function dress() {
-  const step = clamp(Math.floor(at + .5 ), 0, STEPS - 1), key = `${step} ${opt.two} ${opt.count} ${opt.topic}`;
+  const step = clamp(Math.floor(at + .5 ), 0, STEPS - 1), key = `${step} ${opt.two} ${opt.count} ${themes}`;
   if (shown === key) return; shown = key;
   clearTimeout(later); later = setTimeout(() => { if (root?.isConnected && !root.hidden) keep(); }, 500);       // the address follows the scroll
   const [title, text] = wording(step); root.querySelector('h2').textContent = title; root.querySelector('header p').innerHTML = text; seat(step);
-  root.querySelector('.flow-topics').innerHTML = ORDER.map(k => `<button type="button" class="chip" data-flow-topic="${k}" aria-pressed="${phase(step) === 6 && opt.topic === k}"><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</button>`).join('');
+  const ways = { 7: `<button type="button" class="flow-own" data-full="${places.about.sheet.year}">${t('Read it whole')}</button>`, 8: `<button type="button" class="flow-own" data-page="home">${t('Explore')}</button><button type="button" class="flow-auto" data-full="${places.about.sheet.year}">${t('Read the speeches')}</button>` };
+  root.querySelector('.flow-topics').innerHTML = ways[phase(step)] || ORDER.map(k => `<button type="button" class="chip" data-flow-topic="${k}" aria-pressed="${phase(step) === 6 && themes[turnOf(step)] === k}"><i style="background:${c.topicColor(k)}"></i>${c.esc(c.topicName(k))}</button>`).join('');
   const chips = root.querySelector('.flow-topics'), chosen = chips.querySelector('[aria-pressed=true]'); if (chosen) chips.scrollLeft = chosen.offsetLeft - chips.offsetLeft - 40;
   const choice = (name, on, list) => `<span class="way" role="group" aria-label="${t(name)}">${list.map(([v, label]) => `<button type="button" data-flow-${on}="${v}" aria-pressed="${String(opt[on]) === v}">${t(label)}</button>`).join('')}</span>`;
-  root.querySelector('.flow-ways').innerHTML = choice('Topics of each sentence', 'two', brief() ? [['false', 'One topic'], ['true', 'Two topics']] : [['false', 'One topic per sentence'], ['true', 'Main and second topic']]) + (phase(step) >= 5 ? choice('Amount', 'count', brief() ? [['false', '%'], ['true', 'Words']] : [['false', '% of the words'], ['true', 'Number of words']]) : '');
-  root.querySelector('.flow-ways').style.visibility = phase(step) >= 2 ? '' : 'hidden'; root.querySelector('.flow-topics').style.visibility = phase(step) >= 2 && (small() || phase(step) < 4 || phase(step) === 6) ? '' : 'hidden';
+  root.querySelector('.flow-ways').innerHTML = choice('Topics of each sentence', 'two', brief() ? [['false', 'One topic'], ['true', 'Two topics']] : [['false', 'One topic per sentence'], ['true', 'Main and second topic']]) + (phase(step) === 5 || phase(step) === 6 ? choice('Amount', 'count', brief() ? [['false', '%'], ['true', 'Words']] : [['false', '% of the words'], ['true', 'Number of words']]) : '');
+  root.querySelector('.flow-ways').style.visibility = phase(step) >= 2 && phase(step) < 7 ? '' : 'hidden'; root.querySelector('.flow-topics').style.visibility = phase(step) >= 2 && (small() || phase(step) < 4 || phase(step) >= 6) ? '' : 'hidden';
   root.querySelector('.flow-dots').innerHTML = `<button type="button" class="tour" data-flow-play aria-label="${playing ? t('Pause') : t('Play')}">${playing ? '❚❚' : '▶'}${brief() ? '' : ` ${playing ? t('Pause') : t('Play')}`}</button>${Array.from({ length: STEPS }, (_, k) => `<button type="button" data-flow-step="${k}" aria-label="${k + 1}. ${c.esc(wording(k)[0])}" title="${c.esc(wording(k)[0])}"${k === step ? ' aria-current="step"' : ''}></button>`).join('')}`;
 }
 
@@ -295,30 +314,32 @@ const track = () => root.querySelector('.flow'), stage = () => root.querySelecto
 const reach = () => track().offsetHeight - stage().offsetHeight;
 function follow() { if (!root || root.hidden) return; const run = reach(); if (run <= 0) return; const s = clamp((stage().getBoundingClientRect().top - track().getBoundingClientRect().top) / run) * (STEPS - 1 + HOLD); at = Math.min(STEPS - 1, still() ? Math.round(s) : s); dress(); ask(); }
 function go(step, smooth = true, exact = false) { const box = root.closest('.view'), top = track().getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - parseFloat(getComputedStyle(stage()).top || 0); box.scrollTo({ top: top + reach() * (step + (step && !exact ? .06 : 0)) / (STEPS - 1 + HOLD), behavior: smooth && !still() ? 'smooth' : 'auto' }); }
+// It never starts by itself: the reader scrolls, or presses Play.
 function play() {
+  stay();
   if (playing) { cancelAnimationFrame(playing); playing = 0; shown = -1; return dress(); }
   if (still()) return go(at >= STEPS - 1 ? 0 : Math.round(at) + 1, false);
   const box = root.closest('.view'), start = at >= STEPS - 1.05 ? 0 : at; if (!start) go(0, false);
   const zero = box.scrollTop, all = reach() * (1 - start / (STEPS - 1 + HOLD)), last = (STEPS - start) * 2300, t0 = performance.now();
-  const tick = now => { const f = clamp((now - t0) / last); box.scrollTop = zero + all * f; playing = f < 1 && !root.hidden ? requestAnimationFrame(tick) : 0; if (!playing) { shown = -1; dress(); } };
+  const tick = now => { const f = clamp((now - t0) / last); box.scrollTop = zero + all * f; playing = f < 1 && !root.hidden ? requestAnimationFrame(tick) : 0; if (!playing) { shown = -1; dress(); if (f === 1 && !root.hidden) landing.timer = setTimeout(() => { if (root?.isConnected && !root.hidden && at > STEPS - 1.2) c.land(); }, 2200); } };      // whoever pressed Play ends in Explore, on the same drawing
   playing = requestAnimationFrame(tick); shown = -1; dress();
 }
 function change(set) { const was = seen; Object.assign(opt, set); layouts(); if (was && !still()) blend = { at: performance.now(), was }; dress(); ask(); }
-export function tour(step = 0) { if (playing) play(); go(step, false); follow(); }      // it never starts by itself: the reader scrolls, or presses Play
 export function press(e) {
   const b = e.target.closest?.('[data-flow-step],[data-flow-play],[data-flow-two],[data-flow-count],[data-flow-topic]'); if (!b) return false;
-  const d = b.dataset;
+  const d = b.dataset; stay();
   if ('flowPlay' in d) play();
   else if (d.flowStep) go(Number(d.flowStep));
   else if (d.flowTwo) change({ two: d.flowTwo === 'true' });
   else if (d.flowCount) change({ count: d.flowCount === 'true' });
-  else { change({ topic: Number(d.flowTopic) }); if (at < STEPS - 1.4) go(STEPS - 1); }
+  else { const step = Math.round(at), alone = phase(step) === 6; themes[alone ? turnOf(step) : 0] = Number(d.flowTopic); change({}); if (!alone) go(SOLO); }
   return true;
 }
 // The canvas says which sentence is under the pointer in the same words as the other drawings, so that the tooltip and the click are theirs.
 function point(e) {
   const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, was = over, d = canvas.dataset; over = null;
   if (seen) for (let j = 0; j < seen.length; j++) { const { q, alpha } = seen[j] || {}; if (alpha > .5 && x >= q[0] && x <= q[0] + q[2] && y >= q[1] && y <= q[1] + q[3]) over = j; }
+  if (over == null && seen && Math.round(at) === PAGE) for (let j = 0; j < seen.length; j++) { const { q, alpha } = seen[j] || {}; if (alpha > .5 && x > q[0] && y >= q[1] && y <= q[1] + q[3]) over = j; }      // on the page, the words count too
   if (over == null) for (const k of ['plot', 'i', 'piece', 't', 'year']) delete d[k];
   else { const p = parts[over], m = c.data.messages[p.i]; Object.assign(d, { plot: 'win', i: p.i, piece: p.k, t: p.topic, year: m.year }); }
   delete d.flowTopic; const g = places.about, near = phase(Math.round(at));
@@ -342,13 +363,13 @@ export function start(ctx, section, save) {
     new ResizeObserver(fit).observe(canvas); canvas.addEventListener('pointermove', point); canvas.addEventListener('pointerdown', point); canvas.addEventListener('pointerleave', () => { over = null; ask(); });
     const box = root.closest('.view');
     if (!box.flowing) { box.flowing = true; addEventListener('scroll', follow, { capture: true, passive: true }); new ResizeObserver(fit).observe(box);
-      for (const kind of ['wheel', 'touchstart']) box.addEventListener(kind, () => { if (playing) play(); }, { passive: true });
+      for (const kind of ['wheel', 'touchstart']) box.addEventListener(kind, () => { stay(); if (playing) play(); }, { passive: true });
       new MutationObserver(() => { if (root?.isConnected && !root.hidden) { dye(); shown = -1; dress(); ask(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
   }
   dye(); fit();
 }
 // The step and the choices go in the address, like everything else.
-export const write = p => { if (!c) return; const step = Math.round(at); if (step) p.set('step', step + 1); if (opt.two) p.set('topics', 2); if (opt.count) p.set('count', 1); if (opt.topic) p.set('topic', opt.topic); };
-export const read = p => { opt.two = p.get('topics') === '2'; opt.count = p.get('count') === '1'; opt.topic = ORDER.includes(Number(p.get('topic') ?? 0)) ? Number(p.get('topic') ?? 0) : 0; return clamp(Number(p.get('step') || 1) - 1, 0, STEPS - 1); };
+export const write = p => { if (!c) return; const step = Math.round(at); if (step) p.set('step', step + 1); if (opt.two) p.set('topics', 2); if (opt.count) p.set('count', 1); const q = turnOf(step); if (phase(step) === 6 && themes[q] !== FIRST[q]) p.set('topic', themes[q]); };
+export const read = p => { opt.two = p.get('topics') === '2'; opt.count = p.get('count') === '1'; const step = clamp(Number(p.get('step') || 1) - 1, 0, STEPS - 1), k = Number(p.get('topic')); themes.splice(0, themes.length, ...FIRST); if (p.has('topic') && ORDER.includes(k)) themes[turnOf(step)] = k; return step; };
 export const jump = step => { if (root && !root.hidden) { layouts(); go(step, false); follow(); } };
 export const step = () => Math.round(at);

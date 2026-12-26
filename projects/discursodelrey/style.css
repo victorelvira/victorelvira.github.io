@@ -591,3 +591,17 @@ html { touch-action: manipulation; }
 .chip.filter { border-color: var(--fill); background: var(--fill); color: #fff; font-weight: 600; cursor: pointer; } .chip.filter:hover { filter: brightness(1.1); } .xmas .filters .chip { min-height: 32px; padding: 4px 13px; font-size: 14px; }
 .chip.filter::after, .chip:is([data-topic], [data-scene], [data-facet])[aria-pressed=true]::after { content: "✕"; font-size: .85em; font-weight: 400; }
 .unlit { width: 30px; height: 30px; margin-left: 4px; padding: 0; border: 1px solid var(--n-line); border-radius: 50%; background: none; color: var(--n-ink); font: 400 14px/1 var(--font-text); vertical-align: middle; cursor: pointer; } .unlit:hover { background: var(--fill); color: #fff; }
+
+/* On a phone the index is in sight: the pages of the section in one line under it, and at its end the button that unfolds them all. */
+@media (max-width: 760px) {
+  body:not(.index-open):has(#rail:is(.stats, .tables)) #rail { display: flex; gap: 2px; min-height: 44px; padding: 0 52px 0 6px; overflow-x: auto; background: var(--soft); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  body:not(.index-open) #rail:is(.stats, .tables) > button { flex: none; width: auto; min-height: 44px; padding: 0 8px; border-radius: 0; background: none; font-size: 14px; white-space: nowrap; }
+  body:not(.index-open) #rail:is(.stats, .tables) > button[aria-pressed=true] { background: none; box-shadow: inset 0 -3px 0 var(--accent); }
+  body:not(.index-open) #rail:is(.stats, .tables) > p { display: none; }
+  body:not(.index-open):has(#rail:is(.stats, .tables)) #index { position: absolute; z-index: 5; top: 0; right: 0; width: 50px; height: 44px; padding: 0; justify-content: center; border: 0; background: linear-gradient(90deg, transparent, var(--soft) 28%); font-size: 0; }
+  body:not(.index-open):has(#rail:is(.stats, .tables)) #index b { display: none; } body:not(.index-open):has(#rail:is(.stats, .tables)) #index span { padding: 0; border: 0; background: none; font-size: 0; } body:not(.index-open):has(#rail:is(.stats, .tables)) #index svg { width: 18px; height: 14px; }
+  .flow-dots { gap: 0; } .flow-dots button { width: 8px; } .flow-dots button::before { width: 5px; height: 5px; } .flow-dots .tour { width: 22px; }
+  .flow-stage:is([data-step="7"], [data-step="8"]) .flow-topics { justify-content: center; align-items: center; gap: 18px; min-height: 40px; }
+}
+@media (min-width: 761px) { .flow-stage:is([data-step="7"], [data-step="8"]) .flow-topics { align-items: center; gap: 18px; margin-top: 8px; } .flow-stage[data-step="7"] .flow-topics { flex-wrap: wrap; } }
+@media (min-width: 761px) { .flow-dots button:not(.tour), .flow-tight .flow-dots button:not(.tour) { width: 17px; } .flow-dots .tour { margin-right: 8px; } .flow-tight .flow-dots button:not(.tour) { width: 13px; } }

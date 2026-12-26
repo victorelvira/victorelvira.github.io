@@ -1,13 +1,13 @@
 // The Christmas messages: one screen, read from data/navidad.json (built by scripts/christmas.py).
 // Counting a word is done here, over the texts themselves; topics, changes and copies come computed.
-import { t, lang } from './i18n.js?v=0.24.5';
-import { tokens, spots } from './search.mjs?v=0.24.5';
-import * as flow from './flow.js?v=0.24.5';
-import { profile, THAN } from './profile.js?v=0.24.5';
-import { says } from './words.js?v=0.24.5';
-import * as plots from './timeplots.js?v=0.24.5';
-import * as more from './more.js?v=0.24.5';
-import * as story from './story.js?v=0.24.5';
+import { t, lang } from './i18n.js?v=0.25.0';
+import { tokens, spots } from './search.mjs?v=0.25.0';
+import * as flow from './flow.js?v=0.25.0';
+import { profile, THAN } from './profile.js?v=0.25.0';
+import { says } from './words.js?v=0.25.0';
+import * as plots from './timeplots.js?v=0.25.0';
+import * as more from './more.js?v=0.25.0';
+import * as story from './story.js?v=0.25.0';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KING = { 'Juan Carlos I': '#257de0', 'Felipe VI': '#f47230' };          // a colour belongs to a person, everywhere
@@ -36,10 +36,10 @@ export async function initChristmas(element, side, onChange) {
   index.addEventListener('click', () => fold(!document.body.classList.contains('index-open')));
   document.addEventListener('click', e => { if (e.target.closest('#rail button, .views button')) fold(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fold(false); });
-  const response = await fetch(new URL('./data/navidad.json?v=0.24.5', import.meta.url));
+  const response = await fetch(new URL('./data/navidad.json?v=0.25.0', import.meta.url));
   if (!response.ok) throw new Error(response.status);
   data = await response.json();
-  rest = await fetch(new URL('./data/rest.json?v=0.24.5', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
+  rest = await fetch(new URL('./data/rest.json?v=0.25.0', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
   for (const m of data.messages) m.toks = tokens(m.paras.join('\n'));
   onlyTelling();
   box.addEventListener('click', onClick);
@@ -103,16 +103,16 @@ export function readChristmas(p, view) {
 const topicName = i => i === -2 ? t('Greetings') : (lang === 'es' ? data.topics[i].name_es : data.topics[i].name) || data.topics[i].words.slice(0, 3).join(', ');
 const topicColor = i => i === -2 ? GREETING : TOPIC[i];
 const fmt = (n, d = 0) => n.toLocaleString(lang, { maximumFractionDigits: d, minimumFractionDigits: 0 });
-const ctx = { tall: {}, go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
+const ctx = { tall: {}, go: id => { const s = data.subjects.find(x => x.id === id); state.table = s.table; state.about = s.id; drawSubjects(); show(s.table); }, land: () => { from = null; show('home'); }, get data() { return data; }, state, KING, esc, fmt, topicName, topicColor, blocks, pieces, count: (m, w) => spots(m.toks, w).length, where: (m, w) => spots(m.toks, w).map(([i]) => i / m.toks.length) };
 // One thing on the screen at a time. Every section says the page it belongs to; the rail on the left goes from one to another.
 const PAGES = {
-  stats: [['home', 'Explore and findings'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
+  stats: [['home', 'Explore'], ['versus', 'The two kings'], ['river', 'Topics'], ['comings', 'Words'], ['echo', 'Events'], ['rest', 'Christmas and other speeches'],
     ['face', 'Compare speeches'], ['xmap', 'Places'], ['woven', 'Structure of the speeches'], ['trends', 'Measures of the language'], ['play', 'Game: who said it?']],
   tables: [['messages', 'Christmas speeches'], ['people', 'Proper names'], ['subjects', 'Subjects and values'], ['formulas', 'Formulas and sentences']],
 };
 // A page may hold several views, one tab each. The first is the page itself, so its id is the same; every id still works in the address (?page=).
 const TABS = {
-  river: [['river', 'Over the years'], ['flow', 'Topics in motion']],
+  home: [['home', 'All the speeches'], ['flow', 'Animation']],
   comings: [['comings', 'They come and go'], ['word', 'Follow a word'], ['lives', 'The life of words'], ['changes', 'When it changes']],
   face: [['face', 'Two speeches'], ['near', 'Which years sound alike']],
   woven: [['woven', 'Inside each speech'], ['arc', 'Beginning and end']],
@@ -562,7 +562,6 @@ function onClick(e) {
 // The figures of the message are worked out when somebody unfolds them, and stay unfolded from one year to the next.
 function deepen() { const el = $('#deep'), i = data.messages.findIndex(m => m.year === current()); if (el && i >= 0) el.lastElementChild.innerHTML = state.deep ? profile(ctx, i, state.than) : ''; }
 function act(e) {
-  if (e.target.closest('[data-tour]')) { show('flow'); return flow.tour(); }
   if (flow.press(e)) return changed();
   const than = e.target.closest('[data-than]'); if (than) { state.than = than.dataset.than; deepen(); $(`[data-than="${state.than}"]`)?.focus({ preventScroll: true }); return changed(); }
   const b = e.target.closest('[data-unabout],[data-untop],[data-area],[data-copies],[data-scene],[data-how],[data-event],[data-pair],[data-zone],[data-run],[data-play],[data-thing],[data-page],[data-full],[data-plane],[data-order],[data-arrange],[data-table],[data-about],[data-year],[data-word],[data-measure],[data-topic],[data-close]');
