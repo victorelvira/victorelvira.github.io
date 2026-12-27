@@ -1,23 +1,23 @@
 {
  "_doc": "numbers for the statistics page (build_stats.py). No ranking of who painted most: that would measure who is best documented.",
- "built": "2026-12-25",
+ "built": "2026-12-27",
  "totals": {
-  "works": 26588,
+  "works": 26589,
   "painters": 108,
-  "venues": 2262,
-  "cities": 1178,
+  "venues": 2252,
+  "cities": 1177,
   "countries": 64,
-  "with_qid": 24520,
-  "with_image": 25529,
-  "dated": 24254,
-  "accepted": 22197,
+  "with_qid": 24521,
+  "with_image": 25530,
+  "dated": 24255,
+  "accepted": 22198,
   "forms": {
-   "painting": 26022,
+   "painting": 26023,
    "sculpture": 478,
    "architecture": 88
   },
   "kinds": {
-   "museum": 25373,
+   "museum": 25374,
    "church": 1092,
    "public": 63,
    "private": 60
@@ -29,7 +29,7 @@
   "from": [
    [
     "Italy",
-    5268
+    5273
    ],
    [
     "France",
@@ -41,11 +41,11 @@
    ],
    [
     "Spain",
-    918
+    915
    ],
    [
     "Netherlands",
-    741
+    739
    ],
    [
     "United Kingdom",
@@ -83,7 +83,7 @@
   "to": [
    [
     "United States",
-    3994
+    3997
    ],
    [
     "United Kingdom",
@@ -91,7 +91,7 @@
    ],
    [
     "Germany",
-    1585
+    1586
    ],
    [
     "France",
@@ -102,12 +102,12 @@
     589
    ],
    [
-    "Russia",
-    471
+    "Netherlands",
+    466
    ],
    [
-    "Netherlands",
-    464
+    "Russia",
+    465
    ],
    [
     "Austria",
@@ -115,7 +115,7 @@
    ],
    [
     "Switzerland",
-    377
+    376
    ],
    [
     "Norway",
@@ -123,15 +123,15 @@
    ],
    [
     "Japan",
-    240
+    241
    ],
    [
     "Denmark",
-    176
+    175
    ],
    [
     "Vatican City",
-    148
+    149
    ],
    [
     "Italy",
@@ -146,27 +146,27 @@
    {
     "from": "France",
     "to": "United States",
-    "works": 1718
+    "works": 1717
    },
    {
     "from": "Italy",
     "to": "United Kingdom",
-    "works": 1105
+    "works": 1104
    },
    {
     "from": "Italy",
     "to": "United States",
-    "works": 1089
+    "works": 1092
    },
    {
     "from": "Italy",
     "to": "Germany",
-    "works": 773
+    "works": 771
    },
    {
     "from": "Italy",
     "to": "France",
-    "works": 675
+    "works": 678
    },
    {
     "from": "Spain",
@@ -186,12 +186,12 @@
    {
     "from": "Belgium",
     "to": "Germany",
-    "works": 304
+    "works": 307
    },
    {
     "from": "France",
     "to": "United Kingdom",
-    "works": 281
+    "works": 282
    },
    {
     "from": "United Kingdom",
@@ -201,7 +201,7 @@
    {
     "from": "France",
     "to": "Switzerland",
-    "works": 271
+    "works": 270
    },
    {
     "from": "France",
@@ -209,14 +209,14 @@
     "works": 241
    },
    {
-    "from": "Belgium",
-    "to": "United Kingdom",
+    "from": "Netherlands",
+    "to": "United States",
     "works": 237
    },
    {
-    "from": "Netherlands",
-    "to": "United States",
-    "works": 236
+    "from": "Belgium",
+    "to": "United Kingdom",
+    "works": 237
    },
    {
     "from": "Belgium",
@@ -231,7 +231,7 @@
    {
     "from": "France",
     "to": "Japan",
-    "works": 203
+    "works": 204
    },
    {
     "from": "Italy",
@@ -332,10 +332,10 @@
    {
     "painter": "Edvard Munch",
     "works": 1420,
-    "share": 0.765,
+    "share": 0.773,
     "museum": "Munch Museum",
     "city": "Oslo",
-    "there": 1087,
+    "there": 1098,
     "venues": 90
    },
    {
@@ -372,7 +372,7 @@
     "museum": "Scrovegni Chapel",
     "city": "Padua",
     "there": 54,
-    "venues": 42
+    "venues": 41
    },
    {
     "painter": "Gustav Klimt",
@@ -411,6 +411,15 @@
     "venues": 71
    },
    {
+    "painter": "Jan van Eyck",
+    "works": 59,
+    "share": 0.305,
+    "museum": "St Bavo's Cathedral",
+    "city": "Ghent",
+    "there": 18,
+    "venues": 25
+   },
+   {
     "painter": "Masaccio",
     "works": 33,
     "share": 0.303,
@@ -427,15 +436,6 @@
     "city": "Montjuïc",
     "there": 25,
     "venues": 40
-   },
-   {
-    "painter": "Salvador Dalí",
-    "works": 131,
-    "share": 0.298,
-    "museum": "Dalí Theatre and Museum",
-    "city": "Figueres",
-    "there": 39,
-    "venues": 42
    }
   ],
   "least": [
@@ -464,7 +464,7 @@
     "museum": "National Gallery",
     "city": "London",
     "there": 12,
-    "venues": 120
+    "venues": 119
    },
    {
     "painter": "Rembrandt",
@@ -473,7 +473,7 @@
     "museum": "Metropolitan Museum of Art",
     "city": "New York",
     "there": 37,
-    "venues": 178
+    "venues": 176
    },
    {
     "painter": "Pompeo Batoni",
@@ -491,7 +491,7 @@
     "museum": "Bavarian State Painting Collections",
     "city": "Munich",
     "there": 46,
-    "venues": 218
+    "venues": 217
    },
    {
     "painter": "Annibale Carracci",
@@ -554,14 +554,14 @@
    "museum": "Munch Museum",
    "city": "Oslo",
    "country": "Norway",
-   "works": 1087,
+   "works": 1098,
    "painters": 1
   },
   {
    "museum": "Museo del Prado",
    "city": "Madrid",
    "country": "Spain",
-   "works": 813,
+   "works": 815,
    "painters": 57
   },
   {
@@ -582,28 +582,28 @@
    "museum": "Louvre",
    "city": "Paris",
    "country": "France",
-   "works": 644,
-   "painters": 91
+   "works": 638,
+   "painters": 90
   },
   {
    "museum": "National Gallery of Art",
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 518,
+   "works": 519,
    "painters": 89
   },
   {
    "museum": "Hermitage Museum",
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 458,
+   "works": 452,
    "painters": 75
   },
   {
    "museum": "Musée d'Orsay",
    "city": "Paris",
    "country": "France",
-   "works": 442,
+   "works": 447,
    "painters": 14
   },
   {
@@ -617,14 +617,14 @@
    "museum": "Bavarian State Painting Collections",
    "city": "Munich",
    "country": "Germany",
-   "works": 405,
-   "painters": 50
+   "works": 406,
+   "painters": 51
   },
   {
    "museum": "Kunsthistorisches Museum",
    "city": "Vienna",
    "country": "Austria",
-   "works": 360,
+   "works": 362,
    "painters": 58
   },
   {
@@ -638,7 +638,7 @@
    "museum": "Uffizi Gallery",
    "city": "Florence",
    "country": "Italy",
-   "works": 303,
+   "works": 301,
    "painters": 66
   },
   {
@@ -673,7 +673,7 @@
    "museum": "Art Institute of Chicago",
    "city": "Chicago",
    "country": "United States",
-   "works": 244,
+   "works": 243,
    "painters": 57
   },
   {
@@ -694,7 +694,7 @@
    "museum": "Gemäldegalerie Alte Meister",
    "city": "Dresden",
    "country": "Germany",
-   "works": 178,
+   "works": 181,
    "painters": 49
   },
   {
@@ -708,8 +708,8 @@
    "museum": "Detroit Institute of Arts",
    "city": "Detroit",
    "country": "United States",
-   "works": 165,
-   "painters": 68
+   "works": 167,
+   "painters": 69
   },
   {
    "museum": "Statens Museum for Kunst",
@@ -730,12 +730,12 @@
   {
    "city": "London",
    "country": "United Kingdom",
-   "works": 1524
+   "works": 1522
   },
   {
    "city": "Paris",
    "country": "France",
-   "works": 1494
+   "works": 1493
   },
   {
    "city": "Oslo",
@@ -745,7 +745,7 @@
   {
    "city": "Madrid",
    "country": "Spain",
-   "works": 1226
+   "works": 1228
   },
   {
    "city": "New York",
@@ -755,22 +755,22 @@
   {
    "city": "Florence",
    "country": "Italy",
-   "works": 823
+   "works": 818
   },
   {
    "city": "Munich",
    "country": "Germany",
-   "works": 747
+   "works": 748
   },
   {
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 565
+   "works": 566
   },
   {
    "city": "Berlin",
    "country": "Germany",
-   "works": 533
+   "works": 530
   },
   {
    "city": "Philadelphia",
@@ -780,27 +780,27 @@
   {
    "city": "Vienna",
    "country": "Austria",
-   "works": 504
+   "works": 506
   },
   {
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 458
+   "works": 452
   },
   {
    "city": "Amsterdam",
    "country": "Netherlands",
-   "works": 447
+   "works": 450
   },
   {
    "city": "Rome",
    "country": "Italy",
-   "works": 409
+   "works": 408
   },
   {
    "city": "Venice",
    "country": "Italy",
-   "works": 404
+   "works": 406
   },
   {
    "city": "Boston",
@@ -810,7 +810,7 @@
   {
    "city": "Chicago",
    "country": "United States",
-   "works": 245
+   "works": 244
   },
   {
    "city": "Oxford",
@@ -830,7 +830,7 @@
   {
    "city": "Dresden",
    "country": "Germany",
-   "works": 204
+   "works": 207
   },
   {
    "city": "England",
@@ -850,7 +850,7 @@
   {
    "city": "Antwerp",
    "country": "Belgium",
-   "works": 180
+   "works": 183
   }
  ],
  "by_century": [
@@ -892,7 +892,7 @@
   },
   {
    "century": 16,
-   "works": 3734
+   "works": 3735
   },
   {
    "century": 17,
@@ -918,7 +918,7 @@
    "family": "christ",
    "works": 1466,
    "top_venue": "Louvre",
-   "top_venue_works": 77
+   "top_venue_works": 75
   },
   {
    "id": "the-christ-child",
@@ -966,7 +966,7 @@
    "family": "bible",
    "works": 274,
    "top_venue": "Louvre",
-   "top_venue_works": 16
+   "top_venue_works": 17
   },
   {
    "id": "jerome",
