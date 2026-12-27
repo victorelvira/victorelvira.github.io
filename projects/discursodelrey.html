@@ -19,16 +19,16 @@
 <link rel="icon" href="discursodelrey/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="discursodelrey/vendor/leaflet.css">
 <link rel="stylesheet" href="discursodelrey/vendor/MarkerCluster.css">
-<link rel="stylesheet" href="discursodelrey/style.css?v=0.26.2">
-<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/items.json?v=0.26.2">
-<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/navidad.json?v=0.26.2">
-<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/rest.json?v=0.26.2">
+<link rel="stylesheet" href="discursodelrey/style.css?v=0.27.0">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/items.json?v=0.27.0">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/navidad.json?v=0.27.0">
+<link rel="preload" as="fetch" crossorigin href="discursodelrey/data/rest.json?v=0.27.0">
 </head>
 <body>
 <nav id="navbar">
   <a class="wordmark" href="https://victorelvira.github.io" data-goatcounter-click="discursodelrey/nav-victor-elvira" data-goatcounter-title="nav: Víctor Elvira">Víctor&nbsp;Elvira</a>
   <span class="nav-sep">·</span>
-  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-goatcounter-click="discursodelrey/nav-other-projects" data-goatcounter-title="nav: other interactive projects" data-i18n>other interactive projects</a>
+  <a class="nav-home" href="https://victorelvira.github.io/personal_projects.html" data-goatcounter-click="discursodelrey/nav-other-projects" data-goatcounter-title="nav: other interactive projects" data-i18n="other interactive projects">otros proyectos interactivos</a>
   <div class="langs" role="group" aria-label="Language" data-i18n-label>
     <button type="button" data-lang="es" aria-pressed="true">ES</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -39,7 +39,7 @@
 <header id="bar">
   <a class="brand" href="discursodelrey.html" title="Reload to the default view" data-i18n-title>
     <img src="discursodelrey/favicon.svg" alt="" width="26" height="26">
-    <span><strong data-i18n>The King&#x27;s Christmas Speech</strong><small data-i18n>The 52 speeches of Christmas Eve, from 1975 to today</small></span>
+    <span><strong data-i18n="The King&#x27;s Christmas Speech">El discurso de Navidad del Rey</strong><small data-i18n="The 52 speeches of Christmas Eve, from 1975 to today">Los 52 discursos de Nochebuena, de 1975 a hoy</small></span>
   </a>
   <div class="switches">
     <div class="looks">
@@ -47,10 +47,10 @@
       <button type="button" id="look" title="Light or dark" aria-label="Light or dark" data-i18n-title data-i18n-label><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/></svg></button>
     </div>
     <div class="views" role="group" aria-label="View" data-i18n-label>
-      <button type="button" data-view="stats" aria-pressed="false" data-i18n>Statistics</button>
-      <button type="button" data-view="read" aria-pressed="false" data-i18n>Read</button>
-      <button type="button" data-view="tables" aria-pressed="false" data-i18n>Tables</button>
-      <button type="button" data-view="table" aria-pressed="false" data-i18n>Archive</button>
+      <button type="button" data-view="stats" aria-pressed="false" data-i18n="Statistics">Estadísticas</button>
+      <button type="button" data-view="read" aria-pressed="false" data-i18n="Read">Leer</button>
+      <button type="button" data-view="tables" aria-pressed="false" data-i18n="Tables">Tablas</button>
+      <button type="button" data-view="table" aria-pressed="false" data-i18n="Archive">Archivo</button>
     </div>
   </div>
 </header>
@@ -64,20 +64,38 @@
   <span class="find"><input id="q" name="q" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" inputmode="search" data-form-type="other" data-lpignore="true" data-1p-ignore aria-label="Search" data-i18n-ph data-i18n-label><button type="button" class="wipe" aria-label="Clear the search" data-i18n-label>×</button></span>
   <!-- Hearts and crosses, kept in the reader's browser. Delete this span to remove them everywhere. -->
   <span id="marks">
-    <button type="button" id="only-hearts" aria-pressed="false" title="Show only what you marked with a heart" data-i18n-title><span class="heart">♥</span> <span data-i18n>only</span> <small></small></button>
-    <button type="button" id="hide-crosses" aria-pressed="true" title="Hide what you crossed out" data-i18n-title><span data-i18n>hide</span> ✕ <small></small></button>
+    <button type="button" id="only-hearts" aria-pressed="false" title="Show only what you marked with a heart" data-i18n-title><span class="heart">♥</span> <span data-i18n="only">solo</span> <small></small></button>
+    <button type="button" id="hide-crosses" aria-pressed="true" title="Hide what you crossed out" data-i18n-title><span data-i18n="hide">ocultar</span> ✕ <small></small></button>
   </span>
-  <span class="tally"><b id="count">0</b> <span data-i18n>of</span> <span id="total">0</span> <button type="button" id="reset" data-i18n>show everything</button></span>
+  <span class="tally"><b id="count">0</b> <span data-i18n="of">de</span> <span id="total">0</span> <button type="button" id="reset" data-i18n="show everything">ver todo</button></span>
   <!-- The main facet (group). Every other facet declared in filters.mjs is drawn inside #facets. -->
   <!-- The pin: "only what points to this thing". Set from a link in a card or a branch of the tree. -->
   <button type="button" id="pin" hidden title="Remove this filter" data-i18n-title></button>
   <div id="active" class="filters"></div>
   <div id="chips"></div>
-  <details id="more"><summary><span data-i18n>More filters</span></summary><div id="facets"></div></details>
+  <details id="more"><summary><span data-i18n="More filters">Más filtros</span></summary><div id="facets"></div></details>
   <p id="note" aria-live="polite"></p>
 </section>
   <div id="views">
-  <p id="loading" data-i18n>Loading the speeches…</p>
+  <section id="plain"><!--plain-->
+<h1>El discurso de Navidad del Rey</h1>
+<p>Los 52 discursos de Navidad de los Reyes de España, de 1975 a 2026: 39 de Juan Carlos I (1975-2013) y 13 de Felipe VI (2014-2026). El más largo es el de 1979, con 2.385 palabras, y el más corto, el de 1975, con 573. De media, Juan Carlos I dice 1.282 palabras y Felipe VI dice 1.511 palabras.</p>
+<h2>Qué se ve en los textos</h2>
+<ul><li><b>Dios.</b> Juan Carlos I nombra a Dios en 18 de sus 39 discursos, sobre todo en la despedida. La última vez es en 2000. Felipe VI, nunca.</li>
+<li><b>La patria.</b> «Patria» llena los primeros años y se dice por última vez en 2007. «Ciudadanos», rara al principio, ocupa su lugar.</li>
+<li><b>La Constitución.</b> La Constitución y la convivencia ocupan el 14 % de los discursos de Juan Carlos I y el 30 % de los de Felipe VI.</li>
+<li><b>El terrorismo.</b> El terrorismo está en 34 de los 52 discursos. El nombre de ETA, en ninguno.</li>
+<li><b>El padre.</b> Felipe VI menciona a Juan Carlos I en su primer discurso, el de 2014, para hablar de la abdicación. En los 12 siguientes, ni una vez.</li>
+<li><b>Cataluña.</b> La palabra «Cataluña» solo está en 2014, 2017, 2019. Juan Carlos I no la dice en ninguno de sus 39 discursos de Navidad.</li>
+<li><b>Hablar de sí mismo.</b> «Yo», «mi» y «me» pasan de 6,8 a 3,6 veces por cada 1.000 palabras al cambiar de Rey.</li>
+<li><b>La economía.</b> El 50 % del discurso de 2012 trata de la economía, el empleo y la crisis. La media es el 16 %.</li>
+<li><b>La vivienda.</b> La vivienda se nombra por primera vez en 2002. Después de 2013 no vuelve hasta 2023, y desde entonces está en todos los discursos.</li>
+<li><b>La paz.</b> La paz está en 37 de los 39 discursos de Juan Carlos I y en 6 de los 13 de Felipe VI. La última vez es en 2023.</li>
+<li><b>La democracia.</b> La democracia está en 6,3 de cada 100 frases de Juan Carlos I y en 10,9 de cada 100 de Felipe VI, que la menciona en 13 de sus 13 discursos.</li></ul>
+<h2>Los textos completos</h2>
+<p><a href="discursodelrey/discursos.html">Todos los discursos</a>: <a href="discursodelrey/2026.html">2026</a> <a href="discursodelrey/2025.html">2025</a> <a href="discursodelrey/2024.html">2024</a> <a href="discursodelrey/2023.html">2023</a> <a href="discursodelrey/2022.html">2022</a> <a href="discursodelrey/2021.html">2021</a> <a href="discursodelrey/2020.html">2020</a> <a href="discursodelrey/2019.html">2019</a> <a href="discursodelrey/2018.html">2018</a> <a href="discursodelrey/2017.html">2017</a> <a href="discursodelrey/2016.html">2016</a> <a href="discursodelrey/2015.html">2015</a> <a href="discursodelrey/2014.html">2014</a> <a href="discursodelrey/2013.html">2013</a> <a href="discursodelrey/2012.html">2012</a> <a href="discursodelrey/2011.html">2011</a> <a href="discursodelrey/2010.html">2010</a> <a href="discursodelrey/2009.html">2009</a> <a href="discursodelrey/2008.html">2008</a> <a href="discursodelrey/2007.html">2007</a> <a href="discursodelrey/2006.html">2006</a> <a href="discursodelrey/2005.html">2005</a> <a href="discursodelrey/2004.html">2004</a> <a href="discursodelrey/2003.html">2003</a> <a href="discursodelrey/2002.html">2002</a> <a href="discursodelrey/2001.html">2001</a> <a href="discursodelrey/2000.html">2000</a> <a href="discursodelrey/1999.html">1999</a> <a href="discursodelrey/1998.html">1998</a> <a href="discursodelrey/1997.html">1997</a> <a href="discursodelrey/1996.html">1996</a> <a href="discursodelrey/1995.html">1995</a> <a href="discursodelrey/1994.html">1994</a> <a href="discursodelrey/1993.html">1993</a> <a href="discursodelrey/1992.html">1992</a> <a href="discursodelrey/1991.html">1991</a> <a href="discursodelrey/1990.html">1990</a> <a href="discursodelrey/1989.html">1989</a> <a href="discursodelrey/1988.html">1988</a> <a href="discursodelrey/1987.html">1987</a> <a href="discursodelrey/1986.html">1986</a> <a href="discursodelrey/1985.html">1985</a> <a href="discursodelrey/1984.html">1984</a> <a href="discursodelrey/1983.html">1983</a> <a href="discursodelrey/1982.html">1982</a> <a href="discursodelrey/1981.html">1981</a> <a href="discursodelrey/1980.html">1980</a> <a href="discursodelrey/1979.html">1979</a> <a href="discursodelrey/1978.html">1978</a> <a href="discursodelrey/1977.html">1977</a> <a href="discursodelrey/1976.html">1976</a> <a href="discursodelrey/1975.html">1975</a></p>
+<!--/plain--></section>
+  <p id="loading" data-i18n="Loading the speeches…">Cargando los discursos…</p>
   <section id="view-christmas" class="view" hidden></section>
   <section id="view-map" class="view" hidden>
     <div id="map"></div>
@@ -94,11 +112,11 @@
   </div>
 </main>
 
-<footer><a href="https://victorelvira.github.io" data-goatcounter-click="discursodelrey/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span id="sources"></span></footer>
+<footer><a href="https://victorelvira.github.io" data-goatcounter-click="discursodelrey/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n="Suggestions and corrections">Sugerencias y correcciones</button> · <a href="discursodelrey/discursos.html" data-i18n="The 52 texts">Los 52 textos</a> · <span id="sources"></span></footer>
 
 <script src="discursodelrey/vendor/leaflet.js"></script>
 <script src="discursodelrey/vendor/leaflet.markercluster.js"></script>
-<script type="module" src="discursodelrey/app.js?v=0.26.2"></script>
+<script type="module" src="discursodelrey/app.js?v=0.27.0"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ');</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

@@ -222,6 +222,7 @@ const ES = {
   "By their words": "Según sus palabras",
   "The more words, the larger the sentence. The longest, marked, is from {year}: {n} words.": "Cuantas más palabras, más grande la frase. La más larga, marcada, es de {year}: {n} palabras.",
   "reading order": "orden de lectura",
+  "The 52 texts": "Los 52 textos",
   "Two kings": "Dos Reyes",
   "Each block is a speech, dark at its start and pale at its end. The wider, the more sentences.": "Cada bloque es un discurso, oscuro al empezar y claro al acabar. Cuanto más ancho, más frases.",
   "One after another": "Uno tras otro",
@@ -618,7 +619,7 @@ export function setLang(next) {
 export function applyStatic() {
   document.documentElement.lang = lang;
   document.documentElement.classList.remove('wait');
-  for (const el of document.querySelectorAll('[data-i18n]')) { el.__en ??= el.textContent; el.textContent = t(el.__en); }
+  for (const el of document.querySelectorAll('[data-i18n]')) { el.__en ??= el.dataset.i18n || el.textContent; el.textContent = t(el.__en); }
   for (const [mark, attr] of [['data-i18n-ph', 'placeholder'], ['data-i18n-title', 'title'], ['data-i18n-label', 'aria-label']])
     for (const el of document.querySelectorAll(`[${mark}]`)) { el[`__en_${attr}`] ??= el.getAttribute(attr); el.setAttribute(attr, t(el[`__en_${attr}`])); }
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));

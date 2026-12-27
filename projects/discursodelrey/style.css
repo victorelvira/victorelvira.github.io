@@ -622,3 +622,5 @@ html { touch-action: manipulation; }
 #creader.bare #cr-legend :is(.chip, .read) { display: none; } #creader.bare .meta .key { display: none; }
 #creader.bare .body .s:not(.here, .now) { background: none; box-shadow: none; opacity: 1; } .reading #creader.bare .body .s.now:not(.here) { background: var(--hover); color: var(--ink); outline: 0; }
 #city .order text { font-size: 13px; font-weight: 500; fill: var(--ink); } #city .order path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* the text of the front page, for who does not run the program: the script in the head marks the root, and then it goes */
+:root[data-theme] #plain { display: none; } #plain { overflow: auto; max-width: 720px; margin: 0 auto; padding: 20px; } :root:not([data-theme]) #loading { display: none; }

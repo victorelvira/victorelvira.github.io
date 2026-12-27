@@ -1,0 +1,14 @@
+/* The plain pages: one per speech and their index. They work without any program, for readers, search engines and assistants. */
+body.plain { display: block; height: auto; min-height: 100dvh; overflow: auto; }
+.plain article { max-width: 720px; margin: 0 auto; padding: 26px 20px 50px; }
+.plain h1 { margin: 0 0 6px; font: 600 clamp(27px, 5vw, 38px)/1.15 var(--font-title); }
+.plain h2 { margin: 30px 0 8px; font: 600 22px/1.25 var(--font-title); }
+.plain p, .plain li { font-size: 16px; line-height: 1.6; } .plain .facts { margin: 0 0 16px; color: var(--muted); font-size: 14.5px; }
+.plain .facts i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 3px; }
+.plain .go { display: inline-block; margin: 6px 8px 6px 0; padding: 10px 18px; border-radius: 6px; background: var(--fill); color: #fff; font-weight: 600; text-decoration: none; }
+.plain .share { display: flex; height: 14px; margin: 12px 0 8px; border-radius: 4px; overflow: hidden; gap: 2px; } .plain .share i { min-width: 2px; }
+.plain .key { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; } .plain .key li { font-size: 14px; } .plain .key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.plain .speech p { font-size: 17.5px; line-height: 1.7; } .plain .walk { display: flex; justify-content: space-between; gap: 14px; margin: 30px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.plain table { width: 100%; border-collapse: collapse; } .plain td, .plain th { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 15px; vertical-align: top; } .plain td.n, .plain th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.plain a:not(.go, .wordmark, .nav-home) { color: var(--accent); }
+@media (max-width: 760px) { .plain footer { display: block; } .plain article { padding: 18px 14px 40px; } }
