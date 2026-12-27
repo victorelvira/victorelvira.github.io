@@ -715,8 +715,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     8.72861,
-     47.49889
+     8.73167,
+     47.51111
     ]
    },
    "properties": {
@@ -738,13 +738,14 @@
      "source": "Wikipedia: List of paintings by Pieter Bruegel the Elder",
      "coord": "MediaWiki coordinates API"
     },
-    "museum_id": "am-romerholz",
+    "museum_id": "am-romerholz-2",
     "qid": "Q1211030",
     "wikidata": "https://www.wikidata.org/wiki/Q1211030",
     "wga_url": "https://www.wga.hu/html/b/bruegel/pieter_e/08/08snow.html",
     "location_src": "Oskar Reinhart Collection 'Am Römerholz'",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "country": "Switzerland"
    }
   },
   {

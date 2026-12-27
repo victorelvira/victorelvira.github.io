@@ -2544,8 +2544,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     8.72861,
-     47.49889
+     8.73167,
+     47.51111
     ]
    },
    "properties": {
@@ -2565,7 +2565,7 @@
      "source": "Wikipedia: List of paintings by Nicolas Poussin",
      "coord": "MediaWiki coordinates API"
     },
-    "museum_id": "am-romerholz",
+    "museum_id": "am-romerholz-2",
     "qid": "Q19911624",
     "wikidata": "https://www.wikidata.org/wiki/Q19911624",
     "_overrides": {
@@ -2585,7 +2585,8 @@
     ],
     "location_src": "Oskar Reinhart Collection 'Am Römerholz'",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "country": "Switzerland"
    }
   },
   {
