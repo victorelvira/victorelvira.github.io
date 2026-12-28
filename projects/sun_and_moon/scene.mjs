@@ -1,6 +1,6 @@
 // What makes the panorama look like the place: aerial photos laid over the terrain, and the names of what shows.
 // Both arrive after the horizon and neither is needed: without them the panorama keeps its plain relief.
-import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.5.0';
+import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.5.1';
 
 const RAD = Math.PI / 180;
 const PNOA = (z, x, y) => `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix=${z}&tilerow=${y}&tilecol=${x}`;
@@ -87,7 +87,9 @@ export function visible(H, elements) {
   const seen = new Set();
   return out.sort((a, b) => b.score - a.score).filter(x => !seen.has(x.tags.name) && seen.add(x.tags.name));
 }
+// Hills OpenStreetMap does not name. The position is the top in IGN's terrain.
+export const OWN = [{ lat: 43.4160, lon: -3.4125, tags: { name: 'La Atalaya', natural: 'peak' } }];
 export async function names(H) {
   const q = query(H.lat, H.lon); if (!asked.has(q)) { const p = fetchNames(q); asked.set(q, p); p.catch(() => asked.delete(q)); }
-  return visible(H, await asked.get(q));
+  return visible(H, [...OWN, ...await asked.get(q).catch(e => (console.warn(e), []))]);
 }

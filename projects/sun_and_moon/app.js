@@ -1,14 +1,14 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.5.0';
-import { track } from './counts.js?v=0.5.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.5.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.5.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.5.0';
-import { paint, names } from './scene.mjs?v=0.5.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.5.0';
+import './tips.js?v=0.5.1';
+import { track } from './counts.js?v=0.5.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.1';
+import { phase, mod, RAD } from './astro.mjs?v=0.5.1';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.5.1';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.5.1';
+import { paint, names } from './scene.mjs?v=0.5.1';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.5.1';
 
-const DATA_V = '0.5.0', BUILD_AT = '2026-12-28 18:51';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.5.1', BUILD_AT = '2026-12-28 19:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
