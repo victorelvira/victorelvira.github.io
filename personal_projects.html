@@ -139,7 +139,7 @@ icsds2026
         <!-- Interactive Atlas of Painting -->
         <div class="col" data-flang="es en fr it" data-theme="culture" data-type="ongoing" data-added="2026-08-25" data-updated="2026-12-26">
             <div class="card project-card">
-                <div class="project-thumb og" style="background-color:#181410; background-image:url('/projects/artatlas/og.jpg');"></div>
+                <div class="project-thumb og" data-og-es="/projects/artatlas/og.es.jpg" style="background-color:#181410; background-image:url('/projects/artatlas/og.jpg');"></div>
                 <div class="card-body">
                     <p class="card-text text-muted" data-lang="en">Masterpieces of the great painters on interactive maps and timelines of works, painters, and museums. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <p class="card-text text-muted" data-lang="es" hidden>Obras maestras de los grandes pintores en mapas y líneas de tiempo interactivos de obras, pintores y museos. <span class="badge bg-secondary lang-badge align-middle"></span></p>
@@ -324,6 +324,18 @@ icsds2026
                     <p class="card-text text-muted" data-lang="en">Every Nobel laureate since 1901: how old they were, where they were born, why they won, which laureates taught other laureates and, in the sciences, what their fathers did. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <p class="card-text text-muted" data-lang="es" hidden>Todos los premios Nobel desde 1901: a qué edad lo ganaron, dónde nacieron, por qué, qué premiados fueron maestros de otros premiados y, en ciencias, en qué trabajaba su padre. <span class="badge bg-secondary lang-badge align-middle"></span></p>
                     <a href="/projects/nobel.html" class="stretched-link" data-goatcounter-click="personal_projects/open-nobel" data-goatcounter-title="open: nobel" aria-label="Open Nobel laureates"></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forest fires in Spain -->
+        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing" data-added="2026-12-28" data-updated="2026-12-28">
+            <div class="card project-card">
+                <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/incendios/og.jpg');"></div>
+                <div class="card-body">
+                    <p class="card-text text-muted" data-lang="en">Forest fires in Spain since 1968, week by week: when, where and how much burnt, from what cause, and how it has changed over the decades. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Los incendios forestales de España desde 1968, semana a semana: cuándo, dónde y cuánto ardió, por qué causa y cómo ha cambiado con las décadas. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <a href="/projects/incendios.html" class="stretched-link" data-goatcounter-click="personal_projects/open-incendios" data-goatcounter-title="open: incendios" aria-label="Open Forest fires in Spain"></a>
                 </div>
             </div>
         </div>
@@ -612,15 +624,32 @@ icsds2026
     updateSummary();
   }
 
+  // Portada (og) por idioma: si la tarjeta tiene una og del idioma activo
+  // (data-og-en / data-og-es), la usa; si no, su og nativa (la inline original).
+  function applyOgLang() {
+    var lang = window.__lang || document.documentElement.getAttribute("lang") || "en";
+    var thumbs = document.querySelectorAll(".project-thumb.og");
+    for (var i = 0; i < thumbs.length; i++) {
+      var t = thumbs[i];
+      if (!t.dataset.ogNative) {
+        var m = /url\(['"]?([^'")]+)['"]?\)/.exec(t.style.backgroundImage || "");
+        t.dataset.ogNative = m ? m[1] : "";
+      }
+      var loc = t.getAttribute("data-og-" + lang);
+      t.style.backgroundImage = "url('" + (loc || t.dataset.ogNative) + "')";
+    }
+  }
+
   buildFilters();
   relabelFilters();  // etiqueta chips/contador en el idioma activo
   applyFilters();    // estado inicial: todo visible + contador
   buildSort();
   relabelSort();     // etiqueta los chips de orden en el idioma activo
   sortGrid();        // orden inicial: "mi orden" (#pp-order)
+  applyOgLang();     // portada en el idioma activo (fallback a la nativa)
 
-  // Re-etiquetar filtros y orden cuando el toggle EN/ES de la navbar cambie el idioma.
-  document.addEventListener("langchange", function () { relabelFilters(); relabelSort(); });
+  // Re-etiquetar filtros, orden y portadas cuando el toggle EN/ES cambie el idioma.
+  document.addEventListener("langchange", function () { relabelFilters(); relabelSort(); applyOgLang(); });
 
   // Boton plegable de filtros (solo visible en movil)
   var ftBtn = document.getElementById("pp-filter-toggle");
