@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.5.1">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.5.1">
+<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.6.0">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.6.0">
 </head>
 <body>
 <nav id="navbar">
@@ -49,19 +49,21 @@
   <p id="locate-note" class="note" role="status"></p>
 </section>
 
-<section>
+<section id="view">
   <div class="row">
     <button type="button" data-look="sun-set" data-i18n>Sunset</button><button type="button" data-look="sun-rise" data-i18n>Sunrise</button>
     <button type="button" data-look="moon-set" data-i18n>Moonset</button><button type="button" data-look="moon-rise" data-i18n>Moonrise</button>
     <button type="button" data-look="now" data-i18n>Now</button><span class="gap"></span>
-    <button type="button" id="wider" aria-label="Zoom out" data-i18n-label>−</button><button type="button" id="closer" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="round">360°</button>
+    <button type="button" id="round">360°</button><button type="button" id="full-view"><span class="open">⛶ <span data-i18n>Full screen</span></span><span class="shut">✕ <span data-i18n>Close</span></span></button>
   </div>
   <div class="stage"><canvas id="pano" role="img" aria-label="Panorama of the horizon with the paths of the sun and the moon" data-i18n-label></canvas><div id="pano-tip" class="tip" hidden></div>
+    <div class="zoom"><button type="button" id="closer" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="wider" aria-label="Zoom out" data-i18n-label>−</button></div>
+    <p id="pano-hint" class="hint" data-i18n>One finger turns. Two fingers zoom and tilt.</p>
     <div id="loading" class="loading" role="status" hidden><span id="loading-text"></span><progress id="progress" max="1" value="0"></progress></div></div>
   <div class="clock"><button type="button" id="play" aria-label="Play the day" data-i18n-label>▶</button><input id="time" type="range" min="0" max="1439" step="1" aria-label="Time" data-i18n-label><output id="clock"></output></div>
   <p id="status" class="note"></p>
   <p id="relief" class="note"></p>
-  <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span data-i18n>Drag to turn, tap to choose a target. Altitudes are in degrees.</span></p>
+  <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span data-i18n>Drag to turn, two fingers to zoom and tilt, tap to choose a target. Altitudes are in degrees.</span></p>
 </section>
 
 <section class="panel" aria-labelledby="search-title">
@@ -109,8 +111,8 @@
 // A file that does not arrive leaves the page dead: load it again, three times at most. app.js clears the count.
 function again() { const k = 'sun_and_moon.again', n = +sessionStorage.getItem(k) || 0; if (n < 3) { sessionStorage.setItem(k, n + 1); setTimeout(() => location.reload(), 500); } }
 </script>
-<script src="sun_and_moon/vendor/leaflet.js?v=0.5.1" onerror="again()"></script>
-<script type="module" src="sun_and_moon/app.js?v=0.5.1" onerror="again()"></script>
+<script src="sun_and_moon/vendor/leaflet.js?v=0.6.0" onerror="again()"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.6.0" onerror="again()"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

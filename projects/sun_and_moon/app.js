@@ -1,14 +1,14 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.5.1';
-import { track } from './counts.js?v=0.5.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.1';
-import { phase, mod, RAD } from './astro.mjs?v=0.5.1';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.5.1';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.5.1';
-import { paint, names } from './scene.mjs?v=0.5.1';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.5.1';
+import './tips.js?v=0.6.0';
+import { track } from './counts.js?v=0.6.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.6.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.6.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.6.0';
+import { paint, names } from './scene.mjs?v=0.6.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.6.0';
 
-const DATA_V = '0.5.1', BUILD_AT = '2026-12-28 19:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.6.0', BUILD_AT = '2026-12-28 20:37';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -462,25 +462,74 @@ $('margin').onchange = ev => { S.margin = +ev.target.value; drawSearch(); drawPa
 $('full').onchange = ev => { S.full = ev.target.checked; drawSearch(); save(); };
 $('drop').onclick = () => { S.target = null; drawSearch(); drawPanorama(); drawMap(); save(true); };
 
-function draggable(c, onMove, onTap) {
-  let p = null, far = 0;
-  c.addEventListener('pointerdown', ev => { p = [ev.clientX, ev.clientY]; far = 0; c.setPointerCapture(ev.pointerId); });
-  c.addEventListener('pointermove', ev => { if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; far += Math.hypot(dx, dy); if (far > 4) onMove(dx, dy); p = [ev.clientX, ev.clientY]; });
-  c.addEventListener('pointerup', ev => { if (p && far <= 4) onTap(ev); p = null; }); c.addEventListener('pointercancel', () => { p = null; });
-}
-const pano = $('pano');
+/* The panorama under the fingers. In the page one finger turns it and still scrolls the page up and down;
+   two fingers zoom, turn and tilt. On the full screen one finger moves it every way. */
+const pano = $('pano'), fingers = new Map();
+let far = 0, pinched = false, asked = 0;
 const bearingAt = ev => { const b = pano.getBoundingClientRect(); return mod(S.az + (ev.clientX - b.left - b.width / 2) * S.fov / b.width, 360); };
-draggable(pano, (dx, dy) => { const k = S.fov / pano.clientWidth; S.az = mod(S.az - dx * k, 360); S.alt = Math.max(-10, Math.min(80, S.alt + dy * k)); drawPanorama(); }, ev => { if (S.H) aim(bearingAt(ev)); });
+const redraw = () => { asked ||= requestAnimationFrame(() => { asked = 0; drawPanorama(); }); };
+const isFull = () => $('view').classList.contains('full');
+function grip() {
+  const p = [...fingers.values()], n = p.length, x = p.reduce((s, q) => s + q[0], 0) / n, y = p.reduce((s, q) => s + q[1], 0) / n;
+  return { x, y, gap: n > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0 };
+}
+// What was under the fingers stays under them, also while the zoom changes.
+function hold(a, b, tilt) {
+  const box = pano.getBoundingClientRect(), k = S.fov / box.width, dx = a.x - box.left - box.width / 2, dy = a.y - box.top - box.height / 2;
+  const az = S.az + dx * k, alt = S.alt - dy * k;
+  if (a.gap > 0 && b.gap > 0) S.fov = Math.max(6, Math.min(360, S.fov * a.gap / b.gap));
+  const q = S.fov / box.width;
+  S.az = mod(az - (b.x - box.left - box.width / 2) * q, 360);
+  if (tilt) S.alt = Math.max(-10, Math.min(80, alt + (b.y - box.top - box.height / 2) * q));
+}
+pano.addEventListener('pointerdown', ev => {
+  if (ev.button) return; if (!fingers.size) { far = 0; pinched = false; }
+  fingers.set(ev.pointerId, [ev.clientX, ev.clientY]); if (fingers.size > 1) pinched = true;
+  pano.setPointerCapture(ev.pointerId); $('pano-hint').hidden = true;
+});
 pano.addEventListener('pointermove', ev => {
-  if (!S.H) return; const az = bearingAt(ev), f = facing(S.H, az);
+  if (fingers.has(ev.pointerId)) {
+    const a = grip(), was = fingers.get(ev.pointerId); far += Math.hypot(ev.clientX - was[0], ev.clientY - was[1]);
+    fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinched || far > (ev.pointerType === 'mouse' ? 4 : 10)) { hold(a, grip(), pinched || isFull() || ev.pointerType === 'mouse'); redraw(); }
+  }
+  if (!S.H || ev.pointerType === 'touch') return; const az = bearingAt(ev), f = facing(S.H, az);
   bubble('pano-tip', pano, ev, `${num(az)}° ${point(az)} · ${fill(t('skyline at {alt}°'), { alt: num(f.alt) })}: ${f.sea ? t('sea') : fill(t('land {d} away, {h} m high'), { d: km(f.d), h: Math.round(f.height) })}`);
 });
+pano.addEventListener('pointerup', ev => {
+  const tap = fingers.has(ev.pointerId) && !pinched && far <= (ev.pointerType === 'mouse' ? 4 : 10);
+  fingers.delete(ev.pointerId); if (tap && S.H) aim(bearingAt(ev));
+});
+pano.addEventListener('pointercancel', ev => fingers.delete(ev.pointerId));
 pano.addEventListener('pointerleave', () => { $('pano-tip').hidden = true; });
+// With two fingers down the page must not scroll or zoom underneath.
+for (const what of ['touchstart', 'touchmove']) pano.addEventListener(what, ev => { if (ev.touches.length > 1 && ev.cancelable) ev.preventDefault(); }, { passive: false });
+if (!matchMedia('(pointer: coarse)').matches) $('pano-hint').hidden = true;
+
+/* The full screen is a layer of the page, not the browser's own: iPhones do not offer that one for this.
+   It is a step in the history, so the phone's back gesture closes it. */
+// A turned phone or the full screen changes the shape of the picture: same scale, and the horizon where it was.
+let shape = [pano.clientWidth, pano.clientHeight];
+function refit() {
+  const [W, h] = shape, w = pano.clientWidth, k = pano.clientHeight; if (!w || !k) return;
+  if (W && h) { const f = Math.max(6, Math.min(360, S.fov * w / W)); S.alt *= (f * k / w) / (S.fov * h / W); S.fov = f; }
+  shape = [w, k];
+}
+function setFull(on) {
+  if (on === isFull()) return;
+  $('view').classList.toggle('full', on); document.documentElement.classList.toggle('held', on); $('pano-hint').hidden = true;
+  refit(); drawPanorama();
+}
+$('full-view').onclick = () => {
+  if (isFull()) return history.back();
+  clearTimeout(pending); history.replaceState(null, '', address()); history.pushState(null, '', address()); setFull(true); track('full-screen');
+};
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && isFull()) history.back(); });
 map.on('click', ev => { const p = ev.latlng.wrap(); (S.tap === 'target' ? aimAt : move)(p.lat, p.lng); });
 map.on('zoomend', () => drawMap()); map.on('moveend', () => { if (map.hasLayer(BASES.relief)) loadRelief(); });
 $('map-in').onclick = () => map.zoomIn(); $('map-out').onclick = () => map.zoomOut(); $('map-me').onclick = () => centre();
 for (const b of document.querySelectorAll('[data-base]')) b.onclick = () => { S.base = b.dataset.base; showBase(); save(); track('map-' + S.base); };
-addEventListener('resize', draw);
+addEventListener('resize', () => { refit(); draw(); });
 
 /* ---------- the address bar: every screen is a link ---------- */
 let pending;
@@ -516,7 +565,7 @@ async function start() {
   if (kept && !S.target) face(skyAt(S.lat, S.lon, null).pos('sun', dayStart(S.date) + S.minute * MIN));
   centre(); await loadPlace(kept);
 }
-addEventListener('popstate', start);
+addEventListener('popstate', () => { if (!isFull()) return start(); setFull(false); clearTimeout(pending); history.replaceState(null, '', address()); });
 
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; drawCards(); draw(); drawSearch(); save(); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).

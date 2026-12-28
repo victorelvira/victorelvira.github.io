@@ -70,8 +70,17 @@ button.link, main button.link { min-height: 0; padding: 0; border: 0; background
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
 .card h3 { margin: 0; font-size: 15px; } .card b { display: block; font-size: 26px; font-weight: 600; } .card p { margin: 3px 0 0; font-size: 13.5px; }
 .zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+#view .zoom button { width: 42px; min-height: 42px; font-size: 20px; line-height: 1; }
+.hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: 92%; margin: 0; padding: 6px 12px; border-radius: 14px; background: rgba(36, 26, 18, .82); color: #fff; font-size: 12.5px; text-align: center; pointer-events: none; }
+#view:not(.full) .shut, #view.full .open { display: none; }
+html.held { overflow: hidden; }
+#view.full { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; margin: 0; background: var(--bg);
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+#view.full .stage { flex: 1; min-height: 0; } #view.full #pano { height: 100%; touch-action: none; }
+#view.full .row { flex-shrink: 0; } #view.full .note { display: none; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .two > div { min-width: 0; }
 footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); background: #fcfaf6; }
 
 @media (max-width: 800px) { .two { grid-template-columns: 1fr; } #pano, #map { height: 340px; } }
+@media (max-height: 480px) { #view.full .row { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 4px; } #view.full .row button { flex-shrink: 0; } #view.full .stage { margin-bottom: 4px; } }
 @media (max-width: 640px) { .brand small { display: none; } .brand strong { font-size: 16px; } main { padding: 10px; } .days table { font-size: 13px; } .tip { white-space: normal; max-width: 90%; } }
