@@ -15,7 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.2.0">
+<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.5.0">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.5.0">
 </head>
 <body>
 <nav id="navbar">
@@ -41,6 +42,7 @@
   <label><span data-i18n>Place</span> <select id="place"><option value="-1" data-i18n>A point of your own</option></select></label>
   <label><span data-i18n>Latitude, longitude</span> <input id="coords" name="coords" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore></label>
   <button type="button" id="locate">📍 <span id="locate-text" data-i18n>Where I am</span></button>
+  <button type="button" id="to-map" data-i18n>See it on the map</button>
   <label><span data-i18n>Eyes above the ground (m)</span> <input id="eyes" type="number" min="1" max="500" step="1" value="2" autocomplete="off" inputmode="numeric"></label>
   <label><span data-i18n>Time zone (automatic)</span> <select id="tz"></select></label>
   <label><span data-i18n>Date</span> <input id="date" type="date" autocomplete="off"></label>
@@ -58,6 +60,7 @@
     <div id="loading" class="loading" role="status" hidden><span id="loading-text"></span><progress id="progress" max="1" value="0"></progress></div></div>
   <div class="clock"><button type="button" id="play" aria-label="Play the day" data-i18n-label>▶</button><input id="time" type="range" min="0" max="1439" step="1" aria-label="Time" data-i18n-label><output id="clock"></output></div>
   <p id="status" class="note"></p>
+  <p id="relief" class="note"></p>
   <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span data-i18n>Drag to turn, tap to choose a target. Altitudes are in degrees.</span></p>
 </section>
 
@@ -80,9 +83,10 @@
   <div>
     <h2 data-i18n>Your point and the directions</h2>
     <div class="row" role="group" aria-label="What a tap on the map does" data-i18n-label><button type="button" data-tap="point" aria-pressed="true" data-i18n>Move my point</button><button type="button" data-tap="target" aria-pressed="false" data-i18n>Choose a target</button></div>
-    <div class="stage"><canvas id="map" role="img" aria-label="Relief map with the directions of rising and setting" data-i18n-label></canvas>
-      <div class="zoom"><button type="button" id="map-in" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="map-out" aria-label="Zoom out" data-i18n-label>−</button></div></div>
-    <p class="note" data-i18n>Each circle marks the land that covers the sun or the moon. A line with no circle ends over the sea.</p>
+    <div class="row" role="group" aria-label="Kind of map" data-i18n-label><button type="button" data-base="streets" aria-pressed="true" data-i18n>Streets</button><button type="button" data-base="photo" aria-pressed="false" data-i18n>Aerial photo</button><button type="button" data-base="relief" aria-pressed="false" data-i18n>Relief</button></div>
+    <div class="stage"><div id="map" role="region" aria-label="Map with the directions of rising and setting" data-i18n-label></div>
+      <div class="zoom"><button type="button" id="map-in" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="map-out" aria-label="Zoom out" data-i18n-label>−</button><button type="button" id="map-me" aria-label="Back to my point" data-i18n-label>◎</button></div></div>
+    <p class="note" data-i18n>The red dot is your point: drag it, or tap the map, to put it in the exact spot. Each circle marks the land that covers the sun or the moon. A line with no circle ends over the sea.</p>
   </div>
   <div>
     <h2 id="year-title"></h2>
@@ -95,13 +99,18 @@
 </section>
 
 <section class="note">
-  <p data-i18n>The terrain has no buildings or trees, and nothing closer than 40 m is seen. Land below sea level counts as sea. The time zone is worked out from the point: next to a border, check it. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.</p>
+  <p data-i18n>In Spain the first 6 km include trees and buildings; everywhere else the terrain has neither. Nothing closer than 40 m is seen. Land below sea level counts as sea. The time zone is worked out from the point: next to a border, check it. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.</p>
 </section>
 </main>
 
-<footer><a href="https://victorelvira.github.io" data-goatcounter-click="sun_and_moon/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span data-i18n>Elevation: Terrain Tiles (Mapzen, AWS Open Data), with SRTM, EU-DEM, GMTED2010, ETOPO1 and other data. Astronomy: algorithms by Jean Meeus, checked against JPL Horizons.</span></footer>
+<footer><a href="https://victorelvira.github.io" data-goatcounter-click="sun_and_moon/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span data-i18n>Elevation: MDT05 and MDS05, CC BY 4.0 scne.es, in Spain; Terrain Tiles (Mapzen, AWS Open Data), with SRTM, EU-DEM, GMTED2010, ETOPO1 and other data. Photos: PNOA, CC BY 4.0 scne.es, in Spain; EOxCloudless 2016 by EOX (modified Copernicus Sentinel data), CC BY 4.0. Names: © OpenStreetMap contributors. Astronomy: algorithms by Jean Meeus, checked against JPL Horizons.</span></footer>
 
-<script type="module" src="sun_and_moon/app.js?v=0.2.0"></script>
+<script>
+// A file that does not arrive leaves the page dead: load it again, three times at most. app.js clears the count.
+function again() { const k = 'sun_and_moon.again', n = +sessionStorage.getItem(k) || 0; if (n < 3) { sessionStorage.setItem(k, n + 1); setTimeout(() => location.reload(), 500); } }
+</script>
+<script src="sun_and_moon/vendor/leaflet.js?v=0.5.0" onerror="again()"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.5.0" onerror="again()"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

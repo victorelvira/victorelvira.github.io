@@ -1,13 +1,14 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.2.0';
-import { track } from './counts.js?v=0.2.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.2.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.2.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.2.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.2.0';
-import { horizon, mosaic, heightAt, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.2.0';
+import './tips.js?v=0.5.0';
+import { track } from './counts.js?v=0.5.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.5.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.5.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.5.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.5.0';
+import { paint, names } from './scene.mjs?v=0.5.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.5.0';
 
-const DATA_V = '0.2.0', BUILD_AT = '2026-12-27 00:17';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.5.0', BUILD_AT = '2026-12-28 18:51';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -22,7 +23,7 @@ const REACH = 150000, NEAR = 40;      // metres: how far the terrain is read, an
 const $ = id => document.getElementById(id);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const S = { ...PLACES[0], eyes: 2, date: '', minute: 0, az: 270, fov: 100, alt: 9, H: null, sky: null, ev: null, year: null, all: null,
-  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', mapLat: PLACES[0].lat, mapLon: PLACES[0].lon, mapZ: 11 };
+  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', base: 'streets' };
 
 /* ---------- local time, numbers and names ---------- */
 const clocks = {};
@@ -55,6 +56,13 @@ function computeDay() {
   drawCards(); draw();
 }
 
+// What stands above the map changes height with every new point: whoever is looking at the map must not see it jump.
+function still(paint) {
+  const top = () => $('map').getBoundingClientRect().top, seen = $('pano').getBoundingClientRect().bottom < 0, before = top();
+  paint(); if (seen) scrollBy(0, top() - before);
+}
+const drawCards = () => still(drawCardsNow), drawSearch = () => still(drawSearchNow);
+
 /* ---------- the four cards ---------- */
 function card(title, x, flat, none) {
   if (!x) return `<div class="card"><h3>${title}</h3><b>·</b><p>${none}</p></div>`;
@@ -64,7 +72,8 @@ function card(title, x, flat, none) {
   const versus = !flat ? '' : diff === 0 ? t('Same time as with a flat horizon.') : diff < 0 ? fill(t('{n} min before a flat horizon ({at}).'), gap) : fill(t('{n} min after a flat horizon ({at}).'), gap);
   return `<div class="card"><h3>${title}</h3><b>${hhmm(x.t)}</b><p>${fill(t('Bearing {az}° ({p}), {alt}° high.'), { az: num(x.az), p: point(x.az), alt: num(x.alt) })}</p><p>${where}</p><p>${versus}</p></div>`;
 }
-function drawCards() {
+function drawCardsNow() {
+  showRelief();
   if (!S.ev) { $('cards').innerHTML = ''; return; }
   const { sun, moon } = S.ev, f = phase(S.d0 + 432e5);
   const name = f.frac < .03 ? t('new') : f.frac > .97 ? t('full') : f.elong < 180 ? t('waxing') : t('waning');
@@ -106,6 +115,22 @@ function drawMoon(g, x, y, r, ms, p) {
   g.fillStyle = '#fbf8ea'; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
   g.ellipse(0, 0, r * Math.abs(2 * f.frac - 1), r, 0, Math.PI / 2, 1.5 * Math.PI, f.frac < .5); g.fill(); g.restore();
 }
+// Names stand over the skyline, the ones that matter most first; one that does not fit is left out.
+function drawNames(g, W, v) {
+  const boxes = [], most = Math.max(4, W / 95); g.font = `600 12px ${FONT}`; g.textAlign = 'center'; g.lineJoin = 'round';
+  for (const n of S.H.names || []) {
+    if (boxes.length >= most) break;
+    const x = v.X(n.az), foot = v.Y(n.alt); if (x < 0 || x > W || foot < 40) continue;
+    const text = n.tags['name:' + lang] || n.tags.name, half = g.measureText(text).width / 2 + 5; if (x - half < 0 || x + half > W) continue;
+    let roof = foot; for (let k = -half; k <= half; k += 6) roof = Math.min(roof, v.Y(skyline(S.H, S.az + (x + k - W / 2) / v.ppd)));
+    let y = null; for (let k = 0; k < 3 && y === null; k++) { const b = roof - 20 - k * 17; if (b < 16) break; if (!boxes.some(o => Math.abs(o.x - x) < o.half + half && Math.abs(o.y - b) < 16) && !boxes.some(o => Math.abs(o.x - x) < half && o.y < b)) y = b; }
+    if (y === null) continue; boxes.push({ x, y, half, text });
+    g.lineWidth = 3; g.strokeStyle = 'rgba(15,22,30,.45)'; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, foot); g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x, foot, 2.5, 0, 7); g.fill();
+  }
+  g.lineWidth = 3.5; g.strokeStyle = 'rgba(15,22,30,.85)'; for (const o of boxes) { g.strokeText(o.text, o.x, o.y); g.fillText(o.text, o.x, o.y); }
+  g.font = `11px ${FONT}`;
+}
 function drawPanorama() {
   const [g, W, h] = prepare('pano'), v = lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), [c1, c2] = skyColours(s.app);
   const gr = g.createLinearGradient(0, Math.min(0, v.Y(35)), 0, v.Y(0)); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, h);
@@ -129,6 +154,7 @@ function drawPanorama() {
     g.fillStyle = `rgba(8,12,30,${Math.max(0, Math.min(.78, (6 - s.app) / 18))})`; g.fillRect(0, 0, W, h);
     g.globalAlpha = .28; paths(); g.restore();
     outline(g, W, h, v); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
+    drawNames(g, W, v);
     for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
       const x = S.ev?.[body][side]; if (!x) continue; const px = v.X(x.az), py = v.Y(skyline(H, x.az)); if (px < 0 || px > W) continue;
       g.fillStyle = colour; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 6, py + 11); g.lineTo(px + 6, py + 11); g.closePath(); g.fill(); g.stroke();
@@ -150,12 +176,28 @@ function drawPanorama() {
 }
 
 /* ---------- the map ---------- */
-let ground = null, mapTurn = 0;
-async function loadMap() {
-  const mine = ++mapTurn, c = $('map'), { mapLat, mapLon, mapZ } = S;
-  const met = 40075017 * Math.cos(mapLat * RAD) / 2 ** mapZ / 256;
-  let m; try { m = await mosaic(mapLat, mapLon, mapZ, (Math.max(c.clientWidth, c.clientHeight) / 2 + 300) * met); } catch { return; }
-  if (mine !== mapTurn) return;
+const CLOSE = 16;                     // the zoom that shows street names and single houses
+const map = L.map('map', { center: [PLACES[0].lat, PLACES[0].lon], zoom: CLOSE, minZoom: 4, maxZoom: 19, doubleClickZoom: false, zoomControl: false, worldCopyJump: true });
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+L.control.scale({ imperial: false }).addTo(map);
+const BASES = {
+  streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
+  photo: L.tileLayer('https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}', { maxZoom: 19, detectRetina: true, attribution: 'PNOA CC BY 4.0 <a href="https://www.scne.es">scne.es</a>' }),
+  relief: L.layerGroup() };
+// The aerial photo only covers Spain: elsewhere its button goes away and the streets take its place.
+const photographed = () => ['Europe/Madrid', 'Atlantic/Canary', 'Africa/Ceuta'].includes(zoneAt(S.lat, S.lon));
+function showBase() {
+  const spain = photographed(), base = S.base === 'photo' && !spain ? 'streets' : S.base;
+  for (const [k, layer] of Object.entries(BASES)) if (k === base) layer.addTo(map); else layer.remove();
+  for (const b of document.querySelectorAll('[data-base]')) { b.setAttribute('aria-pressed', b.dataset.base === base); if (b.dataset.base === 'photo') b.hidden = !spain; }
+  if (base === 'relief') loadRelief();
+}
+let reliefTurn = 0;
+async function loadRelief() {
+  const mine = ++reliefTurn, c = map.getSize(), { lat, lng } = map.getCenter().wrap(), z = Math.min(14, map.getZoom());
+  const met = 40075017 * Math.cos(lat * RAD) / 2 ** map.getZoom() / 256;
+  let m; try { m = await mosaic(lat, lng, z, (Math.max(c.x, c.y) / 2 + 100) * met); } catch { return; }
+  if (mine !== reliefTurn) return;
   const im = new ImageData(m.w, m.h), p = im.data, d = m.d, relief = Math.min(3, 60 / m.step + .6);
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const k = y * m.w + x, h = d[k], j = k * 4; let r, g, b;
@@ -167,30 +209,34 @@ async function loadMap() {
     }
     p[j] = r; p[j + 1] = g; p[j + 2] = b; p[j + 3] = 255;
   }
-  const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; cv.getContext('2d').putImageData(im, 0, 0); ground = { cv, m, z: mapZ }; drawMap();
+  const cv = document.createElement('canvas'); cv.width = m.w; cv.height = m.h; cv.getContext('2d').putImageData(im, 0, 0);
+  const size = 256 * 2 ** z, corner = (x, y) => [invLat(y / size), x / size * 360 - 180];
+  BASES.relief.clearLayers(); L.svgOverlay(cv, [corner(m.x0, m.y0 + m.h), corner(m.x0 + m.w, m.y0)]).addTo(BASES.relief);   // svgOverlay takes any element
 }
+const drawn = L.layerGroup().addTo(map), quiet = { interactive: false };
+const me = L.marker([0, 0], { draggable: true, autoPan: true, keyboard: false, zIndexOffset: 1000, icon: L.divIcon({ className: 'me', iconSize: [20, 20] }) }).addTo(map);
+me.on('dragend', () => { const p = me.getLatLng().wrap(); move(p.lat, p.lng); });
+const pathTo = (az, d) => [[S.lat, S.lon], ...Array.from({ length: 12 }, (_, i) => destination(S.lat, S.lon, az, (d || REACH) * (i + 1) / 12))];
+const sunCase = L.polyline([], { ...quiet, color: '#fff', opacity: .8, weight: 4, dashArray: '5 5' }).addTo(map), sunLine = L.polyline([], { ...quiet, color: '#c98600', weight: 2, dashArray: '5 5' }).addTo(map);
+function drawSunRay() { const s = S.sky.pos('sun', now()), q = s.app > -1 ? pathTo(s.az) : []; sunCase.setLatLngs(q); sunLine.setLatLngs(q); }
 function drawMap() {
-  const [g, W, h] = prepare('map'), size = 256 * 2 ** S.mapZ, cx = mx(S.mapLon) * size, cy = my(S.mapLat) * size;
-  const at = (la, lo) => [mx(lo) * size - cx + W / 2, my(la) * size - cy + h / 2];
-  g.fillStyle = '#cfdde4'; g.fillRect(0, 0, W, h);
-  if (ground) { const k = 2 ** (S.mapZ - ground.z); g.drawImage(ground.cv, ground.m.x0 * k - cx + W / 2, ground.m.y0 * k - cy + h / 2, ground.m.w * k, ground.m.h * k); }
-  const [ox, oy] = at(S.lat, S.lon); g.font = `600 12px ${FONT}`;
-  const ray = (az, colour, d, label, dashed) => {
-    g.beginPath(); g.moveTo(ox, oy); let q; for (let i = 1; i <= 12; i++) { q = at(...destination(S.lat, S.lon, az, (d || REACH) * i / 12)); g.lineTo(q[0], q[1]); }
-    g.setLineDash(dashed ? [5, 5] : []); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = colour; g.stroke(); g.setLineDash([]);
-    if (d) { g.fillStyle = colour; g.strokeStyle = '#fff'; g.beginPath(); g.arc(q[0], q[1], 6, 0, 7); g.fill(); g.stroke(); }
-    if (label) { const L = Math.max(48, Math.min(Math.hypot(q[0] - ox, q[1] - oy) * .6, 130)), a = az * RAD, x = ox + L * Math.sin(a), y = oy - L * Math.cos(a); g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(label, x, y - 6); g.fillStyle = INK; g.fillText(label, x, y - 6); }
+  if (!S.sky) return;
+  drawn.clearLayers(); me.setLatLng([S.lat, S.lon]);
+  const ray = (az, colour, d, label) => {
+    const q = pathTo(az, d), end = q[q.length - 1];
+    L.polyline(q, { ...quiet, color: '#fff', opacity: .85, weight: 5 }).addTo(drawn); L.polyline(q, { ...quiet, color: colour, weight: 2.5 }).addTo(drawn);
+    if (d) L.circleMarker(end, { ...quiet, radius: 6, color: '#fff', weight: 2, fillColor: colour, fillOpacity: 1 }).addTo(drawn);
+    const far = d ? map.latLngToLayerPoint(end).distanceTo(map.latLngToLayerPoint(q[0])) * .6 : Infinity, r = Math.max(48, Math.min(far, 130)), a = az * RAD;
+    L.marker(q[0], { ...quiet, keyboard: false, icon: L.divIcon({ className: 'ray', iconSize: [120, 18], iconAnchor: [60 - r * Math.sin(a), 18 + r * Math.cos(a)], html: `<span>${label}</span>` }) }).addTo(drawn);
   };
   if (S.ev) {
     const names = { sun: { rise: t('Sunrise'), set: t('Sunset') }, moon: { rise: t('Moonrise'), set: t('Moonset') } };
     for (const [body, colour] of [['moon', '#5a6bc0'], ['sun', '#c98600']]) for (const side of ['rise', 'set']) { const x = S.ev[body][side]; if (x) ray(x.az, colour, x.sea ? 0 : x.d, names[body][side]); }
   }
-  const s = S.sky.pos('sun', now()); if (s.app > -1) ray(s.az, '#c98600', 0, '', true);
   if (S.H && S.target) ray(S.target.az, TARGET, S.target.sea ? 0 : S.target.d, t('Target'));
-  g.fillStyle = '#c0282d'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 7, 0, 7); g.fill(); g.stroke();
-  const mpp = 40075017 * Math.cos(S.mapLat * RAD) / size, bar = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(x => x / mpp > 50) || 100000;
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(8, h - 28, bar / mpp + 16, 20); g.fillStyle = INK; g.fillRect(16, h - 12, bar / mpp, 2); g.textAlign = 'left'; g.fillText(bar < 1000 ? `${bar} m` : `${bar / 1000} km`, 16, h - 15);
+  drawSunRay();
 }
+const centre = (zoom = Math.max(map.getZoom(), CLOSE)) => map.setView([S.lat, S.lon], zoom, { animate: false });
 function draw() { if (!S.d0) return; drawPanorama(); drawMap(); drawYear(); }
 
 /* ---------- the year ---------- */
@@ -267,12 +313,17 @@ async function aimAt(lat, lon, quiet) {
   const H = S.H; if (!H) return;
   const p = towards(S.lat, S.lon, lat, lon);
   if (p.d < NEAR || p.d > REACH) { if (!quiet) $('target-text').textContent = t('That point is out of reach: choose one more than 40 m and less than 150 km away.'); return; }
-  let m; try { m = await mosaic(lat, lon, p.d < 6000 ? 13 : p.d < 30000 ? 11 : 9, 100); } catch { $('target-text').textContent = t('The height of that point could not be downloaded.'); return; }
-  if (H !== S.H) return;
-  const h = Math.max(0, heightAt(m, mx(lon), my(lat)));
+  const h = H.at(lat, lon, p.d);         // the same terrain as the skyline, or the target would look hidden
   S.target = { az: p.az, lat, lon, d: p.d, h, seen: skyline(H, p.az) - angleTo(h, H.eye, p.d) < .15, front: facing(H, p.az).d };
   if (!quiet) { S.az = p.az; track('target'); save(true); }
   drawSearch(); draw();
+}
+// Which terrain this skyline is made of, because it says how far to trust a hill close by.
+function showRelief() {
+  const s = S.H?.source;
+  $('relief').textContent = !s ? '' : s === 'spain' ? t('Detailed terrain of Spain up to 6 km, with trees and buildings; the general one beyond.')
+    : s === 'failed' ? t('The detailed terrain of Spain did not answer, so this is the general one: a hill close by can be higher than it looks here.')
+    : t('General terrain, without trees or buildings: a hill close by can be higher than it looks here.');
 }
 function describe() {
   const o = S.target; $('target-controls').hidden = !o;
@@ -295,7 +346,7 @@ async function computeSearch() {
 const daylight = a => a > 6 ? t('daylight') : a > 0 ? t('golden hour') : a > -6 ? t('blue hour') : a > -18 ? t('twilight') : t('night');
 const sideOf = off => Math.abs(off) < .1 ? t('centred') : fill(off < 0 ? t('{n}° to the left') : t('{n}° to the right'), { n: num(Math.abs(off)) });
 const withYear = date => human(date, { year: 'numeric' });
-function drawSearch() {
+function drawSearchNow() {
   describe(); const box = $('days'), say = x => { $('search-summary').textContent = x; }, moon = S.body === 'moon'; box.hidden = true; $('full-label').hidden = !moon;
   $('body').value = S.body; $('margin').value = String(S.margin); $('full').checked = S.full;
   if (!S.target) return say(''); if (!S.all) return say(t('Computing the next 12 months…'));
@@ -325,13 +376,19 @@ function showPlace() {
   $('coords').value = `${S.lat.toFixed(5)}, ${S.lon.toFixed(5)}`; showZone(); $('eyes').value = S.eyes; $('date').value = S.date;
   $('place').value = PLACES.findIndex(p => Math.abs(p.lat - S.lat) < 1e-5 && Math.abs(p.lon - S.lon) < 1e-5);
 }
+// The photos and the names come later, each when it can.
+function dress(H) {
+  const on = () => S.H === H, show = () => { if (on()) drawPanorama(); };
+  paint(H, photographed(), on).then(show).catch(e => console.warn(e)).finally(() => { H.pieces = null; });   // some 90 MB
+  names(H).then(n => { H.names = n; show(); }).catch(e => console.warn(e));
+}
 async function loadPlace(keepView) {
   const mine = ++placeTurn; ++yearTurn; ++searchTurn; S.H = null; S.year = null; S.all = null; showPlace();
-  $('loading').hidden = false; $('progress').hidden = false; $('loading-text').textContent = t('Computing the horizon…'); computeDay(); drawSearch(); loadMap();
+  $('loading').hidden = false; $('progress').hidden = false; $('loading-text').textContent = t('Computing the horizon…'); computeDay(); drawSearch(); showBase(); drawMap();
   try {
     const H = await horizon(S.lat, S.lon, S.eyes, p => { if (mine === placeTurn) $('progress').value = p; }, () => mine === placeTurn);
     if (!H || mine !== placeTurn) return;
-    S.H = H; $('loading').hidden = true; computeDay(); if (!keepView) look('sun-set');
+    S.H = H; dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look('sun-set');
     const o = S.target; if (o && o.lat !== undefined) { S.target = null; await aimAt(o.lat, o.lon, true); } else if (o && !keepView) S.target = null;
     if (mine !== placeTurn) return;
     if (keepView && S.target) { S.az = S.target.az; S.fov = Math.min(S.fov, 60); frame(skyline(H, S.az)); }
@@ -357,21 +414,27 @@ function locate() {
     if (mine !== locateTurn) return;
     const { latitude, longitude, accuracy } = p.coords;
     if (Math.abs(latitude) > 80) { locating(false); return say(t('Latitudes beyond 80° are not covered.')); }
-    Object.assign(S, { mapLat: latitude, mapLon: longitude, mapZ: Math.max(S.mapZ, 11) });
     try { sessionStorage.setItem(ME, JSON.stringify([latitude, longitude])); } catch {}
-    move(latitude, longitude, deviceZone(), true);
+    move(latitude, longitude, deviceZone(), true); centre(17);
     say(fill(t('Your position, give or take {d}.'), { d: km(Math.max(10, accuracy)) }));
   }, e => { if (mine !== locateTurn) return; locating(false); say(e.code === 1 ? t('You have not given permission to use your position. You can tap the map instead.') : t('Your position could not be found. Try again, or tap the map.')); },
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
 $('locate').onclick = locate;
+$('to-map').onclick = () => { centre(); $('map').scrollIntoView({ block: 'center' }); };
 function setDate(date) { const y = S.date.slice(0, 4); S.date = date; $('date').value = date; computeDay(); if (S.H && date.slice(0, 4) !== y) computeYear(); save(); }
 function frame(alt) { const c = $('pano'), tall = c.clientHeight / c.clientWidth * S.fov; S.alt = Math.max(alt + tall * .24, tall / 2 - 8); }
+// Turns to where the body is, wide enough to hold it, and always with the land in the picture.
+const WIDE = () => $('pano').clientWidth < 600 ? 45 : 90;
+function face(p) {
+  const c = $('pano'), shape = c.clientHeight / c.clientWidth; S.az = p.az;
+  S.fov = Math.max(WIDE(), Math.min(160, (Math.max(0, p.app) + 14) / shape)); S.alt = S.fov * shape / 2 - 7;
+}
 function look(what) {
-  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); S.az = S.sky.pos('sun', x).az; }
+  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); face(S.sky.pos('sun', x)); }
   else {
     const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
-    S.az = x.az; S.fov = Math.min(S.fov, 100); S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
+    S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
   }
   draw(); save();
 }
@@ -380,19 +443,19 @@ $('closer').onclick = () => zoom(1 / 1.5); $('wider').onclick = () => zoom(1.5);
 for (const b of document.querySelectorAll('[data-look]')) b.onclick = () => { look(b.dataset.look); track('look-' + b.dataset.look); };
 for (const b of document.querySelectorAll('[data-side]')) b.onclick = () => { S.side = b.dataset.side; drawYear(); save(); };
 for (const b of document.querySelectorAll('[data-tap]')) b.onclick = () => { S.tap = b.dataset.tap; for (const x of document.querySelectorAll('[data-tap]')) x.setAttribute('aria-pressed', String(x === b)); };
-$('time').oninput = ev => { S.minute = +ev.target.value; drawPanorama(); drawMap(); save(); };
+$('time').oninput = ev => { S.minute = +ev.target.value; drawPanorama(); drawSunRay(); save(); };
 let ticking = null;
 $('play').onclick = () => {
-  if (ticking) { clearInterval(ticking); ticking = null; save(); } else { ticking = setInterval(() => { S.minute = (S.minute + 1) % (+$('time').max + 1); drawPanorama(); drawMap(); }, 60); track('play'); }
+  if (ticking) { clearInterval(ticking); ticking = null; save(); } else { ticking = setInterval(() => { S.minute = (S.minute + 1) % (+$('time').max + 1); drawPanorama(); drawSunRay(); }, 60); track('play'); }
   $('play').textContent = ticking ? '❚❚' : '▶';
 };
 $('date').onchange = ev => { if (ev.target.value) setDate(ev.target.value); };
 $('eyes').onchange = ev => { S.eyes = Math.max(1, Math.min(500, +ev.target.value || 2)); loadPlace(true); };
 $('tz').onchange = ev => { S.tz = ev.target.value; computeDay(); save(); if (S.H) computeYear().then(computeSearch); };
-$('place').onchange = ev => { const p = PLACES[ev.target.value]; if (!p) return; Object.assign(S, { mapLat: p.lat, mapLon: p.lon }); track('place'); move(p.lat, p.lon, p.tz); };
+$('place').onchange = ev => { const p = PLACES[ev.target.value]; if (!p) return; track('place'); move(p.lat, p.lon, p.tz); centre(); };
 $('coords').onchange = ev => {
   const m = ev.target.value.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
-  if (m?.length === 2 && Math.abs(m[0]) <= 80 && Math.abs(m[1]) <= 180) { S.mapLat = m[0]; S.mapLon = m[1]; move(m[0], m[1]); } else showPlace();
+  if (m?.length === 2 && Math.abs(m[0]) <= 80 && Math.abs(m[1]) <= 180) { move(m[0], m[1]); centre(); } else showPlace();
 };
 $('body').onchange = ev => { S.body = ev.target.value; drawSearch(); save(); };
 $('margin').onchange = ev => { S.margin = +ev.target.value; drawSearch(); drawPanorama(); save(); };
@@ -405,7 +468,7 @@ function draggable(c, onMove, onTap) {
   c.addEventListener('pointermove', ev => { if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; far += Math.hypot(dx, dy); if (far > 4) onMove(dx, dy); p = [ev.clientX, ev.clientY]; });
   c.addEventListener('pointerup', ev => { if (p && far <= 4) onTap(ev); p = null; }); c.addEventListener('pointercancel', () => { p = null; });
 }
-const pano = $('pano'), map = $('map');
+const pano = $('pano');
 const bearingAt = ev => { const b = pano.getBoundingClientRect(); return mod(S.az + (ev.clientX - b.left - b.width / 2) * S.fov / b.width, 360); };
 draggable(pano, (dx, dy) => { const k = S.fov / pano.clientWidth; S.az = mod(S.az - dx * k, 360); S.alt = Math.max(-10, Math.min(80, S.alt + dy * k)); drawPanorama(); }, ev => { if (S.H) aim(bearingAt(ev)); });
 pano.addEventListener('pointermove', ev => {
@@ -413,17 +476,17 @@ pano.addEventListener('pointermove', ev => {
   bubble('pano-tip', pano, ev, `${num(az)}° ${point(az)} · ${fill(t('skyline at {alt}°'), { alt: num(f.alt) })}: ${f.sea ? t('sea') : fill(t('land {d} away, {h} m high'), { d: km(f.d), h: Math.round(f.height) })}`);
 });
 pano.addEventListener('pointerleave', () => { $('pano-tip').hidden = true; });
-const geo = (dx, dy) => { const size = 256 * 2 ** S.mapZ; return [invLat(my(S.mapLat) + dy / size), (mx(S.mapLon) + dx / size) * 360 - 180]; };
-let later; const soon = () => { clearTimeout(later); later = setTimeout(loadMap, 200); };
-draggable(map, (dx, dy) => { [S.mapLat, S.mapLon] = geo(-dx, -dy); drawMap(); soon(); }, ev => { const b = map.getBoundingClientRect(); (S.tap === 'target' ? aimAt : move)(...geo(ev.clientX - b.left - b.width / 2, ev.clientY - b.top - b.height / 2)); });
-const mapZoom = d => { S.mapZ = Math.max(5, Math.min(14, S.mapZ + d)); drawMap(); loadMap(); }; $('map-in').onclick = () => mapZoom(1); $('map-out').onclick = () => mapZoom(-1);
-addEventListener('resize', () => { draw(); soon(); });
+map.on('click', ev => { const p = ev.latlng.wrap(); (S.tap === 'target' ? aimAt : move)(p.lat, p.lng); });
+map.on('zoomend', () => drawMap()); map.on('moveend', () => { if (map.hasLayer(BASES.relief)) loadRelief(); });
+$('map-in').onclick = () => map.zoomIn(); $('map-out').onclick = () => map.zoomOut(); $('map-me').onclick = () => centre();
+for (const b of document.querySelectorAll('[data-base]')) b.onclick = () => { S.base = b.dataset.base; showBase(); save(); track('map-' + S.base); };
+addEventListener('resize', draw);
 
 /* ---------- the address bar: every screen is a link ---------- */
 let pending;
 function address() {
   const q = new URLSearchParams({ at: S.me ? 'me' : `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
-  if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side);
+  if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side); if (S.base !== 'streets') q.set('map', S.base);
   if (S.target) { q.set('to', S.target.sea ? S.target.az.toFixed(2) : `${S.target.lat.toFixed(5)},${S.target.lon.toFixed(5)}`); q.set('body', S.body); q.set('margin', S.margin); if (S.full) q.set('full', 1); }
   if (chosen()) q.set('lang', lang);
   return '?' + q.toString().replaceAll('%2C', ',').replaceAll('%2F', '/');
@@ -439,19 +502,19 @@ function restore() {
   // "at=me": the position this tab already has. Someone else's link never asks for theirs.
   if (q.get('at') === 'me') { try { at = pair((JSON.parse(sessionStorage.getItem(ME)) || []).join(','), 80, 180); S.me = !!at; } catch {} }
   ++locateTurn; locating(false); $('locate-note').textContent = '';
-  Object.assign(S, at ? { lat: at[0], lon: at[1] } : { lat: PLACES[0].lat, lon: PLACES[0].lon }); S.mapLat = S.lat; S.mapLon = S.lon;
+  Object.assign(S, at ? { lat: at[0], lon: at[1] } : { lat: PLACES[0].lat, lon: PLACES[0].lon });
   S.tz = known(q.get('tz')) || zoneAt(S.lat, S.lon);
   const date = q.get('date'); S.date = /^\d{4}-\d\d-\d\d$/.test(date || '') && !isNaN(Date.parse(date + 'T00:00Z')) ? date : today();
   const time = /^([01]\d|2[0-3])([0-5]\d)$/.exec(q.get('time') || ''); S.minute = time ? +time[1] * 60 + +time[2] : 0;
-  S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set';
+  S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set'; S.base = ['photo', 'relief'].includes(q.get('map')) ? q.get('map') : 'streets';
   S.body = q.get('body') === 'moon' ? 'moon' : 'sun'; S.full = q.get('full') === '1'; S.margin = [.3, .5, 1, 2, 5].includes(+q.get('margin')) ? +q.get('margin') : 1;
   const to = q.get('to'), place = pair(to, 85, 180); S.target = place ? { lat: place[0], lon: place[1], az: 0 } : to && !isNaN(+to) ? { az: mod(+to, 360), sea: true } : null;
   return !!time;
 }
 async function start() {
   const kept = restore();
-  if (kept && !S.target) { const p = skyAt(S.lat, S.lon, null).pos('sun', dayStart(S.date) + S.minute * MIN); S.az = p.az; S.fov = 100; frame(Math.max(0, Math.min(p.app, 20))); }
-  await loadPlace(kept);
+  if (kept && !S.target) face(skyAt(S.lat, S.lon, null).pos('sun', dayStart(S.date) + S.minute * MIN));
+  centre(); await loadPlace(kept);
 }
 addEventListener('popstate', start);
 
@@ -461,6 +524,7 @@ document.querySelector('.brand').addEventListener('click', e => { e.preventDefau
 
 $('place').insertAdjacentHTML('beforeend', PLACES.map((p, i) => `<option value="${i}">${p.name}</option>`).join(''));
 const zones = [...new Set(['UTC', ...PLACES.map(p => p.tz), ...Intl.supportedValuesOf('timeZone')])]; $('tz').innerHTML = zones.map(z => `<option>${z}</option>`).join('');
+try { sessionStorage.removeItem('sun_and_moon.again'); } catch {}
 applyStatic();
 document.fonts.ready.then(() => draw());
 start();

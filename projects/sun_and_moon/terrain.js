@@ -1,8 +1,11 @@
 // The terrain: downloads elevation tiles (Terrarium format, AWS Open Data) and casts one ray per
-// direction to find how high the land stands there. The only data this project reads at view time.
+// direction to find how high the land stands there. In Spain the first 6 km come from spain.mjs.
+import { inSpain, detail } from './spain.mjs?v=0.5.0';
+
 const RAD = Math.PI / 180, R = 6371008, K = 0.13; // K: the usual terrestrial refraction
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const RINGS = [{ z: 13, r: 6000 }, { z: 11, r: 30000 }, { z: 9, r: 150000 }];
+const FINE = [{ r: 2200, cell: 5 }, { r: 6000, cell: 12 }];   // Spain: these two take the place of the first ring
 const N = 7200, ROWS = 20, BOTTOM = -8;     // panorama columns, rows per degree, bottom edge in degrees
 const cache = new Map();
 
@@ -77,20 +80,33 @@ export function towards(lat, lon, lat2, lon2) {
   return { az: (Math.atan2(y, n) / RAD + 360) % 360, d: Math.hypot(n, y) };
 }
 
+// Lets the page paint. Not setTimeout: browsers slow it to once a second in a tab that is not in front.
+export const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+
 const DIST = [];                              // sampling distances, further and further apart
 for (let d = 40; d < 150000; d += Math.max(8, d * 0.005)) DIST.push(d);
 
 export async function horizon(lat, lon, eyes, progress, current) {
   let done = 0, total = 0;
   const tick = n => { if (n) total += n; else done++; progress(0.7 * done / Math.max(total, 1)); };
-  const M = await Promise.all(RINGS.map(a => mosaic(lat, lon, a.z, a.r, tick)));
+  let M = await Promise.all(RINGS.map(a => mosaic(lat, lon, a.z, a.r, tick))), limits = RINGS.map(a => a.r), source = 'general';
   if (!current()) return null;
-  const ground = Math.max(0, heightAt(M[0], mx(lon), my(lat))), eye = ground + eyes;
+  if (inSpain(lat, lon)) {
+    const general = M[0];
+    try {
+      const fine = await Promise.all(FINE.map(a => detail(lat, lon, a.r, a.cell, (X, Y) => heightAt(general, X, Y), tick)));
+      if (fine[1]) { M = [fine[0] || general, fine[1], ...M.slice(1)]; limits = [...FINE.map(a => a.r), ...limits.slice(1)]; source = 'spain'; }
+    } catch (e) { console.warn(e); source = 'failed'; }
+    if (!current()) return null;
+  }
+  // The feet are on the soil, not on a roof or a tree. Where Spain has no soil (sea, abroad), the merged model says.
+  const soil = M[0].ground ? heightAt(M[0].ground, mx(lon), my(lat)) : 0;
+  const ground = Math.max(0, soil || heightAt(M[0], mx(lon), my(lat))), eye = ground + eyes;
   const ang = new Float32Array(N), dist = new Float32Array(N), height = new Float32Array(N), sea = new Uint8Array(N);
   const rows = (90 - BOTTOM) * ROWS, nd = DIST.length;
   const drop = DIST.map(d => d * d * (1 - K) / (2 * R));
-  const ring = DIST.map(d => d < RINGS[0].r ? 0 : d < RINGS[1].r ? 1 : 2);
-  let top = 0; const pieces = [];           // visible stretches: column, first row, last row, colour
+  const ring = DIST.map(d => { const i = limits.findIndex(r => d < r); return i < 0 ? limits.length - 1 : i; });
+  let top = 0; const pieces = [];           // visible stretches: column, first row, last row, colour, distance, X, Y, light (-1: water)
   let t0 = performance.now();
   for (let i = 0; i < N; i++) {
     const az = i * 360 / N; let max = -90, dprev = 0;
@@ -104,36 +120,37 @@ export async function horizon(lat, lon, eyes, progress, current) {
       if (a <= max) continue;
       const f0 = Math.max(0, Math.floor((max - BOTTOM) * ROWS)), f1 = Math.floor((a - BOTTOM) * ROWS);
       if (f1 > f0 || (f1 >= 0 && max < BOTTOM)) {
-        const p = 1 / m.scale, haze = 1 - Math.exp(-d / 38000); let r, g, b;
+        const p = 1 / m.scale, haze = 1 - Math.exp(-d / 38000); let r, g, b, lit = -1;
         if (raw <= 0) { r = 38; g = 92; b = 122; }
         else {
           const q = 2 * m.step;
           const gx = (heightAt(m, X + p, Y) - heightAt(m, X - p, Y)) / q, gy = (heightAt(m, X, Y + p) - heightAt(m, X, Y - p)) / q;
           const light = Math.max(0.35, Math.min(1.35, (0.75 + 0.55 * gx + 0.55 * gy) / Math.sqrt(1 + gx * gx + gy * gy) + 0.15));
-          const tall = Math.min(1, h / 1600), edge = dprev && d > dprev * 1.25 ? 0.72 : 1;
+          const tall = Math.min(1, h / 1600), edge = dprev && d > dprev * 1.15 && d - dprev > 60 ? 0.68 : 1; lit = light * edge;
           r = (74 + 66 * tall) * light * edge; g = (98 + 34 * tall) * light * edge; b = (62 + 58 * tall) * light * edge;
         }
-        pieces.push(i, f0, f1, (r + (158 - r) * haze) << 16 | (g + (180 - g) * haze) << 8 | (b + (198 - b) * haze));
+        pieces.push(i, f0, f1, (r + (158 - r) * haze) << 16 | (g + (180 - g) * haze) << 8 | (b + (198 - b) * haze), d, X, Y, lit);
       }
       max = a; dprev = d; dist[i] = d; height[i] = h; sea[i] = raw <= 0 ? 1 : 0;
     }
     ang[i] = max; if (max > top) top = max;
     if (performance.now() - t0 > 40) {
-      progress(0.7 + 0.3 * i / N); await new Promise(r => setTimeout(r)); t0 = performance.now();
+      progress(0.7 + 0.3 * i / N); await breathe(); t0 = performance.now();
       if (!current()) return null;
     }
   }
   const tall = Math.min(rows, Math.ceil((top - BOTTOM) * ROWS) + 2);
-  const im = new ImageData(N, tall), px = im.data;
-  for (let t = 0; t < pieces.length; t += 4) {
-    const c = pieces[t + 3];
+  const im = new ImageData(N, tall), px = im.data, depth = new Uint16Array(N * tall);   // depth: distance of each dot, in units of 4 m
+  for (let t = 0; t < pieces.length; t += 8) {
+    const c = pieces[t + 3], far = Math.max(1, Math.round(pieces[t + 4] / 4));
     for (let f = pieces[t + 1]; f <= Math.min(pieces[t + 2], tall - 1); f++) {
-      const j = ((tall - 1 - f) * N + pieces[t]) * 4;
+      const j = ((tall - 1 - f) * N + pieces[t]) * 4; depth[j / 4] = far;
       px[j] = c >> 16; px[j + 1] = c >> 8 & 255; px[j + 2] = c & 255; px[j + 3] = 255;
     }
   }
   const tex = document.createElement('canvas'); tex.width = N; tex.height = tall; tex.getContext('2d').putImageData(im, 0, 0);
-  return { lat, lon, ground, eye, ang, dist, height, sea, top, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, N, low: Math.min(...ang) };
+  const at = (la, lo, d) => { const i = limits.findIndex(r => d < r); return Math.max(0, heightAt(M[i < 0 ? M.length - 1 : i], mx(lo), my(la))); };
+  return { source, at, lat, lon, ground, eye, ang, dist, height, sea, top, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, N, low: Math.min(...ang), pieces, depth, tall, rows: ROWS };
 }
 
 // Apparent altitude, in degrees, of something at height h and distance d for an eye at height `eye`.

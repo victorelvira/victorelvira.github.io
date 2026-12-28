@@ -6,6 +6,7 @@
         font-family: var(--font-text); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { overflow-anchor: none; }   /* app.js holds the map still, see still() */
 body { margin: 0; font-size: 15px; line-height: 1.45; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -47,7 +48,9 @@ main button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .stage { position: relative; margin-bottom: 8px; }
 canvas { display: block; width: 100%; border-radius: 6px; }
 #pano { height: 440px; touch-action: pan-y; cursor: grab; }
-#map { height: 440px; touch-action: none; cursor: crosshair; }
+#map { height: 440px; border-radius: 6px; isolation: isolate; font-family: var(--font-text); } #map.leaflet-grab { cursor: crosshair; }
+.me { border: 3px solid #fff; border-radius: 50%; background: #c0282d; box-shadow: 0 0 0 1px #0006, 0 1px 5px #0007; }
+.ray { text-align: center; font: 600 12px/18px var(--font-text); } .ray span { padding: 1px 5px; border-radius: 3px; background: #ffffffe0; color: var(--ink); white-space: nowrap; }
 .chart { height: 210px; background: var(--paper); cursor: pointer; }
 .tip { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; border-radius: 5px; background: rgba(36, 26, 18, .93); color: #fff; font-size: 12.5px; white-space: nowrap; }
 .loading { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); display: grid; gap: 6px; padding: 12px 18px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 12px #0003; }
