@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Esfera ondulante · Experiments</title>
+<style>
+  body { margin: 0; background: #03040a; color: #e0e5f4; font: 14px system-ui; }
+  canvas { display: block; width: 100%; height: 100vh; height: 100dvh; }
+  button { position: fixed; bottom: 1.5rem; right: 1.5rem; padding: .6rem 1rem;
+    color: inherit; background: #111524; border: 1px solid #444d68; border-radius: 2rem; cursor: pointer; }
+  p { position: fixed; top: 45%; width: 100%; text-align: center; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 2; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .embed .back, .embed button { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+<a class="back" href="../experiments.html">&larr; Lab</a>
+<canvas aria-label="Esfera luminosa de anillos azules y rojos"></canvas>
+<button hidden>Pausar</button>
+<p role="status" hidden></p>
+<script>
+const vertexSource = `
+attribute vec2 position;
+void main() {
+  gl_Position = vec4(position, 0.0, 1.0);
+}
+`;
+const fragmentSource = `
+precision highp float;
+uniform vec2 resolution;
+uniform float time;
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / min(resolution.x, resolution.y);
+  p = mat2(0.983, 0.184, -0.184, 0.983) * p;
+  vec3 light = vec3(0.001, 0.002, 0.006);
+  for (int i = 0; i < 31; i++) {
+    float latitude = ((float(i) + 0.5) / 31.0 - 0.5) * 3.141593;
+    float radius = cos(latitude);
+    vec2 ring = (p - vec2(0.0, 0.324 * sin(latitude)))
+              / (radius * vec2(0.324, 0.086));
+    float angle = atan(ring.y, ring.x + 0.000001);
+    ring.y += 0.10 * sin(3.0 * angle + 5.0 * latitude - 1.4 * time);
+    float distance = abs(length(ring) - 1.0) * 0.086 * radius;
+    float blend = smoothstep(-0.26, 0.26, p.x + 0.055 * sin(6.0 * latitude - time));
+    vec3 hue = mix(vec3(0.034, 0.20, 1.0), vec3(1.0, 0.042, 0.085), blend);
+    float core = exp(-distance * 620.0);
+    float halo = exp(-distance * 98.0);
+    float pulse = 0.76 + 0.24 * sin(10.0 * latitude + 4.0 * p.x - time);
+    light += pulse * (hue * (1.30 * core + 0.096 * halo) + vec3(0.41 * core));
+  }
+  light *= 0.93 + 0.07 * exp(-4.0 * dot(p, p));
+  gl_FragColor = vec4(pow(1.0 - exp(-light), vec3(0.84)), 1.0);
+}
+`;
+
+const canvas = document.querySelector('canvas');
+const button = document.querySelector('button');
+const status = document.querySelector('p');
+const gl = canvas.getContext('webgl', { alpha: false });
+
+function compile(type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader));
+  }
+  return shader;
+}
+
+function start() {
+  if (!gl) throw new Error('WebGL no disponible');
+  const program = gl.createProgram();
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSource));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program));
+  }
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'position');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+  const resolution = gl.getUniformLocation(program, 'resolution');
+  const time = gl.getUniformLocation(program, 'time');
+  let elapsed = 0;
+  let previous = null;
+  let frame = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function draw() {
+    const scale = Math.min(devicePixelRatio || 1, 1.5, 1440 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
+    const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+    const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(resolution, width, height);
+    gl.uniform1f(time, elapsed);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function tick(now) {
+    if (previous !== null) elapsed += Math.min(now - previous, 100) / 1000;
+    previous = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function updatePlayback() {
+    button.textContent = playing ? 'Pausar' : 'Reproducir';
+    previous = null;
+    if (playing) frame = requestAnimationFrame(tick);
+    else cancelAnimationFrame(frame);
+  }
+
+  button.addEventListener('click', () => {
+    playing = !playing;
+    updatePlayback();
+  });
+  window.addEventListener('resize', draw);
+  draw();
+  updatePlayback();
+  button.hidden = false;
+}
+
+try {
+  start();
+} catch (error) {
+  console.error(error);
+  status.textContent = 'Este navegador no ha podido iniciar la animación WebGL.';
+  status.hidden = false;
+}
+</script>
+</html>

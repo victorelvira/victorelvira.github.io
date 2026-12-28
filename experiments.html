@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lab · experimentos</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: #03040a; color: #e6eaf6;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 2.4rem 1.2rem 4rem; }
+  header { margin-bottom: 2rem; }
+  h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 700; letter-spacing: -.02em; }
+  .tag { display: inline-block; margin-bottom: .9rem; padding: .25rem .7rem; font-size: .72rem;
+    letter-spacing: .12em; text-transform: uppercase; color: #8fa0d6;
+    border: 1px solid #263048; border-radius: 2rem; }
+  .lede { margin: .6rem 0 0; max-width: 46ch; color: #9aa4c2; }
+  .grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card { display: block; text-decoration: none; color: inherit; border-radius: 16px; overflow: hidden;
+    background: #0a0d18; border: 1px solid #1a2238; transition: transform .25s ease, border-color .25s ease; }
+  .card:hover { transform: translateY(-3px); border-color: #38456a; }
+  .frame { position: relative; aspect-ratio: 16 / 10; background: #03040a; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .frame::after { content: ""; position: absolute; inset: 0; } /* keep clicks on the card */
+  .meta { padding: .9rem 1rem 1.1rem; }
+  .meta h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+  .meta p { margin: .25rem 0 0; font-size: .85rem; color: #8b95b5; }
+  footer { margin-top: 3rem; font-size: .8rem; color: #566084; }
+  footer a { color: #8fa0d6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="tag">Lab · no listado</span>
+      <h1>Experimentos</h1>
+      <p class="lede">Un rincón para trastear: shaders, visualizaciones y cosas que quizá acaben en la web &mdash; o no.</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="experiments/esfera-ondulante.html">
+        <div class="frame">
+          <iframe src="experiments/esfera-ondulante.html?embed" loading="lazy" title="Esfera ondulante" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Esfera ondulante</h2>
+          <p>Anillos de luz azul y roja en WebGL. Toca para verla a pantalla completa.</p>
+        </div>
+      </a>
+    </div>
+
+    <footer>
+      P&aacute;gina no enlazada ni indexada. &middot; <a href="index.html">victorelvira.github.io</a>
+    </footer>
+  </div>
+</body>
+</html>
