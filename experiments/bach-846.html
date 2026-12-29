@@ -68,6 +68,19 @@
     <h3>Bach &middot; BWV 846 <button id="fold" class="fold" title="Plegar par&aacute;metros">&minus;</button></h3>
     <p class="sub">Preludio y fuga n.&ordm; 1 en Do mayor &middot; El clave bien temperado</p>
     <div class="ctrl">
+      <div class="lab"><span>Obra</span></div>
+      <select id="obra"><option>BWV 846 &middot; Preludio y fuga</option></select>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Versi&oacute;n</span></div>
+      <select id="version">
+        <option value="midi">MIDI &middot; piano de muestras</option>
+        <option value="mp3">MP3 &middot; grabaci&oacute;n real</option>
+      </select>
+    </div>
+    <div id="mp3row" class="row" style="display:none"><button id="loadmp3">Cargar grabaci&oacute;n&hellip;</button></div>
+    <input id="mp3file" type="file" accept="audio/*" style="display:none">
+    <div class="ctrl">
       <div class="lab"><span>Vista</span></div>
       <select id="view">
         <option value="wheel">Rueda</option>
@@ -125,6 +138,12 @@
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
   let scrubPxPerSec = 0;         // escala px->seg para scrub horizontal (la fija cada vista)
+  // version de la obra: 'midi' (piano de muestras) | 'mp3' (grabacion real alineada)
+  let version = 'midi';
+  let audioEl = null;            // <audio> con la grabacion cargada por el usuario
+  let mp3Ready = false;          // hay un archivo de audio cargado
+  let midiNotes = [], midiDur = 1, midiBars = [];   // juego MIDI (nominal)
+  let mp3Notes = null, mp3Dur = 0;                  // juego MP3 (tiempos reales del alineamiento)
 
   // ---- audio (WebAudio puro: sinte pluck aditivo, usado como fallback) ----
   let AC = null, master = null;
@@ -188,16 +207,21 @@
       pluck(n, d);
     }
   }
+  const MUTE_HTML = '<span style="position:relative;display:inline-block;line-height:1">&#128266;' +
+    '<span style="position:absolute;inset:-3px -2px;display:flex;align-items:center;justify-content:center;' +
+    'color:#ff5555;font-weight:700;font-size:18px;text-shadow:0 0 2px #000">\u2715</span></span>';
   function setSoundLabel() {
     const b = document.getElementById('sound');
     if (!b) return;
+    if (version === 'mp3') {                         // en MP3 el boton silencia la grabacion
+      const on = !!(audioEl && !audioEl.muted);
+      b.classList.toggle('on', on);
+      b.innerHTML = on ? '&#128266;' : MUTE_HTML;
+      return;
+    }
     b.classList.toggle('on', audioOn);
-    if (audioOn && !pianoReady && !useFallback) { b.textContent = '\u2026'; return; }   // cargando
-    if (audioOn) { b.innerHTML = '&#128266;'; return; }
-    // mute: altavoz con una cruz roja por encima
-    b.innerHTML = '<span style="position:relative;display:inline-block;line-height:1">&#128266;' +
-      '<span style="position:absolute;inset:-3px -2px;display:flex;align-items:center;justify-content:center;' +
-      'color:#ff5555;font-weight:700;font-size:18px;text-shadow:0 0 2px #000">\u2715</span></span>';
+    if (audioOn && !pianoReady && !useFallback) { b.textContent = '\u2026'; return; }   // cargando piano
+    b.innerHTML = audioOn ? '&#128266;' : MUTE_HTML;
   }
 
   // ---- geometria ----
@@ -492,7 +516,10 @@
     const dt = lastFrame ? Math.min((ts - lastFrame) / 1000, 0.1) : 0;
     lastFrame = ts;
 
-    if (running) {
+    if (version === 'mp3') {
+      // el reloj lo gobierna la grabacion: la propia pista es el sonido
+      if (audioEl && mp3Ready) { playT = audioEl.currentTime || 0; running = !audioEl.paused; }
+    } else if (running) {
       playT += dt * speed;
       if (playT >= DUR) { playT -= DUR; audioPtr = 0; }
       if (audioOn) {
@@ -532,6 +559,7 @@
     DUR = data.duration;
     BARS = data.bars || [];
     BEATS = data.beatsPerBar || 4;
+    midiNotes = NOTES; midiDur = DUR; midiBars = BARS;
     FREQ = TWO_PI / DUR;
     MINP = Math.min.apply(null, NOTES.map(n => n.n));
     MAXP = Math.max.apply(null, NOTES.map(n => n.n));
@@ -558,6 +586,50 @@
     const viewSel = document.getElementById('view');
     const wheelCtrls = document.getElementById('wheelCtrls');
     const capEl = document.getElementById('cap');
+    const versionSel = document.getElementById('version');
+    const mp3row = document.getElementById('mp3row');
+    const loadBtn = document.getElementById('loadmp3');
+    const fileInput = document.getElementById('mp3file');
+    function updatePauseIcon() {
+      const run = version === 'mp3' ? (audioEl && !audioEl.paused) : running;
+      const b = document.getElementById('pause'); if (b) b.innerHTML = run ? '&#9208;' : '&#9654;';
+    }
+    function loadMp3Notes(cb) {
+      if (mp3Notes) { cb && cb(); return; }
+      fetch('data/bach-846-mp3.json').then(r => r.json()).then(d => {
+        mp3Notes = d.notes.map(a => ({ t: a[0], d: a[1], n: a[2] })); mp3Dur = d.duration; cb && cb();
+      }).catch(e => console.error('mp3 notes', e));
+    }
+    function setActive(which) {
+      if (which === 'mp3' && mp3Notes) { NOTES = mp3Notes; DUR = mp3Dur; BARS = []; }
+      else { NOTES = midiNotes; DUR = midiDur; BARS = midiBars; }
+      FREQ = TWO_PI / DUR; buildSSM();
+      playT = 0; audioPtr = 0; ttot.textContent = fmt(DUR);
+    }
+    versionSel.addEventListener('change', () => {
+      version = versionSel.value;
+      const isMp3 = version === 'mp3';
+      mp3row.style.display = isMp3 ? '' : 'none';
+      if (audioEl) audioEl.pause();
+      if (isMp3) { running = false; loadMp3Notes(() => setActive('mp3')); }
+      else { setActive('midi'); running = true; }
+      setSoundLabel(); updatePauseIcon();
+    });
+    loadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (!audioEl) {
+        audioEl = new Audio(); audioEl.preload = 'auto';
+        audioEl.addEventListener('ended', updatePauseIcon);
+        audioEl.addEventListener('play', updatePauseIcon);
+        audioEl.addEventListener('pause', updatePauseIcon);
+      }
+      audioEl.src = URL.createObjectURL(f);
+      audioEl.playbackRate = speed; audioEl.muted = false; audioOn = true; mp3Ready = true;
+      loadMp3Notes(() => setActive('mp3'));
+      loadBtn.textContent = f.name.length > 22 ? f.name.slice(0, 20) + '\u2026' : f.name;
+      setSoundLabel();
+    });
     viewSel.addEventListener('change', () => {
       view = viewSel.value;
       wheelCtrls.style.display = view === 'wheel' ? '' : 'none';
@@ -568,6 +640,7 @@
     document.getElementById('spd').addEventListener('input', e => {
       speed = parseFloat(e.target.value);
       document.getElementById('spdv').textContent = speed.toFixed(2).replace(/0$/, '') + '\u00d7';
+      if (version === 'mp3' && audioEl) audioEl.playbackRate = speed;
     });
     document.getElementById('spdReset').addEventListener('click', () => {
       speed = 1;
@@ -585,14 +658,22 @@
       const names = { spiral: 'espiral', rings: 'anillos', bar: 'reloj', estela: 'estela' };
       e.target.textContent = 'Disposici\u00f3n: ' + names[layout];
     });
-    document.getElementById('pause').addEventListener('click', e => {
-      running = !running;
-      e.currentTarget.innerHTML = running ? '&#9208;' : '&#9654;';
+    document.getElementById('pause').addEventListener('click', () => {
+      if (version === 'mp3') {
+        if (!audioEl || !mp3Ready) return;
+        if (audioEl.paused) audioEl.play(); else audioEl.pause();
+      } else { running = !running; }
+      updatePauseIcon();
     });
     document.getElementById('restart').addEventListener('click', () => {
+      if (version === 'mp3' && audioEl) audioEl.currentTime = 0;
       playT = 0; audioPtr = 0;
     });
     document.getElementById('sound').addEventListener('click', () => {
+      if (version === 'mp3') {
+        if (audioEl) { audioEl.muted = !audioEl.muted; audioOn = !audioEl.muted; }
+        setSoundLabel(); return;
+      }
       audioOn = !audioOn;
       if (audioOn) {
         if (typeof Tone !== 'undefined') {
@@ -617,9 +698,12 @@
     });
     barEl.addEventListener('input', () => {
       seeking = true;
-      playT = parseInt(barEl.value, 10) / 1000 * DUR;
-      audioPtr = 0;
-      while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) audioPtr++;
+      const t = parseInt(barEl.value, 10) / 1000 * DUR;
+      if (version === 'mp3' && audioEl) { audioEl.currentTime = t; playT = t; }
+      else {
+        playT = t; audioPtr = 0;
+        while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) audioPtr++;
+      }
     });
     barEl.addEventListener('change', () => { seeking = false; });
   }
@@ -631,6 +715,10 @@
     return Math.atan2((clientY - rect.top) - cy, (clientX - rect.left) - cx);
   }
   function scrubBy(dt) {
+    if (version === 'mp3') {
+      if (audioEl) audioEl.currentTime = Math.min(DUR, Math.max(0, (audioEl.currentTime || 0) + dt));
+      return;
+    }
     const prev = playT;
     playT = Math.min(DUR, Math.max(0, playT + dt));
     if (playT > prev) {               // adelante: suena (notas cortas, rapido)
@@ -645,7 +733,9 @@
   }
   cv.addEventListener('pointerdown', e => {
     if (scrubMode === 'none') return;
-    scrubbing = true; wasRunning = running; running = false;
+    scrubbing = true;
+    if (version === 'mp3') { wasRunning = audioEl && !audioEl.paused; if (audioEl) audioEl.pause(); }
+    else { wasRunning = running; running = false; }
     if (scrubMode === 'angle') lastAngle = pointerAngle(e.clientX, e.clientY);
     else lastX = e.clientX;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -666,7 +756,9 @@
   });
   function endScrub() {
     if (!scrubbing) return;
-    scrubbing = false; running = wasRunning;
+    scrubbing = false;
+    if (version === 'mp3') { if (wasRunning && audioEl) audioEl.play(); }
+    else { running = wasRunning; }
     cv.style.cursor = scrubMode === 'none' ? 'default' : 'grab';
   }
   cv.addEventListener('pointerup', endScrub);
