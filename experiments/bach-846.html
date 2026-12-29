@@ -37,36 +37,36 @@
     color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 10px;
     cursor: pointer; font: 15px system-ui; backdrop-filter: blur(4px); }
   .unfold:hover { background: rgba(17,21,36,.95); }
-  .embed .unfold { display: none !important; }
-  .seek { display: flex; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
-  .seek #bar { flex: 1; }
-  .cap { color: #8b95b5; font-size: 11px; }
-  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+  /* barra de transporte: siempre visible (sobrevive al plegado del panel) */
+  .transport { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    display: flex; align-items: center; gap: .6rem; width: min(600px, 92vw);
+    padding: .5rem .8rem; color: #c7cfe8; font-variant-numeric: tabular-nums;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px; backdrop-filter: blur(6px); }
+  .transport #bar { flex: 1; }
+  .ic { cursor: pointer; color: #dfe5f6; font: 15px system-ui; line-height: 1;
+    padding: .35rem .55rem; border-radius: 8px; background: #141a2c; border: 1px solid #2c3652; }
+  .ic:hover { background: #1b2238; }
+  .ic.on { background: #24305a; border-color: #46568a; color: #fff; }
+  .hint { position: fixed; bottom: 4.2rem; left: 50%; transform: translateX(-50%); z-index: 4;
     padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
     background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
     backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
   .hint.gone { opacity: 0; }
-  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+  .embed .back, .embed .panel, .embed .unfold, .embed .transport, .embed .hint { display: none !important; }
 </style>
 <script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
 </head>
 <body>
   <a class="back" href="../experiments.html">&larr; Lab</a>
-  <button id="unfold" class="unfold" title="Mostrar panel">&#9776;</button>
+  <button id="unfold" class="unfold" title="Mostrar par&aacute;metros">&#9776;</button>
   <canvas id="c"></canvas>
+
   <div class="panel">
-    <h3>Bach &middot; BWV 846 <button id="fold" class="fold" title="Plegar panel">&minus;</button></h3>
+    <h3>Bach &middot; BWV 846 <button id="fold" class="fold" title="Plegar par&aacute;metros">&minus;</button></h3>
     <p class="sub">Preludio n.&ordm; 1 en Do mayor &middot; El clave bien temperado</p>
     <div class="ctrl">
-      <div class="seek"><span id="tnow">0:00</span><input id="bar" type="range" min="0" max="1000" value="0" step="1"><span id="ttot">0:00</span></div>
-    </div>
-    <div class="ctrl">
-      <div class="lab"><span>Velocidad</span><b id="spdv">1.0&times;</b></div>
+      <div class="lab"><span>Velocidad</span><span><button id="spdReset" class="mini" title="Velocidad 1&times;">&#8634;</button> <b id="spdv">1.0&times;</b></span></div>
       <input id="spd" type="range" min="0.25" max="3" value="1" step="0.05">
-    </div>
-    <div class="ctrl">
-      <div class="lab"><span>Giro libre</span><span><button id="gioReset" class="mini" title="Centrar giro">&#8634;</button> <b id="giov">0&deg;/s</b></span></div>
-      <input id="gio" type="range" min="-40" max="40" value="0" step="1">
     </div>
     <div class="row">
       <button id="follow" class="on">Seguir el ahora</button>
@@ -74,16 +74,20 @@
     <div class="row">
       <button id="layout">Disposici&oacute;n: espiral</button>
     </div>
-    <div class="row">
-      <button id="sound">&#128264; Sonido</button>
-      <button id="pause">Pausa</button>
-    </div>
-    <div class="row">
-      <button id="restart">Reiniciar</button>
-    </div>
-    <div class="cap">Radio = altura del tono. Futuras en azul espiralan hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
+    <div class="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
-  <div class="hint">Activa el sonido &middot; arrastra la rueda para explorar &middot; pliega el panel con &minus;</div>
+
+  <div class="transport">
+    <button id="restart" class="ic" title="Volver al principio">&#9198;</button>
+    <button id="pause" class="ic" title="Reproducir / Pausa">&#9208;</button>
+    <span id="tnow">0:00</span>
+    <input id="bar" type="range" min="0" max="1000" value="0" step="1">
+    <span id="ttot">0:00</span>
+    <button id="sound" class="ic" title="Sonido">&#128264;</button>
+  </div>
+
+  <div class="hint">Activa el sonido &middot; arrastra la rueda para explorar &middot; &minus; pliega los par&aacute;metros</div>
+
   <script src="vendor/tone.min.js"></script>
   <script>
   "use strict";
@@ -102,14 +106,11 @@
   let audioPtr = 0;        // siguiente nota por sonar
   let lastFrame = 0;
   let W = 0, H = 0, cx = 0, cy = 0, rMin = 0, rMax = 0, DPR = 1;
-  // rotacion
   let followNow = true;    // la rueda gira para mantener el "ahora" arriba
-  let giroSpeed = 0;       // rad/s de giro libre (independiente de la musica)
-  let giro = 0;            // giro libre acumulado
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
   let layout = 'spiral';         // disposicion: 'spiral' (encoge radio) | 'rings' (anillos concentricos)
 
-  // ---- audio (WebAudio puro: sinte pluck aditivo) ----
+  // ---- audio (WebAudio puro: sinte pluck aditivo, usado como fallback) ----
   let AC = null, master = null;
   function initAudio() {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -174,10 +175,9 @@
   function setSoundLabel() {
     const b = document.getElementById('sound');
     if (!b) return;
-    if (!audioOn) { b.innerHTML = '&#128264; Sonido'; b.classList.remove('on'); return; }
-    b.classList.add('on');
-    if (!pianoReady && !useFallback) b.textContent = 'Cargando piano\u2026';
-    else b.innerHTML = '&#128266; Sonido';
+    b.classList.toggle('on', audioOn);
+    if (audioOn && !pianoReady && !useFallback) b.textContent = '\u2026';   // cargando
+    else b.innerHTML = audioOn ? '&#128266;' : '&#128264;';
   }
 
   // ---- geometria ----
@@ -198,7 +198,7 @@
   }
   // fase angular de la rueda
   function phiNow() {
-    return followNow ? (-FREQ * playT - Math.PI / 2 + giro) : (frozenPhi + giro);
+    return followNow ? (-FREQ * playT - Math.PI / 2) : frozenPhi;
   }
 
   function drawGuides(phi) {
@@ -220,7 +220,7 @@
         ctx.setLineDash([]);
       }
     }
-    // aguja del "ahora": radio en el angulo del instante actual
+    // aguja del "ahora"
     const na = FREQ * playT + phi;
     const ca = Math.cos(na), sa = Math.sin(na);
     ctx.strokeStyle = 'rgba(150,175,235,.4)';
@@ -236,7 +236,6 @@
     const dt = lastFrame ? Math.min((ts - lastFrame) / 1000, 0.1) : 0;
     lastFrame = ts;
 
-    giro += giroSpeed * dt;   // el giro libre acumula siempre (tambien en pausa)
     if (running) {
       playT += dt * speed;
       if (playT >= DUR) { playT -= DUR; audioPtr = 0; }
@@ -268,7 +267,7 @@
         const fade = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
         col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
       } else {
-        // tocada: se queda en su anillo (legible, no se va al infinito), calida
+        // tocada: se queda en su anillo (legible), calida
         r = rp;
         col = 'rgba(255,140,90,.5)';
       }
@@ -321,10 +320,10 @@
       speed = parseFloat(e.target.value);
       document.getElementById('spdv').textContent = speed.toFixed(2).replace(/0$/, '') + '\u00d7';
     });
-    document.getElementById('gio').addEventListener('input', e => {
-      const deg = parseFloat(e.target.value);
-      giroSpeed = deg * Math.PI / 180;
-      document.getElementById('giov').textContent = deg + '\u00b0/s';
+    document.getElementById('spdReset').addEventListener('click', () => {
+      speed = 1;
+      document.getElementById('spd').value = 1;
+      document.getElementById('spdv').textContent = '1.0\u00d7';
     });
     document.getElementById('follow').addEventListener('click', e => {
       if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;  // congela sin salto
@@ -336,23 +335,11 @@
       e.target.textContent = 'Disposici\u00f3n: ' + (layout === 'spiral' ? 'espiral' : 'anillos');
     });
     document.getElementById('pause').addEventListener('click', e => {
-      running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir';
+      running = !running;
+      e.currentTarget.innerHTML = running ? '&#9208;' : '&#9654;';  // pausa / play
     });
     document.getElementById('restart').addEventListener('click', () => {
       playT = 0; audioPtr = 0;
-    });
-    document.getElementById('gioReset').addEventListener('click', () => {
-      giroSpeed = 0; giro = 0;                       // a 0 y realinea la rueda
-      document.getElementById('gio').value = 0;
-      document.getElementById('giov').textContent = '0\u00b0/s';
-    });
-    const panelEl = document.querySelector('.panel');
-    const unfoldEl = document.getElementById('unfold');
-    document.getElementById('fold').addEventListener('click', () => {
-      panelEl.style.display = 'none'; unfoldEl.style.display = 'block';
-    });
-    unfoldEl.addEventListener('click', () => {
-      panelEl.style.display = ''; unfoldEl.style.display = 'none';
     });
     document.getElementById('sound').addEventListener('click', () => {
       audioOn = !audioOn;
@@ -368,6 +355,14 @@
         }
       }
       setSoundLabel();
+    });
+    const panelEl = document.querySelector('.panel');
+    const unfoldEl = document.getElementById('unfold');
+    document.getElementById('fold').addEventListener('click', () => {
+      panelEl.style.display = 'none'; unfoldEl.style.display = 'block';
+    });
+    unfoldEl.addEventListener('click', () => {
+      panelEl.style.display = ''; unfoldEl.style.display = 'none';
     });
     barEl.addEventListener('input', () => {
       seeking = true;
@@ -409,7 +404,7 @@
     let dA = a - lastAngle;
     dA = Math.atan2(Math.sin(dA), Math.cos(dA));   // desenrollar a [-pi, pi]
     lastAngle = a;
-    scrubBy(-dA / FREQ);               // CCW = adelante (sentido del avance del reloj)
+    scrubBy(-dA / FREQ);               // CCW = adelante
   });
   function endScrub() {
     if (!scrubbing) return;
