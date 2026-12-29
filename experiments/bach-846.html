@@ -9,7 +9,7 @@
   html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
     font: 14px system-ui; overflow: hidden; }
   canvas { display: block; }
-  #c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+  #c { position: fixed; inset: 0; z-index: 1; touch-action: none; cursor: grab; }
   .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
     color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
     text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
@@ -29,6 +29,15 @@
     border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
   .row button:hover { background: #1b2238; }
   .row button.on { background: #24305a; border-color: #46568a; color: #fff; }
+  .fold { all: unset; cursor: pointer; color: #8fa0d6; font-size: 15px; line-height: 1; padding: 0 .25rem; float: right; }
+  .fold:hover { color: #fff; }
+  .mini { all: unset; cursor: pointer; color: #8fa0d6; font-size: 13px; padding: 0 .2rem; border-radius: 6px; }
+  .mini:hover { color: #fff; background: #1b2238; }
+  .unfold { position: fixed; top: 1rem; right: 1rem; z-index: 4; display: none; padding: .4rem .7rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 10px;
+    cursor: pointer; font: 15px system-ui; backdrop-filter: blur(4px); }
+  .unfold:hover { background: rgba(17,21,36,.95); }
+  .embed .unfold { display: none !important; }
   .seek { display: flex; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
   .seek #bar { flex: 1; }
   .cap { color: #8b95b5; font-size: 11px; }
@@ -43,9 +52,10 @@
 </head>
 <body>
   <a class="back" href="../experiments.html">&larr; Lab</a>
+  <button id="unfold" class="unfold" title="Mostrar panel">&#9776;</button>
   <canvas id="c"></canvas>
   <div class="panel">
-    <h3>Bach &middot; BWV 846</h3>
+    <h3>Bach &middot; BWV 846 <button id="fold" class="fold" title="Plegar panel">&minus;</button></h3>
     <p class="sub">Preludio n.&ordm; 1 en Do mayor &middot; El clave bien temperado</p>
     <div class="ctrl">
       <div class="seek"><span id="tnow">0:00</span><input id="bar" type="range" min="0" max="1000" value="0" step="1"><span id="ttot">0:00</span></div>
@@ -55,7 +65,7 @@
       <input id="spd" type="range" min="0.25" max="3" value="1" step="0.05">
     </div>
     <div class="ctrl">
-      <div class="lab"><span>Giro libre</span><b id="giov">0&deg;/s</b></div>
+      <div class="lab"><span>Giro libre</span><span><button id="gioReset" class="mini" title="Centrar giro">&#8634;</button> <b id="giov">0&deg;/s</b></span></div>
       <input id="gio" type="range" min="-40" max="40" value="0" step="1">
     </div>
     <div class="row">
@@ -70,7 +80,7 @@
     </div>
     <div class="cap">Radio = altura del tono. Futuras en azul espiralan hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
-  <div class="hint">Activa el sonido &middot; prueba el giro y "Seguir el ahora" &middot; arrastra la barra</div>
+  <div class="hint">Activa el sonido &middot; arrastra la rueda para explorar &middot; pliega el panel con &minus;</div>
   <script src="vendor/tone.min.js"></script>
   <script>
   "use strict";
@@ -323,6 +333,19 @@
     document.getElementById('restart').addEventListener('click', () => {
       playT = 0; audioPtr = 0;
     });
+    document.getElementById('gioReset').addEventListener('click', () => {
+      giroSpeed = 0; giro = 0;                       // a 0 y realinea la rueda
+      document.getElementById('gio').value = 0;
+      document.getElementById('giov').textContent = '0\u00b0/s';
+    });
+    const panelEl = document.querySelector('.panel');
+    const unfoldEl = document.getElementById('unfold');
+    document.getElementById('fold').addEventListener('click', () => {
+      panelEl.style.display = 'none'; unfoldEl.style.display = 'block';
+    });
+    unfoldEl.addEventListener('click', () => {
+      panelEl.style.display = ''; unfoldEl.style.display = 'none';
+    });
     document.getElementById('sound').addEventListener('click', () => {
       audioOn = !audioOn;
       if (audioOn) {
@@ -346,6 +369,46 @@
     });
     barEl.addEventListener('change', () => { seeking = false; });
   }
+
+  // ---- arrastre (scrub) de la rueda para explorar ----
+  let scrubbing = false, lastAngle = 0, wasRunning = true;
+  function pointerAngle(clientX, clientY) {
+    const rect = cv.getBoundingClientRect();
+    return Math.atan2((clientY - rect.top) - cy, (clientX - rect.left) - cx);
+  }
+  function scrubBy(dt) {
+    const prev = playT;
+    playT = Math.min(DUR, Math.max(0, playT + dt));
+    if (playT > prev) {               // adelante: suena (notas cortas, rapido)
+      let fired = 0;
+      while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) {
+        if (audioOn && fired < 16) { trigger(NOTES[audioPtr].n, Math.min(NOTES[audioPtr].d, 0.25)); fired++; }
+        audioPtr++;
+      }
+    } else if (playT < prev) {         // atras: mudo, solo reposiciona
+      while (audioPtr > 0 && NOTES[audioPtr - 1].t > playT) audioPtr--;
+    }
+  }
+  cv.addEventListener('pointerdown', e => {
+    scrubbing = true; wasRunning = running; running = false;
+    lastAngle = pointerAngle(e.clientX, e.clientY);
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    cv.style.cursor = 'grabbing';
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!scrubbing) return;
+    const a = pointerAngle(e.clientX, e.clientY);
+    let dA = a - lastAngle;
+    dA = Math.atan2(Math.sin(dA), Math.cos(dA));   // desenrollar a [-pi, pi]
+    lastAngle = a;
+    scrubBy(-dA / FREQ);               // CCW = adelante (sentido del avance del reloj)
+  });
+  function endScrub() {
+    if (!scrubbing) return;
+    scrubbing = false; running = wasRunning; cv.style.cursor = 'grab';
+  }
+  cv.addEventListener('pointerup', endScrub);
+  cv.addEventListener('pointercancel', endScrub);
 
   // ---- carga de datos ----
   fetch('data/bach-846.json')
