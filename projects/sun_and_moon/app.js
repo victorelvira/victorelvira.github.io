@@ -1,14 +1,15 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.7.0';
-import { track } from './counts.js?v=0.7.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.7.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.7.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.7.0';
-import { paint, names } from './scene.mjs?v=0.7.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.7.0';
+import './tips.js?v=0.8.0';
+import { track } from './counts.js?v=0.8.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.8.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.8.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.8.0';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.8.0';
+import { paint, names } from './scene.mjs?v=0.8.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.8.0';
 
-const DATA_V = '0.7.0', BUILD_AT = '2026-12-29 22:02';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.8.0', BUILD_AT = '2026-12-29 22:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -151,6 +152,7 @@ function drawPanorama() {
     const H = S.H, w = 360 * v.ppd, x0 = W / 2 - mod(S.az, 360) * v.ppd;
     g.save(); outline(g, W, h, v); g.fillStyle = 'rgb(62,82,84)'; g.fill(); g.clip();
     for (const k of [-1, 0, 1]) g.drawImage(H.tex, x0 + k * w - v.ppd * .025, v.Y(H.topEdge), w, (H.topEdge - H.bottom) * v.ppd);
+    const low = v.Y(H.bottom); if (low < h) for (const k of [-1, 0, 1]) g.drawImage(H.tex, 0, H.tall - 1, H.N, 1, x0 + k * w - v.ppd * .025, low - 1, w, h - low + 1);   // the ground goes on to the feet
     g.fillStyle = `rgba(8,12,30,${Math.max(0, Math.min(.78, (6 - s.app) / 18))})`; g.fillRect(0, 0, W, h);
     g.globalAlpha = .28; paths(); g.restore();
     outline(g, W, h, v); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
@@ -471,7 +473,8 @@ $('drop').onclick = () => { S.target = null; drawSearch(); drawPanorama(); drawM
    two fingers zoom, turn and tilt. On the full screen one finger moves it every way. */
 const pano = $('pano'), fingers = new Map();
 let far = 0, pinched = false, asked = 0;
-const bearingAt = ev => { const b = pano.getBoundingClientRect(); return mod(S.az + (ev.clientX - b.left - b.width / 2) * S.fov / b.width, 360); };
+// offsetX and offsetY are the picture's own, also when the whole view is turned on its side.
+const bearingAt = ev => mod(S.az + (ev.offsetX - pano.clientWidth / 2) * S.fov / pano.clientWidth, 360);
 const redraw = () => { asked ||= requestAnimationFrame(() => { asked = 0; drawPanorama(); }); };
 const isFull = () => $('view').classList.contains('full');
 function grip() {
@@ -480,22 +483,23 @@ function grip() {
 }
 // What was under the fingers stays under them, also while the zoom changes.
 function hold(a, b, tilt) {
-  const box = pano.getBoundingClientRect(), k = S.fov / box.width, dx = a.x - box.left - box.width / 2, dy = a.y - box.top - box.height / 2;
+  const W = pano.clientWidth, h = pano.clientHeight, k = S.fov / W, dx = a.x - W / 2, dy = a.y - h / 2, was = [S.az, S.alt];
   const az = S.az + dx * k, alt = S.alt - dy * k;
   if (a.gap > 0 && b.gap > 0) S.fov = Math.max(6, Math.min(360, S.fov * a.gap / b.gap));
-  const q = S.fov / box.width;
-  S.az = mod(az - (b.x - box.left - box.width / 2) * q, 360);
-  if (tilt) S.alt = Math.max(-10, Math.min(80, alt + (b.y - box.top - box.height / 2) * q));
+  const q = S.fov / W;
+  S.az = mod(az - (b.x - W / 2) * q, 360);
+  if (tilt) S.alt = Math.max(-10, Math.min(80, alt + (b.y - h / 2) * q));
+  if (led) { led.fix.az += angleDiff(S.az, was[0]); led.fix.alt += S.alt - was[1]; $('lead-note').hidden = true; }   // following the phone, a drag is the correction
 }
 pano.addEventListener('pointerdown', ev => {
   if (ev.button) return; if (!fingers.size) { far = 0; pinched = false; }
-  fingers.set(ev.pointerId, [ev.clientX, ev.clientY]); if (fingers.size > 1) pinched = true;
+  fingers.set(ev.pointerId, [ev.offsetX, ev.offsetY]); if (fingers.size > 1) pinched = true;
   pano.setPointerCapture(ev.pointerId); $('pano-hint').hidden = true;
 });
 pano.addEventListener('pointermove', ev => {
   if (fingers.has(ev.pointerId)) {
-    const a = grip(), was = fingers.get(ev.pointerId); far += Math.hypot(ev.clientX - was[0], ev.clientY - was[1]);
-    fingers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    const a = grip(), was = fingers.get(ev.pointerId); far += Math.hypot(ev.offsetX - was[0], ev.offsetY - was[1]);
+    fingers.set(ev.pointerId, [ev.offsetX, ev.offsetY]);
     if (pinched || far > (ev.pointerType === 'mouse' ? 4 : 10)) { hold(a, grip(), pinched || isFull() || ev.pointerType === 'mouse'); redraw(); }
   }
   if (!S.H || ev.pointerType === 'touch') return; const az = bearingAt(ev), f = facing(S.H, az);
@@ -521,14 +525,47 @@ function refit() {
   shape = [w, k];
 }
 function setFull(on) {
-  if (on === isFull()) return;
+  if (on === isFull()) return; if (!on) release();
   $('view').classList.toggle('full', on); document.documentElement.classList.toggle('held', on); $('pano-hint').hidden = true;
   refit(); drawPanorama();
 }
-$('full-view').onclick = () => {
-  if (isFull()) return history.back();
-  clearTimeout(pending); history.replaceState(null, '', address()); history.pushState(null, '', address()); setFull(true); track('full-screen');
-};
+function openFull() { if (isFull()) return; clearTimeout(pending); history.replaceState(null, '', address()); history.pushState(null, '', address()); setFull(true); }
+$('full-view').onclick = () => { if (isFull()) return history.back(); openFull(); track('full-screen'); };
+
+/* The panorama follows the phone: the centre of the picture is where its back points. No camera. The compass can be
+   10 degrees off, so a drag corrects it and the correction stays while it follows. */
+let led = null;
+const Sensor = window.DeviceOrientationEvent, SENSED = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+$('lead').hidden = !Sensor || !matchMedia('(pointer: coarse)').matches;
+function leadNote(text, ms) { const n = $('lead-note'); n.textContent = text; n.hidden = false; $('pano-hint').hidden = true; clearTimeout(leadNote.late); leadNote.late = setTimeout(() => { n.hidden = true; }, ms); }
+function turnView(q) { $('view').classList.toggle('cw', q === 90); $('view').classList.toggle('ccw', q === -90); refit(); }
+function sensed(ev) {
+  if (!led || ev.alpha === null || ev.beta === null) return;
+  const d = direction(led.north(ev.alpha, ev.beta, ev.gamma, ev.webkitCompassHeading, ev.webkitCompassAccuracy), ev.beta, ev.gamma);
+  if (!led.at) leadNote(t('Point with the back of the phone. If it does not match, drag until a hill falls in its place.'), 12000);
+  led.at = follow(led.at, d);
+  // With the rotation of the phone locked the page turns itself. It waits a little: unlocked, the browser does it.
+  const q = quarter(d.lean, d.firm, screen.orientation?.angle ?? window.orientation ?? 0, led.quarter);
+  if (q === led.quarter) led.since = 0; else { led.since ||= ev.timeStamp; if (ev.timeStamp - led.since > 700) { led.quarter = q; led.since = 0; turnView(q); } }
+  if (fingers.size) return;                             // while a finger corrects it, it holds still
+  const az = mod(led.at.az + led.fix.az, 360), alt = Math.max(-30, Math.min(85, led.at.alt + led.fix.alt));
+  if (Math.abs(angleDiff(az, S.az)) + Math.abs(alt - S.alt) > .02) { S.az = az; S.alt = alt; redraw(); }
+}
+async function lead() {
+  if (led) return release();
+  // iPhones ask the reader, and only right after a tap: nothing may be awaited before this.
+  try { if (Sensor.requestPermission && await Sensor.requestPermission() !== 'granted') throw 0; } catch { return leadNote(t('Without permission to read how the phone moves, the panorama cannot follow it. Drag it with your finger.'), 9000); }
+  if (led) return;
+  const mine = led = { at: null, fix: { az: 0, alt: 0 }, north: compass(), quarter: 0, since: 0, awake: null };
+  openFull(); $('lead').setAttribute('aria-pressed', 'true'); addEventListener(SENSED, sensed); track('lead');
+  navigator.wakeLock?.request('screen').then(w => { if (led === mine) mine.awake = w; else w.release(); }).catch(() => {});
+  setTimeout(() => { if (led === mine && !mine.at) { release(); leadNote(t('This device does not say where it points. Drag the panorama with your finger.'), 9000); } }, 2500);
+}
+function release() {
+  if (!led) return; led.awake?.release().catch(() => {}); if (led.quarter) turnView(0); led = null; removeEventListener(SENSED, sensed);
+  $('lead').setAttribute('aria-pressed', 'false'); $('lead-note').hidden = true; S.alt = Math.max(-10, Math.min(80, S.alt)); redraw();
+}
+$('lead').onclick = lead;
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && isFull()) history.back(); });
 map.on('click', ev => { const p = ev.latlng.wrap(); (S.tap === 'target' ? aimAt : move)(p.lat, p.lng); });
 map.on('zoomend', () => drawMap()); map.on('moveend', () => { if (map.hasLayer(BASES.relief)) loadRelief(); });
