@@ -1,15 +1,15 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.8.0';
-import { track } from './counts.js?v=0.8.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.8.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.8.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.8.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.8.0';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.8.0';
-import { paint, names } from './scene.mjs?v=0.8.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.8.0';
+import './tips.js?v=0.9.0';
+import { track } from './counts.js?v=0.9.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.9.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.9.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.9.0';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.9.0';
+import { paint, names } from './scene.mjs?v=0.9.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.9.0';
 
-const DATA_V = '0.8.0', BUILD_AT = '2026-12-29 22:19';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.0', BUILD_AT = '2026-12-29 23:37';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -24,7 +24,7 @@ const REACH = 150000, NEAR = 40;      // metres: how far the terrain is read, an
 const $ = id => document.getElementById(id);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const S = { ...PLACES[0], eyes: 2, date: '', minute: 0, az: 270, fov: 100, alt: 9, H: null, sky: null, ev: null, year: null, all: null,
-  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', base: 'streets' };
+  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', base: 'streets', light: 'auto', near: false };
 
 /* ---------- local time, numbers and names ---------- */
 const clocks = {};
@@ -73,13 +73,14 @@ function card(title, x, flat, none) {
   const versus = !flat ? '' : diff === 0 ? t('Same time as with a flat horizon.') : diff < 0 ? fill(t('{n} min before a flat horizon ({at}).'), gap) : fill(t('{n} min after a flat horizon ({at}).'), gap);
   return `<div class="card"><h3>${title}</h3><b>${hhmm(x.t)}</b><p>${fill(t('Bearing {az}° ({p}), {alt}° high.'), { az: num(x.az), p: point(x.az), alt: num(x.alt) })}</p><p>${where}</p><p>${versus}</p></div>`;
 }
+const MOONS = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
 function drawCardsNow() {
   showRelief();
   if (!S.ev) { $('cards').innerHTML = ''; return; }
   const { sun, moon } = S.ev, f = phase(S.d0 + 432e5);
   const name = f.frac < .03 ? t('new') : f.frac > .97 ? t('full') : f.elong < 180 ? t('waxing') : t('waning');
   $('cards').innerHTML = card(t('Sunrise'), sun.rise, sun.riseFlat, t('It does not appear today.')) + card(t('Sunset'), sun.set, sun.setFlat, t('It does not hide today.'))
-    + card(`${t('Moonrise')} · ${name}, ${Math.round(f.frac * 100)} %`, moon.rise, moon.riseFlat, t('It does not appear today.')) + card(t('Moonset'), moon.set, moon.setFlat, t('It does not hide today.'));
+    + card(`${MOONS[(Math.round(f.elong / 45) % 8 * (S.lat < 0 ? -1 : 1) + 8) % 8]} ${t('Moonrise')} · ${name}, ${Math.round(f.frac * 100)} %`, moon.rise, moon.riseFlat, t('It does not appear today.')) + card(t('Moonset'), moon.set, moon.setFlat, t('It does not hide today.'));
   const between = sun.others.map(x => fill(x.rises ? t('back at {at}') : t('hidden at {at}'), { at: hhmm(x.t) }));
   if (between.length) $('cards').insertAdjacentHTML('beforeend', `<div class="card"><h3>${t('The sun, in between')}</h3><p>${t('The terrain covers it for a while:')} ${between.join(', ')}.</p></div>`);
 }
@@ -103,18 +104,34 @@ function line(g, W, v, pts) {
   g.beginPath(); let last = null;
   for (const p of pts) { const x = v.X(p[0]), y = v.Y(p[1]); if (last === null || Math.abs(x - last) > W * .7) g.moveTo(x, y); else g.lineTo(x, y); last = x; }
 }
-function outline(g, W, h, v) {
+function outline(g, W, h, v, H = S.H) {
   g.beginPath(); g.moveTo(-2, h + 2);
-  for (let x = -2; x <= W + 2; x++) g.lineTo(x, v.Y(skyline(S.H, S.az + (x - W / 2) / v.ppd)));
+  for (let x = -2; x <= W + 2; x++) g.lineTo(x, v.Y(skyline(H, S.az + (x - W / 2) / v.ppd)));
   g.lineTo(W + 2, h + 2); g.closePath();
 }
 function drawMoon(g, x, y, r, ms, p) {
   const s = S.sky.pos('sun', ms), f = phase(ms), da = (s.az - p.az) * RAD, a1 = p.alt * RAD, a2 = s.alt * RAD;
   const turn = Math.atan2(-(Math.sin(a2) * Math.cos(a1) - Math.cos(a2) * Math.sin(a1) * Math.cos(da)), Math.cos(a2) * Math.sin(da));
   g.save(); g.translate(x, y); g.rotate(turn);
-  g.fillStyle = 'rgba(70,78,100,.85)'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.fillStyle = '#20263a'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
   g.fillStyle = '#fbf8ea'; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
-  g.ellipse(0, 0, r * Math.abs(2 * f.frac - 1), r, 0, Math.PI / 2, 1.5 * Math.PI, f.frac < .5); g.fill(); g.restore();
+  g.ellipse(0, 0, r * Math.abs(2 * f.frac - 1), r, 0, Math.PI / 2, 1.5 * Math.PI, f.frac < .5); g.fill();
+  g.beginPath(); g.arc(0, 0, r + 1.5, 0, 7); g.lineWidth = 1.5; g.strokeStyle = '#eef0fb'; g.stroke(); g.beginPath(); g.arc(0, 0, r + 2.8, 0, 7); g.lineWidth = 1; g.strokeStyle = 'rgba(20,26,50,.55)'; g.stroke();   // the ring shows a new moon too
+  g.restore();
+}
+// Larger than they are, or they would be dots: the centre is exact, and the white core of the sun is its real size.
+const ICON = 14;
+function drawSun(g, x, y, r) {
+  const R = Math.max(ICON, r); g.save(); g.translate(x, y); g.lineCap = 'round';
+  for (const [w, c] of [[4.5, 'rgba(110,60,0,.45)'], [2.5, '#ffc61a']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); for (let a = 0; a < 8; a++) { const q = a * Math.PI / 4; g.moveTo(Math.cos(q) * (R + 4), Math.sin(q) * (R + 4)); g.lineTo(Math.cos(q) * (R + 9), Math.sin(q) * (R + 9)); } g.stroke(); }
+  g.fillStyle = '#ffd338'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#b86e00'; g.stroke();
+  g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
+}
+// Houses and trees close by: what they cover, not what they look like.
+function drawThings(g, W, v) {
+  const H = S.H; g.beginPath();
+  for (let x = 0; x < W; x++) { const i = Math.round(mod(S.az + (x - W / 2) / v.ppd, 360) / 360 * H.N) % H.N; if (H.wall[i] > -90) { const y = v.Y(H.wall[i]); g.rect(x, y, 1.02, v.Y(H.foot[i]) - y); } }
+  g.fillStyle = 'rgba(58,62,78,.72)'; g.fill();
 }
 // Names stand over the skyline, the ones that matter most first; one that does not fit is left out.
 function drawNames(g, W, v) {
@@ -133,7 +150,7 @@ function drawNames(g, W, v) {
   g.font = `11px ${FONT}`;
 }
 function drawPanorama() {
-  const [g, W, h] = prepare('pano'), v = lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), [c1, c2] = skyColours(s.app);
+  const [g, W, h] = prepare('pano'), v = lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), light = S.light === 'day' ? 40 : S.light === 'night' ? -20 : s.app, [c1, c2] = skyColours(light);
   const gr = g.createLinearGradient(0, Math.min(0, v.Y(35)), 0, v.Y(0)); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, h);
   const paths = () => {
     g.lineWidth = 1.2; g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,240,200,.75)'; for (const c of S.paths.solstices) { line(g, W, v, c); g.stroke(); } g.setLineDash([]);
@@ -142,20 +159,20 @@ function drawPanorama() {
   paths(); g.font = `11px ${FONT}`; g.textAlign = 'center';
   for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (let x = S.d0; x < S.d1; x += 60 * MIN) {
     const p = S.sky.pos(body, x), px = v.X(p.az), py = v.Y(p.app); if (px < 0 || px > W || (S.H && p.app < skyline(S.H, p.az))) continue;
-    g.fillStyle = colour; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.fillStyle = s.app > -4 ? INK : '#e8ecf5'; g.fillText(parts(x).hour + 'h', px, py - 7);
+    g.fillStyle = colour; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.fillStyle = light > -4 ? INK : '#e8ecf5'; g.fillText(parts(x).hour + 'h', px, py - 7);
   }
-  const xs = v.X(s.az), ys = v.Y(s.app), rs = Math.max(3, s.r * v.ppd);
-  if (s.app > -3) { const glow = g.createRadialGradient(xs, ys, rs, xs, ys, rs * 7 + 25); glow.addColorStop(0, 'rgba(255,236,170,.85)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, h); }
-  g.fillStyle = '#fff6cf'; g.beginPath(); g.arc(xs, ys, rs, 0, 7); g.fill(); g.strokeStyle = SUN; g.lineWidth = 1; g.stroke();
-  drawMoon(g, v.X(m.az), v.Y(m.app), Math.max(4, m.r * v.ppd), ms, m);
+  const xs = v.X(s.az), ys = v.Y(s.app), rs = Math.max(ICON, s.r * v.ppd);
+  if (s.app > -3 && light > -4) { const glow = g.createRadialGradient(xs, ys, rs, xs, ys, rs * 7 + 25); glow.addColorStop(0, 'rgba(255,236,170,.85)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, h); }
+  const bodies = () => { drawMoon(g, v.X(m.az), v.Y(m.app), Math.max(ICON, m.r * v.ppd), ms, m); drawSun(g, xs, ys, s.r * v.ppd); };
+  bodies();
   if (S.H) {
     const H = S.H, w = 360 * v.ppd, x0 = W / 2 - mod(S.az, 360) * v.ppd;
-    g.save(); outline(g, W, h, v); g.fillStyle = 'rgb(62,82,84)'; g.fill(); g.clip();
+    g.save(); outline(g, W, h, v, H.open); g.fillStyle = `rgb(${H.near})`; g.fill(); g.clip();
     for (const k of [-1, 0, 1]) g.drawImage(H.tex, x0 + k * w - v.ppd * .025, v.Y(H.topEdge), w, (H.topEdge - H.bottom) * v.ppd);
-    const low = v.Y(H.bottom); if (low < h) for (const k of [-1, 0, 1]) g.drawImage(H.tex, 0, H.tall - 1, H.N, 1, x0 + k * w - v.ppd * .025, low - 1, w, h - low + 1);   // the ground goes on to the feet
-    g.fillStyle = `rgba(8,12,30,${Math.max(0, Math.min(.78, (6 - s.app) / 18))})`; g.fillRect(0, 0, W, h);
-    g.globalAlpha = .28; paths(); g.restore();
-    outline(g, W, h, v); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = `rgba(8,12,30,${Math.max(0, Math.min(.78, (6 - light) / 18))})`; g.fillRect(0, 0, W, h);
+    g.globalAlpha = .28; paths(); g.globalAlpha = .45; bodies(); g.restore();   // under the ground, faint: where they are now
+    if (S.near) drawThings(g, W, v);
+    outline(g, W, h, v, H.open); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
     drawNames(g, W, v);
     for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
       const x = S.ev?.[body][side]; if (!x) continue; const px = v.X(x.az), py = v.Y(skyline(H, x.az)); if (px < 0 || px > W) continue;
@@ -323,7 +340,7 @@ async function aimAt(lat, lon, quiet) {
 // Which terrain this skyline is made of, because it says how far to trust a hill close by.
 function showRelief() {
   const s = S.H?.source;
-  $('relief').textContent = !s ? '' : s === 'spain' ? t('Detailed terrain of Spain up to 6 km, with trees and buildings; the general one beyond.')
+  $('relief').textContent = !s ? '' : s === 'spain' ? t('Detailed terrain of Spain up to 6 km; the general one beyond.') + (!S.H.things ? '' : ' ' + (S.near ? t('The houses and trees close by count: they are the grey shapes.') : t('The houses and trees close by do not count: with the button they do.')))
     : s === 'failed' ? t('The detailed terrain of Spain did not answer, so this is the general one: a hill close by can be higher than it looks here.')
     : t('General terrain, without trees or buildings: a hill close by can be higher than it looks here.');
 }
@@ -385,13 +402,17 @@ function dress(H) {
   paint(H, photographed(), on, show).catch(e => console.warn(e)).finally(() => { H.pieces = null; });   // some 90 MB
   names(H).then(n => { H.names = n; show(); }).catch(e => console.warn(e));
 }
+// With or without what stands close by: it changes the skyline, and with it every time.
+function stand() { if (S.H) Object.assign(S.H, S.near ? S.H.full : S.H.open); $('near').hidden = !S.H?.things; $('near').setAttribute('aria-pressed', String(S.near)); }
+$('near').onclick = () => { S.near = !S.near; stand(); computeDay(); drawSearch(); save(); computeYear().then(computeSearch); track('near'); };
+$('light').onchange = ev => { S.light = ev.target.value; drawPanorama(); save(); track('light-' + S.light); };
 async function loadPlace(keepView, first = 'sun-set') {
   const mine = ++placeTurn; ++yearTurn; ++searchTurn; S.H = null; S.year = null; S.all = null; showPlace();
   $('loading').hidden = false; $('progress').hidden = false; $('loading-text').textContent = t('Computing the horizon…'); computeDay(); drawSearch(); showBase(); drawMap();
   try {
     const H = await horizon(S.lat, S.lon, S.eyes, p => { if (mine === placeTurn) $('progress').value = p; }, () => mine === placeTurn);
     if (!H || mine !== placeTurn) return;
-    S.H = H; dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look(first);
+    S.H = H; stand(); dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look(first);
     const o = S.target; if (o && o.lat !== undefined) { S.target = null; await aimAt(o.lat, o.lon, true); } else if (o && !keepView) S.target = null;
     if (mine !== placeTurn) return;
     if (keepView && S.target) { S.az = S.target.az; S.fov = Math.min(S.fov, 60); frame(skyline(H, S.az)); }
@@ -577,7 +598,7 @@ addEventListener('resize', () => { refit(); draw(); });
 let pending;
 function address() {
   const q = new URLSearchParams({ at: S.me ? 'me' : `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
-  if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side); if (S.base !== 'streets') q.set('map', S.base);
+  if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side); if (S.base !== 'streets') q.set('map', S.base); if (S.light !== 'auto') q.set('light', S.light); if (S.near) q.set('near', 1);
   if (S.target) { q.set('to', S.target.sea ? S.target.az.toFixed(2) : `${S.target.lat.toFixed(5)},${S.target.lon.toFixed(5)}`); q.set('body', S.body); q.set('margin', S.margin); if (S.full) q.set('full', 1); }
   if (chosen()) q.set('lang', lang);
   return '?' + q.toString().replaceAll('%2C', ',').replaceAll('%2F', '/');
@@ -598,6 +619,7 @@ function restore() {
   const date = q.get('date'); S.date = /^\d{4}-\d\d-\d\d$/.test(date || '') && !isNaN(Date.parse(date + 'T00:00Z')) ? date : today();
   const time = /^([01]\d|2[0-3])([0-5]\d)$/.exec(q.get('time') || ''); S.minute = time ? +time[1] * 60 + +time[2] : 0;
   S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set'; S.base = ['photo', 'relief'].includes(q.get('map')) ? q.get('map') : 'streets';
+  S.light = ['day', 'night'].includes(q.get('light')) ? q.get('light') : 'auto'; $('light').value = S.light; S.near = q.get('near') === '1';
   S.body = q.get('body') === 'moon' ? 'moon' : 'sun'; S.full = q.get('full') === '1'; S.margin = [.3, .5, 1, 2, 5].includes(+q.get('margin')) ? +q.get('margin') : 1;
   const to = q.get('to'), place = pair(to, 85, 180); S.target = place ? { lat: place[0], lon: place[1], az: 0 } : to && !isNaN(+to) ? { az: mod(+to, 360), sea: true } : null;
   return !!time;

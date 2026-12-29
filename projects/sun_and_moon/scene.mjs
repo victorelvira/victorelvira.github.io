@@ -1,6 +1,6 @@
 // What makes the panorama look like the place: aerial photos laid over the terrain, and the names of what shows.
 // Both arrive after the horizon and neither is needed: without them the panorama keeps its plain relief.
-import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.8.0';
+import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.9.0';
 
 const RAD = Math.PI / 180;
 const PNOA = (z, x, y) => `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix=${z}&tilerow=${y}&tilecol=${x}`;
@@ -48,6 +48,11 @@ async function colour(H, shots, current) {
     }
     return false;
   };
+  // The ground at the feet is one colour, the average of the photo around: seen so flat, a photo is only streaks.
+  const sum = [0, 0, 0, 0], reach = Math.min(150, (H.eye - H.ground) / Math.tan(-bottom * RAD)), k1 = 1 / (40075017 * Math.cos(H.lat * RAD));
+  const spot = (X, Y, d) => { if (!pick(d, X, Y)) return false; if (H.wet(X, Y) && rgb[0] < 150) [rgb[0], rgb[1], rgb[2]] = [38, 92, 122]; return true; };   // sand at low tide is bright, water is not
+  for (let a = 0; a < 48; a++) for (const u of [.3, .6, 1]) if (spot(cX + Math.sin(a / 48 * 2 * Math.PI) * reach * u * k1, cY - Math.cos(a / 48 * 2 * Math.PI) * reach * u * k1, reach * u)) { for (let j = 0; j < 3; j++) sum[j] += rgb[j]; sum[3]++; }
+  const near = H.near = sum[3] ? sum.slice(0, 3).map(v => Math.round(v / sum[3])) : H.near;
   let t0 = performance.now();
   for (let t = 0; t < P.length; t += 8) {
     const i = P[t], from = P[t + 1], d = P[t + 4], X = P[t + 5], Y = P[t + 6], light = P[t + 7], end = P[t + 2], last = Math.min(end, tall - 1);
@@ -55,15 +60,16 @@ async function colour(H, shots, current) {
     const q = j => { const v = Math.min(255, rgb[j] * k); return v + ([168, 190, 208][j] - v) * haze; };
     for (let f = from; f <= last; f++) {
       let c = P[t + 3];
-      if (d <= 40 && light >= 0) {                             // from the feet to the first ray: flat ground, seen from the eyes
+      if (d <= 40) {                             // from the feet to the first ray: flat ground, seen from the eyes
         const a = bottom + (f + .5) / rows, foot = -Math.atan((H.eye - H.ground) / 40) / RAD;       // foot: where that flat ground ends
         const u = a < foot ? (H.eye - H.ground) / Math.tan(-a * RAD) / 40 : .8 + .2 * Math.min(1, (a - foot) / Math.max(.05, bottom + (end + 1) / rows - foot));   // above it, whatever stands there
-        if (pick(40 * u, cX + (X - cX) * u, cY + (Y - cY) * u)) c = a < foot && H.ground < 6 && rgb[0] < rgb[2] - 15 ? 0x265c7a : rgb[0] << 16 | rgb[1] << 8 | rgb[2];   // by the sea, water: one colour, as further out
+        if (spot(cX + (X - cX) * u, cY + (Y - cY) * u, 40 * u)) c = rgb[0] << 16 | rgb[1] << 8 | rgb[2];
       } else {                                                 // a slope climbs from the sample before to this one: every row has its own spot
         const u = 1 - back * (1 - (f - from + 1) / (end - from + 1));
         if (pick(d, cX + (X - cX) * u, cY + (Y - cY) * u) && (!wet || (d < 3000 && rgb[0] > 150))) c = q(0) << 16 | q(1) << 8 | q(2);   // a bright spot in the water by the shore is sand at low tide
       }
-      const j = ((tall - 1 - f) * N + i) * 4; px[j] = c >> 16; px[j + 1] = c >> 8 & 255; px[j + 2] = c & 255; px[j + 3] = 255;
+      const j = ((tall - 1 - f) * N + i) * 4, w = Math.max(0, Math.min(1, (-3 - bottom - (f + .5) / rows) / (-3.5 - bottom)));   // w: how much of the colour at the feet
+      px[j] = (c >> 16) + (near[0] - (c >> 16)) * w; px[j + 1] = (c >> 8 & 255) + (near[1] - (c >> 8 & 255)) * w; px[j + 2] = (c & 255) + (near[2] - (c & 255)) * w; px[j + 3] = 255;
     }
     if (t % 80000 === 0 && performance.now() - t0 > 40) { await breathe(); t0 = performance.now(); if (!current()) return; }
   }

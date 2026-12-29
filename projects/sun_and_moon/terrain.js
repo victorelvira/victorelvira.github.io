@@ -1,12 +1,13 @@
 // The terrain: downloads elevation tiles (Terrarium format, AWS Open Data) and casts one ray per
 // direction to find how high the land stands there. In Spain the first 6 km come from spain.mjs.
-import { inSpain, detail } from './spain.mjs?v=0.8.0';
+import { inSpain, detail } from './spain.mjs?v=0.9.0';
 
 const RAD = Math.PI / 180, R = 6371008, K = 0.13; // K: the usual terrestrial refraction
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const RINGS = [{ z: 13, r: 6000 }, { z: 11, r: 30000 }, { z: 9, r: 150000 }];
 const FINE = [{ r: 2200, cell: 5 }, { r: 6000, cell: 12 }];   // Spain: these two take the place of the first ring
 const N = 7200, ROWS = 20, BOTTOM = -8;     // panorama columns, rows per degree, bottom edge in degrees
+const THINGS = 2200;                         // metres: how far houses are told from land, where the 5 m model ends
 const cache = new Map();
 
 export const mx = lon => (lon + 180) / 360;
@@ -103,6 +104,12 @@ export async function horizon(lat, lon, eyes, progress, current) {
   const soil = M[0].ground ? heightAt(M[0].ground, mx(lon), my(lat)) : 0;
   const ground = Math.max(0, soil || heightAt(M[0], mx(lon), my(lat))), eye = ground + eyes;
   const ang = new Float32Array(N), dist = new Float32Array(N), height = new Float32Array(N), sea = new Uint8Array(N);
+  // Houses, and trees on flat ground, are not land: a height every 5 m draws them as mountains. They are kept apart as
+  // plain silhouettes: `wall` is their top in each column, `foot` where they stop being seen. Trees on a hillside stay.
+  const G = M[0].ground, wall = new Float32Array(N).fill(-90), foot = new Float32Array(N), wallDist = new Float32Array(N), wallHeight = new Float32Array(N);
+  const slope = (X, Y) => { const p = 1.5 / G.scale, q = 6 * M[0].step; return Math.hypot(heightAt(G, X + p, Y) - heightAt(G, X - p, Y), heightAt(G, X, Y + p) - heightAt(G, X, Y - p)) / q; };
+  // The height of the soil under something that stands on it, or -1.
+  const under = (X, Y, h, d) => { if (!G || d > THINGS || h <= 0) return -1; const g = heightAt(G, X, Y); return g > 0 && h - g > 2.5 && (d < 600 || slope(X, Y) < .12) ? g : -1; };
   const rows = (90 - BOTTOM) * ROWS, nd = DIST.length;
   const drop = DIST.map(d => d * d * (1 - K) / (2 * R));
   const ring = DIST.map(d => { const i = limits.findIndex(r => d < r); return i < 0 ? limits.length - 1 : i; });
@@ -114,8 +121,13 @@ export async function horizon(lat, lon, eyes, progress, current) {
     for (let s = 0; s < nd; s++) {
       const d = DIST[s];
       while (d > kd) { k0 = kd; X0 = X1; Y0 = Y1; kd += 2500; const q = destination(lat, lon, az, kd); X1 = mx(q[1]); Y1 = my(q[0]); }
-      const u = (d - k0) / 2500, X = X0 + (X1 - X0) * u, Y = Y0 + (Y1 - Y0) * u, m = M[ring[s]];
-      const raw = heightAt(m, X, Y), h = raw > 0 ? raw : 0;
+      const u = (d - k0) / 2500, X = X0 + (X1 - X0) * u, Y = Y0 + (Y1 - Y0) * u;
+      let m = M[ring[s]], raw = heightAt(m, X, Y), wide = m.step; const soil = under(X, Y, raw, d);
+      if (soil > 0) {
+        const w = Math.atan((raw - eye - drop[s]) / d) / RAD; if (w > max && w > wall[i]) { wall[i] = w; foot[i] = Math.max(max, Math.atan((soil - eye - drop[s]) / d) / RAD); wallDist[i] = d; wallHeight[i] = raw; }
+        raw = soil; m = G; wide *= 2;
+      }
+      const h = raw > 0 ? raw : 0;
       const a = Math.atan((h - eye - drop[s]) / d) / RAD;
       if (a <= max) continue;
       const f0 = Math.max(0, Math.floor((max - BOTTOM) * ROWS)), f1 = Math.floor((a - BOTTOM) * ROWS);
@@ -123,7 +135,7 @@ export async function horizon(lat, lon, eyes, progress, current) {
         const p = 1 / m.scale, haze = 1 - Math.exp(-d / 38000); let r, g, b, lit = -1;
         if (raw <= 0) { r = 38; g = 92; b = 122; }
         else {
-          const q = 2 * m.step;
+          const q = 2 * wide;
           const gx = (heightAt(m, X + p, Y) - heightAt(m, X - p, Y)) / q, gy = (heightAt(m, X, Y + p) - heightAt(m, X, Y - p)) / q;
           const light = Math.max(0.35, Math.min(1.35, (0.75 + 0.55 * gx + 0.55 * gy) / Math.sqrt(1 + gx * gx + gy * gy) + 0.15));
           const tall = Math.min(1, h / 1600), edge = dprev && d > dprev * 1.15 && d - dprev > 60 ? 0.68 : 1; lit = light * edge;
@@ -149,8 +161,12 @@ export async function horizon(lat, lon, eyes, progress, current) {
     }
   }
   const tex = document.createElement('canvas'); tex.width = N; tex.height = tall; tex.getContext('2d').putImageData(im, 0, 0);
-  const at = (la, lo, d) => { const i = limits.findIndex(r => d < r); return Math.max(0, heightAt(M[i < 0 ? M.length - 1 : i], mx(lo), my(la))); };
-  return { source, at, lat, lon, ground, eye, ang, dist, height, sea, top, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, N, low: Math.min(...ang), pieces, depth, tall, rows: ROWS };
+  const at = (la, lo, d) => { const i = limits.findIndex(r => d < r), X = mx(lo), Y = my(la), h = heightAt(M[i < 0 ? M.length - 1 : i], X, Y), g = under(X, Y, h, d); return Math.max(0, g > 0 ? g : h); };
+  const wet = (X, Y) => heightAt(G || M[0], X, Y) <= (G ? .2 : 0);
+  const open = { N, ang, dist, height, sea, top, low: Math.min(...ang) }, full = { N, ang: ang.slice(), dist: dist.slice(), height: height.slice(), sea: sea.slice() }; let things = false;
+  for (let i = 0; i < N; i++) if (wall[i] > ang[i]) { things = true; full.ang[i] = wall[i]; full.dist[i] = wallDist[i]; full.height[i] = wallHeight[i]; full.sea[i] = 0; }
+  full.top = Math.max(...full.ang); full.low = Math.min(...full.ang);
+  return { ...open, open, full, things, wall, foot, wet, source, at, lat, lon, ground, eye, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, near: ground > 0 ? [74, 98, 62] : [38, 92, 122], pieces, depth, tall, rows: ROWS };
 }
 
 // Apparent altitude, in degrees, of something at height h and distance d for an eye at height `eye`.

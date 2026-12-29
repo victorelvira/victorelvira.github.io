@@ -84,6 +84,7 @@ html.held { overflow: hidden; }
 #view.full:is(.cw, .ccw) { inset: 0 auto auto 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; }
 #view.full.cw { transform: translateX(100vw) rotate(90deg); } #view.full.ccw { transform: translateY(100vh) rotate(-90deg); transform: translateY(100dvh) rotate(-90deg); }
 #view.full:is(.cw, .ccw) .row { flex-wrap: nowrap; margin-bottom: 4px; }
+.tools { align-items: center; margin: 8px 0 0; } .tools label { font-size: 13px; color: var(--muted); }
 #view.full .row { flex-shrink: 0; } #view.full .note { display: none; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .two > div { min-width: 0; }
 footer { padding: 6px 14px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); background: #fcfaf6; }
