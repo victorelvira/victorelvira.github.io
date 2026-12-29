@@ -72,6 +72,9 @@
       <button id="follow" class="on">Seguir el ahora</button>
     </div>
     <div class="row">
+      <button id="layout">Disposici&oacute;n: espiral</button>
+    </div>
+    <div class="row">
       <button id="sound">&#128264; Sonido</button>
       <button id="pause">Pausa</button>
     </div>
@@ -104,6 +107,7 @@
   let giroSpeed = 0;       // rad/s de giro libre (independiente de la musica)
   let giro = 0;            // giro libre acumulado
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
+  let layout = 'spiral';         // disposicion: 'spiral' (encoge radio) | 'rings' (anillos concentricos)
 
   // ---- audio (WebAudio puro: sinte pluck aditivo) ----
   let AC = null, master = null;
@@ -259,8 +263,8 @@
       const a = FREQ * nt + phi;
       let r, col;
       if (nt > playT) {
-        // futuro: espiral hacia dentro (lejos = cerca del centro), azul
-        r = rp * (DUR - nt + playT) / DUR;
+        // futuro azul; en 'spiral' encoge el radio hacia el centro, en 'rings' queda en su anillo
+        r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
         const fade = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
         col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
       } else {
@@ -326,6 +330,10 @@
       if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;  // congela sin salto
       followNow = !followNow;
       e.target.classList.toggle('on', followNow);
+    });
+    document.getElementById('layout').addEventListener('click', e => {
+      layout = layout === 'spiral' ? 'rings' : 'spiral';
+      e.target.textContent = 'Disposici\u00f3n: ' + (layout === 'spiral' ? 'espiral' : 'anillos');
     });
     document.getElementById('pause').addEventListener('click', e => {
       running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir';
