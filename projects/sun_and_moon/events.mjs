@@ -1,6 +1,6 @@
 // When a body shows and hides behind the real horizon, and which days it does so in one direction.
 // Pure: it takes a place and its horizon, and knows nothing of the page. Tested in scripts/.
-import { position, phase, mod, RAD } from './astro.mjs?v=0.9.0';
+import { position, phase, mod, RAD } from './astro.mjs?v=0.9.1';
 
 export const MIN = 60000;
 export const angleDiff = (a, b) => mod(a - b + 180, 360) - 180;
@@ -60,6 +60,17 @@ export function skyAt(lat, lon, H) {
   }
   return { pos, clear, day, all };
 }
+
+// The stretches of the horizon, from the first bearing to the last clockwise, where it appears and where it hides.
+// Around east and west, not as plain numbers: far north both can go past north.
+export function spans(events) {
+  const of = (rises, centre) => {
+    const d = events.filter(x => x.rises === rises).map(x => angleDiff(x.az, centre)).filter(x => Math.abs(x) <= 100); if (!d.length) return null;
+    const a = Math.min(...d), b = Math.max(...d); return { a: mod(centre + a, 360), b: mod(centre + b, 360), width: b - a };
+  };
+  return { rise: of(true, 90), set: of(false, 270) };
+}
+export const inSpan = (s, az, margin = 0) => !!s && mod(az - s.a + margin, 360) <= s.width + 2 * margin;
 
 // The inverse search. From a list of events, those within `margin` degrees of az, grouped in passes
 // (days in a row through the same spot) with the best centred one of each marked.

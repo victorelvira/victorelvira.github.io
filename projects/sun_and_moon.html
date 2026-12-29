@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.9.0">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.9.0">
+<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.9.1">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.9.1">
 </head>
 <body>
 <nav id="navbar">
@@ -71,7 +71,7 @@
     <button type="button" id="near" aria-pressed="false" hidden data-i18n>Houses and trees close by</button></div>
   <p id="status" class="note"></p>
   <p id="relief" class="note"></p>
-  <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span data-i18n>Drag to turn, two fingers to zoom and tilt, tap to choose a target. Altitudes are in degrees.</span></p>
+  <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span><i id="span-mark" class="thick"></i><span id="span-text"></span></span> <span data-i18n>Drag to turn, two fingers to zoom and tilt, tap to choose a target. Altitudes are in degrees.</span></p>
 </section>
 
 <section class="panel" aria-labelledby="search-title">
@@ -119,8 +119,8 @@
 // A file that does not arrive leaves the page dead: load it again, three times at most. app.js clears the count.
 function again() { const k = 'sun_and_moon.again', n = +sessionStorage.getItem(k) || 0; if (n < 3) { sessionStorage.setItem(k, n + 1); setTimeout(() => location.reload(), 500); } }
 </script>
-<script src="sun_and_moon/vendor/leaflet.js?v=0.9.0" onerror="again()"></script>
-<script type="module" src="sun_and_moon/app.js?v=0.9.0" onerror="again()"></script>
+<script src="sun_and_moon/vendor/leaflet.js?v=0.9.1" onerror="again()"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.9.1" onerror="again()"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

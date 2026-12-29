@@ -1,15 +1,15 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.9.0';
-import { track } from './counts.js?v=0.9.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.9.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.9.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.9.0';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.9.0';
-import { paint, names } from './scene.mjs?v=0.9.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.9.0';
+import './tips.js?v=0.9.1';
+import { track } from './counts.js?v=0.9.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.1';
+import { phase, mod, RAD } from './astro.mjs?v=0.9.1';
+import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan } from './events.mjs?v=0.9.1';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.9.1';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.9.1';
+import { paint, names } from './scene.mjs?v=0.9.1';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.9.1';
 
-const DATA_V = '0.9.0', BUILD_AT = '2026-12-29 23:37';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.9.1', BUILD_AT = '2026-12-30 00:03';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -127,6 +127,12 @@ function drawSun(g, x, y, r) {
   g.fillStyle = '#ffd338'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#b86e00'; g.stroke();
   g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
 }
+// The skyline where the sun, or the moon if it is the one searched, rises and sets through the year.
+function drawSpans(g, W, v) {
+  const s = S.all?.spans[S.body]; if (!s) return; g.save(); g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = S.body === 'moon' ? MOON : SUN; g.globalAlpha = .85; g.beginPath();
+  let on = false; for (let x = 0; x <= W; x += 2) { const az = mod(S.az + (x - W / 2) / v.ppd, 360), y = v.Y(skyline(S.H, az)) + 2; if (inSpan(s.rise, az) || inSpan(s.set, az)) { on ? g.lineTo(x, y) : g.moveTo(x, y); on = true; } else on = false; }
+  g.stroke(); g.restore();
+}
 // Houses and trees close by: what they cover, not what they look like.
 function drawThings(g, W, v) {
   const H = S.H; g.beginPath();
@@ -173,6 +179,7 @@ function drawPanorama() {
     g.globalAlpha = .28; paths(); g.globalAlpha = .45; bodies(); g.restore();   // under the ground, faint: where they are now
     if (S.near) drawThings(g, W, v);
     outline(g, W, h, v, H.open); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
+    drawSpans(g, W, v);
     drawNames(g, W, v);
     for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
       const x = S.ev?.[body][side]; if (!x) continue; const px = v.X(x.az), py = v.Y(skyline(H, x.az)); if (px < 0 || px > W) continue;
@@ -360,18 +367,22 @@ async function computeSearch() {
     for (const body of ['sun', 'moon']) for (const x of sky.all(body, a, b, 2 * MIN)) r[body].push({ ...x, date: f });
     if (performance.now() - t0 > 30) { await breathe(); if (mine !== searchTurn) return; t0 = performance.now(); }
   }
-  S.all = { from, to: addDays(from, 364), ...r }; drawSearch();
+  S.all = { from, to: addDays(from, 364), ...r, spans: { sun: spans(r.sun), moon: spans(r.moon) } }; drawSearch(); drawPanorama();
 }
 const daylight = a => a > 6 ? t('daylight') : a > 0 ? t('golden hour') : a > -6 ? t('blue hour') : a > -18 ? t('twilight') : t('night');
 const sideOf = off => Math.abs(off) < .1 ? t('centred') : fill(off < 0 ? t('{n}° to the left') : t('{n}° to the right'), { n: num(Math.abs(off)) });
 const withYear = date => human(date, { year: 'numeric' });
 function drawSearchNow() {
+  $('span-mark').style.background = S.body === 'moon' ? MOON : SUN; $('span-text').textContent = S.body === 'moon' ? t('where the moon rises and sets through the year') : t('where the sun rises and sets through the year');
   describe(); const box = $('days'), say = x => { $('search-summary').textContent = x; }, moon = S.body === 'moon'; box.hidden = true; $('full-label').hidden = !moon;
   $('body').value = S.body; $('margin').value = String(S.margin); $('full').checked = S.full;
   if (!S.target) return say(''); if (!S.all) return say(t('Computing the next 12 months…'));
   const r = search(S.all[S.body], S.target.az, S.margin, moon && S.full), span = { a: withYear(S.all.from), b: withYear(S.all.to) };
   if (!r.hits.length) {
-    const q = r.nearest;
+    const q = r.nearest, { rise, set } = S.all.spans[S.body], way = az => `${point(az)} (${Math.round(az)}°)`;
+    if (rise && set && !inSpan(rise, S.target.az, S.margin) && !inSpan(set, S.target.az, S.margin)) {
+      return say((moon ? t('The moon never rises or sets there.') : t('The sun never rises or sets there.')) + ' ' + fill(t('From this place it always rises between {a} and {b}, and sets between {c} and {d}. Try a hill in one of those stretches: they are marked on the skyline of the panorama.'), { a: way(rise.a), b: way(rise.b), c: way(set.a), d: way(set.b) }));
+    }
     return say(fill(t('No day between {a} and {b}: it never appears or hides less than {m}° from there.'), { ...span, m: num(S.margin) }) + (q ? ' ' + fill(t('The closest: {d} at {at}, {side}.'), { d: withYear(q.date), at: hhmm(q.t), side: sideOf(q.off) }) : ''));
   }
   say(fill(t('Between {a} and {b}: days, {n}; passes, {p}. In yellow, the best centred of each pass. Tap a date to see it in the panorama.'), { ...span, n: new Set(r.hits.map(x => x.date)).size, p: r.passes }));
@@ -485,7 +496,7 @@ $('coords').onchange = ev => {
   const m = ev.target.value.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
   if (m?.length === 2 && Math.abs(m[0]) <= 80 && Math.abs(m[1]) <= 180) { move(m[0], m[1]); centre(); } else showPlace();
 };
-$('body').onchange = ev => { S.body = ev.target.value; drawSearch(); save(); };
+$('body').onchange = ev => { S.body = ev.target.value; drawSearch(); drawPanorama(); save(); };
 $('margin').onchange = ev => { S.margin = +ev.target.value; drawSearch(); drawPanorama(); save(); };
 $('full').onchange = ev => { S.full = ev.target.checked; drawSearch(); save(); };
 $('drop').onclick = () => { S.target = null; drawSearch(); drawPanorama(); drawMap(); save(true); };

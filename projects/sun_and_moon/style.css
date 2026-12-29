@@ -60,6 +60,7 @@ canvas { display: block; width: 100%; border-radius: 6px; }
 .note { margin: 6px 0; font-size: 13px; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .legend i { display: inline-block; width: 14px; height: 4px; margin: 0 5px 3px 0; border-radius: 2px; }
+.legend i.thick { height: 7px; margin-bottom: 1px; }
 .legend i.dash { height: 0; border-top: 2px dashed #8a949e; border-radius: 0; }
 .panel, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
 .panel h2 { margin-bottom: 4px; } #target-text { margin: 0 0 10px; }
