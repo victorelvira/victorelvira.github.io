@@ -1,14 +1,14 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.6.0';
-import { track } from './counts.js?v=0.6.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.6.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.6.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.6.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.6.0';
-import { paint, names } from './scene.mjs?v=0.6.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.6.0';
+import './tips.js?v=0.7.0';
+import { track } from './counts.js?v=0.7.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.7.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.7.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search } from './events.mjs?v=0.7.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.7.0';
+import { paint, names } from './scene.mjs?v=0.7.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.7.0';
 
-const DATA_V = '0.6.0', BUILD_AT = '2026-12-28 20:37';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.7.0', BUILD_AT = '2026-12-29 22:02';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -372,23 +372,24 @@ function drawSearchNow() {
 let placeTurn = 0;
 // The list is the browser's own, and it may spell a zone the old way (Kiev, Kyiv): add what is missing.
 function showZone() { const list = $('tz'); if (![...list.options].some(o => o.value === S.tz)) list.add(new Option(S.tz, S.tz)); list.value = S.tz; }
+function sum() { $('sum').textContent = `${S.me ? t('Where I am') : PLACES[+$('place').value]?.name || `${S.lat.toFixed(3)}, ${S.lon.toFixed(3)}`} · ${human(S.date)}`; }
 function showPlace() {
   $('coords').value = `${S.lat.toFixed(5)}, ${S.lon.toFixed(5)}`; showZone(); $('eyes').value = S.eyes; $('date').value = S.date;
-  $('place').value = PLACES.findIndex(p => Math.abs(p.lat - S.lat) < 1e-5 && Math.abs(p.lon - S.lon) < 1e-5);
+  $('place').value = PLACES.findIndex(p => Math.abs(p.lat - S.lat) < 1e-5 && Math.abs(p.lon - S.lon) < 1e-5); sum();
 }
 // The photos and the names come later, each when it can.
 function dress(H) {
   const on = () => S.H === H, show = () => { if (on()) drawPanorama(); };
-  paint(H, photographed(), on).then(show).catch(e => console.warn(e)).finally(() => { H.pieces = null; });   // some 90 MB
+  paint(H, photographed(), on, show).catch(e => console.warn(e)).finally(() => { H.pieces = null; });   // some 90 MB
   names(H).then(n => { H.names = n; show(); }).catch(e => console.warn(e));
 }
-async function loadPlace(keepView) {
+async function loadPlace(keepView, first = 'sun-set') {
   const mine = ++placeTurn; ++yearTurn; ++searchTurn; S.H = null; S.year = null; S.all = null; showPlace();
   $('loading').hidden = false; $('progress').hidden = false; $('loading-text').textContent = t('Computing the horizon…'); computeDay(); drawSearch(); showBase(); drawMap();
   try {
     const H = await horizon(S.lat, S.lon, S.eyes, p => { if (mine === placeTurn) $('progress').value = p; }, () => mine === placeTurn);
     if (!H || mine !== placeTurn) return;
-    S.H = H; dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look('sun-set');
+    S.H = H; dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look(first);
     const o = S.target; if (o && o.lat !== undefined) { S.target = null; await aimAt(o.lat, o.lon, true); } else if (o && !keepView) S.target = null;
     if (mine !== placeTurn) return;
     if (keepView && S.target) { S.az = S.target.az; S.fov = Math.min(S.fov, 60); frame(skyline(H, S.az)); }
@@ -398,31 +399,33 @@ async function loadPlace(keepView) {
     $('loading-text').textContent = t('The terrain could not be downloaded, and without it there is no real horizon. Check your connection and choose the place again.');
   }
 }
-function move(lat, lon, zone, me = false) {
+function move(lat, lon, zone, me = false, now = false) {
   S.lat = Math.max(-80, Math.min(80, lat)); S.lon = mod(lon + 180, 360) - 180; S.tz = zone || zoneAt(S.lat, S.lon); S.me = me;   // before save(): the address must not show it, not even once
-  $('locate-note').textContent = ''; ++locateTurn; locating(false); save(true); loadPlace();
+  $('locate-note').textContent = ''; ++locateTurn; locating(false); if (now) S.date = today(); save(true); loadPlace(false, now ? 'now' : undefined);
 }
 /* Where the reader is: asked once per tap, kept in this tab only, never written in the address bar. */
 let locateTurn = 0;
 const ME = 'sun_and_moon.me';
-const locating = on => { $('locate').disabled = on; $('locate-text').textContent = on ? t('Locating…') : t('Where I am'); };
-function locate() {
+const locating = on => { for (const [id, text] of [['locate', 'Where I am'], ['here-now', 'Here and now']]) { $(id).disabled = on; $(id + '-text').textContent = on ? t('Locating…') : t(text); } };
+function locate(now) {
   const mine = ++locateTurn, say = x => { $('locate-note').textContent = x; };
   if (!navigator.geolocation || !window.isSecureContext) return say(t('This browser cannot give your position here.'));
-  say(''); locating(true); track('locate');
+  say(''); locating(true); track(now ? 'here-now' : 'locate');
   navigator.geolocation.getCurrentPosition(p => {
     if (mine !== locateTurn) return;
     const { latitude, longitude, accuracy } = p.coords;
     if (Math.abs(latitude) > 80) { locating(false); return say(t('Latitudes beyond 80° are not covered.')); }
     try { sessionStorage.setItem(ME, JSON.stringify([latitude, longitude])); } catch {}
-    move(latitude, longitude, deviceZone(), true); centre(17);
+    move(latitude, longitude, deviceZone(), true, now); centre(17);
     say(fill(t('Your position, give or take {d}.'), { d: km(Math.max(10, accuracy)) }));
   }, e => { if (mine !== locateTurn) return; locating(false); say(e.code === 1 ? t('You have not given permission to use your position. You can tap the map instead.') : t('Your position could not be found. Try again, or tap the map.')); },
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
-$('locate').onclick = locate;
+$('locate').onclick = () => locate(false); $('here-now').onclick = () => locate(true);
+// On a phone the settings fold away, and the button says what they hold.
+$('fold').onclick = () => $('fold').setAttribute('aria-expanded', String($('filters').classList.toggle('open')));
 $('to-map').onclick = () => { centre(); $('map').scrollIntoView({ block: 'center' }); };
-function setDate(date) { const y = S.date.slice(0, 4); S.date = date; $('date').value = date; computeDay(); if (S.H && date.slice(0, 4) !== y) computeYear(); save(); }
+function setDate(date) { const y = S.date.slice(0, 4); S.date = date; $('date').value = date; sum(); computeDay(); if (S.H && date.slice(0, 4) !== y) computeYear(); save(); }
 function frame(alt) { const c = $('pano'), tall = c.clientHeight / c.clientWidth * S.fov; S.alt = Math.max(alt + tall * .24, tall / 2 - 8); }
 // Turns to where the body is, wide enough to hold it, and always with the land in the picture.
 const WIDE = () => $('pano').clientWidth < 600 ? 45 : 90;
@@ -430,8 +433,10 @@ function face(p) {
   const c = $('pano'), shape = c.clientHeight / c.clientWidth; S.az = p.az;
   S.fov = Math.max(WIDE(), Math.min(160, (Math.max(0, p.app) + 14) / shape)); S.alt = S.fov * shape / 2 - 7;
 }
+// The sun, or the moon when only the moon is up.
+function leader(sky, ms) { const s = sky.pos('sun', ms), m = sky.pos('moon', ms); return s.app < -1 && m.app > 0 ? m : s; }
 function look(what) {
-  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); face(S.sky.pos('sun', x)); }
+  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); face(leader(S.sky, x)); }
   else {
     const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
     S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
@@ -562,12 +567,12 @@ function restore() {
 }
 async function start() {
   const kept = restore();
-  if (kept && !S.target) face(skyAt(S.lat, S.lon, null).pos('sun', dayStart(S.date) + S.minute * MIN));
+  if (kept && !S.target) face(leader(skyAt(S.lat, S.lon, null), dayStart(S.date) + S.minute * MIN));
   centre(); await loadPlace(kept);
 }
 addEventListener('popstate', () => { if (!isFull()) return start(); setFull(false); clearTimeout(pending); history.replaceState(null, '', address()); });
 
-for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; drawCards(); draw(); drawSearch(); save(); });
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; sum(); drawCards(); draw(); drawSearch(); save(); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 

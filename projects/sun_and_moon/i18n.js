@@ -34,6 +34,7 @@ const ES = {
   'sun at the solstices': 'sol en los solsticios',
   'Drag to turn, two fingers to zoom and tilt, tap to choose a target. Altitudes are in degrees.': 'Arrastra para girar, dos dedos para acercar y subir o bajar la vista, toca para elegir un objetivo. Las alturas van en grados.',
   'One finger turns. Two fingers zoom and tilt.': 'Un dedo gira. Dos dedos acercan y suben o bajan.',
+  'Here and now': 'Aquí y ahora',
   'Full screen': 'Pantalla completa',
   'Close': 'Cerrar',
   'Which days does it fall right there?': '¿Qué días cae justo ahí?',
