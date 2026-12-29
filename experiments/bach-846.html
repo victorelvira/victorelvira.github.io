@@ -54,6 +54,13 @@
       <div class="lab"><span>Velocidad</span><b id="spdv">1.0&times;</b></div>
       <input id="spd" type="range" min="0.25" max="3" value="1" step="0.05">
     </div>
+    <div class="ctrl">
+      <div class="lab"><span>Giro libre</span><b id="giov">0&deg;/s</b></div>
+      <input id="gio" type="range" min="-40" max="40" value="0" step="1">
+    </div>
+    <div class="row">
+      <button id="follow" class="on">Seguir el ahora</button>
+    </div>
     <div class="row">
       <button id="sound">&#128264; Sonido</button>
       <button id="pause">Pausa</button>
@@ -61,19 +68,19 @@
     <div class="row">
       <button id="restart">Reiniciar</button>
     </div>
-    <div class="cap">Las notas espiralan hacia el ahora (arriba); al sonar se vuelven c&aacute;lidas y fluyen a la izquierda. Radio = altura del tono.</div>
+    <div class="cap">Radio = altura del tono. Futuras en azul espiralan hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
-  <div class="hint">Activa el sonido &middot; arrastra la barra para saltar</div>
+  <div class="hint">Activa el sonido &middot; prueba el giro y "Seguir el ahora" &middot; arrastra la barra</div>
   <script>
   "use strict";
   const embed = location.search.indexOf('embed') >= 0;
   const cv = document.getElementById('c');
   const ctx = cv.getContext('2d');
+  const TWO_PI = Math.PI * 2;
 
   // ---- estado ----
   let NOTES = [];          // [{t, d, n}]
-  let DUR = 1, MINP = 36, MAXP = 84;
-  let TWO_PI = Math.PI * 2;
+  let DUR = 1, MINP = 36, MAXP = 84, FREQ = 0;
   let playT = 0;           // segundos de reproduccion (reloj maestro, independiente del audio)
   let speed = 1;
   let running = true;
@@ -81,6 +88,11 @@
   let audioPtr = 0;        // siguiente nota por sonar
   let lastFrame = 0;
   let W = 0, H = 0, cx = 0, cy = 0, rMin = 0, rMax = 0, DPR = 1;
+  // rotacion
+  let followNow = true;    // la rueda gira para mantener el "ahora" arriba
+  let giroSpeed = 0;       // rad/s de giro libre (independiente de la musica)
+  let giro = 0;            // giro libre acumulado
+  let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
 
   // ---- audio (WebAudio puro: sinte pluck aditivo) ----
   let AC = null, master = null;
@@ -100,10 +112,9 @@
     const rel = Math.min(Math.max(dur / Math.max(speed, 0.001), 0.18), 2.6);
     const g = AC.createGain();
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.9, now + 0.006);          // ataque rapido
-    g.gain.exponentialRampToValueAtTime(0.0003, now + rel);         // decaimiento
+    g.gain.exponentialRampToValueAtTime(0.9, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0003, now + rel);
     g.connect(master);
-    // timbre tipo clave: fundamental + dos armonicos que decaen antes
     const parts = [[1, 1.0], [2, 0.42], [3, 0.18]];
     const vel = 0.16;
     for (const [mult, amp] of parts) {
@@ -134,15 +145,15 @@
   function radius(p) {
     return rMin + (p - MINP) / (MAXP - MINP) * (rMax - rMin);
   }
+  // fase angular de la rueda
+  function phiNow() {
+    return followNow ? (-FREQ * playT - Math.PI / 2 + giro) : (frozenPhi + giro);
+  }
 
-  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-  function drawGuides() {
+  function drawGuides(phi) {
     ctx.lineWidth = 1;
-    // anillos tonica (C) y dominante (G)
-    for (let p = Math.ceil(MINP / 12) * 12 - 12; p <= MAXP; p++) {
+    for (let p = Math.ceil(MINP / 12) * 12; p <= MAXP; p++) {
       const pc = ((p % 12) + 12) % 12;
-      if (p < MINP || p > MAXP) continue;
       if (pc === 0) {              // C: tonica, anillo solido + etiqueta
         const r = radius(p);
         ctx.strokeStyle = 'rgba(120,140,190,.16)';
@@ -158,9 +169,15 @@
         ctx.setLineDash([]);
       }
     }
-    // eje "ahora" vertical hacia arriba
-    ctx.strokeStyle = 'rgba(120,140,190,.22)';
-    ctx.beginPath(); ctx.moveTo(cx, cy - rMin); ctx.lineTo(cx, cy - rMax); ctx.stroke();
+    // aguja del "ahora": radio en el angulo del instante actual
+    const na = FREQ * playT + phi;
+    const ca = Math.cos(na), sa = Math.sin(na);
+    ctx.strokeStyle = 'rgba(150,175,235,.4)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + rMin * 0.2 * ca, cy + rMin * 0.2 * sa);
+    ctx.lineTo(cx + rMax * ca, cy + rMax * sa);
+    ctx.stroke();
   }
 
   function frame(ts) {
@@ -168,10 +185,10 @@
     const dt = lastFrame ? Math.min((ts - lastFrame) / 1000, 0.1) : 0;
     lastFrame = ts;
 
+    giro += giroSpeed * dt;   // el giro libre acumula siempre (tambien en pausa)
     if (running) {
       playT += dt * speed;
-      if (playT >= DUR) { playT -= DUR; audioPtr = 0; }   // bucle
-      // disparo de audio sincronizado al reloj visual
+      if (playT >= DUR) { playT -= DUR; audioPtr = 0; }
       if (audioOn && AC) {
         while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) {
           pluck(NOTES[audioPtr].n, NOTES[audioPtr].d);
@@ -180,40 +197,32 @@
       }
     }
 
-    // fondo
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#03040a';
     ctx.fillRect(0, 0, W, H);
-    drawGuides();
 
-    const phi = -TWO_PI * playT / DUR - Math.PI / 2;
-    const freq = TWO_PI / DUR;
+    const phi = phiNow();
+    drawGuides(phi);
 
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < NOTES.length; i++) {
       const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
       const rp = radius(p);
       const sounding = nt <= playT && playT < nt + d;
-      let x, y, size, col;
+      const a = FREQ * nt + phi;
+      let r, col;
       if (nt > playT) {
-        // futuro: espiral hacia dentro, azul
-        const arg = freq * nt + phi;
-        const r = rp * (DUR - nt + playT) / DUR;
-        x = cx + r * Math.cos(arg); y = cy + r * Math.sin(arg);
-        const fade = 0.25 + 0.55 * (1 - (nt - playT) / DUR);
-        size = 2.6; col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
+        // futuro: espiral hacia dentro (lejos = cerca del centro), azul
+        r = rp * (DUR - nt + playT) / DUR;
+        const fade = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
+        col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
       } else {
-        // pasado: raíl horizontal fluyendo a la izquierda, cálido
-        x = cx + (nt - playT) * freq * rp;
-        y = cy - rp;
-        if (x < -30) continue;
-        const age = playT - nt;
-        const fade = Math.max(0, 0.7 - age * freq * rp / (rMax));
-        if (fade <= 0.01) continue;
-        size = 2.6; col = 'rgba(255,120,70,' + fade.toFixed(3) + ')';
+        // tocada: se queda en su anillo (legible, no se va al infinito), calida
+        r = rp;
+        col = 'rgba(255,140,90,.5)';
       }
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
       if (sounding) {
-        // nota sonando: destello blanco y mayor
         ctx.shadowColor = 'rgba(180,205,255,.9)';
         ctx.shadowBlur = 16;
         ctx.fillStyle = 'rgba(255,255,255,.95)';
@@ -221,12 +230,11 @@
         ctx.shadowBlur = 0;
       } else {
         ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(x, y, size, 0, TWO_PI); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TWO_PI); ctx.fill();
       }
     }
     ctx.globalCompositeOperation = 'source-over';
 
-    // barra de progreso (solo UI, no en embed)
     if (!embed) updateSeek();
   }
 
@@ -244,16 +252,16 @@
   function setup(data) {
     NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2] }));
     DUR = data.duration;
+    FREQ = TWO_PI / DUR;
     MINP = Math.min.apply(null, NOTES.map(n => n.n));
     MAXP = Math.max.apply(null, NOTES.map(n => n.n));
     resize();
     if (!embed) ttot.textContent = fmt(DUR);
-    // el preview arranca a mitad para mostrar espiral + cola de inmediato
     playT = embed ? DUR * 0.28 : 0;
     audioPtr = 0;
     while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) audioPtr++;
     const hint = document.querySelector('.hint');
-    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
+    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 7000); }
     requestAnimationFrame(frame);
   }
 
@@ -261,6 +269,16 @@
     document.getElementById('spd').addEventListener('input', e => {
       speed = parseFloat(e.target.value);
       document.getElementById('spdv').textContent = speed.toFixed(2).replace(/0$/, '') + '\u00d7';
+    });
+    document.getElementById('gio').addEventListener('input', e => {
+      const deg = parseFloat(e.target.value);
+      giroSpeed = deg * Math.PI / 180;
+      document.getElementById('giov').textContent = deg + '\u00b0/s';
+    });
+    document.getElementById('follow').addEventListener('click', e => {
+      if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;  // congela sin salto
+      followNow = !followNow;
+      e.target.classList.toggle('on', followNow);
     });
     document.getElementById('pause').addEventListener('click', e => {
       running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir';
