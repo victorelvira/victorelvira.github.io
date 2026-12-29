@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Filtro de partículas 2D · Lorenz · Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 236px;
+    padding: .9rem 1rem; display: grid; gap: .65rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .ctrl { display: grid; gap: .28rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .toggle { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+  .ess { display: grid; gap: .25rem; }
+  .ess .lab { display: flex; justify-content: space-between; }
+  .ess .lab b { color: #fff; font-variant-numeric: tabular-nums; }
+  .bar { height: 7px; border-radius: 4px; background: #1a2238; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg,#ff5a5a,#ffd14d,#49d19a); }
+  .cap { color: #8b95b5; font-size: 11px; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Filtro de part&iacute;culas</h3>
+    <div class="ctrl">
+      <div class="lab"><span>N&ordm; de part&iacute;culas</span><b id="nv">160</b></div>
+      <input id="n" type="range" min="1" max="3.3" value="2.2" step="0.01">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">10</b></div>
+      <input id="spd" type="range" min="1" max="60" value="10" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>&Delta;t (paso de Euler)</span><b id="dtv">1.0e-3</b></div>
+      <input id="dt" type="range" min="-3.7" max="-2.4" value="-3" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido observaci&oacute;n &sigma;</span><b id="sov">0.71</b></div>
+      <input id="so" type="range" min="-1.3" max="0.6" value="-0.15" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso &sigma;</span><b id="spv">0.032</b></div>
+      <input id="sp" type="range" min="-2.5" max="-0.7" value="-1.5" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Remuestreo cada</span><b id="riv">100</b></div>
+      <input id="ri" type="range" min="10" max="300" value="100" step="5">
+    </div>
+    <label class="toggle"><input id="res" type="checkbox" checked> Remuestreo activado</label>
+    <div class="ess">
+      <div class="lab"><span>ESS (part&iacute;culas &uacute;tiles)</span><b id="essv">&ndash;</b></div>
+      <div class="bar"><i id="essbar" style="width:100%"></i></div>
+      <div class="cap">Apaga el remuestreo o baja N/&sigma; y mira c&oacute;mo degenera.</div>
+    </div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+  </div>
+  <div class="hint">Toca los par&aacute;metros y observa el filtro</div>
+  <script src="vendor/p5.min.js"></script>
+  <script>
+  const S = 10, R = 28, B = 8 / 3;
+  const IC = [-5.91652, -5.52332, 24.5723];
+  const VLO = -28, VHI = 28, TRAIL = 2400;
+
+  let h = 1e-3, STEPS = 10, N = 160;
+  let s_obs = 0.7071, s_proc = 0.0316, resampleEvery = 100, doResample = true;
+
+  let x, y, z, obs;
+  let Xp, Yp, Zp, Xr, Yr, Zr, llk, w;
+  let trail = [];
+  let step = 0, ess = NaN;
+  let running = true;
+  let sc, cx, cy;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function computeView() { sc = Math.min(windowWidth, windowHeight) / (VHI - VLO) * 0.92; cx = windowWidth / 2; cy = windowHeight / 2; }
+  function sx(v) { return cx + v * sc; }
+  function sy(v) { return cy - v * sc; }
+
+  function allocParticles(n) {
+    Xp = new Float32Array(n); Yp = new Float32Array(n); Zp = new Float32Array(n);
+    Xr = new Float32Array(n); Yr = new Float32Array(n); Zr = new Float32Array(n);
+    llk = new Float32Array(n); w = new Float32Array(n);
+  }
+  function seedParticles() { for (let i = 0; i < N; i++) { Xp[i] = x; Yp[i] = y; Zp[i] = z; } }
+
+  function reset() {
+    x = IC[0]; y = IC[1]; z = IC[2]; obs = x; step = 0; ess = NaN; trail = [];
+    allocParticles(N); seedParticles();
+  }
+  function setN(n) { N = n; allocParticles(N); seedParticles(); ess = NaN; }
+
+  function simulate() {
+    for (let s = 0; s < STEPS; s++) {
+      step++;
+      const nx = x - h * S * (x - y);
+      const ny = y + h * (R * x - y - x * z);
+      const nz = z + h * (x * y - B * z);
+      x = nx; y = ny; z = nz;
+      obs = x + s_obs * randomGaussian();
+      trail.push(x, y);
+      if (trail.length > TRAIL * 2) trail.splice(0, trail.length - TRAIL * 2);
+
+      for (let i = 0; i < N; i++) {
+        const ox = Xp[i], oy = Yp[i], oz = Zp[i];
+        Xp[i] = ox - h * S * (ox - oy) + s_proc * randomGaussian();
+        Yp[i] = oy + h * (R * Xp[i] - oy - ox * oz) + s_proc * randomGaussian();
+        Zp[i] = oz + h * (ox * oy - B * oz) + s_proc * randomGaussian();
+      }
+
+      if (step % resampleEvery === 0) {
+        let mx = -Infinity;
+        for (let i = 0; i < N; i++) { llk[i] = -(1 / (2 * s_obs * s_obs)) * (obs - Xp[i]) * (obs - Xp[i]); if (llk[i] > mx) mx = llk[i]; }
+        let sum = 0;
+        for (let i = 0; i < N; i++) { w[i] = Math.exp(llk[i] - mx); sum += w[i]; }
+        let s2 = 0;
+        for (let i = 0; i < N; i++) { w[i] /= sum; s2 += w[i] * w[i]; }
+        ess = 1 / s2;
+        if (doResample) {
+          for (let i = 0; i < N; i++) {
+            let u = Math.random(), idx = 0, acc = w[0];
+            while (u > acc && idx < N - 1) { idx++; acc += w[idx]; }
+            Xr[i] = Xp[idx]; Yr[i] = Yp[idx]; Zr[i] = Zp[idx];
+          }
+          [Xp, Xr] = [Xr, Xp]; [Yp, Yr] = [Yr, Yp]; [Zp, Zr] = [Zr, Zp];
+        }
+      }
+    }
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    computeView(); reset();
+    const hint = document.querySelector('.hint');
+    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); computeView(); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) simulate();
+
+    // observación de x (recta vertical)
+    stroke(120, 200, 255, 45); strokeWeight(1);
+    line(sx(obs), 0, sx(obs), height);
+
+    // estela del estado real (ámbar)
+    noFill(); strokeWeight(1.6);
+    const L = trail.length;
+    beginShape();
+    for (let i = 0; i < L; i += 2) {
+      const a = i / L;
+      stroke(210, 160, 40, 40 + 150 * a);
+      vertex(sx(trail[i]), sy(trail[i + 1]));
+    }
+    endShape();
+
+    // partículas
+    stroke(255, 60, 60, 150); strokeWeight(3.2);
+    for (let i = 0; i < N; i++) point(sx(Xp[i]), sy(Yp[i]));
+
+    // media (estimación)
+    let mx = 0, my = 0;
+    for (let i = 0; i < N; i++) { mx += Xp[i]; my += Yp[i]; }
+    mx /= N; my /= N;
+    stroke(255, 210, 90, 230); strokeWeight(9); point(sx(mx), sy(my));
+
+    // estado real
+    stroke(255); strokeWeight(7); point(sx(x), sy(y));
+
+    // HUD ESS
+    if (!isNaN(ess)) {
+      document.getElementById('essv').textContent = ess.toFixed(1) + ' / ' + N;
+      document.getElementById('essbar').style.width = Math.max(1, Math.min(100, 100 * ess / N)) + '%';
+    }
+  }
+
+  // --- controles ---
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { const n = Math.round(Math.pow(10, parseFloat(e.target.value))); $('nv').textContent = n; setN(n); });
+  $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
+  $('dt').addEventListener('input', (e) => { h = Math.pow(10, parseFloat(e.target.value)); $('dtv').textContent = h.toExponential(1); });
+  $('so').addEventListener('input', (e) => { s_obs = Math.pow(10, parseFloat(e.target.value)); $('sov').textContent = s_obs.toFixed(2); });
+  $('sp').addEventListener('input', (e) => { s_proc = Math.pow(10, parseFloat(e.target.value)); $('spv').textContent = s_proc.toFixed(3); });
+  $('ri').addEventListener('input', (e) => { resampleEvery = parseInt(e.target.value, 10); $('riv').textContent = resampleEvery; });
+  $('res').addEventListener('change', (e) => { doResample = e.target.checked; });
+  $('reset').addEventListener('click', reset);
+  $('pause').addEventListener('click', (e) => { running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir'; });
+  </script>
+</body>
+</html>
