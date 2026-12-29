@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Filtro de partículas · Lorenz 3D · Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 3; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .legend { position: fixed; left: 1rem; bottom: 1rem; z-index: 3; display: grid; gap: .25rem;
+    padding: .6rem .8rem; font: 12.5px system-ui; color: #c3cbe6;
+    background: rgba(10,13,24,.55); border: 1px solid #222a40; border-radius: 12px;
+    backdrop-filter: blur(4px); }
+  .legend b { font-weight: 600; color: #e6eaf6; }
+  .legend .row { display: flex; align-items: center; gap: .5rem; }
+  .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
+  .hint { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 3;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  .embed .back, .embed .legend, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="legend">
+    <div class="row"><span class="dot" style="background:#5aa0ff"></span> Trayectoria real (Lorenz)</div>
+    <div class="row"><span class="dot" style="background:#ff3b45"></span> Nube de part&iacute;culas</div>
+    <div class="row"><span class="dot" style="background:#ffffff"></span> Estado estimado</div>
+  </div>
+  <div class="hint">Arrastra para orbitar &middot; rueda o pellizco para acercar</div>
+  <script src="vendor/p5.min.js"></script>
+  <script>
+  // ----- Sistema de Lorenz + filtro de partículas bootstrap (port del Processing de V.E.)
+  const S = 10, R = 28, B = 8 / 3;     // parámetros de Lorenz
+  const h = 1e-3;                      // paso de Euler
+  const s2_state = h;                  // varianza del ruido de proceso
+  const s2_obs = 0.5;                  // varianza de observación
+  const N = 160;                       // nº de partículas
+  const STEPS = 12;                    // sub-pasos de integración por frame
+  const RESAMPLE_EVERY = 100;          // remuestreo cada 100 pasos
+  const TRAIL = 2600;                  // longitud de la estela
+  const SCALE = 9.5;                   // escala mundo -> pantalla
+
+  let x = -5.91652, y = -5.52332, z = 24.5723;   // estado real
+  let obs = x;
+  let Xp = new Float32Array(N), Yp = new Float32Array(N), Zp = new Float32Array(N);
+  let Xr = new Float32Array(N), Yr = new Float32Array(N), Zr = new Float32Array(N);
+  let llk = new Float32Array(N), w = new Float32Array(N);
+  let trail = [];
+  let step = 0;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function setup() {
+    createCanvas(windowWidth, windowHeight, WEBGL);
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
+    setAttributes('antialias', true);
+    for (let n = 0; n < N; n++) { Xp[n] = x; Yp[n] = y; Zp[n] = z; }
+    const hint = document.querySelector('.hint');
+    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
+  }
+
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function gauss() { return randomGaussian(); }
+
+  function simulate() {
+    for (let s = 0; s < STEPS; s++) {
+      step++;
+      // --- estado real (sin ruido de proceso, como el original) ---
+      const nx = x - h * S * (x - y);
+      const ny = y + h * (R * x - y - x * z);
+      const nz = z + h * (x * y - B * z);
+      x = nx; y = ny; z = nz;
+      obs = x + Math.sqrt(s2_obs) * gauss();
+      trail.push(x, y, z);
+      if (trail.length > TRAIL * 3) trail.splice(0, trail.length - TRAIL * 3);
+
+      // --- propagación de partículas (con ruido de proceso) ---
+      const sd = Math.sqrt(s2_state);
+      for (let n = 0; n < N; n++) {
+        const ox = Xp[n], oy = Yp[n], oz = Zp[n];
+        Xp[n] = ox - h * S * (ox - oy) + sd * gauss();
+        Yp[n] = oy + h * (R * Xp[n] - oy - ox * oz) + sd * gauss();
+        Zp[n] = oz + h * (ox * oy - B * oz) + sd * gauss();
+      }
+
+      // --- pesado + remuestreo (filtro bootstrap) ---
+      if (step % RESAMPLE_EVERY === 0) {
+        let mx = -Infinity;
+        for (let n = 0; n < N; n++) { llk[n] = -(1 / (2 * s2_obs)) * (obs - Xp[n]) * (obs - Xp[n]); if (llk[n] > mx) mx = llk[n]; }
+        let sum = 0;
+        for (let n = 0; n < N; n++) { w[n] = Math.exp(llk[n] - mx); sum += w[n]; }
+        for (let n = 0; n < N; n++) w[n] /= sum;
+        for (let n = 0; n < N; n++) {
+          let u = Math.random(), idx = 0, acc = w[0];
+          while (u > acc && idx < N - 1) { idx++; acc += w[idx]; }
+          Xr[n] = Xp[idx]; Yr[n] = Yp[idx]; Zr[n] = Zp[idx];
+        }
+        [Xp, Xr] = [Xr, Xp]; [Yp, Yr] = [Yr, Yp]; [Zp, Zr] = [Zr, Zp];
+      }
+    }
+  }
+
+  // mundo (lorenz) -> coords de dibujo: z arriba, centrado en el atractor
+  function vx(px) { return px * SCALE; }
+  function vy(pz) { return -(pz - 25) * SCALE; }
+  function vz(py) { return py * SCALE; }
+
+  function draw() {
+    background(3, 4, 10);
+    orbitControl(1.1, 1.1, 0.08);        // ratón + táctil
+    rotateY(frameCount * 0.0016);        // deriva suave mientras corre
+    rotateX(-0.22);
+
+    simulate();
+
+    blendMode(ADD);
+    noFill();
+
+    // estela del estado real (atractor)
+    const L = trail.length;
+    stroke(70, 140, 255, 150);
+    strokeWeight(1.6);
+    beginShape();
+    for (let i = 0; i < L; i += 3) vertex(vx(trail[i]), vy(trail[i + 2]), vz(trail[i + 1]));
+    endShape();
+
+    // nube de partículas
+    stroke(255, 55, 65, 170);
+    strokeWeight(4.5);
+    beginShape(POINTS);
+    for (let n = 0; n < N; n++) vertex(vx(Xp[n]), vy(Zp[n]), vz(Yp[n]));
+    endShape();
+
+    // media de partículas (estado estimado)
+    let mxp = 0, myp = 0, mzp = 0;
+    for (let n = 0; n < N; n++) { mxp += Xp[n]; myp += Yp[n]; mzp += Zp[n]; }
+    mxp /= N; myp /= N; mzp /= N;
+    stroke(255, 255, 255, 230);
+    strokeWeight(11);
+    point(vx(mxp), vy(mzp), vz(myp));
+
+    // estado real exacto
+    stroke(150, 200, 255, 220);
+    strokeWeight(7);
+    point(vx(x), vy(z), vz(y));
+
+    blendMode(BLEND);
+  }
+  </script>
+</body>
+</html>
