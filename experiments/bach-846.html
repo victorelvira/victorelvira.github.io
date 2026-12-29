@@ -24,11 +24,14 @@
   .ctrl .lab { display: flex; justify-content: space-between; }
   .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
   input[type=range] { width: 100%; accent-color: #6f8bff; }
+  select { width: 100%; padding: .42rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; font: inherit; cursor: pointer; }
   .row { display: flex; gap: .5rem; }
   .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
     border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
   .row button:hover { background: #1b2238; }
   .row button.on { background: #24305a; border-color: #46568a; color: #fff; }
+  #wheelCtrls { display: grid; gap: .75rem; }
   .fold { all: unset; cursor: pointer; color: #8fa0d6; font-size: 15px; line-height: 1; padding: 0 .25rem; float: right; }
   .fold:hover { color: #fff; }
   .mini { all: unset; cursor: pointer; color: #8fa0d6; font-size: 13px; padding: 0 .2rem; border-radius: 6px; }
@@ -63,18 +66,25 @@
 
   <div class="panel">
     <h3>Bach &middot; BWV 846 <button id="fold" class="fold" title="Plegar par&aacute;metros">&minus;</button></h3>
-    <p class="sub">Preludio n.&ordm; 1 en Do mayor &middot; El clave bien temperado</p>
+    <p class="sub">Preludio y fuga n.&ordm; 1 en Do mayor &middot; El clave bien temperado</p>
+    <div class="ctrl">
+      <div class="lab"><span>Vista</span></div>
+      <select id="view">
+        <option value="wheel">Rueda</option>
+        <option value="roll">Piano-roll</option>
+        <option value="chroma">Cromagrama</option>
+        <option value="ssm">Auto-similitud (SSM)</option>
+      </select>
+    </div>
     <div class="ctrl">
       <div class="lab"><span>Velocidad</span><span><button id="spdReset" class="mini" title="Velocidad 1&times;">&#8634;</button> <b id="spdv">1.0&times;</b></span></div>
       <input id="spd" type="range" min="0.25" max="3" value="1" step="0.05">
     </div>
-    <div class="row">
-      <button id="follow" class="on">Seguir el ahora</button>
+    <div id="wheelCtrls">
+      <div class="row"><button id="follow" class="on">Seguir el ahora</button></div>
+      <div class="row"><button id="layout">Disposici&oacute;n: espiral</button></div>
     </div>
-    <div class="row">
-      <button id="layout">Disposici&oacute;n: espiral</button>
-    </div>
-    <div class="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
+    <div class="cap" id="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
 
   <div class="transport">
@@ -86,7 +96,7 @@
     <button id="sound" class="ic" title="Sonido">&#128264;</button>
   </div>
 
-  <div class="hint">Activa el sonido &middot; arrastra la rueda para explorar &middot; &minus; pliega los par&aacute;metros</div>
+  <div class="hint">Activa el sonido &middot; arrastra para explorar &middot; cambia de vista arriba a la derecha</div>
 
   <script src="vendor/tone.min.js"></script>
   <script>
@@ -95,6 +105,7 @@
   const cv = document.getElementById('c');
   const ctx = cv.getContext('2d');
   const TWO_PI = Math.PI * 2;
+  const PCN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
   // ---- estado ----
   let NOTES = [];          // [{t, d, n}]
@@ -106,11 +117,14 @@
   let audioPtr = 0;        // siguiente nota por sonar
   let lastFrame = 0;
   let W = 0, H = 0, cx = 0, cy = 0, rMin = 0, rMax = 0, DPR = 1;
+  let view = 'wheel';      // 'wheel' | 'roll' | 'chroma' | 'ssm'
   let followNow = true;    // la rueda gira para mantener el "ahora" arriba
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
-  let layout = 'spiral';         // disposicion: 'spiral' (encoge radio) | 'rings' (anillos) | 'bar' (reloj por compas)
+  let layout = 'spiral';         // disposicion de la rueda: 'spiral' | 'rings' | 'bar'
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
+  let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
+  let scrubPxPerSec = 0;         // escala px->seg para scrub horizontal (la fija cada vista)
 
   // ---- audio (WebAudio puro: sinte pluck aditivo, usado como fallback) ----
   let AC = null, master = null;
@@ -198,11 +212,10 @@
   function radius(p) {
     return rMin + (p - MINP) / (MAXP - MINP) * (rMax - rMin);
   }
-  // fase angular de la rueda
   function phiNow() {
     return followNow ? (-FREQ * playT - Math.PI / 2) : frozenPhi;
   }
-  // fase [0,1) dentro del compas que contiene el instante t (en tiempo musical real)
+  // fase [0,1) dentro del compas que contiene el instante t (tiempo musical real)
   function barPhase(t) {
     const n = BARS.length;
     if (n < 2) return (t / DUR) % 1;
@@ -219,24 +232,32 @@
     const span = (BARS[lo + 1] - BARS[lo]) || 1;
     return (t - BARS[lo]) / span;
   }
-  // angulo de un instante t segun la disposicion activa
   function angleFor(t, phi) {
-    if (layout === 'bar') return barPhase(t) * TWO_PI - Math.PI / 2;  // reloj: inicio de compas arriba
+    if (layout === 'bar') return barPhase(t) * TWO_PI - Math.PI / 2;
     return FREQ * t + phi;
   }
+  function wedge(ox, oy, r0, r1, a0, a1, style) {
+    ctx.beginPath();
+    ctx.arc(ox, oy, r1, a0, a1);
+    ctx.arc(ox, oy, r0, a1, a0, true);
+    ctx.closePath();
+    ctx.fillStyle = style; ctx.fill();
+  }
 
-  function drawGuides(phi) {
+  // ======== VISTA: RUEDA ========
+  function drawWheel() {
+    const phi = phiNow();
     ctx.lineWidth = 1;
     for (let p = Math.ceil(MINP / 12) * 12; p <= MAXP; p++) {
       const pc = ((p % 12) + 12) % 12;
-      if (pc === 0) {              // C: tonica, anillo solido + etiqueta
+      if (pc === 0) {
         const r = radius(p);
         ctx.strokeStyle = 'rgba(120,140,190,.16)';
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, TWO_PI); ctx.stroke();
         ctx.fillStyle = 'rgba(150,170,210,.45)';
         ctx.font = '11px system-ui';
         ctx.fillText('C' + (Math.floor(p / 12) - 1), cx + 4, cy - r - 4);
-      } else if (pc === 7) {       // G: dominante, anillo punteado tenue
+      } else if (pc === 7) {
         const r = radius(p);
         ctx.strokeStyle = 'rgba(120,140,190,.07)';
         ctx.setLineDash([2, 5]);
@@ -244,29 +265,185 @@
         ctx.setLineDash([]);
       }
     }
-    // radios de los tiempos (solo en modo reloj)
     if (layout === 'bar') {
       for (let b = 0; b < BEATS; b++) {
         const ba = b / BEATS * TWO_PI - Math.PI / 2;
         ctx.strokeStyle = b === 0 ? 'rgba(150,175,235,.18)' : 'rgba(120,140,190,.08)';
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + rMax * Math.cos(ba), cy + rMax * Math.sin(ba));
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + rMax * Math.cos(ba), cy + rMax * Math.sin(ba)); ctx.stroke();
       }
     }
-    // aguja del "ahora"
     const na = angleFor(playT, phi);
     const ca = Math.cos(na), sa = Math.sin(na);
-    ctx.strokeStyle = 'rgba(150,175,235,.4)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(150,175,235,.4)'; ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(cx + rMin * 0.2 * ca, cy + rMin * 0.2 * sa);
-    ctx.lineTo(cx + rMax * ca, cy + rMax * sa);
-    ctx.stroke();
+    ctx.lineTo(cx + rMax * ca, cy + rMax * sa); ctx.stroke();
+
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
+      const rp = radius(p);
+      const sounding = nt <= playT && playT < nt + d;
+      const a = angleFor(nt, phi);
+      let r, col;
+      if (nt > playT) {
+        r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
+        const fade = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
+        col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
+      } else {
+        r = rp;
+        col = 'rgba(255,140,90,.5)';
+      }
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      if (sounding) {
+        ctx.shadowColor = 'rgba(180,205,255,.9)'; ctx.shadowBlur = 16;
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TWO_PI); ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TWO_PI); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
 
+  // ======== VISTA: PIANO-ROLL ========
+  function drawRoll() {
+    const padL = 46, padR = 18, padT = 22, padB = 96;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const span = 14, aheadFrac = 0.34;
+    const t0 = playT - span * aheadFrac, t1 = t0 + span;
+    const range = (MAXP - MINP) || 1;
+    const xOf = t => padL + (t - t0) / span * plotW;
+    const yOf = p => padT + (MAXP - p) / range * plotH;
+    const rowH = plotH / (range + 1);
+    scrubPxPerSec = plotW / span;
+
+    ctx.font = '10px system-ui';
+    for (let p = Math.ceil(MINP / 12) * 12; p <= MAXP; p += 12) {
+      const y = yOf(p);
+      ctx.strokeStyle = 'rgba(120,140,190,.14)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillStyle = 'rgba(150,170,210,.5)'; ctx.fillText('C' + (p / 12 - 1), 6, y + 3);
+    }
+    ctx.strokeStyle = 'rgba(120,140,190,.10)'; ctx.lineWidth = 1;
+    for (let b = 0; b < BARS.length; b++) {
+      const bt = BARS[b]; if (bt < t0 || bt > t1) continue;
+      const x = xOf(bt);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
+      if (nt + d < t0 || nt > t1) continue;
+      const x = xOf(nt), w = Math.max(2, d / span * plotW);
+      const y = yOf(p) - rowH * 0.42, h = Math.max(2, rowH * 0.84);
+      const sounding = nt <= playT && playT < nt + d;
+      if (sounding) ctx.fillStyle = 'rgba(255,255,255,.96)';
+      else if (nt > playT) ctx.fillStyle = 'rgba(110,150,255,.75)';
+      else ctx.fillStyle = 'rgba(255,150,100,.6)';
+      ctx.fillRect(x, y, w, h);
+    }
+    const xp = xOf(playT);
+    ctx.strokeStyle = 'rgba(180,205,255,.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xp, padT - 4); ctx.lineTo(xp, padT + plotH + 4); ctx.stroke();
+  }
+
+  // ======== VISTA: CROMAGRAMA (clases de tono) ========
+  function drawChroma() {
+    const ox = W / 2, oy = (H - 70) / 2 + 8;
+    const R = Math.min(W, H - 150) * 0.42, r0 = R * 0.3;
+    const win = ((BARS[1] - BARS[0]) || 2) * 2;   // ventana ~2 compases
+    const w = new Array(12).fill(0);
+    const snd = new Array(12).fill(false);
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i].t, d = NOTES[i].d, pc = ((NOTES[i].n % 12) + 12) % 12;
+      const ov = Math.min(nt + d, playT) - Math.max(nt, playT - win);
+      if (ov > 0) w[pc] += ov;
+      if (nt <= playT && playT < nt + d) snd[pc] = true;
+    }
+    let maxw = 1e-6;
+    for (let k = 0; k < 12; k++) maxw = Math.max(maxw, w[k]);
+    ctx.strokeStyle = 'rgba(120,140,190,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(ox, oy, r0, 0, TWO_PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ox, oy, R, 0, TWO_PI); ctx.stroke();
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * TWO_PI - Math.PI / 2;
+      const half = Math.PI / 12 * 0.86;
+      const frac = w[k] / maxw;
+      const rr = r0 + (R - r0) * frac;
+      const hue = (k * 30) % 360;
+      wedge(ox, oy, r0, R, a - half, a + half, 'hsla(' + hue + ',60%,45%,0.10)');
+      if (frac > 0.01) wedge(ox, oy, r0, rr, a - half, a + half,
+        'hsla(' + hue + ',72%,' + (snd[k] ? 70 : 52) + '%,' + (snd[k] ? 0.95 : 0.72) + ')');
+      const lx = ox + (R + 16) * Math.cos(a), ly = oy + (R + 16) * Math.sin(a);
+      ctx.fillStyle = snd[k] ? 'rgba(255,255,255,.95)' : 'rgba(170,185,220,.72)';
+      ctx.font = (snd[k] ? 'bold ' : '') + '12px system-ui';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(PCN[k], lx, ly);
+    }
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    scrubPxPerSec = 0;
+  }
+
+  // ======== VISTA: MATRIZ DE AUTO-SIMILITUD (SSM) ========
+  let ssmCanvas = null, ssmN = 0;
+  function buildSSM() {
+    if (!NOTES.length) return;
+    const n = Math.max(80, Math.min(300, Math.round(DUR / 0.8)));
+    const fd = DUR / n;
+    const chroma = Array.from({ length: n }, () => new Float32Array(12));
+    for (let i = 0; i < NOTES.length; i++) {
+      const nt = NOTES[i].t, d = NOTES[i].d, pc = ((NOTES[i].n % 12) + 12) % 12;
+      let fs = Math.floor(nt / fd), fe = Math.floor((nt + d) / fd);
+      if (fs < 0) fs = 0; if (fe > n - 1) fe = n - 1;
+      for (let f = fs; f <= fe; f++) {
+        const ov = Math.min((f + 1) * fd, nt + d) - Math.max(f * fd, nt);
+        if (ov > 0) chroma[f][pc] += ov;
+      }
+    }
+    for (let f = 0; f < n; f++) {
+      let s = 0; for (let k = 0; k < 12; k++) s += chroma[f][k] * chroma[f][k];
+      s = Math.sqrt(s); if (s > 0) for (let k = 0; k < 12; k++) chroma[f][k] /= s;
+    }
+    const off = document.createElement('canvas'); off.width = n; off.height = n;
+    const octx = off.getContext('2d'); const img = octx.createImageData(n, n); const dta = img.data;
+    for (let i = 0; i < n; i++) {
+      const ai = chroma[i];
+      for (let j = 0; j < n; j++) {
+        const aj = chroma[j]; let s = 0;
+        for (let k = 0; k < 12; k++) s += ai[k] * aj[k];
+        const v = Math.pow(s, 2.6);   // gamma: realza las repeticiones reales (todo se parece en Do mayor)
+        const idx = (i * n + j) * 4;
+        dta[idx] = 8 + v * 247; dta[idx + 1] = 11 + v * 219; dta[idx + 2] = 26 + v * 154; dta[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ssmCanvas = off; ssmN = n;
+  }
+  function drawSSM() {
+    if (!ssmCanvas) {
+      ctx.fillStyle = '#8b95b5'; ctx.font = '13px system-ui';
+      ctx.fillText('Calculando matriz\u2026', 24, 40); return;
+    }
+    const top = 22, bottom = 96;
+    const size = Math.min(W - 40, H - top - bottom);
+    const x0 = (W - size) / 2, y0 = top;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(ssmCanvas, x0, y0, size, size);
+    ctx.strokeStyle = 'rgba(120,140,190,.3)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x0, y0, size, size);
+    const f = Math.max(0, Math.min(1, playT / DUR));
+    const px = x0 + f * size, py = y0 + f * size;
+    ctx.strokeStyle = 'rgba(180,205,255,.55)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x0 + size, py); ctx.stroke();
+    scrubPxPerSec = size / DUR;
+  }
+
+  // ---- bucle ----
   function frame(ts) {
     requestAnimationFrame(frame);
     const dt = lastFrame ? Math.min((ts - lastFrame) / 1000, 0.1) : 0;
@@ -284,42 +461,14 @@
     }
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#03040a';
     ctx.fillRect(0, 0, W, H);
 
-    const phi = phiNow();
-    drawGuides(phi);
-
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < NOTES.length; i++) {
-      const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
-      const rp = radius(p);
-      const sounding = nt <= playT && playT < nt + d;
-      const a = angleFor(nt, phi);
-      let r, col;
-      if (nt > playT) {
-        // futuro azul; en 'spiral' encoge el radio hacia el centro, en 'rings' queda en su anillo
-        r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
-        const fade = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
-        col = 'rgba(110,150,255,' + fade.toFixed(3) + ')';
-      } else {
-        // tocada: se queda en su anillo (legible), calida
-        r = rp;
-        col = 'rgba(255,140,90,.5)';
-      }
-      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-      if (sounding) {
-        ctx.shadowColor = 'rgba(180,205,255,.9)';
-        ctx.shadowBlur = 16;
-        ctx.fillStyle = 'rgba(255,255,255,.95)';
-        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, TWO_PI); ctx.fill();
-        ctx.shadowBlur = 0;
-      } else {
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TWO_PI); ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
+    if (view === 'wheel') drawWheel();
+    else if (view === 'roll') drawRoll();
+    else if (view === 'chroma') drawChroma();
+    else if (view === 'ssm') drawSSM();
 
     if (!embed) updateSeek();
   }
@@ -343,6 +492,7 @@
     FREQ = TWO_PI / DUR;
     MINP = Math.min.apply(null, NOTES.map(n => n.n));
     MAXP = Math.max.apply(null, NOTES.map(n => n.n));
+    buildSSM();
     resize();
     if (!embed) ttot.textContent = fmt(DUR);
     playT = embed ? DUR * 0.28 : 0;
@@ -353,7 +503,24 @@
     requestAnimationFrame(frame);
   }
 
+  const CAPS = {
+    wheel: 'Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c\u00e1lidas.',
+    roll: 'Tiempo \u2192 derecha, tono \u2191. La l\u00ednea vertical es el ahora. Arrastra en horizontal para explorar.',
+    chroma: '12 clases de tono en c\u00edrculo. Cada sector crece con lo que ha sonado en los \u00faltimos compases: la armon\u00eda.',
+    ssm: 'Cada punto compara dos instantes de la pieza: claro = parecido. Los bloques y diagonales son repeticiones.'
+  };
+
   if (!embed) {
+    const viewSel = document.getElementById('view');
+    const wheelCtrls = document.getElementById('wheelCtrls');
+    const capEl = document.getElementById('cap');
+    viewSel.addEventListener('change', () => {
+      view = viewSel.value;
+      wheelCtrls.style.display = view === 'wheel' ? '' : 'none';
+      capEl.textContent = CAPS[view];
+      scrubMode = view === 'wheel' ? 'angle' : view === 'chroma' ? 'none' : 'x';
+      cv.style.cursor = scrubMode === 'none' ? 'default' : 'grab';
+    });
     document.getElementById('spd').addEventListener('input', e => {
       speed = parseFloat(e.target.value);
       document.getElementById('spdv').textContent = speed.toFixed(2).replace(/0$/, '') + '\u00d7';
@@ -364,7 +531,7 @@
       document.getElementById('spdv').textContent = '1.0\u00d7';
     });
     document.getElementById('follow').addEventListener('click', e => {
-      if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;  // congela sin salto
+      if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;
       followNow = !followNow;
       e.target.classList.toggle('on', followNow);
     });
@@ -375,7 +542,7 @@
     });
     document.getElementById('pause').addEventListener('click', e => {
       running = !running;
-      e.currentTarget.innerHTML = running ? '&#9208;' : '&#9654;';  // pausa / play
+      e.currentTarget.innerHTML = running ? '&#9208;' : '&#9654;';
     });
     document.getElementById('restart').addEventListener('click', () => {
       playT = 0; audioPtr = 0;
@@ -412,8 +579,8 @@
     barEl.addEventListener('change', () => { seeking = false; });
   }
 
-  // ---- arrastre (scrub) de la rueda para explorar ----
-  let scrubbing = false, lastAngle = 0, wasRunning = true;
+  // ---- arrastre (scrub) para explorar ----
+  let scrubbing = false, lastAngle = 0, lastX = 0, wasRunning = true;
   function pointerAngle(clientX, clientY) {
     const rect = cv.getBoundingClientRect();
     return Math.atan2((clientY - rect.top) - cy, (clientX - rect.left) - cx);
@@ -432,22 +599,30 @@
     }
   }
   cv.addEventListener('pointerdown', e => {
+    if (scrubMode === 'none') return;
     scrubbing = true; wasRunning = running; running = false;
-    lastAngle = pointerAngle(e.clientX, e.clientY);
+    if (scrubMode === 'angle') lastAngle = pointerAngle(e.clientX, e.clientY);
+    else lastX = e.clientX;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     cv.style.cursor = 'grabbing';
   });
   cv.addEventListener('pointermove', e => {
     if (!scrubbing) return;
-    const a = pointerAngle(e.clientX, e.clientY);
-    let dA = a - lastAngle;
-    dA = Math.atan2(Math.sin(dA), Math.cos(dA));   // desenrollar a [-pi, pi]
-    lastAngle = a;
-    scrubBy(-dA / FREQ);               // CCW = adelante
+    if (scrubMode === 'angle') {
+      const a = pointerAngle(e.clientX, e.clientY);
+      let dA = a - lastAngle;
+      dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+      lastAngle = a;
+      scrubBy(-dA / FREQ);             // CCW = adelante
+    } else if (scrubMode === 'x') {
+      const dx = e.clientX - lastX; lastX = e.clientX;
+      if (scrubPxPerSec > 0) scrubBy(dx / scrubPxPerSec);   // derecha = adelante
+    }
   });
   function endScrub() {
     if (!scrubbing) return;
-    scrubbing = false; running = wasRunning; cv.style.cursor = 'grab';
+    scrubbing = false; running = wasRunning;
+    cv.style.cursor = scrubMode === 'none' ? 'default' : 'grab';
   }
   cv.addEventListener('pointerup', endScrub);
   cv.addEventListener('pointercancel', endScrub);
