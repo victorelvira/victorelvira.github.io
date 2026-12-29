@@ -22,7 +22,7 @@
   <meta property="og:url" content="https://victorelvira.github.io/projects/artatlas.html">
   <link rel="stylesheet" href="artatlas/vendor/leaflet.css">
   <link rel="stylesheet" href="artatlas/vendor/MarkerCluster.css">
-  <link rel="stylesheet" href="artatlas/style.css?v=1.37.8">
+  <link rel="stylesheet" href="artatlas/style.css?v=1.38.0">
 <link rel="canonical" href="https://victorelvira.github.io/projects/artatlas.html">
 </head>
 <body>
@@ -70,6 +70,15 @@
          disappears (display:contents) and the layout is exactly as it was -->
     <div id="bar-rail">
     <span id="painters" class="painters primary"></span>
+    <!-- The subject axis (Víctor, 2026-12-29): nine kinds, and inside the one you unfold, the
+         themes its own works carry. The category is the door and the iconography is the room, so
+         this one button reaches both the broad question ("show me the still lifes") and the exact
+         one ("show me every Crucifixion") that used to be reachable only from a ficha's tags. -->
+    <span id="cat-wrap" class="painters">
+      <button type="button" id="cat-btn" class="chip" aria-expanded="false" aria-controls="cat-pop"
+              title="Browse by what the painting shows">🗂 Subject ▾</button>
+      <div id="cat-pop" class="pop" hidden></div>
+    </span>
     <!-- everything except the painter button folds behind one quiet button, right beside it, with a
          summary of what is set (the shape Víctor liked in Paris_JEP) -->
     <button type="button" id="filters-toggle" class="chip ftoggle" aria-expanded="false" aria-controls="filters">
@@ -365,7 +374,7 @@
 
   <script src="artatlas/vendor/leaflet.js"></script>
   <script src="artatlas/vendor/leaflet.markercluster.js"></script>
-  <script src="artatlas/app.js?v=1.37.8"></script>
+  <script src="artatlas/app.js?v=1.38.0"></script>
 <!-- Tracking: Google Analytics tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>

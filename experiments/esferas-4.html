@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cuatro esferas · Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4; font: 14px system-ui; overflow: hidden; }
+  body { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 2px; width: 100vw; height: 100vh; height: 100dvh; background: #06070e; }
+  .cell { position: relative; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas.grabbing { cursor: grabbing; }
+  .cap { position: absolute; left: .7rem; bottom: .55rem; z-index: 2; pointer-events: none;
+    font: 600 10.5px/1 system-ui; letter-spacing: .14em; text-transform: uppercase;
+    color: #c7cfe8; opacity: .62; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 5; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 5;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.6); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  .embed .back, .embed .hint { display: none !important; }
+  .embed canvas { cursor: default; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="hint">Arrastra cualquiera para girarla</div>
+
+  <script>
+  const vertexSource = `
+  attribute vec2 position;
+  void main() { gl_Position = vec4(position, 0.0, 1.0); }
+  `;
+  // Mismo shader que la esfera ondulante, pero con los dos colores como uniforms,
+  // para que cada esfera tenga su propia paleta.
+  const fragmentSource = `
+  precision highp float;
+  uniform vec2 resolution;
+  uniform float time;
+  uniform float spin;
+  uniform float tilt;
+  uniform float rings;
+  uniform float amp;
+  uniform float freq;
+  uniform vec3 colorA;
+  uniform vec3 colorB;
+  const int MAX = 64;
+
+  void main() {
+    vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / min(resolution.x, resolution.y);
+    p = mat2(0.983, 0.184, -0.184, 0.983) * p;
+    p.y -= tilt * 0.12;
+    vec3 light = vec3(0.001, 0.002, 0.006);
+    for (int i = 0; i < MAX; i++) {
+      if (float(i) >= rings) break;
+      float latitude = ((float(i) + 0.5) / rings - 0.5) * 3.141593;
+      float radius = cos(latitude);
+      vec2 ring = (p - vec2(0.0, 0.324 * sin(latitude))) / (radius * vec2(0.324, 0.086));
+      float angle = atan(ring.y, ring.x + 0.000001);
+      ring.y += amp * sin(freq * (angle + spin) + 5.0 * latitude - 1.4 * time + 1.5 * tilt);
+      float distance = abs(length(ring) - 1.0) * 0.086 * radius;
+      float face = cos(angle + spin);
+      float blend = smoothstep(-0.5, 0.5, face);
+      vec3 hue = mix(colorA, colorB, blend);
+      float core = exp(-distance * 620.0);
+      float halo = exp(-distance * 98.0);
+      float pulse = 0.76 + 0.24 * sin(10.0 * latitude + 4.0 * p.x - time);
+      light += pulse * (hue * (1.30 * core + 0.096 * halo) + vec3(0.41 * core));
+    }
+    light *= 0.93 + 0.07 * exp(-4.0 * dot(p, p));
+    gl_FragColor = vec4(pow(1.0 - exp(-light), vec3(0.84)), 1.0);
+  }
+  `;
+
+  // Las cuatro variaciones (carácter + paleta).
+  const PRESETS = [
+    { name: 'Zafiro',  rings: 31, amp: 0.10, freq: 3.0, a: [0.034, 0.200, 1.000], b: [1.000, 0.042, 0.085] },
+    { name: 'Selva',   rings: 46, amp: 0.15, freq: 5.0, a: [0.090, 1.000, 0.300], b: [1.000, 0.420, 0.020] },
+    { name: 'Aurora',  rings: 34, amp: 0.12, freq: 2.2, a: [0.000, 0.880, 1.000], b: [1.000, 0.030, 0.720] },
+    { name: 'Vórtice', rings: 24, amp: 0.23, freq: 4.0, a: [1.000, 0.820, 0.050], b: [0.550, 0.050, 1.000] },
+  ];
+
+  const prefersStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const embed = location.search.indexOf('embed') >= 0;
+  const hint = document.querySelector('.hint');
+  function hideHint() { if (hint) hint.classList.add('gone'); }
+
+  function compile(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+
+  // Crea una esfera en su propio canvas; devuelve un objeto con step(dt)+draw().
+  function makeSphere(canvas, preset) {
+    const gl = canvas.getContext('webgl', { alpha: false });
+    if (!gl) throw new Error('WebGL no disponible');
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertexSource));
+    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragmentSource));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    const u = (n) => gl.getUniformLocation(program, n);
+    const uRes = u('resolution'), uTime = u('time'), uSpin = u('spin'), uTilt = u('tilt'),
+          uRings = u('rings'), uAmp = u('amp'), uFreq = u('freq'), uA = u('colorA'), uB = u('colorB');
+
+    const BASE = prefersStill ? 0.0 : 0.14, ROT = 6.5;
+    let elapsed = 0, spin = Math.random() * 6.28, spinVel = BASE, tilt = 0, tiltTarget = 0;
+    let dragging = false, lastX = 0, lastY = 0, lastT = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; spinVel = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+      canvas.classList.add('grabbing');
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      hideHint();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dt = Math.max(0.016, (now - lastT) / 1000);
+      const w = canvas.clientWidth || 1, hh = canvas.clientHeight || 1;
+      const dx = (e.clientX - lastX) / w, dy = (e.clientY - lastY) / hh;
+      spin += dx * ROT; spinVel = (dx * ROT) / dt;
+      tiltTarget = Math.max(-1, Math.min(1, tiltTarget + dy * 2.0));
+      lastX = e.clientX; lastY = e.clientY; lastT = now;
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false; canvas.classList.remove('grabbing');
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    function step(dt, playing) {
+      if (playing) elapsed += dt;
+      if (!dragging) {
+        spin += spinVel * dt;
+        spinVel = BASE + (spinVel - BASE) * Math.pow(0.94, dt * 60);
+        tiltTarget *= Math.pow(0.90, dt * 60);
+      }
+      tilt += (tiltTarget - tilt) * Math.min(1, dt * 6);
+    }
+
+    function draw() {
+      const scale = Math.min(devicePixelRatio || 1, 1.3,
+        1100 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
+      const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+      const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+      gl.useProgram(program);
+      gl.viewport(0, 0, width, height);
+      gl.uniform2f(uRes, width, height);
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform1f(uSpin, spin);
+      gl.uniform1f(uTilt, tilt);
+      gl.uniform1f(uRings, preset.rings);
+      gl.uniform1f(uAmp, preset.amp);
+      gl.uniform1f(uFreq, preset.freq);
+      gl.uniform3f(uA, preset.a[0], preset.a[1], preset.a[2]);
+      gl.uniform3f(uB, preset.b[0], preset.b[1], preset.b[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    return { step, draw };
+  }
+
+  const spheres = [];
+  let failed = false;
+  PRESETS.forEach((preset) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-label', 'Esfera luminosa de anillos (' + preset.name + '); arrástrala para girarla');
+    const cap = document.createElement('span');
+    cap.className = 'cap'; cap.textContent = preset.name;
+    cell.appendChild(canvas); cell.appendChild(cap);
+    document.body.appendChild(cell);
+    try { spheres.push(makeSphere(canvas, preset)); }
+    catch (err) { console.error(err); failed = true; }
+  });
+
+  if (failed && !spheres.length) {
+    document.body.innerHTML = '<p style="margin:auto;color:#aeb7d6">Este navegador no ha podido iniciar WebGL.</p>';
+  } else {
+    let playing = !prefersStill, previous = null;
+    function tick(now) {
+      const dt = previous === null ? 0 : Math.min(now - previous, 100) / 1000;
+      previous = now;
+      for (const s of spheres) { s.step(dt, playing); s.draw(); }
+      requestAnimationFrame(tick);
+    }
+    if (embed) hideHint(); else setTimeout(hideHint, 6000);
+    requestAnimationFrame(tick);
+  }
+  </script>
+</body>
+</html>

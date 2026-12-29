@@ -116,6 +116,7 @@
          No hace falta tocar las tarjetas: solo esta lista.
          ============================================================ -->
     <script type="text/plain" id="pp-order">
+# BUILD:ORDER:START — generado desde _tools/projects.json por build_projects.py (no editar a mano)
 artatlas
 cultureatlas
 romechurches
@@ -134,9 +135,12 @@ plantas
 discursodelrey
 nobel
 icsds2026
+incendios
+# BUILD:ORDER:END
     </script>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mt-1" id="pp-grid-main">
+        <!-- BUILD:CARDS:START — generado desde _tools/projects.json por build_projects.py (no editar a mano) -->
         <!-- Interactive Atlas of Painting -->
         <div class="col" data-flang="es en fr it" data-theme="culture" data-type="ongoing" data-added="2026-08-25" data-updated="2026-12-26">
             <div class="card project-card">
@@ -341,18 +345,6 @@ icsds2026
             </div>
         </div>
 
-        <!-- Forest fires in Spain -->
-        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing" data-added="2026-12-28" data-updated="2026-12-28">
-            <div class="card project-card">
-                <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/incendios/og.jpg');"></div>
-                <div class="card-body">
-                    <p class="card-text text-muted" data-lang="en">Forest fires in Spain since 1968, week by week: when, where and how much burnt, from what cause, and how it has changed over the decades. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Los incendios forestales de España desde 1968, semana a semana: cuándo, dónde y cuánto ardió, por qué causa y cómo ha cambiado con las décadas. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <a href="/projects/incendios.html" class="stretched-link" data-goatcounter-click="personal_projects/open-incendios" data-goatcounter-title="open: incendios" aria-label="Open Forest fires in Spain"></a>
-                </div>
-            </div>
-        </div>
-
         <!-- ICSDS 2026 programme (congreso ya pasado: al final) -->
         <div class="col" data-flang="en" data-theme="science" data-type="event" data-added="2026-12-06" data-updated="2026-12-19">
             <div class="card project-card">
@@ -364,50 +356,23 @@ icsds2026
                 </div>
             </div>
         </div>
+
+        <!-- Forest fires in Spain -->
+        <div class="col" data-flang="es en" data-theme="science" data-type="ongoing" data-added="2026-12-28" data-updated="2026-12-28">
+            <div class="card project-card">
+                <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/incendios/og.jpg');"></div>
+                <div class="card-body">
+                    <p class="card-text text-muted" data-lang="en">Forest fires in Spain since 1968, week by week: when, where and how much burnt, from what cause, and how it has changed over the decades. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <p class="card-text text-muted" data-lang="es" hidden>Los incendios forestales de España desde 1968, semana a semana: cuándo, dónde y cuánto ardió, por qué causa y cómo ha cambiado con las décadas. <span class="badge bg-secondary lang-badge align-middle"></span></p>
+                    <a href="/projects/incendios.html" class="stretched-link" data-goatcounter-click="personal_projects/open-incendios" data-goatcounter-title="open: incendios" aria-label="Open Forest fires in Spain"></a>
+                </div>
             </div>
         </div>
-
+        <!-- BUILD:CARDS:END -->
     </div>
 
-    <!-- ───────── NIVEL C · borradores ocultos ─────────
-         Estos proyectos NO se muestran en la página ni entran en los filtros.
-         Para publicar uno: saca su <div class="col">…</div> de este comentario
-         y pégalo arriba, dentro de <div id="pp-grid-main">. -->
-    <!-- OCULTO
-        <div class="col" data-flang="es" data-theme="science" data-type="ongoing" data-added="2026-12-04" data-updated="2026-12-20">
-            <div class="card project-card">
-                <div class="project-thumb og" style="background-color:#16130e; background-image:url('/projects/caracol/og.jpg');"></div>
-                <div class="card-body">
-                    <p class="card-text text-muted" data-lang="en">Every located episode of Radio Euskadi's daily science programme since 2010, day by day, with its sources. Unofficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Todos los episodios localizados del programa diario de ciencia de Radio Euskadi desde 2010, día a día, con sus fuentes. No oficial. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <a href="/projects/caracol.html" class="stretched-link" data-goatcounter-click="personal_projects/open-caracol" data-goatcounter-title="open: caracol" aria-label="Abrir La mecánica del caracol: el archivo"></a>
-                </div>
-        <div class="col" data-flang="es" data-theme="cantabria" data-type="ongoing" data-added="2026-08-17" data-updated="2026-08-17">
-            <div class="card project-card">
-                <div class="project-thumb" style="background:#18BC9C;">
-                    <i class="fa-solid fa-calendar-days"></i>
-                </div>
-                <div class="card-body">
-                    <p class="card-text text-muted" data-lang="en">Events across Cantabria: festivals, concerts, theatre, and sport. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Eventos en Cantabria: fiestas, conciertos, teatro y deporte. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <a href="/projects/fiestas_cantabria.html" class="stretched-link" data-goatcounter-click="personal_projects/open-fiestas_cantabria" data-goatcounter-title="open: fiestas_cantabria" aria-label="Abrir Planes de Cantabria"></a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col" data-flang="es" data-theme="sports cantabria" data-type="ongoing" data-added="2026-08-18" data-updated="2026-08-18">
-            <div class="card project-card">
-                <div class="project-thumb" style="background:#3498DB;">
-                    <i class="fa-solid fa-table-tennis-paddle-ball"></i>
-                </div>
-                <div class="card-body">
-                    <p class="card-text text-muted" data-lang="en">Map of Basque-pelota courts in Cantabria and the Basque Country. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <p class="card-text text-muted" data-lang="es" hidden>Mapa de frontones en Cantabria y el País Vasco. <span class="badge bg-secondary lang-badge align-middle"></span></p>
-                    <a href="/projects/frontones.html" class="stretched-link" data-goatcounter-click="personal_projects/open-frontones" data-goatcounter-title="open: frontones" aria-label="Abrir Frontones"></a>
-                </div>
-            </div>
-        </div>
-    -->
+    <!-- Borradores ocultos (online:false) viven en _tools/projects.json;
+         se publican poniendo online:true y regenerando con build_projects.py. -->
 </div>
 
 <!-- Footer (inyectado por scripts.js) -->

@@ -1547,3 +1547,59 @@ body.galaxy-tree #galaxy-hint, body.galaxy-tree #galaxy-legend, body.galaxy-tree
 /* the language chooser is the least used control in the bar: it goes to the far right, so the three
    buttons that are used (where I am, share, the painters) sit together beside the title */
 #bar #langsel { margin-left: 2px; align-self: center; }
+
+/* ══ The subject axis: nine categories, and the themes inside the one that is open ══════════════
+   The panel is a sibling of the painter popover and borrows its shape: fixed to the screen, pinned
+   under its button, because on a phone the button lives in a sideways-scrolling rail that would
+   clip anything drawn inside it. */
+#cat-pop {
+  /* above Leaflet's own corners, which sit at 1000: at 900 the zoom buttons and the OpenStreetMap
+     credit were drawn on top of the panel */
+  position: fixed; top: var(--pop-top, 86px); left: var(--pop-left, 12px); z-index: 1200;
+  width: min(360px, 94vw); max-height: min(72vh, 560px); overflow-y: auto;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.16); padding: 8px;
+}
+#cat-pop[hidden] { display: none; }
+.cat-wait { padding: 10px 6px; color: #8a7458; font-size: 13px; }
+.cat-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; }
+.cat-row.open { background: #fcfaf5; border-radius: 8px; }
+/* the row itself: a glyph, the name, and how many works are behind it */
+.cat-pick {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  padding: 7px 8px; border: 0; background: none; border-radius: 8px; color: inherit;
+}
+.cat-pick:hover { background: #f1e6d2; }
+.cat-pick.on { background: #e9dcc2; font-weight: 600; }
+.cat-g { width: 1.3em; text-align: center; flex: 0 0 auto; }
+.cat-l { flex: 1 1 auto; min-width: 0; }
+.cat-n { flex: 0 0 auto; color: #8a7458; font-size: 12px; font-variant-numeric: tabular-nums; }
+/* the caret that unfolds the iconography, with the number of themes on it */
+.cat-more {
+  font: inherit; font-size: 12px; color: #8a7458; cursor: pointer; white-space: nowrap;
+  padding: 4px 7px; border: 1px solid transparent; background: none; border-radius: 6px;
+}
+.cat-more:hover { background: #f1e6d2; border-color: #cbb68e; color: #4a3722; }
+/* the room behind the door: the themes this category's own works carry */
+.cat-themes {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px;
+  padding: 2px 8px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px;
+}
+.cat-rest { align-self: center; color: #a3937c; font-size: 12px; padding: 0 4px; }
+/* the category tag on a ficha: the same shape as a theme tag but filled, because it is the broader
+   of the two and stands in front of them */
+.wtheme.wcat { background: #e9dcc2; border-color: #cbb68e; color: #4a3722; font-weight: 600; }
+.wtheme.wcat:hover { background: #e0cfae; }
+
+/* The subject panel on a phone. This has to sit at the very end of the file: the rule above gives
+   it `left: var(--pop-left)`, app.js sets that property to the button's own corner, and the two
+   have the same specificity, so whichever comes last wins. Hung from the button it started at
+   x=194 on a 375px screen and ran 170px past the right edge, taking the counts and the carets
+   with it. Pinned to both margins instead, like the painter list. */
+@media (max-width: 640px), (max-height: 520px) and (max-width: 1000px) {
+  #cat-pop {
+    left: 10px; right: 10px; width: auto;
+    max-height: calc(100vh - var(--pop-top, 86px) - 90px);
+  }
+}
