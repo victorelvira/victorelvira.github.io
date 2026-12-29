@@ -108,7 +108,9 @@
   let W = 0, H = 0, cx = 0, cy = 0, rMin = 0, rMax = 0, DPR = 1;
   let followNow = true;    // la rueda gira para mantener el "ahora" arriba
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
-  let layout = 'spiral';         // disposicion: 'spiral' (encoge radio) | 'rings' (anillos concentricos)
+  let layout = 'spiral';         // disposicion: 'spiral' (encoge radio) | 'rings' (anillos) | 'bar' (reloj por compas)
+  let BARS = [];                 // tiempos de inicio de cada compas (s)
+  let BEATS = 4;                 // tiempos por compas
 
   // ---- audio (WebAudio puro: sinte pluck aditivo, usado como fallback) ----
   let AC = null, master = null;
@@ -200,6 +202,28 @@
   function phiNow() {
     return followNow ? (-FREQ * playT - Math.PI / 2) : frozenPhi;
   }
+  // fase [0,1) dentro del compas que contiene el instante t (en tiempo musical real)
+  function barPhase(t) {
+    const n = BARS.length;
+    if (n < 2) return (t / DUR) % 1;
+    if (t <= BARS[0]) return 0;
+    if (t >= BARS[n - 1]) {
+      const span = (BARS[n - 1] - BARS[n - 2]) || 1;
+      return ((t - BARS[n - 1]) / span) % 1;
+    }
+    let lo = 0, hi = n - 1;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (BARS[mid] <= t) lo = mid; else hi = mid;
+    }
+    const span = (BARS[lo + 1] - BARS[lo]) || 1;
+    return (t - BARS[lo]) / span;
+  }
+  // angulo de un instante t segun la disposicion activa
+  function angleFor(t, phi) {
+    if (layout === 'bar') return barPhase(t) * TWO_PI - Math.PI / 2;  // reloj: inicio de compas arriba
+    return FREQ * t + phi;
+  }
 
   function drawGuides(phi) {
     ctx.lineWidth = 1;
@@ -220,8 +244,20 @@
         ctx.setLineDash([]);
       }
     }
+    // radios de los tiempos (solo en modo reloj)
+    if (layout === 'bar') {
+      for (let b = 0; b < BEATS; b++) {
+        const ba = b / BEATS * TWO_PI - Math.PI / 2;
+        ctx.strokeStyle = b === 0 ? 'rgba(150,175,235,.18)' : 'rgba(120,140,190,.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + rMax * Math.cos(ba), cy + rMax * Math.sin(ba));
+        ctx.stroke();
+      }
+    }
     // aguja del "ahora"
-    const na = FREQ * playT + phi;
+    const na = angleFor(playT, phi);
     const ca = Math.cos(na), sa = Math.sin(na);
     ctx.strokeStyle = 'rgba(150,175,235,.4)';
     ctx.lineWidth = 1.5;
@@ -259,7 +295,7 @@
       const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
       const rp = radius(p);
       const sounding = nt <= playT && playT < nt + d;
-      const a = FREQ * nt + phi;
+      const a = angleFor(nt, phi);
       let r, col;
       if (nt > playT) {
         // futuro azul; en 'spiral' encoge el radio hacia el centro, en 'rings' queda en su anillo
@@ -302,6 +338,8 @@
   function setup(data) {
     NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2] }));
     DUR = data.duration;
+    BARS = data.bars || [];
+    BEATS = data.beatsPerBar || 4;
     FREQ = TWO_PI / DUR;
     MINP = Math.min.apply(null, NOTES.map(n => n.n));
     MAXP = Math.max.apply(null, NOTES.map(n => n.n));
@@ -331,8 +369,9 @@
       e.target.classList.toggle('on', followNow);
     });
     document.getElementById('layout').addEventListener('click', e => {
-      layout = layout === 'spiral' ? 'rings' : 'spiral';
-      e.target.textContent = 'Disposici\u00f3n: ' + (layout === 'spiral' ? 'espiral' : 'anillos');
+      layout = layout === 'spiral' ? 'rings' : layout === 'rings' ? 'bar' : 'spiral';
+      const names = { spiral: 'espiral', rings: 'anillos', bar: 'reloj' };
+      e.target.textContent = 'Disposici\u00f3n: ' + names[layout];
     });
     document.getElementById('pause').addEventListener('click', e => {
       running = !running;
