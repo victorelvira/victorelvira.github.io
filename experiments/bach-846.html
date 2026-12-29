@@ -71,6 +71,7 @@
     <div class="cap">Radio = altura del tono. Futuras en azul espiralan hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
   <div class="hint">Activa el sonido &middot; prueba el giro y "Seguir el ahora" &middot; arrastra la barra</div>
+  <script src="vendor/tone.min.js"></script>
   <script>
   "use strict";
   const embed = location.search.indexOf('embed') >= 0;
@@ -127,6 +128,42 @@
       o.start(now);
       o.stop(now + rel + 0.05);
     }
+  }
+
+  // ---- piano con muestras (Tone.js Sampler, Salamander) + fallback al sinte ----
+  let piano = null, pianoReady = false, useFallback = false;
+  function initPiano() {
+    if (typeof Tone === 'undefined') { useFallback = true; initAudio(); setSoundLabel(); return; }
+    piano = new Tone.Sampler({
+      urls: {
+        A1: 'A1.mp3', C2: 'C2.mp3', 'D#2': 'Ds2.mp3', 'F#2': 'Fs2.mp3',
+        A2: 'A2.mp3', C3: 'C3.mp3', 'D#3': 'Ds3.mp3', 'F#3': 'Fs3.mp3',
+        A3: 'A3.mp3', C4: 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3',
+        A4: 'A4.mp3', C5: 'C5.mp3', 'D#5': 'Ds5.mp3', 'F#5': 'Fs5.mp3',
+        A5: 'A5.mp3', C6: 'C6.mp3', 'D#6': 'Ds6.mp3', 'F#6': 'Fs6.mp3', A6: 'A6.mp3'
+      },
+      baseUrl: 'https://tonejs.github.io/audio/salamander/',
+      release: 1,
+      onload: () => { pianoReady = true; setSoundLabel(); },
+      onerror: () => { useFallback = true; initAudio(); setSoundLabel(); }
+    }).toDestination();
+    if (Tone.Destination && Tone.Destination.volume) Tone.Destination.volume.value = -7;
+  }
+  function trigger(n, d) {
+    const rel = Math.min(Math.max(d / Math.max(speed, 0.001), 0.2), 3.0);
+    if (pianoReady && piano) {
+      try { piano.triggerAttackRelease(Tone.Frequency(n, 'midi').toNote(), rel, undefined, 0.7); } catch (e) {}
+    } else if (useFallback) {
+      pluck(n, d);
+    }
+  }
+  function setSoundLabel() {
+    const b = document.getElementById('sound');
+    if (!b) return;
+    if (!audioOn) { b.innerHTML = '&#128264; Sonido'; b.classList.remove('on'); return; }
+    b.classList.add('on');
+    if (!pianoReady && !useFallback) b.textContent = 'Cargando piano\u2026';
+    else b.innerHTML = '&#128266; Sonido';
   }
 
   // ---- geometria ----
@@ -189,9 +226,9 @@
     if (running) {
       playT += dt * speed;
       if (playT >= DUR) { playT -= DUR; audioPtr = 0; }
-      if (audioOn && AC) {
+      if (audioOn) {
         while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) {
-          pluck(NOTES[audioPtr].n, NOTES[audioPtr].d);
+          trigger(NOTES[audioPtr].n, NOTES[audioPtr].d);
           audioPtr++;
         }
       }
@@ -286,12 +323,20 @@
     document.getElementById('restart').addEventListener('click', () => {
       playT = 0; audioPtr = 0;
     });
-    document.getElementById('sound').addEventListener('click', e => {
-      if (!AC) initAudio();
-      if (AC.state === 'suspended') AC.resume();
+    document.getElementById('sound').addEventListener('click', () => {
       audioOn = !audioOn;
-      e.target.classList.toggle('on', audioOn);
-      e.target.innerHTML = audioOn ? '&#128266; Sonido' : '&#128264; Sonido';
+      if (audioOn) {
+        if (typeof Tone !== 'undefined') {
+          Tone.start();
+          if (!piano && !useFallback) initPiano();
+          else if (useFallback) { if (!AC) initAudio(); if (AC.state === 'suspended') AC.resume(); }
+        } else {
+          useFallback = true;
+          if (!AC) initAudio();
+          if (AC.state === 'suspended') AC.resume();
+        }
+      }
+      setSoundLabel();
     });
     barEl.addEventListener('input', () => {
       seeking = true;
