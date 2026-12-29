@@ -135,8 +135,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.38.0";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-29 22:17";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.38.1";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-29 22:29";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -1748,7 +1748,13 @@ function themeOk(p) {
   if (!state.theme) return true;
   return themesOf(p).includes(state.theme);
 }
-function themeName(id) { return (THEMES && THEMES[id] && THEMES[id].l) || id; }
+// The theme's own name in the reader's language. build_work_themes.py stores es/fr/it only where
+// they differ from the English, so a missing key means the name is the same word in both, not a
+// gap. The id is never translated: it is what the ?th= link carries.
+function themeName(id) {
+  const t = THEMES && THEMES[id];
+  return t ? (t[LANG] || t.l || id) : id;
+}
 // Three kinds of tag, told apart by one glyph: what the painting shows (no glyph: it is the
 // commonest), where it is (a place a painter returned to), and who is in it.
 const THEME_GLYPH = { place: "📍", series: "📍", person: "👤" };
