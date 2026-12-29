@@ -95,7 +95,7 @@
     </div>
     <div id="wheelCtrls">
       <div class="row"><button id="follow" class="on">Seguir el ahora</button></div>
-      <div class="row"><button id="layout">Disposici&oacute;n: espiral</button></div>
+      <div class="row"><button id="layout">Disposici&oacute;n: anillos</button></div>
     </div>
     <div class="cap" id="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
@@ -133,7 +133,7 @@
   let view = 'wheel';      // 'wheel' | 'roll' | 'chroma' | 'ssm'
   let followNow = true;    // la rueda gira para mantener el "ahora" arriba
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
-  let layout = 'spiral';         // disposicion de la rueda: 'spiral' | 'rings' | 'bar'
+  let layout = 'rings';          // disposicion de la rueda: 'spiral' | 'rings' | 'bar' | 'estela'
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -346,32 +346,35 @@
       const rp = radius(p);
       const sounding = nt <= playT && playT < nt + d;
       let aa = angleFor(nt, phi);
-      let r, sprite, size, alpha;
+      let r, col, rad, alpha, glow = false;
       if (sounding) {
-        r = rp; sprite = glowWhite; size = 26; alpha = 1;
+        r = rp; col = '255,255,255'; rad = 6.5; alpha = 1; glow = true;
       } else if (layout === 'estela') {
         if (nt > playT) {
           const ahead = nt - playT;
           if (ahead > 6) continue;                 // solo el futuro cercano
-          r = rp; sprite = glowBlue; size = 8; alpha = 0.1 + 0.28 * (1 - ahead / 6);
+          r = rp; col = '120,165,255'; rad = 3.2; alpha = 0.12 + 0.3 * (1 - ahead / 6);
         } else {
           const age = playT - nt;
           if (age > LIFE) continue;                // ya desaparecio
           const k = age / LIFE;
           aa += k * 0.6;                            // deriva tangencial
           r = rp * (1 + k * 0.18);                  // se aleja un poco
-          sprite = glowWarm; size = 10 - k * 4; alpha = 1 - k;
+          col = '255,150,95'; rad = 4 - k * 2; alpha = 1 - k;
         }
       } else if (nt > playT) {
         r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
-        sprite = glowBlue; size = 9;
-        alpha = 0.2 + 0.5 * (1 - (nt - playT) / DUR);
+        col = '120,165,255'; rad = 3.4;
+        alpha = 0.3 + 0.55 * (1 - (nt - playT) / DUR);
       } else {
-        r = rp; sprite = glowWarm; size = 8; alpha = 0.5;
+        r = rp; col = '255,150,95'; rad = 3.2; alpha = 0.6;
       }
       const x = cx + r * Math.cos(aa), y = cy + r * Math.sin(aa);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      if (sprite) ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+      if (glow) { ctx.shadowColor = 'rgba(180,205,255,.9)'; ctx.shadowBlur = 14; }
+      ctx.fillStyle = 'rgb(' + col + ')';
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, TWO_PI); ctx.fill();
+      if (glow) ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -517,8 +520,9 @@
     lastFrame = ts;
 
     if (version === 'mp3') {
-      // el reloj lo gobierna la grabacion: la propia pista es el sonido
+      // con grabacion cargada, el reloj lo gobierna el audio; sin ella, corre solo (mudo)
       if (audioEl && mp3Ready) { playT = audioEl.currentTime || 0; running = !audioEl.paused; }
+      else if (running) { playT += dt * speed; if (playT >= DUR) playT -= DUR; }
     } else if (running) {
       playT += dt * speed;
       if (playT >= DUR) { playT -= DUR; audioPtr = 0; }
@@ -554,6 +558,25 @@
     tnow.textContent = fmt(playT);
   }
 
+  // --- versiones (compartido por setup y los controles) ---
+  function updatePauseIcon() {
+    const run = version === 'mp3' ? (audioEl && !audioEl.paused) : running;
+    const b = document.getElementById('pause'); if (b) b.innerHTML = run ? '&#9208;' : '&#9654;';
+  }
+  function loadMp3Notes(cb) {
+    if (mp3Notes) { cb && cb(); return; }
+    fetch('data/bach-846-mp3.json').then(r => r.json()).then(d => {
+      mp3Notes = d.notes.map(a => ({ t: a[0], d: a[1], n: a[2] })); mp3Dur = d.duration; cb && cb();
+    }).catch(e => console.error('mp3 notes', e));
+  }
+  function setActive(which) {
+    if (which === 'mp3' && mp3Notes) { NOTES = mp3Notes; DUR = mp3Dur; BARS = []; }
+    else { NOTES = midiNotes; DUR = midiDur; BARS = midiBars; }
+    FREQ = TWO_PI / DUR; buildSSM();
+    playT = 0; audioPtr = 0;
+    if (!embed) ttot.textContent = fmt(DUR);
+  }
+
   function setup(data) {
     NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2] }));
     DUR = data.duration;
@@ -570,6 +593,12 @@
     playT = embed ? DUR * 0.28 : 0;
     audioPtr = 0;
     while (audioPtr < NOTES.length && NOTES[audioPtr].t <= playT) audioPtr++;
+    if (!embed) {                                   // por defecto, version MP3 (grabacion real)
+      version = 'mp3';
+      const vs = document.getElementById('version'); if (vs) vs.value = 'mp3';
+      const mr = document.getElementById('mp3row'); if (mr) mr.style.display = '';
+      loadMp3Notes(() => setActive('mp3'));
+    }
     const hint = document.querySelector('.hint');
     if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 7000); }
     requestAnimationFrame(frame);
@@ -590,22 +619,6 @@
     const mp3row = document.getElementById('mp3row');
     const loadBtn = document.getElementById('loadmp3');
     const fileInput = document.getElementById('mp3file');
-    function updatePauseIcon() {
-      const run = version === 'mp3' ? (audioEl && !audioEl.paused) : running;
-      const b = document.getElementById('pause'); if (b) b.innerHTML = run ? '&#9208;' : '&#9654;';
-    }
-    function loadMp3Notes(cb) {
-      if (mp3Notes) { cb && cb(); return; }
-      fetch('data/bach-846-mp3.json').then(r => r.json()).then(d => {
-        mp3Notes = d.notes.map(a => ({ t: a[0], d: a[1], n: a[2] })); mp3Dur = d.duration; cb && cb();
-      }).catch(e => console.error('mp3 notes', e));
-    }
-    function setActive(which) {
-      if (which === 'mp3' && mp3Notes) { NOTES = mp3Notes; DUR = mp3Dur; BARS = []; }
-      else { NOTES = midiNotes; DUR = midiDur; BARS = midiBars; }
-      FREQ = TWO_PI / DUR; buildSSM();
-      playT = 0; audioPtr = 0; ttot.textContent = fmt(DUR);
-    }
     versionSel.addEventListener('change', () => {
       version = versionSel.value;
       const isMp3 = version === 'mp3';
@@ -626,7 +639,7 @@
       }
       audioEl.src = URL.createObjectURL(f);
       audioEl.playbackRate = speed; audioEl.muted = false; audioOn = true; mp3Ready = true;
-      loadMp3Notes(() => setActive('mp3'));
+      loadMp3Notes(() => { setActive('mp3'); audioEl.play().catch(() => {}); updatePauseIcon(); });
       loadBtn.textContent = f.name.length > 22 ? f.name.slice(0, 20) + '\u2026' : f.name;
       setSoundLabel();
     });
