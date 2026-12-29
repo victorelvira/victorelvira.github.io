@@ -63,6 +63,7 @@
   <canvas aria-label="Esfera luminosa de anillos azules y rojos, se arrastra para girarla"></canvas>
   <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para girar &middot; espacio pausa &middot; R reinicia</div>
   <p role="status" hidden style="position:fixed;top:45%;width:100%;text-align:center;"></p>
+  <script src="lab-core.js"></script>
   <script>
   const vertexSource = `
   attribute vec2 position;
@@ -179,15 +180,7 @@
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
 
-    // --- teclado: flechas giran/inclinan, espacio pausa, R reinicia ---
-    const held = new Set();
-    const SPIN_K = 2.5, TILT_K = 1.6;
-    addEventListener('keydown', (e) => {
-      if (e.key === ' ') { e.preventDefault(); $('pause').click(); return; }
-      if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('reset').click(); return; }
-      if (e.key.indexOf('Arrow') === 0) { held.add(e.key); e.preventDefault(); hideHint(); }
-    });
-    addEventListener('keyup', (e) => held.delete(e.key));
+    const SPIN_K = 2.5, TILT_K = 1.6;   // ganancia de giro/inclinación por teclado
 
     function draw() {
       const scale = Math.min(devicePixelRatio || 1, 1.5, 1440 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
@@ -209,15 +202,16 @@
       const dt = previous === null ? 0 : Math.min(now - previous, 100) / 1000;
       previous = now;
       if (playing) elapsed += dt * speed;
-      // teclado: mismas variables que el arrastre, con glide al soltar
-      if (held.has('ArrowLeft'))  { spin -= SPIN_K * dt; spinVel = -SPIN_K; }
-      if (held.has('ArrowRight')) { spin += SPIN_K * dt; spinVel =  SPIN_K; }
-      if (held.has('ArrowUp'))    tiltTarget = Math.max(-1, tiltTarget - TILT_K * dt);
-      if (held.has('ArrowDown'))  tiltTarget = Math.min( 1, tiltTarget + TILT_K * dt);
+      // teclado (chasis): mismas variables que el arrastre, con glide al soltar
+      const kL = input.held('left'), kR = input.held('right'), kU = input.held('up'), kD = input.held('down');
+      if (kL) { spin -= SPIN_K * dt; spinVel = -SPIN_K; }
+      if (kR) { spin += SPIN_K * dt; spinVel =  SPIN_K; }
+      if (kU) tiltTarget = Math.max(-1, tiltTarget - TILT_K * dt);
+      if (kD) tiltTarget = Math.min( 1, tiltTarget + TILT_K * dt);
       if (!dragging) {
-        if (!held.has('ArrowLeft') && !held.has('ArrowRight')) spin += spinVel * dt;
+        if (!kL && !kR) spin += spinVel * dt;
         spinVel = BASE + (spinVel - BASE) * Math.pow(0.94, dt * 60);
-        if (!held.has('ArrowUp') && !held.has('ArrowDown')) tiltTarget *= Math.pow(0.90, dt * 60);
+        if (!kU && !kD) tiltTarget *= Math.pow(0.90, dt * 60);
       }
       tilt += (tiltTarget - tilt) * Math.min(1, dt * 6);
       draw();
@@ -229,18 +223,19 @@
     $('rings').addEventListener('input', (e) => { pRings = parseInt(e.target.value, 10); $('ringsv').textContent = pRings; });
     $('amp').addEventListener('input', (e) => { pAmp = parseFloat(e.target.value); $('ampv').textContent = pAmp.toFixed(2); });
     $('freq').addEventListener('input', (e) => { pFreq = parseFloat(e.target.value); $('freqv').textContent = pFreq.toFixed(1); });
-    $('pause').addEventListener('click', (e) => { playing = !playing; e.target.textContent = playing ? 'Pausar' : 'Reproducir'; });
-    $('reset').addEventListener('click', () => {
+    // chasis de controles: pausa/reset por botón + espacio/R; flechas giran/inclinan
+    function doPause() { playing = !playing; return playing; }
+    function doReset() {
       speed = DEF.speed; pRings = DEF.rings; pAmp = DEF.amp; pFreq = DEF.freq;
       $('spd').value = DEF.speed; $('spdv').textContent = DEF.speed.toFixed(1) + '\u00d7';
       $('rings').value = DEF.rings; $('ringsv').textContent = DEF.rings;
       $('amp').value = DEF.amp; $('ampv').textContent = DEF.amp.toFixed(2);
       $('freq').value = DEF.freq; $('freqv').textContent = DEF.freq.toFixed(1);
       spin = 0; spinVel = BASE; tilt = 0; tiltTarget = 0; elapsed = 0;
-    });
+    }
+    const input = Lab.input({ pause: doPause, reset: doReset, pauseLabel: 'Pausar', resumeLabel: 'Reproducir', hintDelay: 6000 });
 
     if (!playing) { $('pause').textContent = 'Reproducir'; hideHint(); }
-    if (embed) hideHint(); else setTimeout(hideHint, 6000);
     frame = requestAnimationFrame(tick);
   }
 

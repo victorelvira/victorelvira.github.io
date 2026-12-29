@@ -66,6 +66,7 @@
   </div>
   <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para orbitar &middot; rueda o &plusmn; para zoom &middot; espacio pausa &middot; R reinicia</div>
   <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
   <script>
   // Lorenz + filtro de partículas bootstrap, en 3D (port del Processing de V.E.)
   const S = 10, R = 28, B = 8 / 3;
@@ -78,7 +79,6 @@
   // La traza nunca se borra: el tramo vivo (activeTrail) se congela por trozos
   // en geometría retenida (frozen) que vive en la GPU, así se dibuja barato.
   let activeTrail = [], frozen = [], step = 0, running = true;
-  let yaw = 0, pitch = 0, zoom = 1;   // cámara por teclado (se suma a orbitControl)
   let embed = location.search.indexOf('embed') >= 0;
 
   function alloc(n) {
@@ -152,25 +152,8 @@
     c.elt.style.touchAction = 'none';
     pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
     reset();
-    const hint = document.querySelector('.hint');
-    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); }
-
-  function applyKeys() {
-    const d = (deltaTime || 16) / 1000;
-    if (keyIsDown(LEFT_ARROW))  yaw   -= 1.2 * d;
-    if (keyIsDown(RIGHT_ARROW)) yaw   += 1.2 * d;
-    if (keyIsDown(UP_ARROW))    pitch -= 1.0 * d;
-    if (keyIsDown(DOWN_ARROW))  pitch += 1.0 * d;
-    if (keyIsDown(187) || keyIsDown(107)) zoom = Math.min(4, zoom * (1 + 0.9 * d));   // + =
-    if (keyIsDown(189) || keyIsDown(109)) zoom = Math.max(0.3, zoom * (1 - 0.9 * d)); // -
-  }
-  function togglePause() { running = !running; const b = $('pause'); if (b) b.textContent = running ? 'Pausa' : 'Seguir'; }
-  function keyPressed() {
-    if (key === ' ') { togglePause(); return false; }
-    if (key === 'r' || key === 'R') { reset(); return false; }
-  }
 
   function draw() {
     background(3, 4, 10);
@@ -178,10 +161,10 @@
     if (activeTrail.length >= CHUNK * 3) bakeChunk();
 
     orbitControl(1.1, 1.1, 0.08);
-    applyKeys();
-    scale(zoom);
-    rotateY(frameCount * 0.0016 + yaw);
-    rotateX(-0.22 + pitch);
+    cam.update((deltaTime || 16) / 1000);   // flechas = órbita, ± = zoom (chasis)
+    scale(cam.zoom);
+    rotateY(frameCount * 0.0016 + cam.yaw);
+    rotateX(-0.22 + cam.pitch);
     if (running) simulate();
 
     blendMode(ADD);
@@ -212,8 +195,9 @@
   $('n').addEventListener('input', (e) => { const n = Math.round(Math.pow(10, parseFloat(e.target.value))); $('nv').textContent = n; setN(n); });
   $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
   $('dt').addEventListener('input', (e) => { h = Math.pow(10, parseFloat(e.target.value)); $('dtv').textContent = h.toExponential(1); });
-  $('reset').addEventListener('click', reset);
-  $('pause').addEventListener('click', (e) => { running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir'; });
+  // chasis de controles: botones + espacio/R + teclado + cámara de órbita
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  const cam = Lab.orbitCamera(input);
   </script>
 </body>
 </html>

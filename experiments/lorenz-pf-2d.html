@@ -83,6 +83,7 @@
   </div>
   <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para mover &middot; rueda o &plusmn; zoom &middot; espacio pausa &middot; R reinicia</div>
   <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
   <script>
   const S = 10, R = 28, B = 8 / 3;
   const IC = [-5.91652, -5.52332, 24.5723];
@@ -97,12 +98,11 @@
   let step = 0, ess = NaN;
   let running = true;
   let sc, cx, cy;
-  let panX = 0, panY = 0, userZoom = 1;   // vista: ratón (arrastrar/rueda) y teclado (flechas/±)
   let embed = location.search.indexOf('embed') >= 0;
 
   function computeView() { sc = Math.min(windowWidth, windowHeight) / (VHI - VLO) * 0.92; cx = windowWidth / 2; cy = windowHeight / 2; }
-  function sx(v) { return cx + panX + v * sc * userZoom; }
-  function sy(v) { return cy + panY - v * sc * userZoom; }
+  function sx(v) { return cx + cam.panX + v * sc * cam.zoom; }
+  function sy(v) { return cy + cam.panY - v * sc * cam.zoom; }
 
   function allocParticles(n) {
     Xp = new Float32Array(n); Yp = new Float32Array(n); Zp = new Float32Array(n);
@@ -113,7 +113,7 @@
 
   function reset() {
     x = IC[0]; y = IC[1]; z = IC[2]; obs = x; step = 0; ess = NaN; trail = [];
-    panX = 0; panY = 0; userZoom = 1;
+    cam.reset();
     allocParticles(N); seedParticles();
   }
   function setN(n) { N = n; allocParticles(N); seedParticles(); ess = NaN; }
@@ -159,35 +159,16 @@
   function setup() {
     const c = createCanvas(windowWidth, windowHeight);
     c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    c.elt.style.touchAction = 'none';
     pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
     computeView(); reset();
-    const hint = document.querySelector('.hint');
-    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
+    cam.attachMouse(c.elt);   // arrastrar = pan, rueda = zoom (chasis)
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); computeView(); }
 
-  // --- vista: ratón ---
-  function mouseDragged() { panX += mouseX - pmouseX; panY += mouseY - pmouseY; }
-  function mouseWheel(e) { userZoom = Math.max(0.3, Math.min(6, userZoom * (1 - e.delta * 0.001))); return false; }
-  // --- vista + control: teclado ---
-  function applyKeys() {
-    const d = (deltaTime || 16) / 1000, pan = 320 * d;
-    if (keyIsDown(LEFT_ARROW))  panX -= pan;
-    if (keyIsDown(RIGHT_ARROW)) panX += pan;
-    if (keyIsDown(UP_ARROW))    panY -= pan;
-    if (keyIsDown(DOWN_ARROW))  panY += pan;
-    if (keyIsDown(187) || keyIsDown(107)) userZoom = Math.min(6, userZoom * (1 + 0.9 * d));
-    if (keyIsDown(189) || keyIsDown(109)) userZoom = Math.max(0.3, userZoom * (1 - 0.9 * d));
-  }
-  function togglePause() { running = !running; const b = document.getElementById('pause'); if (b) b.textContent = running ? 'Pausa' : 'Seguir'; }
-  function keyPressed() {
-    if (key === ' ') { togglePause(); return false; }
-    if (key === 'r' || key === 'R') { reset(); return false; }
-  }
-
   function draw() {
     background(3, 4, 10);
-    applyKeys();
+    cam.update((deltaTime || 16) / 1000);   // flechas = pan, ± = zoom (chasis)
     if (running) simulate();
 
     // observación de x (recta vertical)
@@ -234,8 +215,9 @@
   $('sp').addEventListener('input', (e) => { s_proc = Math.pow(10, parseFloat(e.target.value)); $('spv').textContent = s_proc.toFixed(3); });
   $('ri').addEventListener('input', (e) => { resampleEvery = parseInt(e.target.value, 10); $('riv').textContent = resampleEvery; });
   $('res').addEventListener('change', (e) => { doResample = e.target.checked; });
-  $('reset').addEventListener('click', reset);
-  $('pause').addEventListener('click', (e) => { running = !running; e.target.textContent = running ? 'Pausa' : 'Seguir'; });
+  // chasis de controles: botones + espacio/R + teclado + cámara de pan/zoom
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  const cam = Lab.panCamera(input);
   </script>
 </body>
 </html>
