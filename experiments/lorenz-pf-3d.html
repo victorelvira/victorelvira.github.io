@@ -64,18 +64,21 @@
       <button id="pause">Pausa</button>
     </div>
   </div>
-  <div class="hint">Arrastra para orbitar &middot; rueda o pellizco para acercar</div>
+  <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para orbitar &middot; rueda o &plusmn; para zoom &middot; espacio pausa &middot; R reinicia</div>
   <script src="vendor/p5.min.js"></script>
   <script>
   // Lorenz + filtro de partículas bootstrap, en 3D (port del Processing de V.E.)
   const S = 10, R = 28, B = 8 / 3;
-  const s2_obs = 0.5, TRAIL = 2600, SCALE = 9.5, RESAMPLE_EVERY = 100;
+  const s2_obs = 0.5, SCALE = 9.5, RESAMPLE_EVERY = 100, CHUNK = 4000;
   const IC = [-5.91652, -5.52332, 24.5723];
 
   let h = 1e-3, STEPS = 12, N = 160;
   let x, y, z, obs;
   let Xp, Yp, Zp, Xr, Yr, Zr, llk, w;
-  let trail = [], step = 0, running = true;
+  // La traza nunca se borra: el tramo vivo (activeTrail) se congela por trozos
+  // en geometría retenida (frozen) que vive en la GPU, así se dibuja barato.
+  let activeTrail = [], frozen = [], step = 0, running = true;
+  let yaw = 0, pitch = 0, zoom = 1;   // cámara por teclado (se suma a orbitControl)
   let embed = location.search.indexOf('embed') >= 0;
 
   function alloc(n) {
@@ -84,8 +87,26 @@
     llk = new Float32Array(n); w = new Float32Array(n);
   }
   function seed() { for (let i = 0; i < N; i++) { Xp[i] = x; Yp[i] = y; Zp[i] = z; } }
-  function reset() { x = IC[0]; y = IC[1]; z = IC[2]; obs = x; step = 0; trail = []; alloc(N); seed(); }
+  function clearTrail() {
+    if (typeof freeGeometry === 'function') for (const g of frozen) { try { freeGeometry(g); } catch (_) {} }
+    frozen = []; activeTrail = [];
+  }
+  function reset() { x = IC[0]; y = IC[1]; z = IC[2]; obs = x; step = 0; clearTrail(); alloc(N); seed(); }
   function setN(n) { N = n; alloc(N); seed(); }
+
+  // Congela el tramo vivo en una polilínea de GPU y arranca otro, dejando el
+  // último punto como semilla para que no quede hueco entre trozos.
+  function bakeChunk() {
+    const pts = activeTrail;
+    const g = buildGeometry(() => {
+      noFill(); beginShape();
+      for (let i = 0; i < pts.length; i += 3) vertex(vx(pts[i]), vy(pts[i + 2]), vz(pts[i + 1]));
+      endShape();
+    });
+    frozen.push(g);
+    const n = pts.length;
+    activeTrail = [pts[n - 3], pts[n - 2], pts[n - 1]];
+  }
 
   function simulate() {
     const sd = Math.sqrt(h);
@@ -96,8 +117,7 @@
       const nz = z + h * (x * y - B * z);
       x = nx; y = ny; z = nz;
       obs = x + Math.sqrt(s2_obs) * randomGaussian();
-      trail.push(x, y, z);
-      if (trail.length > TRAIL * 3) trail.splice(0, trail.length - TRAIL * 3);
+      activeTrail.push(x, y, z);
 
       for (let i = 0; i < N; i++) {
         const ox = Xp[i], oy = Yp[i], oz = Zp[i];
@@ -137,18 +157,42 @@
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 
+  function applyKeys() {
+    const d = (deltaTime || 16) / 1000;
+    if (keyIsDown(LEFT_ARROW))  yaw   -= 1.2 * d;
+    if (keyIsDown(RIGHT_ARROW)) yaw   += 1.2 * d;
+    if (keyIsDown(UP_ARROW))    pitch -= 1.0 * d;
+    if (keyIsDown(DOWN_ARROW))  pitch += 1.0 * d;
+    if (keyIsDown(187) || keyIsDown(107)) zoom = Math.min(4, zoom * (1 + 0.9 * d));   // + =
+    if (keyIsDown(189) || keyIsDown(109)) zoom = Math.max(0.3, zoom * (1 - 0.9 * d)); // -
+  }
+  function togglePause() { running = !running; const b = $('pause'); if (b) b.textContent = running ? 'Pausa' : 'Seguir'; }
+  function keyPressed() {
+    if (key === ' ') { togglePause(); return false; }
+    if (key === 'r' || key === 'R') { reset(); return false; }
+  }
+
   function draw() {
     background(3, 4, 10);
+    // congela el tramo vivo en identidad (buildGeometry captura en coords de modelo)
+    if (activeTrail.length >= CHUNK * 3) bakeChunk();
+
     orbitControl(1.1, 1.1, 0.08);
-    rotateY(frameCount * 0.0016);
-    rotateX(-0.22);
+    applyKeys();
+    scale(zoom);
+    rotateY(frameCount * 0.0016 + yaw);
+    rotateX(-0.22 + pitch);
     if (running) simulate();
 
     blendMode(ADD);
     noFill();
-    stroke(70, 140, 255, 150); strokeWeight(1.6);
+    // traza congelada (toda la historia): alfa bajo, la densidad crea el brillo
+    stroke(66, 132, 255, 34); strokeWeight(1.3);
+    for (const g of frozen) model(g);
+    // tramo vivo, algo más brillante
+    stroke(120, 170, 255, 120); strokeWeight(1.6);
     beginShape();
-    for (let i = 0; i < trail.length; i += 3) vertex(vx(trail[i]), vy(trail[i + 2]), vz(trail[i + 1]));
+    for (let i = 0; i < activeTrail.length; i += 3) vertex(vx(activeTrail[i]), vy(activeTrail[i + 2]), vz(activeTrail[i + 1]));
     endShape();
 
     stroke(255, 55, 65, 170); strokeWeight(4.5);

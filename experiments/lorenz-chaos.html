@@ -65,7 +65,7 @@
       <button id="pause">Pausa</button>
     </div>
   </div>
-  <div class="hint">Arrastra para orbitar &middot; mira c&oacute;mo divergen</div>
+  <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para orbitar &middot; rueda o &plusmn; zoom &middot; espacio pausa &middot; R reinicia</div>
   <script src="vendor/p5.min.js"></script>
   <script>
   const S = 10, R = 28, B = 8 / 3;
@@ -79,6 +79,7 @@
   let step = 0, tsec = 0;
   let eps = 1e-5;
   let running = true;
+  let yaw = 0, pitch = 0, zoom = 1;   // cámara por teclado (se suma a orbitControl)
   let graphData = [];       // {t, logd}
   let embed = location.search.indexOf('embed') >= 0;
 
@@ -163,11 +164,31 @@
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 
+  function applyKeys() {
+    const d = (deltaTime || 16) / 1000;
+    if (keyIsDown(LEFT_ARROW))  yaw   -= 1.2 * d;
+    if (keyIsDown(RIGHT_ARROW)) yaw   += 1.2 * d;
+    if (keyIsDown(UP_ARROW))    pitch -= 1.0 * d;
+    if (keyIsDown(DOWN_ARROW))  pitch += 1.0 * d;
+    if (keyIsDown(187) || keyIsDown(107)) zoom = Math.min(4, zoom * (1 + 0.9 * d));   // + =
+    if (keyIsDown(189) || keyIsDown(109)) zoom = Math.max(0.3, zoom * (1 - 0.9 * d)); // -
+  }
+  function togglePause() {
+    running = !running;
+    const b = document.getElementById('pause'); if (b) b.textContent = running ? 'Pausa' : 'Seguir';
+  }
+  function keyPressed() {
+    if (key === ' ') { togglePause(); return false; }
+    if (key === 'r' || key === 'R') { reset(); return false; }
+  }
+
   function draw() {
     background(3, 4, 10);
     orbitControl(1.1, 1.1, 0.08);
-    rotateY(frameCount * 0.0016);
-    rotateX(-0.22);
+    applyKeys();
+    scale(zoom);
+    rotateY(frameCount * 0.0016 + yaw);
+    rotateX(-0.22 + pitch);
     if (running) simulate();
 
     blendMode(ADD);

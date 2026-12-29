@@ -61,7 +61,7 @@
     </div>
   </div>
   <canvas aria-label="Esfera luminosa de anillos azules y rojos, se arrastra para girarla"></canvas>
-  <div class="hint">Arrastra para girar la esfera</div>
+  <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para girar &middot; espacio pausa &middot; R reinicia</div>
   <p role="status" hidden style="position:fixed;top:45%;width:100%;text-align:center;"></p>
   <script>
   const vertexSource = `
@@ -179,6 +179,16 @@
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
 
+    // --- teclado: flechas giran/inclinan, espacio pausa, R reinicia ---
+    const held = new Set();
+    const SPIN_K = 2.5, TILT_K = 1.6;
+    addEventListener('keydown', (e) => {
+      if (e.key === ' ') { e.preventDefault(); $('pause').click(); return; }
+      if (e.key === 'r' || e.key === 'R') { e.preventDefault(); $('reset').click(); return; }
+      if (e.key.indexOf('Arrow') === 0) { held.add(e.key); e.preventDefault(); hideHint(); }
+    });
+    addEventListener('keyup', (e) => held.delete(e.key));
+
     function draw() {
       const scale = Math.min(devicePixelRatio || 1, 1.5, 1440 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
       const width = Math.max(1, Math.round(canvas.clientWidth * scale));
@@ -199,10 +209,15 @@
       const dt = previous === null ? 0 : Math.min(now - previous, 100) / 1000;
       previous = now;
       if (playing) elapsed += dt * speed;
+      // teclado: mismas variables que el arrastre, con glide al soltar
+      if (held.has('ArrowLeft'))  { spin -= SPIN_K * dt; spinVel = -SPIN_K; }
+      if (held.has('ArrowRight')) { spin += SPIN_K * dt; spinVel =  SPIN_K; }
+      if (held.has('ArrowUp'))    tiltTarget = Math.max(-1, tiltTarget - TILT_K * dt);
+      if (held.has('ArrowDown'))  tiltTarget = Math.min( 1, tiltTarget + TILT_K * dt);
       if (!dragging) {
-        spin += spinVel * dt;
+        if (!held.has('ArrowLeft') && !held.has('ArrowRight')) spin += spinVel * dt;
         spinVel = BASE + (spinVel - BASE) * Math.pow(0.94, dt * 60);
-        tiltTarget *= Math.pow(0.90, dt * 60);
+        if (!held.has('ArrowUp') && !held.has('ArrowDown')) tiltTarget *= Math.pow(0.90, dt * 60);
       }
       tilt += (tiltTarget - tilt) * Math.min(1, dt * 6);
       draw();
