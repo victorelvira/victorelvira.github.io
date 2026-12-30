@@ -135,8 +135,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.39.2";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-30 15:55";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.39.3";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-30 16:15";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -274,6 +274,12 @@ function setLang(lang, opts) {
     syncLangUI();
     if (rerender && typeof refresh === "function" && places.length) {
       if (typeof buildPainterSelect === "function") buildPainterSelect();
+      // the filter chips say a theme's, a category's or a family's name, and that name is built
+      // once when the filter is set, not from the page's markup: translateDOM() cannot reach it.
+      // Without this, picking Spanish while "Flight into Egypt" is on leaves the chip in English.
+      if (typeof renderThemeChip === "function") renderThemeChip();
+      if (typeof renderCatChip === "function") renderCatChip();
+      if (typeof renderFamChip === "function") renderFamChip();
       refresh();
       if (typeof view !== "undefined" && view.table && typeof renderTable === "function") renderTable();
     }
@@ -1975,7 +1981,7 @@ function clearCat() {
 // empty room.
 const CAT_GLYPH = { religiosa: "✝", retrato: "👤", paisaje: "🏞", mitologica: "🏛",
                     genero: "🍺", bodegon: "🍐", desnudo: "🧍", historia: "⚔", alegoria: "🎭" };
-let catPanelOpen = null, famOpen = null, castOpen = null;                     // which category is unfolded inside the panel
+let catPanelOpen = null, famOpen = null, castOpen = null, famAllOpen = null;                     // which category is unfolded inside the panel
 function renderCatPanel() {
   const pop = document.getElementById("cat-pop");
   if (!pop) return;
@@ -1999,7 +2005,8 @@ function renderCatPanel() {
     return [...by.entries()].sort((a, b) =>
       (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || size(b[0]) - size(a[0]) || b[1].length - a[1].length);
   };
-  const themeRows = list => list.slice(0, 40).map(([sid, n]) => {
+  const SHOWN_TH = 40;   // una familia larga no tapa las demas; el resto se pide
+  const themeRows = (list, all) => (all ? list : list.slice(0, SHOWN_TH)).map(([sid, n]) => {
     const cast = TREE && TREE.cast && TREE.cast[sid];
     const open = castOpen === sid;
     return `<div class="th-row${open ? " open" : ""}">` +
@@ -2039,8 +2046,11 @@ function renderCatPanel() {
                 : `<span class="fam-pick none">${esc(t("Everything else"))}</span>`) +
               `<button type="button" class="fam-more" data-openfam="${esc(cid + "|" + fid)}" ` +
               `aria-expanded="${fopen}">${fopen ? "▾" : "▸"} ${list.length}</button>` +
-              (fopen ? `<div class="cat-themes">` + themeRows(list) +
-                 (list.length > 40 ? `<span class="cat-rest">+${list.length - 40}</span>` : "") +
+              (fopen ? `<div class="cat-themes">` +
+                 themeRows(list, famAllOpen === cid + "|" + fid) +
+                 (list.length > SHOWN_TH && famAllOpen !== cid + "|" + fid
+                   ? `<button type="button" class="cat-rest" data-rest="${esc(cid + "|" + fid)}">` +
+                     `+${list.length - SHOWN_TH}</button>` : "") +
                  `</div>` : "") +
               `</div>`;
           }).join("") + `</div>`
@@ -2065,14 +2075,18 @@ function renderCatPanel() {
   }));
   pop.querySelectorAll(".cat-more").forEach(b => mine(b, () => {
     catPanelOpen = catPanelOpen === b.dataset.open ? null : b.dataset.open;
-    famOpen = null; castOpen = null;
+    famOpen = null; castOpen = null; famAllOpen = null;
     // the names live in the themes file and the families in the tree, and neither may have
     // been fetched yet
     Promise.all([loadThemes(), loadTree()]).then(renderCatPanel);
   }));
   pop.querySelectorAll(".fam-more").forEach(b => mine(b, () => {
     famOpen = famOpen === b.dataset.openfam ? null : b.dataset.openfam;
-    castOpen = null;
+    castOpen = null; famAllOpen = null;
+    renderCatPanel();
+  }));
+  pop.querySelectorAll(".cat-rest").forEach(b => mine(b, () => {
+    famAllOpen = b.dataset.rest;      // una familia larga ensena el resto sin cerrar nada
     renderCatPanel();
   }));
   pop.querySelectorAll(".th-more").forEach(b => mine(b, () => {

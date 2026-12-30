@@ -540,7 +540,9 @@ body.resizing #map { pointer-events: none; }
   #lb-next { right: 6px; }
 }
 
-/* your location marker */
+/* your location marker. Do NOT put this class on anything else: the "My paintings" chip carried
+   `class="chip me"` and was drawn as a 16px blue dot with a white ring, an ellipse squashed around
+   its own text. It is `#me-chip` now and asks for nothing from here. */
 .me {
   width: 16px; height: 16px; border-radius: 50%;
   background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 3px rgba(26,115,232,.35);
@@ -1415,7 +1417,7 @@ body.galaxy-painters #galaxy-hint, body.galaxy-painters #galaxy-legend { display
 #me-chip[hidden] { display: none !important; }
 /* the pill must be as wide as its select: a bare <select> contributes almost nothing to the
    label's intrinsic width, so the pill came out 26px and the text spilled out of it */
-.chip.me { min-width: max-content; }
+#me-chip { min-width: max-content; }
 .chip.me select { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; padding: 0;
   max-width: 180px; text-overflow: ellipsis; }   /* the longest option must not widen the pill */
 .fav-mark { color: #c0392b; font-size: .85em; margin-left: 3px; }
@@ -1586,7 +1588,12 @@ body.galaxy-tree #galaxy-hint, body.galaxy-tree #galaxy-legend, body.galaxy-tree
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px;
   padding: 2px 8px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px;
 }
-.cat-rest { align-self: center; color: #a3937c; font-size: 12px; padding: 0 4px; }
+.cat-rest {
+  align-self: center; color: #a3937c; font-size: 12px; padding: 2px 8px;
+  background: none; border: 1px dashed #ded3c0; border-radius: 999px; cursor: pointer;
+  font-family: inherit;   /* era un <span> muerto: una familia de mas de 40 temas escondia el resto */
+}
+.cat-rest:hover { color: var(--ink); border-color: #c8b48c; background: #fbf7ef; }
 /* the category tag on a ficha: the same shape as a theme tag but filled, because it is the broader
    of the two and stands in front of them */
 .wtheme.wcat { background: #e9dcc2; border-color: #cbb68e; color: #4a3722; font-weight: 600; }
@@ -1642,3 +1649,26 @@ body.galaxy-tree #galaxy-hint, body.galaxy-tree #galaxy-legend, body.galaxy-tree
 }
 #cat-pop .wtheme.wcast { font-size: 11px; opacity: .92; }
 #cat-pop .wtheme.wcast .wt-n { opacity: .7; }
+
+
+/* The "My paintings" chip holds a <select>, and it was the one control on the bar with no rule of
+   its own: the browser drew its native widget inside the pill, which on macOS is a blue rounded
+   lozenge that has nothing to do with the rest of the page. This hands it the chip's own typeface
+   and colour and takes the native paint away, keeping a caret of our own so it still reads as a
+   menu. The chip is the pill; the select is just the text inside it. */
+#me-chip { padding-right: 6px; }
+#me-filter {
+  appearance: none; -webkit-appearance: none;
+  font: inherit; font-size: 13px; color: var(--ink);
+  background: none; border: 0; border-radius: 999px;
+  padding: 0 16px 0 0; margin: 0; max-width: 46vw;
+  cursor: pointer; outline: none;
+  background-image: linear-gradient(45deg, transparent 50%, #a3937c 50%),
+                    linear-gradient(135deg, #a3937c 50%, transparent 50%);
+  background-position: right 6px top 50%, right 2px top 50%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+#me-filter:focus-visible { outline: 2px solid #c8b48c; outline-offset: 3px; border-radius: 6px; }
+/* the dropdown itself is the operating system's, and it reads the page's colours, not the chip's */
+#me-filter option { color: var(--ink); background: #fff; }
