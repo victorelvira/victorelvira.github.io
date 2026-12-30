@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>La escalera anti-degeneraci&oacute;n &middot; bootstrap, APF y &oacute;ptima &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 11.5px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.bo { border-color: #e8c06a; color: #f0dcb0; background: #332a12; }
+  .toggles button.on.ap { border-color: #86d98f; color: #c7eecb; background: #12331a; }
+  .toggles button.on.op { border-color: #6fd6ec; color: #bdeaf4; background: #10303a; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Escalera anti-degeneraci&oacute;n</h3>
+    <div class="cap">Tres formas de proponer part&iacute;culas sobre el mismo modelo. <b>Bootstrap</b>: propaga a ciegas. <b>APF</b>: mira el dato y pre-selecciona ancestros, pero a&uacute;n propaga con la din&aacute;mica. <b>&Oacute;ptima</b>: propone desde p(x&#8341;|&middot;,y&#8341;). Mira cu&aacute;nto sube el ESS en cada peldaño.</div>
+    <div class="toggles">
+      <button id="tbo" class="on bo">Bootstrap</button>
+      <button id="tap" class="on ap">APF</button>
+      <button id="top" class="on op">&Oacute;ptima</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas N</span><b id="nv">500</b></div>
+      <input id="n" type="range" min="50" max="2000" value="500" step="25">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida R</span><b id="rv">0.3</b></div>
+      <input id="r" type="range" min="0.1" max="6" value="0.3" step="0.1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso Q</span><b id="qv">10</b></div>
+      <input id="q" type="range" min="1" max="20" value="10" step="1">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>ESS/N</th><th>RMSE</th></tr>
+      <tr><td class="nm" style="color:#e8c06a">Bootstrap</td><td id="eb">&ndash;</td><td id="rb">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#86d98f">APF</td><td id="ea">&ndash;</td><td id="ra">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">&Oacute;ptima</td><td id="eo">&ndash;</td><td id="ro">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>Same problem, three proposals.</b> All three filters run on the same nonlinear model (Kitagawa dynamics, linear measurement y<sub>k</sub> = x<sub>k</sub> + e<sub>k</sub>) and resample every step; only the <i>proposal</i> &mdash; where new particles are born &mdash; changes. The effective sample size ESS = 1/&Sigma;w<sub>i</sub>&sup2; measures how many particles actually carry weight; when it collapses, the filter is degenerate.</p>
+      <p><b>The three rungs.</b> <b>Bootstrap</b> proposes from the dynamics alone, N(f(x<sub>k-1</sub>), Q), and weighs by the likelihood &mdash; with a precise measurement most particles land in the tail and the ESS collapses. <b>APF</b> (auxiliary, Pitt &amp; Shephard) first <i>looks at the data</i>: it scores each ancestor by a one-point preview, &lambda;<sub>i</sub> &prop; w<sub>i</sub>&middot;N(y<sub>k</sub>; f(x<sub>k-1</sub>), Q+R), resamples the promising ancestors, and only then propagates &mdash; so it never wastes effort on ancestors pointing the wrong way. <b>&Oacute;ptima</b> proposes from the locally-optimal p(x<sub>k</sub> | x<sub>k-1</sub>, y<sub>k</sub>), a Gaussian of variance (1/Q + 1/R)<sup>-1</sup> centred between prediction and data.</p>
+      <p><b>The honest ladder.</b> Watch the middle panel. The optimal proposal (cyan) sits near the top; the bootstrap (amber) collapses at small R. The APF (green) rides <i>just above</i> the bootstrap &mdash; a real but modest gain. The reason is in the bottom panel: the APF prunes bad ancestors (its preview, top row, keeps the bright ones near the data), but it still <b>propagates with the dynamics</b>, so the process-noise spread Q scatters its particles across the likelihood just like the bootstrap. Only a proposal that folds the measurement into the propagation itself &mdash; the optimal one &mdash; beats that scatter. Looking before you leap helps; landing in the right place is what wins. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">Mismo modelo &middot; tres proposals: bootstrap (a ciegas), APF (mira y pre-selecciona), &oacute;ptima (apunta al dato) &middot; baja R y mira la escalera del ESS &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- dinámica no lineal (Kitagawa) + obs LINEAL y=x+ruido; tres proposals en paralelo ---
+  const GAMMA_F = 8, OMEGA = 1.2;
+  const YR = 26, W = 300, SUBA = 70;
+  let N = 500, R = 0.3, Q = 10, running = true;
+  let showB = true, showA = true, showO = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let k, tx, curY;
+  let bx, bw, brb, estB, essB;                       // bootstrap
+  let ax, aw, fxA, lam, aidx, abuf, awbuf, estA, essA; // APF
+  let ox, ow, orb, estO, essO;                        // óptima
+  let subBoot, subLook, subApf, subOpt;
+  let hist, eRMb, eRMa, eRMo, warm;
+
+  const rg = () => randomGaussian();
+  const fdyn = (x, kk) => 0.5 * x + 25 * x / (1 + x * x) + GAMMA_F * Math.cos(OMEGA * kk);
+
+  function alloc() {
+    bx = new Float64Array(N); bw = new Float64Array(N); brb = new Float64Array(N);
+    ax = new Float64Array(N); aw = new Float64Array(N); fxA = new Float64Array(N); lam = new Float64Array(N);
+    aidx = new Int32Array(N); abuf = new Float64Array(N); awbuf = new Float64Array(N);
+    ox = new Float64Array(N); ow = new Float64Array(N); orb = new Float64Array(N);
+  }
+  function reset() {
+    k = 0; tx = 0.1; curY = 0;
+    alloc(); for (let i = 0; i < N; i++) { bx[i] = 6 * rg(); ax[i] = 6 * rg(); aw[i] = 0; ox[i] = 6 * rg(); }
+    estB = estA = estO = 0; essB = essA = essO = N; subBoot = subLook = subApf = subOpt = null;
+    hist = []; eRMb = eRMa = eRMo = 0; warm = 0;
+  }
+  function setN(n) { N = n; alloc(); for (let i = 0; i < N; i++) { bx[i] = estB + Math.sqrt(Q) * rg(); ax[i] = estA + Math.sqrt(Q) * rg(); aw[i] = 0; ox[i] = estO + Math.sqrt(Q) * rg(); } }
+
+  function finishW(w, x) {   // normaliza log-pesos; devuelve [ESS, media, wmax]
+    let m = -Infinity; for (let i = 0; i < N; i++) if (w[i] > m) m = w[i];
+    let s = 0; for (let i = 0; i < N; i++) { w[i] = Math.exp(w[i] - m); s += w[i]; }
+    let s2 = 0, mean = 0, wmax = 0; for (let i = 0; i < N; i++) { w[i] /= s; s2 += w[i] * w[i]; mean += w[i] * x[i]; if (w[i] > wmax) wmax = w[i]; }
+    return [1 / s2, mean, wmax];
+  }
+  function systematic(w, out) {
+    const u0 = Math.random() / N; let cc = w[0], idx = 0;
+    for (let j = 0; j < N; j++) { const u = u0 + j / N; while (u > cc && idx < N - 1) { idx++; cc += w[idx]; } out[j] = idx; }
+  }
+  function sampleSub(x, w, wmax) { const s = new Float64Array(SUBA * 2); for (let j = 0; j < SUBA; j++) { const i = (Math.random() * N) | 0; s[j * 2] = x[i]; s[j * 2 + 1] = wmax > 0 ? w[i] / wmax : 0; } return s; }
+
+  function stepOnce() {
+    k++;
+    tx = fdyn(tx, k - 1) + Math.sqrt(Q) * rg();
+    const y = tx + Math.sqrt(R) * rg(); curY = y;
+    const QR = Q + R, so2 = 1 / (1 / Q + 1 / R), so = Math.sqrt(so2);
+
+    // --- Bootstrap ---
+    for (let i = 0; i < N; i++) { bx[i] = fdyn(bx[i], k - 1) + Math.sqrt(Q) * rg(); const e = y - bx[i]; bw[i] = -0.5 * e * e / R; }
+    let rB = finishW(bw, bx); essB = rB[0]; estB = rB[1]; subBoot = sampleSub(bx, bw, rB[2]);
+    systematic(bw, aidx); for (let j = 0; j < N; j++) brb[j] = bx[aidx[j]]; let tb = bx; bx = brb; brb = tb;
+
+    // --- APF: 1ª etapa (mira), selecciona, propaga, 2ª etapa (corrige) ---
+    for (let i = 0; i < N; i++) { fxA[i] = fdyn(ax[i], k - 1); const e = y - fxA[i]; lam[i] = aw[i] - 0.5 * e * e / QR; }
+    let rL = finishW(lam, fxA); subLook = sampleSub(fxA, lam, rL[2]);
+    systematic(lam, aidx);
+    for (let j = 0; j < N; j++) { const fa = fxA[aidx[j]]; const xn = fa + Math.sqrt(Q) * rg(); const e1 = y - xn, e2 = y - fa; awbuf[j] = -0.5 * e1 * e1 / R + 0.5 * e2 * e2 / QR; abuf[j] = xn; }
+    let ta = ax; ax = abuf; abuf = ta; let taw = aw; aw = awbuf; awbuf = taw;
+    let rA = finishW(aw, ax); essA = rA[0]; estA = rA[1]; subApf = sampleSub(ax, aw, rA[2]);
+    for (let i = 0; i < N; i++) aw[i] = Math.log(aw[i] + 1e-300);
+
+    // --- Óptima ---
+    for (let i = 0; i < N; i++) { const m = fdyn(ox[i], k - 1); const mu = so2 * (m / Q + y / R); const e = y - m; ow[i] = -0.5 * e * e / QR; ox[i] = mu + so * rg(); }
+    let rO = finishW(ow, ox); essO = rO[0]; estO = rO[1]; subOpt = sampleSub(ox, ow, rO[2]);
+    systematic(ow, aidx); for (let j = 0; j < N; j++) orb[j] = ox[aidx[j]]; let to = ox; ox = orb; orb = to;
+
+    hist.push({ tx, y, estB, estA, estO, essB: essB / N, essA: essA / N, essO: essO / N }); if (hist.length > W) hist.shift();
+    warm++;
+    if (warm > 15) { eRMb += 0.03 * ((estB - tx) ** 2 - eRMb); eRMa += 0.03 * ((estA - tx) ** 2 - eRMa); eRMo += 0.03 * ((estO - tx) ** 2 - eRMo); }
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B, p3T, p3B, midY, scY;
+  const CX = (c, n) => L + (Rr - L) * ((c + (W - n)) / (W - 1));
+  const VY = (v) => midY - Math.max(-YR, Math.min(YR, v)) * scY;
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    L = 52; Rr = (embed ? windowWidth : windowWidth - 298) - 18;
+    const top = embed ? 14 : 58, bot = windowHeight - 32;
+    const H = bot - top, gap = 20;
+    p1T = top; p1B = top + H * 0.28;
+    p2T = p1B + gap; p2B = p2T + H * 0.3;
+    p3T = p2B + gap; p3B = bot;
+    midY = (p1T + p1B) / 2; scY = (p1B - p1T) / 2 / YR;
+    const nh = hist.length;
+
+    // ===== PANEL 1: estado =====
+    stroke(22, 28, 46); strokeWeight(1); for (let v = -20; v <= 20; v += 20) line(L, VY(v), Rr, VY(v));
+    stroke(44, 52, 76); line(L, VY(0), Rr, VY(0));
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('estado  (verdad, medida, estimaciones)', L, p1T - 2);
+    if (nh > 1) {
+      stroke(150, 160, 185, 70); strokeWeight(2.2); for (let c = 0; c < nh; c++) point(CX(c, nh), VY(hist[c].y));
+      const lineOf = (key, r, g, b, wt) => { noFill(); stroke(r, g, b); strokeWeight(wt); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), VY(hist[c][key])); endShape(); };
+      if (showB) lineOf('estB', 232, 192, 106, 1.4);
+      if (showA) lineOf('estA', 134, 217, 143, 1.4);
+      if (showO) lineOf('estO', 111, 214, 236, 1.4);
+      lineOf('tx', 255, 255, 255, 1.8);
+    }
+
+    // ===== PANEL 2: ESS/N — la escalera =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('ESS / N  (part\u00edculas efectivas \u2014 la escalera: bootstrap < APF < \u00f3ptima)', L, p2T - 2);
+    stroke(22, 28, 46); strokeWeight(1); line(L, p2B, Rr, p2B); line(L, p2T, Rr, p2T); line(L, (p2T + p2B) / 2, Rr, (p2T + p2B) / 2);
+    const EY = (f) => p2B - f * (p2B - p2T);
+    if (nh > 1) {
+      const ess = (key, r, g, b) => { noFill(); stroke(r, g, b); strokeWeight(1.8); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), EY(hist[c][key])); endShape(); };
+      if (showB) ess('essB', 232, 192, 106);
+      if (showA) ess('essA', 134, 217, 143);
+      if (showO) ess('essO', 111, 214, 236);
+    }
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(RIGHT, CENTER); text('1', L - 5, EY(1)); text('0', L - 5, EY(0));
+
+    // ===== PANEL 3: anatomía de un paso =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('anatom\u00eda de un paso  \u2014  d\u00f3nde nacen las part\u00edculas (opacidad = peso)', L, p3T - 2);
+    const win = Math.max(3.4 * Math.sqrt(Q), 5), aL = L, aR = Rr;
+    const DX = (x) => aL + (aR - aL) * (x - (curY - win)) / (2 * win);
+    const aBase = p3B - 2, aTop = p3T + 4;
+    stroke(22, 28, 46); strokeWeight(1); line(aL, aBase, aR, aBase);
+    noFill(); stroke(150, 160, 185, 70); strokeWeight(1.4);
+    beginShape(); vertex(aL, aBase);
+    for (let s = 0; s <= 120; s++) { const x = (curY - win) + (2 * win) * s / 120; const g = Math.exp(-0.5 * (x - curY) ** 2 / R); vertex(DX(x), aBase - g * (aBase - aTop) * 0.9); }
+    vertex(aR, aBase); endShape();
+    stroke(150, 160, 185, 110); strokeWeight(1); for (let yy = aTop; yy < aBase; yy += 7) point(DX(curY), yy);
+    noStroke(); fill(150, 160, 185, 160); textSize(9.5); textAlign(CENTER, TOP); text('verosimilitud (dato y)', DX(curY), aTop);
+    const nRows = (showB ? 1 : 0) + (showA ? 2 : 0) + (showO ? 1 : 0);
+    let slot = 0; const rowY = () => aBase - (aBase - aTop) * (0.12 + 0.76 * (nRows > 1 ? slot / (nRows - 1) : 0.5));
+    const drawRow = (sub, yy, r, g, b, label) => { if (!sub) return; strokeWeight(4); for (let j = 0; j < SUBA; j++) { const x = sub[j * 2]; if (x >= curY - win && x <= curY + win) { stroke(r, g, b, 26 + 215 * sub[j * 2 + 1]); point(DX(x), yy); } } noStroke(); textSize(9.5); textAlign(LEFT, CENTER); fill(r, g, b, 215); text(label, aL + 4, yy - 10); };
+    if (showO) { drawRow(subOpt, rowY(), 111, 214, 236, '\u00f3ptima: sobre el dato'); slot++; }
+    if (showA) { drawRow(subApf, rowY(), 134, 217, 143, 'APF 2\u00ba: tras propagar'); slot++; drawRow(subLook, rowY(), 150, 205, 236, 'APF 1\u00ba: vistazo f(x), color = \u03bb'); slot++; }
+    if (showB) { drawRow(subBoot, rowY(), 232, 192, 106, 'bootstrap: a ciegas'); slot++; }
+
+    // leyenda (panel 1)
+    noStroke(); textSize(12); textAlign(LEFT, CENTER);
+    let ly = p1T + 16; const lx = L + 6; if (!embed) ly = Math.max(ly, 60);
+    const leg = [[255, 255, 255, 'Verdad'], [150, 160, 185, 'Medida']];
+    if (showB) leg.push([232, 192, 106, 'Bootstrap']);
+    if (showA) leg.push([134, 217, 143, 'APF']);
+    if (showO) leg.push([111, 214, 236, '\u00d3ptima']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx + 22, ly); ly += 17; }
+
+    const pc = (v) => Math.round(v * 100) + '%', f2 = (v) => v.toFixed(2), on = warm > 15;
+    document.getElementById('eb').textContent = showB ? pc(essB / N) : '\u2013';
+    document.getElementById('ea').textContent = showA ? pc(essA / N) : '\u2013';
+    document.getElementById('eo').textContent = showO ? pc(essO / N) : '\u2013';
+    document.getElementById('rb').textContent = showB && on ? f2(Math.sqrt(eRMb)) : '\u2013';
+    document.getElementById('ra').textContent = showA && on ? f2(Math.sqrt(eRMa)) : '\u2013';
+    document.getElementById('ro').textContent = showO && on ? f2(Math.sqrt(eRMo)) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('r').addEventListener('input', (e) => { R = parseFloat(e.target.value); $('rv').textContent = R.toFixed(1); });
+  $('q').addEventListener('input', (e) => { Q = parseFloat(e.target.value); $('qv').textContent = Q; });
+  $('tbo').addEventListener('click', () => { showB = !showB; $('tbo').classList.toggle('on', showB); });
+  $('tap').addEventListener('click', () => { showA = !showA; $('tap').classList.toggle('on', showA); });
+  $('top').addEventListener('click', () => { showO = !showO; $('top').classList.toggle('on', showO); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
