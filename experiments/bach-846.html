@@ -93,6 +93,7 @@
       <div class="lab"><span>Velocidad</span><span><button id="spdReset" class="mini" title="Velocidad 1&times;">&#8634;</button> <b id="spdv">1.0&times;</b></span></div>
       <input id="spd" type="range" min="0.25" max="3" value="1" step="0.05">
     </div>
+    <div class="ctrl"><button id="grid" style="width:100%">Rejilla: off</button></div>
     <div id="wheelCtrls">
       <div class="row"><button id="follow" class="on">Seguir el ahora</button></div>
       <div class="row"><button id="layout">Disposici&oacute;n: anillos</button></div>
@@ -138,6 +139,8 @@
   let layout = 'rings';          // disposicion de la rueda: 'spiral' | 'rings' | 'bar' | 'estela'
   let sizeMul = 1;               // tamano de las notas (ajustable)
   let zoom = 1, panX = 0, panY = 0;   // zoom con rueda (zoom-al-cursor); 1 = vista completa
+  let gridLevel = 0;             // rejilla: 0 off, 1 negras, 2 corcheas, 3 semicorcheas
+  let gridTimes = [], gridDown = [], m2a = null;   // tiempos de rejilla (linea activa) y mapa MIDI->audio
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -328,12 +331,24 @@
       }
     }
     if (layout === 'bar') {
-      for (let b = 0; b < BEATS; b++) {
-        const ba = b / BEATS * TWO_PI - Math.PI / 2;
-        ctx.strokeStyle = b === 0 ? 'rgba(150,175,235,.18)' : 'rgba(120,140,190,.08)';
+      const sub = gridLevel ? [1, 2, 4][gridLevel - 1] : 1;   // figuras dentro del compas plegado
+      const n = BEATS * sub;
+      for (let b = 0; b < n; b++) {
+        const ba = b / n * TWO_PI - Math.PI / 2;
+        ctx.strokeStyle = b === 0 ? 'rgba(150,175,235,.2)'
+          : b % sub === 0 ? 'rgba(120,140,190,.1)' : 'rgba(120,140,190,.05)';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + rMax * Math.cos(ba), cy + rMax * Math.sin(ba)); ctx.stroke();
+      }
+    } else if (gridLevel) {
+      // anillos/espiral/estela: la pieza entera da una vuelta, asi que la rejilla de figuras seria
+      // un abanico ilegible; muestro los COMPASES (radios) como referencia metrica.
+      for (let i = 0; i < gridDown.length; i++) {
+        const ga = angleFor(gridDown[i], phi);
+        ctx.strokeStyle = 'rgba(120,140,190,.08)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + rMax * Math.cos(ga), cy + rMax * Math.sin(ga)); ctx.stroke();
       }
     }
     const na = angleFor(playT, phi);
@@ -411,6 +426,21 @@
       const bt = BARS[b]; if (bt < t0 || bt > t1) continue;
       const x = xOf(bt);
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    if (gridLevel) {                                  // rejilla de figuras: finas, y compases marcados
+      ctx.lineWidth = 1;
+      for (let i = 0; i < gridTimes.length; i++) {
+        const gt = gridTimes[i]; if (gt < t0 || gt > t1) continue;
+        const x = xOf(gt);
+        ctx.strokeStyle = 'rgba(120,140,190,.10)';
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+      }
+      for (let i = 0; i < gridDown.length; i++) {
+        const gt = gridDown[i]; if (gt < t0 || gt > t1) continue;
+        const x = xOf(gt);
+        ctx.strokeStyle = 'rgba(150,175,235,.24)';
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+      }
     }
     for (let i = 0; i < NOTES.length; i++) {
       const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
@@ -532,6 +562,15 @@
     ctx.strokeStyle = 'rgba(180,205,255,.55)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y0 + size); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x0 + size, py); ctx.stroke();
+    if (gridLevel) {                                  // compases sobre la matriz (ambos ejes)
+      ctx.strokeStyle = 'rgba(120,140,190,.12)'; ctx.lineWidth = 1;
+      for (let i = 0; i < gridDown.length; i++) {
+        const g = Math.max(0, Math.min(1, gridDown[i] / DUR));
+        const gx = x0 + g * size, gy = y0 + g * size;
+        ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, y0 + size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x0 + size, gy); ctx.stroke();
+      }
+    }
     scrubPxPerSec = size / DUR;
   }
 
@@ -597,8 +636,38 @@
     if (which === 'mp3' && mp3Notes) { NOTES = mp3Notes; DUR = mp3Dur; BARS = []; }
     else { NOTES = midiNotes; DUR = midiDur; BARS = midiBars; }
     FREQ = TWO_PI / DUR; buildSSM();
+    buildTimeMap(); buildGrid();
     playT = 0; audioPtr = 0;
     if (!embed) ttot.textContent = fmt(DUR);
+  }
+  // --- rejilla metrica (negras/corcheas/semicorcheas) ---
+  function buildTimeMap() {       // tiempo MIDI -> tiempo de la grabacion, por pares nota a nota (1:1)
+    if (!midiNotes.length || !mp3Notes || !mp3Notes.length) { m2a = null; return; }
+    m2a = midiNotes.map((n, i) => [n.t, (mp3Notes[i] || n).t]).sort((a, b) => a[0] - b[0]);
+  }
+  function midiToActive(t) {       // interpola el tiempo MIDI t a la linea de tiempo activa
+    if (version !== 'mp3' || !m2a) return t;
+    if (t <= m2a[0][0]) return m2a[0][1];
+    if (t >= m2a[m2a.length - 1][0]) return m2a[m2a.length - 1][1];
+    let lo = 0, hi = m2a.length - 1;
+    while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (m2a[mid][0] <= t) lo = mid; else hi = mid; }
+    const a = m2a[lo], b = m2a[lo + 1];
+    return b[0] > a[0] ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) : a[1];
+  }
+  function buildGrid() {
+    gridTimes = []; gridDown = [];
+    if (!gridLevel) return;
+    const bars = midiBars;
+    if (!bars || bars.length < 2) return;
+    const sub = [1, 2, 4][gridLevel - 1], n = BEATS * sub;
+    for (let b = 0; b < bars.length - 1; b++) {
+      const t0 = bars[b], t1 = bars[b + 1];
+      gridDown.push(midiToActive(t0));
+      for (let k = 0; k < n; k++) gridTimes.push(midiToActive(t0 + (t1 - t0) * k / n));
+    }
+    const L = bars.length, last = bars[L - 1], w = (bars[L - 1] - bars[L - 2]) || 2;
+    gridDown.push(midiToActive(last));
+    for (let k = 0; k < n && last + w * k / n < midiDur; k++) gridTimes.push(midiToActive(last + w * k / n));
   }
   function bindAudio(a) {
     a.addEventListener('ended', updatePauseIcon);
@@ -703,6 +772,11 @@
       document.getElementById('spdv').textContent = '1.0\u00d7';
     });
     document.getElementById('size').addEventListener('input', e => { sizeMul = parseFloat(e.target.value); });
+    document.getElementById('grid').addEventListener('click', e => {
+      gridLevel = (gridLevel + 1) % 4;
+      e.target.textContent = 'Rejilla: ' + ['off', 'negras', 'corcheas', 'semicorcheas'][gridLevel];
+      buildGrid();
+    });
     document.getElementById('follow').addEventListener('click', e => {
       if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;
       followNow = !followNow;
