@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rao-Blackwell (RBPF) &middot; marginalizar la parte lineal &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 11.5px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.rb { border-color: #4bbcd6; color: #bdeaf4; background: #10303a; }
+  .toggles button.on.pf { border-color: #e8c06a; color: #f0dcb0; background: #332a12; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .22rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .22rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Rao-Blackwell (RBPF)</h3>
+    <div class="cap">El estado mezcla una parte <b>no lineal</b> &xi; y otra <b>lineal-gaussiana</b> (sesgo b + pendiente oculta s). El <b>RBPF</b> muestrea solo &xi; y lleva un <b>KF exacto por part&iacute;cula</b> para (b,s); el <b>PF puro</b> muestrea todo. Marginalizar la parte lineal <b>baja la varianza</b>, sobre todo en lo no observado.</div>
+    <div class="toggles">
+      <button id="trb" class="on rb">RBPF</button>
+      <button id="tpf" class="on pf">PF puro</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas N</span><b id="nv">80</b></div>
+      <input id="n" type="range" min="20" max="1200" value="80" step="20">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida R</span><b id="rv">1.0</b></div>
+      <input id="r" type="range" min="0.2" max="4" value="1" step="0.2">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de la pendiente s</span><b id="qv">0.04</b></div>
+      <input id="q" type="range" min="0.01" max="0.2" value="0.04" step="0.01">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE&nbsp;&xi;</th><th>RMSE&nbsp;b</th><th>RMSE&nbsp;s</th><th>ESS</th></tr>
+      <tr><td class="nm" style="color:#6fd6ec">RBPF</td><td id="xrb">&ndash;</td><td id="brb">&ndash;</td><td id="srb">&ndash;</td><td id="erb">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#e8c06a">PF</td><td id="xpf">&ndash;</td><td id="bpf">&ndash;</td><td id="spf">&ndash;</td><td id="epf">&ndash;</td></tr>
+    </table>
+    <div class="cap" style="color:#7d88a8">b se observa (por los incrementos de &xi;) &rarr; ambos aciertan. s es <b>oculta</b> &rarr; solo el RBPF la clava.</div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>The model.</b> The state has a <b>nonlinear</b> part &xi; with a bounded double-well map &xi;<sub>k</sub> = 6&middot;tanh(&frac12;&xi;<sub>k-1</sub>) + b<sub>k-1</sub> + noise, forced by a <b>linear-Gaussian</b> part: a slow bias b and its <i>hidden slope</i> s (a 2-D constant-velocity-style subsystem, b<sub>k</sub> = 0.9&middot;b + s + noise, s<sub>k</sub> = 0.98&middot;s + noise). You only measure y<sub>k</sub> = &xi;<sub>k</sub> + e<sub>k</sub>. A plain particle filter samples the whole state (&xi;, b, s); but b and s are linear-Gaussian given the &xi;-path, so sampling them wastes particles &mdash; worst of all on s, which is never observed directly.</p>
+      <p><b>Rao-Blackwellization.</b> The <i>marginalized</i> particle filter samples only the nonlinear &xi; and attaches to each particle a tiny <b>Kalman filter</b> that handles (b, s) <b>exactly</b>. The key: conditioned on a &xi;-trajectory, the increment &xi;<sub>k</sub> &minus; 6tanh(&frac12;&xi;<sub>k-1</sub>) = b<sub>k-1</sub> + noise is a linear measurement of b. Each particle's KF uses it to track b, and &mdash; because b and s are dynamically coupled &mdash; infers the hidden slope s the way a Kalman filter infers velocity from noisy position. The particle weight still comes from the y-likelihood, so both filters end up with a similar ESS: the RBPF's advantage is <i>not</i> more effective particles, it is exactness on the linear part.</p>
+      <p><b>Why it wins (Rao-Blackwell theorem).</b> Replacing a sampled quantity by its exact conditional expectation can only lower the variance. The observed bias b is easy for both (top of the comparison), but the <b>hidden slope s</b> is where it shows: in the middle panel the RBPF's &plusmn;&sigma; band is smooth and narrow and the PF's is wide and jittery, and in the bottom panel the RBPF's s-posterior is a clean <b>Gaussian mixture</b> while the PF's is a spray of <b>samples</b>. The gap grows as the linear part gains dimensions &mdash; the PF would need exponentially more particles, the RBPF just carries a bigger matrix. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">&xi; no lineal (part&iacute;culas) + (b,s) lineal (KF por part&iacute;cula) &middot; baja N y el PF se desmorona (muestrea 3-D); el RBPF aguanta &middot; mira el posterior de s: suave vs picos &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- modelo condicionalmente lineal (MPF, parte lineal 2-D): (b,s) fuerza a ξ ---
+  //   b_k = FB·b_{k-1} + s_{k-1} + v_b   ;   s_k = FS·s_{k-1} + v_s        (lineal, s = pendiente oculta)
+  //   ξ_k = f(ξ_{k-1}) + b_{k-1} + v_ξ   (no lineal) ;   y_k = ξ_k + e      (obs lineal de ξ)
+  // Dado el camino de ξ: ξ_k − f(ξ_{k-1}) = b_{k-1} + v_ξ es una medida LINEAL de b → KF 2-D exacto por partícula.
+  const QXI = 1.0, FB = 0.9, FS = 0.98, QB = 0.1;   // ruido de ξ, AR de b y s, ruido de b
+  const XIR = 20, SR = 3.2;                          // rangos de dibujo (ξ, pendiente s)
+  const W = 300, SUBPF = 70;
+  let N = 80, R = 1.0, QS = 0.04, running = true;
+  let showRB = true, showPF = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let k, txi, tb, ts, curY;
+  // RBPF: xiR[] (ξ) + KF 2-D de (b,s): mb,ms (medias), p00,p01,p11 (cov)
+  let xiR, mb, ms, p00, p01, p11, wR;
+  let bxi, bmb, bms, b00, b01, b11;                 // buffers de remuestreo
+  let estXiR, estBR, estSR, varSR, essR;
+  // PF puro: xiP[], pb[], ps[]
+  let xiP, pb, ps, wP, cxi, cpb, cps;
+  let estXiP, estBP, estSP, varSP, essP;
+  let hist, eXR, eBR, eSR2, eXP, eBP, eSP2, warm;
+
+  const rg = () => randomGaussian();
+  const fdyn = (x) => 6 * Math.tanh(0.5 * x);        // no lineal, acotada (pozos ~±6)
+
+  function alloc() {
+    xiR = new Float64Array(N); mb = new Float64Array(N); ms = new Float64Array(N);
+    p00 = new Float64Array(N); p01 = new Float64Array(N); p11 = new Float64Array(N); wR = new Float64Array(N);
+    bxi = new Float64Array(N); bmb = new Float64Array(N); bms = new Float64Array(N);
+    b00 = new Float64Array(N); b01 = new Float64Array(N); b11 = new Float64Array(N);
+    xiP = new Float64Array(N); pb = new Float64Array(N); ps = new Float64Array(N); wP = new Float64Array(N);
+    cxi = new Float64Array(N); cpb = new Float64Array(N); cps = new Float64Array(N);
+  }
+  function seed() {
+    for (let i = 0; i < N; i++) {
+      xiR[i] = 4 * rg(); mb[i] = estBR; ms[i] = estSR; p00[i] = 2; p01[i] = 0; p11[i] = 1;
+      xiP[i] = 4 * rg(); pb[i] = estBP + rg(); ps[i] = estSP + 0.5 * rg();
+    }
+  }
+  function reset() {
+    k = 0; txi = 0.1; tb = 0; ts = 0; curY = 0;
+    alloc(); estBR = estSR = estBP = estSP = 0; seed();
+    estXiR = estXiP = 0; varSR = varSP = 0; essR = essP = N;
+    hist = []; eXR = eBR = eSR2 = eXP = eBP = eSP2 = 0; warm = 0;
+  }
+  function setN(n) { N = n; alloc(); seed(); }
+
+  function finishW(w) {
+    let m = -Infinity; for (let i = 0; i < N; i++) if (w[i] > m) m = w[i];
+    let s = 0; for (let i = 0; i < N; i++) { w[i] = Math.exp(w[i] - m); s += w[i]; }
+    let s2 = 0; for (let i = 0; i < N; i++) { w[i] /= s; s2 += w[i] * w[i]; }
+    return 1 / s2;
+  }
+  function systematic(w) {
+    const idx = new Int32Array(N); const u0 = Math.random() / N; let cc = w[0], j = 0;
+    for (let a = 0; a < N; a++) { const u = u0 + a / N; while (u > cc && j < N - 1) { j++; cc += w[j]; } idx[a] = j; }
+    return idx;
+  }
+
+  function stepOnce() {
+    k++;
+    const bprev = tb, sprev = ts;                    // b_{k-1}, s_{k-1} fuerzan a ξ_k
+    txi = fdyn(txi) + bprev + Math.sqrt(QXI) * rg();
+    tb = FB * bprev + sprev + Math.sqrt(QB) * rg();
+    ts = FS * sprev + Math.sqrt(QS) * rg();
+    const y = txi + Math.sqrt(R) * rg(); curY = y;
+
+    // ===== RBPF: muestrea ξ; KF 2-D de (b,s) con la medida virtual del incremento de ξ =====
+    for (let i = 0; i < N; i++) {
+      const fx = fdyn(xiR[i]);
+      const xinew = fx + mb[i] + Math.sqrt(p00[i] + QXI) * rg();   // ξ_k ~ N(f + b̂, P00 + Qξ)
+      const e = y - xinew; wR[i] = -0.5 * e * e / R;               // peso: solo verosimilitud de y
+      // KF update de (b,s)_{k-1} con medida m = ξ_k − f = b_{k-1} + v_ξ,  H=[1,0], ruido Qξ
+      const m = xinew - fx, S = p00[i] + QXI, K0 = p00[i] / S, K1 = p01[i] / S, inn = m - mb[i];
+      let nb = mb[i] + K0 * inn, nsv = ms[i] + K1 * inn;
+      let a = p00[i] - K0 * p00[i], b = p01[i] - K0 * p01[i], c = p11[i] - K1 * p01[i];
+      // time-update a k:  F=[[FB,1],[0,FS]]
+      mb[i] = FB * nb + nsv; ms[i] = FS * nsv;
+      p00[i] = FB * FB * a + 2 * FB * b + c + QB;
+      p01[i] = FS * (FB * b + c);
+      p11[i] = FS * FS * c + QS;
+      xiR[i] = xinew;
+    }
+    essR = finishW(wR);
+    estXiR = estBR = estSR = 0;
+    for (let i = 0; i < N; i++) { estXiR += wR[i] * xiR[i]; estBR += wR[i] * mb[i]; estSR += wR[i] * ms[i]; }
+    varSR = 0; for (let i = 0; i < N; i++) varSR += wR[i] * (p11[i] + (ms[i] - estSR) ** 2);
+    const subR = { ms: ms.slice(), p11: p11.slice(), w: wR.slice() };
+    { const idx = systematic(wR); for (let a = 0; a < N; a++) { const j = idx[a]; bxi[a] = xiR[j]; bmb[a] = mb[j]; bms[a] = ms[j]; b00[a] = p00[j]; b01[a] = p01[j]; b11[a] = p11[j]; }
+      let t; t = xiR; xiR = bxi; bxi = t; t = mb; mb = bmb; bmb = t; t = ms; ms = bms; bms = t; t = p00; p00 = b00; b00 = t; t = p01; p01 = b01; b01 = t; t = p11; p11 = b11; b11 = t; }
+
+    // ===== PF puro: muestrea ξ, b y s =====
+    for (let i = 0; i < N; i++) {
+      const bpi = pb[i], spi = ps[i];
+      xiP[i] = fdyn(xiP[i]) + bpi + Math.sqrt(QXI) * rg();
+      pb[i] = FB * bpi + spi + Math.sqrt(QB) * rg();
+      ps[i] = FS * spi + Math.sqrt(QS) * rg();
+      const e = y - xiP[i]; wP[i] = -0.5 * e * e / R;
+    }
+    essP = finishW(wP);
+    estXiP = estBP = estSP = 0;
+    for (let i = 0; i < N; i++) { estXiP += wP[i] * xiP[i]; estBP += wP[i] * pb[i]; estSP += wP[i] * ps[i]; }
+    varSP = 0; for (let i = 0; i < N; i++) varSP += wP[i] * (ps[i] - estSP) ** 2;
+    const subP = { s: ps.slice(), w: wP.slice() };
+    { const idx = systematic(wP); for (let a = 0; a < N; a++) { const j = idx[a]; cxi[a] = xiP[j]; cpb[a] = pb[j]; cps[a] = ps[j]; }
+      let t; t = xiP; xiP = cxi; cxi = t; t = pb; pb = cpb; cpb = t; t = ps; ps = cps; cps = t; }
+
+    hist.push({ txi, ts, exR: estXiR, esR: estSR, ssR: Math.sqrt(varSR), exP: estXiP, esP: estSP, ssP: Math.sqrt(varSP), essR: essR / N, essP: essP / N, subR, subP });
+    if (hist.length > W) hist.shift();
+    warm++;
+    if (warm > 20) {
+      eXR += 0.03 * ((estXiR - txi) ** 2 - eXR); eBR += 0.03 * ((estBR - tb) ** 2 - eBR); eSR2 += 0.03 * ((estSR - ts) ** 2 - eSR2);
+      eXP += 0.03 * ((estXiP - txi) ** 2 - eXP); eBP += 0.03 * ((estBP - tb) ** 2 - eBP); eSP2 += 0.03 * ((estSP - ts) ** 2 - eSP2);
+    }
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B, p3T, p3B;
+  const CX = (c, n) => L + (Rr - L) * ((c + (W - n)) / (W - 1));
+  const XIY = (v) => (p1T + p1B) / 2 - Math.max(-XIR, Math.min(XIR, v)) * (p1B - p1T) / 2 / XIR;
+  const SY = (v) => (p2T + p2B) / 2 - Math.max(-SR, Math.min(SR, v)) * (p2B - p2T) / 2 / SR;
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    L = 52; Rr = (embed ? windowWidth : windowWidth - 298) - 18;
+    const top = embed ? 14 : 58, bot = windowHeight - 32;
+    const H = bot - top, gap = 20;
+    p1T = top; p1B = top + H * 0.3;
+    p2T = p1B + gap; p2B = p2T + H * 0.3;
+    p3T = p2B + gap; p3B = bot;
+    const nh = hist.length;
+
+    // ===== PANEL 1: ξ (no lineal) =====
+    stroke(22, 28, 46); strokeWeight(1); for (let v = -10; v <= 10; v += 10) line(L, XIY(v), Rr, XIY(v));
+    stroke(44, 52, 76); line(L, XIY(0), Rr, XIY(0));
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('\u03be  (parte no lineal \u2014 ambos la siguen igual de bien)', L, p1T - 2);
+    if (nh > 1) {
+      const lineOf = (key, r, g, b, wt) => { noFill(); stroke(r, g, b); strokeWeight(wt); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), XIY(hist[c][key])); endShape(); };
+      if (showRB) lineOf('exR', 111, 214, 236, 1.5);
+      if (showPF) lineOf('exP', 232, 192, 106, 1.5);
+      lineOf('txi', 255, 255, 255, 1.8);
+    }
+
+    // ===== PANEL 2: pendiente s (oculta) con bandas ±σ =====
+    stroke(22, 28, 46); strokeWeight(1); for (let v = -2; v <= 2; v += 2) line(L, SY(v), Rr, SY(v));
+    stroke(44, 52, 76); line(L, SY(0), Rr, SY(0));
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('pendiente s  (estado lineal OCULTO \u2014 banda \u00b11\u03c3: estrecha=RBPF, ancha=PF)', L, p2T - 2);
+    if (nh > 1) {
+      const band = (mk, sk, r, g, b) => { noStroke(); fill(r, g, b, 42); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), SY(hist[c][mk] + hist[c][sk])); for (let c = nh - 1; c >= 0; c--) vertex(CX(c, nh), SY(hist[c][mk] - hist[c][sk])); endShape(CLOSE); };
+      if (showPF) band('esP', 'ssP', 232, 192, 106);
+      if (showRB) band('esR', 'ssR', 111, 214, 236);
+      const lineOf = (key, r, g, b, wt) => { noFill(); stroke(r, g, b); strokeWeight(wt); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), SY(hist[c][key])); endShape(); };
+      if (showPF) lineOf('esP', 232, 192, 106, 1.3);
+      if (showRB) lineOf('esR', 111, 214, 236, 1.3);
+      lineOf('ts', 255, 255, 255, 1.8);
+    }
+
+    // ===== PANEL 3: posterior de s (ahora): mezcla gaussiana (RBPF) vs muestras (PF) =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('posterior de s (ahora)  \u2014  mezcla gaussiana suave (RBPF) vs muestras con picos (PF)', L, p3T - 2);
+    const aBase = p3B - 2, aTop = p3T + 6;
+    const sc = (nh > 0 ? hist[nh - 1].esR : 0), swin = 2.2;
+    const DS = (s) => L + (Rr - L) * (s - (sc - swin)) / (2 * swin);
+    stroke(22, 28, 46); strokeWeight(1); line(L, aBase, Rr, aBase);
+    if (nh > 0) {
+      const h = hist[nh - 1];
+      const NG = 160; const dens = new Float64Array(NG); const sr = h.subR; let dmax = 1e-9;
+      for (let g = 0; g < NG; g++) { const s = (sc - swin) + (2 * swin) * g / (NG - 1); let d = 0; for (let i = 0; i < sr.w.length; i++) { const P = Math.max(sr.p11[i], 1e-4); d += sr.w[i] * Math.exp(-0.5 * (s - sr.ms[i]) ** 2 / P) / Math.sqrt(2 * Math.PI * P); } dens[g] = d; if (d > dmax) dmax = d; }
+      const DV = (d) => aBase - Math.min(d / dmax, 1) * (aBase - aTop);
+      if (showRB) {
+        noStroke(); fill(60, 170, 200, 70); beginShape(); vertex(DS(sc - swin), aBase);
+        for (let g = 0; g < NG; g++) vertex(DS((sc - swin) + (2 * swin) * g / (NG - 1)), DV(dens[g]));
+        vertex(DS(sc + swin), aBase); endShape(CLOSE);
+        noFill(); stroke(111, 214, 236, 220); strokeWeight(1.6); beginShape(); for (let g = 0; g < NG; g++) vertex(DS((sc - swin) + (2 * swin) * g / (NG - 1)), DV(dens[g])); endShape();
+      }
+      if (showPF) {
+        const sp = h.subP; let wmx = 0; for (let i = 0; i < sp.w.length; i++) if (sp.w[i] > wmx) wmx = sp.w[i];
+        strokeWeight(1.4); stroke(232, 192, 106, 150);
+        for (let j = 0; j < SUBPF; j++) { const i = (Math.random() * sp.w.length) | 0; const s = sp.s[i]; if (s >= sc - swin && s <= sc + swin) { const hh = (sp.w[i] / (wmx || 1)) * (aBase - aTop) * 0.9; line(DS(s), aBase, DS(s), aBase - hh); } }
+      }
+      const tsc = Math.max(sc - swin, Math.min(sc + swin, h.ts));
+      stroke(255); strokeWeight(1.6); line(DS(tsc), aTop, DS(tsc), aBase);
+      noStroke(); fill(235); textSize(9.5); textAlign(CENTER, TOP); text('s real', DS(tsc), aTop);
+    }
+
+    // leyenda (panel 1)
+    noStroke(); textSize(12); textAlign(LEFT, CENTER);
+    let ly = p1T + 16; const lx = L + 6; if (!embed) ly = Math.max(ly, 60);
+    const leg = [[255, 255, 255, 'Verdad']];
+    if (showRB) leg.push([111, 214, 236, 'RBPF']);
+    if (showPF) leg.push([232, 192, 106, 'PF puro']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx + 22, ly); ly += 18; }
+
+    const f2 = (v) => v.toFixed(2), pc = (v) => Math.round(v * 100) + '%', on = warm > 20;
+    document.getElementById('xrb').textContent = showRB && on ? f2(Math.sqrt(eXR)) : '\u2013';
+    document.getElementById('brb').textContent = showRB && on ? f2(Math.sqrt(eBR)) : '\u2013';
+    document.getElementById('srb').textContent = showRB && on ? f2(Math.sqrt(eSR2)) : '\u2013';
+    document.getElementById('erb').textContent = showRB ? pc(essR / N) : '\u2013';
+    document.getElementById('xpf').textContent = showPF && on ? f2(Math.sqrt(eXP)) : '\u2013';
+    document.getElementById('bpf').textContent = showPF && on ? f2(Math.sqrt(eBP)) : '\u2013';
+    document.getElementById('spf').textContent = showPF && on ? f2(Math.sqrt(eSP2)) : '\u2013';
+    document.getElementById('epf').textContent = showPF ? pc(essP / N) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('r').addEventListener('input', (e) => { R = parseFloat(e.target.value); $('rv').textContent = R.toFixed(1); });
+  $('q').addEventListener('input', (e) => { QS = parseFloat(e.target.value); $('qv').textContent = QS.toFixed(2); });
+  $('trb').addEventListener('click', () => { showRB = !showRB; $('trb').classList.toggle('on', showRB); });
+  $('tpf').addEventListener('click', () => { showPF = !showPF; $('tpf').classList.toggle('on', showPF); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
