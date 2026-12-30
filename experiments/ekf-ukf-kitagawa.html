@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EKF vs UKF vs PF &middot; modelo bimodal de Kitagawa &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 250px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .eq { font: 11px/1.5 ui-monospace, Menlo, monospace; color: #9fb0dc; background: #0b1020;
+    border: 1px solid #1c2338; border-radius: 8px; padding: .45rem .55rem; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 12px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.ek { border-color: #e2605f; color: #f6c3c2; background: #351717; }
+  .toggles button.on.uk { border-color: #5fc27a; color: #c7f0d2; background: #15321f; }
+  .toggles button.on.pf { border-color: #4bbcd6; color: #bdeaf4; background: #10303a; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>EKF vs UKF vs PF</h3>
+    <div class="cap">El modelo no lineal de <b>Kitagawa / Gordon</b>. La medida <b>y = x&sup2;/20</b> es <b>par en x</b>: pierde el signo, as&iacute; que la posterior es <b>bimodal</b> (&plusmn;). Los filtros gaussianos (una campana) se enganchan a un modo; el PF sigue los dos.</div>
+    <div class="eq">x&#8341; = &frac12;x + 25x/(1+x&sup2;) + 8&#8226;cos(1.2k) + v<br>y&#8341; = x&sup2;/20 + w</div>
+    <div class="toggles">
+      <button id="tek" class="on ek">EKF</button>
+      <button id="tuk" class="on uk">UKF</button>
+      <button id="tpf" class="on pf">PF</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas (PF)</span><b id="nv">1000</b></div>
+      <input id="n" type="range" min="50" max="3000" value="1000" step="50">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida R</span><b id="rv">1.0</b></div>
+      <input id="r" type="range" min="0.2" max="6" value="1" step="0.2">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad</span><b id="vv">1&times;</b></div>
+      <input id="v" type="range" min="1" max="6" value="2" step="1">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE</th><th>signo&nbsp;ok</th></tr>
+      <tr><td class="nm" style="color:#ec7a79">EKF</td><td id="rek">&ndash;</td><td id="sek">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd68a">UKF</td><td id="ruk">&ndash;</td><td id="suk">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">PF</td><td id="rpf">&ndash;</td><td id="spf">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>The model.</b> This is the univariate nonlinear growth model of <b>Kitagawa (1996)</b>, made famous by <b>Gordon, Salmond &amp; Smith (1993)</b> &mdash; the paper that introduced the bootstrap particle filter. The hidden state evolves as x<sub>k</sub> = &frac12;x<sub>k-1</sub> + 25&thinsp;x<sub>k-1</sub>/(1+x<sub>k-1</sub><sup>2</sup>) + 8&thinsp;cos(1.2k) + v<sub>k</sub>, with v<sub>k</sub> ~ N(0, Q=10). The dynamics are strongly nonlinear but single-valued; the trap is the <b>measurement</b> y<sub>k</sub> = x<sub>k</sub><sup>2</sup>/20 + w<sub>k</sub>, w<sub>k</sub> ~ N(0, R).</p>
+      <p><b>Why Gaussian filters break.</b> Because y depends on x<sup>2</sup>, a measurement y is <i>equally</i> consistent with +x and &minus;x: it cannot tell the two apart. The exact posterior is therefore <b>bimodal</b> &mdash; two peaks of opposite sign (the dashed grey lines mark the two values &plusmn;&radic;(20y) the measurement allows). The <b>EKF</b> linearizes h with H = x/10, which <i>vanishes at x = 0</i>: at the bottom of the parabola the filter is blind to the sign and routinely latches onto the <i>wrong</i> branch, then diverges. The <b>UKF</b> propagates sigma points through the true square, so it sees the curvature and inflates its variance, but it is still a single Gaussian &mdash; it cannot hold two peaks at once. Only the <b>particle filter</b> represents the full bimodal density: its cloud splits into two humps, and the <b>dynamics</b> (which are <i>not</i> symmetric, thanks to the previous state and the 8&thinsp;cos forcing) let the correct branch win out over time.</p>
+      <p><b>Reading the plot.</b> The <b>top panel</b> is the live posterior over the state x: the cyan area is the PF's density (watch it <b>fork into two humps</b> as the truth nears zero), while the red/green curves are the EKF/UKF Gaussians &mdash; a single bell that often sits on the wrong side. The white line marks the truth. The <b>bottom panel</b> is the estimate over time: the EKF regularly rails off the chart as it diverges. In the panel, <b>RMSE</b> is each filter's running error and <b>signo ok</b> is how often it gets the sign right &mdash; the sharpest tell, since the Gaussian filters are near a coin-flip while the PF infers the sign from the dynamics. Raise R to make the ambiguity harsher; Velocidad sets steps per frame. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">La medida y=x&sup2;/20 pierde el signo &middot; mira la densidad del PF bifurcarse en dos jorobas &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- Modelo bimodal de Kitagawa / Gordon-Salmond-Smith ---
+  const Q = 10, GAMMA_F = 8, OMEGA = 1.2;        // ruido de proceso, forzado
+  const XR = 28;                                  // rango del estado (|x| ~ 25)
+  const NB = 96;                                  // bins de la densidad
+  const BINW = 2 * XR / NB;
+  const WT = 260;                                 // columnas de la traza
+  const NX = 1, LAM = 2, CSIG = Math.sqrt(NX + LAM);
+  const WM0 = LAM / (NX + LAM), WC0 = WM0 + 2, WI = 1 / (2 * (NX + LAM));
+
+  let N = 1000, R = 1, speed = 2, running = true;
+  let showEK = true, showUK = true, showPF = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let k, tx, curY;                 // tiempo, estado verdadero, medida actual
+  let ex, eP, ux, uP;             // EKF, UKF (media, varianza)
+  let px, wgt, rbx, pf;          // PF
+  let dens;                       // densidad posterior PF (por unidad de x) del paso actual
+  let trace;                      // buffer circular de la traza
+  let seEk, seUk, sePf, nErr, okEk, okUk, okPf;  // acumuladores
+
+  const rg = () => randomGaussian();
+  const fdyn = (x, kk) => 0.5 * x + 25 * x / (1 + x * x) + GAMMA_F * Math.cos(OMEGA * kk);
+  const Fjac = (x) => 0.5 + 25 * (1 - x * x) / ((1 + x * x) * (1 + x * x));
+  const hobs = (x) => x * x / 20;
+  const gauss = (x, m, P) => Math.exp(-0.5 * (x - m) * (x - m) / P) / Math.sqrt(2 * Math.PI * P);
+
+  function allocPF() { px = new Float64Array(N); wgt = new Float64Array(N); rbx = new Float64Array(N); }
+
+  function reset() {
+    k = 0; tx = 0.1; curY = 0;
+    ex = 0; eP = 5; ux = 0; uP = 5;
+    allocPF(); for (let i = 0; i < N; i++) px[i] = Math.sqrt(5) * rg(); pf = 0;
+    dens = new Float64Array(NB); trace = [];
+    seEk = seUk = sePf = 0; nErr = 0; okEk = okUk = okPf = 0;
+  }
+  function setN(n) { N = n; allocPF(); for (let i = 0; i < N; i++) px[i] = pf + Math.sqrt(10) * rg(); }
+
+  function stepOnce() {
+    k++;
+    tx = fdyn(tx, k - 1) + Math.sqrt(Q) * rg();
+    const y = hobs(tx) + Math.sqrt(R) * rg(); curY = y;
+
+    // ===== EKF =====
+    {
+      const F = Fjac(ex), xp = fdyn(ex, k - 1), Pp = F * F * eP + Q;
+      const H = xp / 10, yp = hobs(xp), S = H * H * Pp + R, K = Pp * H / S;
+      ex = xp + K * (y - yp); eP = Math.max((1 - K * H) * Pp, 1e-4);
+    }
+
+    // ===== UKF =====  (1D: 3 sigma-points por f y por h)
+    {
+      const sd = Math.sqrt(Math.max(uP, 1e-6));
+      const s = [ux, ux + CSIG * sd, ux - CSIG * sd];
+      const Xp = [fdyn(s[0], k - 1), fdyn(s[1], k - 1), fdyn(s[2], k - 1)];
+      const xp = WM0 * Xp[0] + WI * Xp[1] + WI * Xp[2];
+      const Pp = WC0 * (Xp[0] - xp) ** 2 + WI * (Xp[1] - xp) ** 2 + WI * (Xp[2] - xp) ** 2 + Q;
+      const sp2 = Math.sqrt(Math.max(Pp, 1e-6));
+      const sp = [xp, xp + CSIG * sp2, xp - CSIG * sp2];
+      const Z = [hobs(sp[0]), hobs(sp[1]), hobs(sp[2])];
+      const zp = WM0 * Z[0] + WI * Z[1] + WI * Z[2];
+      const S = WC0 * (Z[0] - zp) ** 2 + WI * (Z[1] - zp) ** 2 + WI * (Z[2] - zp) ** 2 + R;
+      const Pxz = WC0 * (sp[0] - xp) * (Z[0] - zp) + WI * (sp[1] - xp) * (Z[1] - zp) + WI * (sp[2] - xp) * (Z[2] - zp);
+      const K = Pxz / S;
+      ux = xp + K * (y - zp); uP = Math.max(Pp - K * K * S, 1e-4);
+    }
+
+    // ===== PF bootstrap =====
+    let sw = 0, mean = 0;
+    for (let i = 0; i < N; i++) {
+      const xpred = fdyn(px[i], k - 1) + Math.sqrt(Q) * rg();
+      px[i] = xpred;
+      const e = y - hobs(xpred);
+      wgt[i] = Math.exp(-0.5 * e * e / R); sw += wgt[i];
+    }
+    if (sw > 0) { for (let i = 0; i < N; i++) { wgt[i] /= sw; mean += wgt[i] * px[i]; } }
+    else { for (let i = 0; i < N; i++) { wgt[i] = 1 / N; mean += px[i] / N; } }
+    pf = mean;
+    // densidad posterior (histograma ponderado, antes de remuestrear)
+    dens.fill(0);
+    for (let i = 0; i < N; i++) { let b = ((px[i] + XR) / BINW) | 0; if (b >= 0 && b < NB) dens[b] += wgt[i]; }
+    for (let b = 0; b < NB; b++) dens[b] /= BINW;             // → densidad por unidad de x
+    // remuestreo sistemático
+    const u0 = Math.random() / N; let cc = wgt[0], idx = 0;
+    for (let j = 0; j < N; j++) { const u = u0 + j / N; while (u > cc && idx < N - 1) { idx++; cc += wgt[idx]; } rbx[j] = px[idx]; }
+    let t = px; px = rbx; rbx = t;
+
+    // traza + métricas
+    trace.push({ tx, ex, ux, pf }); if (trace.length > WT) trace.shift();
+    if (k > 20) {
+      seEk += (ex - tx) ** 2; seUk += (ux - tx) ** 2; sePf += (pf - tx) ** 2; nErr++;
+      const st = Math.sign(tx);
+      if (Math.abs(tx) > 1) { if (Math.sign(ex) === st) okEk++; if (Math.sign(ux) === st) okUk++; if (Math.sign(pf) === st) okPf++; }
+    }
+  }
+
+  let L, Rr, dT, dBase, dH, trT, trB, trMid, trSc;
+  const DX = (x) => L + (Rr - L) * (x + XR) / (2 * XR);
+  const TY = (v) => trMid - Math.max(-XR, Math.min(XR, v)) * trSc;
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) for (let s = 0; s < speed; s++) stepOnce();
+
+    L = 56; Rr = (embed ? windowWidth : windowWidth - 290) - 18;
+    const top = embed ? 20 : 60, bot = windowHeight - 40;
+    const split = top + (bot - top) * 0.52;
+    dT = top + 16; dBase = split - 10; dH = dBase - dT;
+    trT = split + 26; trB = bot; trMid = (trT + trB) / 2; trSc = (trB - trT) / 2 / XR;
+
+    // ---------- PANEL SUPERIOR: densidad posterior ----------
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM);
+    text('densidad posterior  p(x | y\u2081..\u2096)', L, dT - 3);
+    stroke(22, 28, 46); strokeWeight(1);
+    for (let xv = -20; xv <= 20; xv += 10) line(DX(xv), dT, DX(xv), dBase);
+    stroke(44, 52, 76); line(L, dBase, Rr, dBase);
+    noStroke(); fill(108, 118, 148); textSize(10); textAlign(CENTER, TOP);
+    for (let xv = -20; xv <= 20; xv += 10) text(xv, DX(xv), dBase + 3);
+
+    // escala vertical a partir del pico del PF y de la campana UKF
+    let pfMax = 0; for (let b = 0; b < NB; b++) if (dens[b] > pfMax) pfMax = dens[b];
+    const ukPeak = gauss(ux, ux, uP), ekPeak = gauss(ex, ex, eP);
+    const vs = dH / (1.2 * Math.max(pfMax, ukPeak, 0.05));
+    const DV = (d) => dBase - Math.min(d * vs, dH);
+
+    // marcas de ambigüedad ±√(20y)
+    if (curY > 0) {
+      const xa = Math.sqrt(20 * curY);
+      stroke(140, 148, 170, 120); strokeWeight(1);
+      for (const xx of [xa, -xa]) { if (Math.abs(xx) <= XR) { const X = DX(xx); for (let yy = dT; yy < dBase; yy += 7) point(X, yy); } }
+    }
+
+    // densidad PF (área)
+    if (showPF) {
+      noStroke(); fill(60, 170, 200, 70); beginShape(); vertex(DX(-XR), dBase);
+      for (let b = 0; b < NB; b++) vertex(DX(-XR + (b + 0.5) * BINW), DV(dens[b]));
+      vertex(DX(XR), dBase); endShape(CLOSE);
+      noFill(); stroke(111, 214, 236, 220); strokeWeight(1.6); beginShape();
+      for (let b = 0; b < NB; b++) vertex(DX(-XR + (b + 0.5) * BINW), DV(dens[b])); endShape();
+    }
+    // campanas gaussianas
+    const bell = (m, P, r, g, b) => { noFill(); stroke(r, g, b, 230); strokeWeight(1.8); beginShape(); for (let xv = -XR; xv <= XR; xv += 0.5) vertex(DX(xv), DV(gauss(xv, m, P))); endShape(); };
+    if (showUK) bell(ux, uP, 111, 214, 138);
+    if (showEK) bell(ex, eP, 236, 122, 121);
+    // verdad
+    stroke(255); strokeWeight(2); line(DX(Math.max(-XR, Math.min(XR, tx))), dT, DX(Math.max(-XR, Math.min(XR, tx))), dBase);
+    noStroke(); fill(235); textSize(10); textAlign(CENTER, BOTTOM); text('x real', DX(Math.max(-XR, Math.min(XR, tx))), dT + 9);
+
+    // ---------- PANEL INFERIOR: traza en el tiempo ----------
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('estimaci\u00f3n en el tiempo', L, trT - 4);
+    stroke(22, 28, 46); strokeWeight(1); for (let v = -20; v <= 20; v += 20) line(L, TY(v), Rr, TY(v));
+    stroke(44, 52, 76); line(L, TY(0), Rr, TY(0));
+    noStroke(); fill(108, 118, 148); textSize(10); textAlign(RIGHT, CENTER);
+    for (let v = -20; v <= 20; v += 20) if (v) text(v, L - 6, TY(v));
+
+    const nt = trace.length;
+    if (nt > 1) {
+      const TX = (c) => L + (Rr - L) * (c / (WT - 1));
+      const lineOf = (key, r, g, b, wt) => { noFill(); stroke(r, g, b); strokeWeight(wt); beginShape(); for (let c = 0; c < nt; c++) vertex(TX(c + (WT - nt)), TY(trace[c][key])); endShape(); };
+      if (showEK) lineOf('ex', 236, 122, 121, 1.5);
+      if (showUK) lineOf('ux', 111, 214, 138, 1.5);
+      if (showPF) lineOf('pf', 111, 214, 236, 1.6);
+      lineOf('tx', 255, 255, 255, 2);
+    }
+
+    // leyenda
+    noStroke(); textSize(12); textAlign(LEFT, CENTER);
+    let ly = dT + 4; const lx = L + 8;
+    const leg = [[255, 255, 255, 'Verdad x']];
+    if (showEK) leg.push([236, 122, 121, 'EKF (linealiza)']);
+    if (showUK) leg.push([111, 214, 138, 'UKF (sigma)']);
+    if (showPF) leg.push([111, 214, 236, 'PF (bimodal)']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx + 22, ly); ly += 18; }
+
+    const rm = (v) => nErr ? Math.sqrt(v / nErr).toFixed(2) : '\u2013';
+    const pc = (v) => nErr ? Math.round(100 * v / nErr) + '%' : '\u2013';
+    document.getElementById('rek').textContent = showEK ? rm(seEk) : '\u2013';
+    document.getElementById('ruk').textContent = showUK ? rm(seUk) : '\u2013';
+    document.getElementById('rpf').textContent = showPF ? rm(sePf) : '\u2013';
+    document.getElementById('sek').textContent = showEK ? pc(okEk) : '\u2013';
+    document.getElementById('suk').textContent = showUK ? pc(okUk) : '\u2013';
+    document.getElementById('spf').textContent = showPF ? pc(okPf) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('r').addEventListener('input', (e) => { R = parseFloat(e.target.value); $('rv').textContent = R.toFixed(1); });
+  $('v').addEventListener('input', (e) => { speed = parseInt(e.target.value, 10); $('vv').textContent = speed + '\u00d7'; });
+  $('tek').addEventListener('click', () => { showEK = !showEK; $('tek').classList.toggle('on', showEK); });
+  $('tuk').addEventListener('click', () => { showUK = !showUK; $('tuk').classList.toggle('on', showUK); });
+  $('tpf').addEventListener('click', () => { showPF = !showPF; $('tpf').classList.toggle('on', showPF); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
