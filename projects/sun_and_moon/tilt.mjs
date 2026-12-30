@@ -22,7 +22,7 @@ export function compass() {
       const steep = beta >= 55 && beta < 80 && Math.abs(diff(direction(alpha, beta, gamma).az, top)) < 12;
       const now = mod(-heading - alpha, 360);
       if ((flat || steep) && accuracy <= best * 1.5 + 5) {
-        best = Math.min(best, accuracy); n++;
+        best = north.error = Math.min(best, accuracy); n++;
         turn = turn === null || !north.sure ? now : mod(turn + diff(now, turn) * Math.max(.02, 1 / n), 360); north.sure = true;
       } else if (turn === null) turn = now;
     }
