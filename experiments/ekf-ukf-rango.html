@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EKF vs UKF vs PF &middot; solo distancia (anillo) &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 250px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 12px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.ek { border-color: #e2605f; color: #f6c3c2; background: #351717; }
+  .toggles button.on.uk { border-color: #5fc27a; color: #c7f0d2; background: #15321f; }
+  .toggles button.on.pf { border-color: #4bbcd6; color: #bdeaf4; background: #10303a; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>EKF vs UKF vs PF</h3>
+    <div class="cap">Un blanco en el plano (din&aacute;mica lineal); un sensor mide <b>solo la distancia</b> (range-only), no la direcci&oacute;n. Una medida sit&uacute;a al blanco en un <b>anillo</b> alrededor del sensor &mdash; la forma menos gaussiana posible.</div>
+    <div class="toggles">
+      <button id="tek" class="on ek">EKF</button>
+      <button id="tuk" class="on uk">UKF</button>
+      <button id="tpf" class="on pf">PF</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas (PF)</span><b id="nv">700</b></div>
+      <input id="n" type="range" min="50" max="2000" value="700" step="25">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de distancia</span><b id="rv">0.6</b></div>
+      <input id="r" type="range" min="0.1" max="3" value="0.6" step="0.1">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE posici&oacute;n</th></tr>
+      <tr><td class="nm" style="color:#ec7a79">EKF</td><td id="rek">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd68a">UKF</td><td id="ruk">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">PF</td><td id="rpf">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>The model.</b> A target moves in the plane with <i>linear</i> dynamics (a slightly damped rotation), so the <b>prediction</b> step is exact and identical for all three filters. The difference is the <b>measurement</b>: a single fixed sensor reports only the <b>range</b> r = &#8730;((x&minus;x<sub>s</sub>)&sup2;+(y&minus;y<sub>s</sub>)&sup2;), never the direction. One range places the target somewhere on a whole <b>circle</b> around the sensor, so the exact posterior is a thin <b>ring</b> (or an arc of it once the prior narrows it) &mdash; about as far from an ellipse as a 2-D belief gets.</p>
+      <p><b>How each filter copes.</b> The <b>EKF</b> linearizes the range with the radial gradient H = (x&minus;x<sub>s</sub>, y&minus;y<sub>s</sub>)/r and can only draw a <i>straight</i> ellipse across the ring; the tighter the target gets to the sensor, the more curved the ring and the worse that approximation. The <b>UKF</b> passes sigma points through the true distance and orients its ellipse better. The <b>particle filter</b> keeps no Gaussian at all: its cloud is free to <b>curve along the arc</b>, and it pins down the angle over time as the moving target changes the geometry. Toggle the filters and compare the ellipses with the grey measurement ring and the curved PF cloud.</p>
+      <p><b>What the readout means.</b> "RMSE posici&oacute;n" is the running root-mean-square distance between each estimate and the true position. As with bearing-only, a <i>smooth</i> nonlinearity measured often keeps the posterior on a short, nearly straight arc where the three filters stay close in error &mdash; the visible gap is in the <b>shape</b> of the belief (ellipse vs ring), and it widens when the target skims past the sensor, where the EKF's straight ellipse cuts across the sharply curved ring. For a nonlinearity that truly wrecks the Gaussian filters' <i>accuracy</i>, see the companion bimodal model y = x&sup2;/20 (Kitagawa / Gordon). Controls: particle count, range-noise &sigma;, space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">Un solo sensor, solo distancia &middot; el anillo gris es la medida &middot; mira la elipse del EKF cortar el arco &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- estado 2D, dinámica lineal (rotación amortiguada); obs no lineal: SOLO la distancia ---
+  const ROT = 0.13, DAMP = 0.994, Q = 0.5;
+  const a11 = DAMP * Math.cos(ROT), a12 = -DAMP * Math.sin(ROT);
+  const a21 = DAMP * Math.sin(ROT), a22 = DAMP * Math.cos(ROT);
+  const WORLD = 14, SENX = 0, SENY = -6.5;        // sensor cerca de la órbita → anillos muy curvos
+  const OBSK = 4, ALPHA = 0.03, TR = 150;
+  const NX = 2, LAM = 1, CSIG = Math.sqrt(NX + LAM);
+  const WM0 = LAM / (NX + LAM), WC0 = WM0 + 2, WI = 1 / (2 * (NX + LAM));
+  let tick = 0;
+
+  let N = 700, srng = 0.6, running = true;
+  let showEK = true, showUK = true, showPF = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let tx, ty, zr, trail = [];
+  let ek0, ek1, ek00, ek01, ek11;
+  let uk0, uk1, uk00, uk01, uk11;
+  let pfx, pfy, wgt, rbx, rby, pf0, pf1, pf00, pf01, pf11;
+  let eEk = 0, eUk = 0, ePf = 0, warm = 0;
+
+  const rg = () => randomGaussian();
+  const rng = (x, y) => Math.hypot(x - SENX, y - SENY);    // distancia al sensor
+
+  const mul = (A, B) => [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
+  const T = (A) => [A[0], A[2], A[1], A[3]];
+
+  function allocPF() { pfx = new Float64Array(N); pfy = new Float64Array(N); wgt = new Float64Array(N); rbx = new Float64Array(N); rby = new Float64Array(N); }
+
+  function reset() {
+    tx = 8; ty = 2; zr = rng(tx, ty); trail = []; tick = 0;
+    ek0 = 0; ek1 = 0; ek00 = 70; ek01 = 0; ek11 = 70;
+    uk0 = 0; uk1 = 0; uk00 = 70; uk01 = 0; uk11 = 70;
+    allocPF(); for (let i = 0; i < N; i++) { pfx[i] = 9 * rg(); pfy[i] = 9 * rg(); }
+    pf0 = pf1 = 0; pf00 = pf11 = 70; pf01 = 0;
+    eEk = eUk = ePf = 0; warm = 0;
+  }
+  function setN(n) { N = n; allocPF(); for (let i = 0; i < N; i++) { pfx[i] = pf0 + Math.sqrt(Math.max(pf00, .01)) * rg(); pfy[i] = pf1 + Math.sqrt(Math.max(pf11, .01)) * rg(); } }
+
+  function predict(m0, m1, P0, P1, P3) {
+    const pm0 = a11 * m0 + a12 * m1, pm1 = a21 * m0 + a22 * m1;
+    const b0 = a11 * P0 + a12 * P1, b1 = a11 * P1 + a12 * P3, b2 = a21 * P0 + a22 * P1, b3 = a21 * P1 + a22 * P3;
+    return [pm0, pm1, b0 * a11 + b1 * a12 + Q * Q, (b0 * a21 + b1 * a22 + b2 * a11 + b3 * a12) / 2, b2 * a21 + b3 * a22 + Q * Q];
+  }
+
+  function stepOnce() {
+    tick++;
+    const obs = (tick % OBSK === 0);
+    const nx = a11 * tx + a12 * ty + Q * rg(), ny = a21 * tx + a22 * ty + Q * rg();
+    tx = nx; ty = ny;
+    trail.push(tx, ty); if (trail.length > TR * 2) trail.splice(0, trail.length - TR * 2);
+    if (obs) zr = rng(tx, ty) + srng * rg();
+    const Rr = srng * srng;
+
+    // ===== EKF ===== (obs escalar = distancia)
+    {
+      const p = predict(ek0, ek1, ek00, ek01, ek11);
+      if (obs) {
+        const dx = p[0] - SENX, dy = p[1] - SENY, r = Math.max(Math.hypot(dx, dy), 1e-4);
+        const h0 = dx / r, h1 = dy / r;                        // ∂r/∂x, ∂r/∂y
+        const Ph0 = p[2] * h0 + p[3] * h1, Ph1 = p[3] * h0 + p[4] * h1;
+        const S = h0 * Ph0 + h1 * Ph1 + Rr;
+        const K0 = Ph0 / S, K1 = Ph1 / S, innov = zr - r;
+        ek0 = p[0] + K0 * innov; ek1 = p[1] + K1 * innov;
+        ek00 = p[2] - K0 * Ph0; ek01 = p[3] - K0 * Ph1; ek11 = p[4] - K1 * Ph1;
+      } else { ek0 = p[0]; ek1 = p[1]; ek00 = p[2]; ek01 = p[3]; ek11 = p[4]; }
+    }
+
+    // ===== UKF ===== (sigma-points de la distancia)
+    {
+      const p = predict(uk0, uk1, uk00, uk01, uk11);
+      if (obs) {
+        const L00 = Math.sqrt(Math.max(p[2], 1e-9)), L10 = p[3] / L00, L11 = Math.sqrt(Math.max(p[4] - L10 * L10, 1e-9));
+        const sx = [p[0], p[0] + CSIG * L00, p[0], p[0] - CSIG * L00, p[0]];
+        const sy = [p[1], p[1] + CSIG * L10, p[1] + CSIG * L11, p[1] - CSIG * L10, p[1] - CSIG * L11];
+        const Z = new Array(5);
+        for (let i = 0; i < 5; i++) Z[i] = rng(sx[i], sy[i]);
+        let zm = WM0 * Z[0]; for (let i = 1; i < 5; i++) zm += WI * Z[i];
+        let S = WC0 * (Z[0] - zm) ** 2 + Rr, X0 = WC0 * (sx[0] - p[0]) * (Z[0] - zm), X1 = WC0 * (sy[0] - p[1]) * (Z[0] - zm);
+        for (let i = 1; i < 5; i++) { const dz = Z[i] - zm; S += WI * dz * dz; X0 += WI * (sx[i] - p[0]) * dz; X1 += WI * (sy[i] - p[1]) * dz; }
+        const K0 = X0 / S, K1 = X1 / S, innov = zr - zm;
+        uk0 = p[0] + K0 * innov; uk1 = p[1] + K1 * innov;
+        uk00 = p[2] - K0 * K0 * S; uk01 = p[3] - K0 * K1 * S; uk11 = p[4] - K1 * K1 * S;
+      } else { uk0 = p[0]; uk1 = p[1]; uk00 = p[2]; uk01 = p[3]; uk11 = p[4]; }
+    }
+
+    // ===== PF bootstrap =====
+    {
+      for (let i = 0; i < N; i++) { const px = a11 * pfx[i] + a12 * pfy[i] + Q * rg(), py = a21 * pfx[i] + a22 * pfy[i] + Q * rg(); pfx[i] = px; pfy[i] = py; }
+      let mx = 0, my = 0;
+      if (obs) {
+        let sw = 0;
+        for (let i = 0; i < N; i++) { const e = zr - rng(pfx[i], pfy[i]); wgt[i] = Math.exp(-0.5 * e * e / Rr); sw += wgt[i]; }
+        if (sw > 0) { for (let i = 0; i < N; i++) { wgt[i] /= sw; mx += wgt[i] * pfx[i]; my += wgt[i] * pfy[i]; } }
+        else { for (let i = 0; i < N; i++) { wgt[i] = 1 / N; mx += pfx[i] / N; my += pfy[i] / N; } }
+      } else { for (let i = 0; i < N; i++) { wgt[i] = 1 / N; mx += pfx[i] / N; my += pfy[i] / N; } }
+      let c00 = 0, c01 = 0, c11 = 0;
+      for (let i = 0; i < N; i++) { const dx = pfx[i] - mx, dy = pfy[i] - my; c00 += wgt[i] * dx * dx; c01 += wgt[i] * dx * dy; c11 += wgt[i] * dy * dy; }
+      pf0 = mx; pf1 = my; pf00 = c00; pf01 = c01; pf11 = c11;
+      if (obs) {
+        const u0 = Math.random() / N; let cc = wgt[0], idx = 0;
+        for (let j = 0; j < N; j++) { const u = u0 + j / N; while (u > cc && idx < N - 1) { idx++; cc += wgt[idx]; } rbx[j] = pfx[idx]; rby[j] = pfy[idx]; }
+        let t; t = pfx; pfx = rbx; rbx = t; t = pfy; pfy = rby; rby = t;
+      }
+    }
+
+    warm++;
+    if (warm > 25) {
+      eEk += ALPHA * ((ek0 - tx) ** 2 + (ek1 - ty) ** 2 - eEk);
+      eUk += ALPHA * ((uk0 - tx) ** 2 + (uk1 - ty) ** 2 - eUk);
+      ePf += ALPHA * ((pf0 - tx) ** 2 + (pf1 - ty) ** 2 - ePf);
+    }
+  }
+
+  let cxs, cys, scl;
+  const SX = (x) => cxs + x * scl, SY = (y) => cys - y * scl;
+
+  function drawEllipse(mx, my, c00, c01, c11, kk) {
+    const tr2 = (c00 + c11) / 2, dif = (c00 - c11) / 2, rr = Math.sqrt(dif * dif + c01 * c01);
+    const l1 = Math.sqrt(Math.max(tr2 + rr, 1e-9)), l2 = Math.sqrt(Math.max(tr2 - rr, 1e-9));
+    const ph = 0.5 * Math.atan2(2 * c01, c00 - c11), c = Math.cos(ph), s = Math.sin(ph);
+    beginShape();
+    for (let a = 0; a <= 48; a++) { const t = a / 48 * TWO_PI, u = kk * l1 * Math.cos(t), v = kk * l2 * Math.sin(t); vertex(SX(mx + c * u - s * v), SY(my + s * u + c * v)); }
+    endShape(CLOSE);
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    const availW = (embed ? windowWidth : windowWidth - 290) - 20, availH = windowHeight - (embed ? 20 : 40);
+    const side = Math.min(availW, availH);
+    cxs = 10 + (embed ? windowWidth - 20 : windowWidth - 290 - 20) / 2;
+    cys = (embed ? 10 : 20) + availH / 2 - side * 0.06;
+    scl = side / 2 / WORLD;
+
+    stroke(24, 30, 48); strokeWeight(1);
+    for (let g = -WORLD; g <= WORLD; g += 5) { line(SX(g), SY(-WORLD), SX(g), SY(WORLD)); line(SX(-WORLD), SY(g), SX(WORLD), SY(g)); }
+    noFill(); stroke(40, 48, 72); rect(SX(-WORLD), SY(WORLD), WORLD * 2 * scl, WORLD * 2 * scl);
+
+    // anillo de la medida (locus consistente con la distancia) + sensor
+    const sxp = SX(SENX), syp = SY(SENY);
+    noFill(); stroke(150, 160, 185, 90); strokeWeight(1.3); circle(sxp, syp, 2 * zr * scl);
+    noStroke(); fill(170, 180, 205); triangle(sxp - 6, syp + 6, sxp + 6, syp + 6, sxp, syp - 7);
+    textSize(11); textAlign(CENTER, TOP); fill(150, 160, 185); text('sensor', sxp, syp + 9);
+
+    if (showPF) { stroke(111, 214, 236, 46); strokeWeight(2.4); for (let i = 0; i < N; i++) point(SX(pfx[i]), SY(pfy[i])); }
+
+    noFill(); strokeWeight(2);
+    if (showPF) { stroke(111, 214, 236, 210); drawEllipse(pf0, pf1, pf00, pf01, pf11, 2); }
+    if (showUK) { stroke(111, 214, 138, 220); drawEllipse(uk0, uk1, uk00, uk01, uk11, 2); }
+    if (showEK) { stroke(236, 122, 121, 220); drawEllipse(ek0, ek1, ek00, ek01, ek11, 2); }
+
+    noFill(); strokeWeight(1.4);
+    beginShape();
+    for (let i = 0; i < trail.length; i += 2) { stroke(235, 238, 248, 12 + 150 * (i / trail.length)); vertex(SX(trail[i]), SY(trail[i + 1])); }
+    endShape();
+    stroke(255, 255, 255, 80); strokeWeight(13); point(SX(tx), SY(ty));
+    stroke(255); strokeWeight(6.5); point(SX(tx), SY(ty));
+
+    noStroke(); textSize(12.5); textAlign(LEFT, CENTER);
+    const lx = SX(-WORLD) + 10; let ly = SY(WORLD) + 16; if (!embed) ly = Math.max(ly, 62);
+    const leg = [[255, 255, 255, 'Blanco verdadero'], [170, 180, 205, 'Anillo medido']];
+    if (showEK) leg.push([236, 122, 121, 'EKF (linealiza)']);
+    if (showUK) leg.push([111, 214, 138, 'UKF (sigma)']);
+    if (showPF) leg.push([111, 214, 236, 'PF (muestrea)']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx, ly - 4, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx + 22, ly - 2); ly += 20; }
+
+    const fx = (v) => Math.sqrt(v).toFixed(3);
+    document.getElementById('rek').textContent = showEK ? fx(eEk) : '\u2013';
+    document.getElementById('ruk').textContent = showUK ? fx(eUk) : '\u2013';
+    document.getElementById('rpf').textContent = showPF ? fx(ePf) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('r').addEventListener('input', (e) => { srng = parseFloat(e.target.value); $('rv').textContent = srng.toFixed(1); });
+  $('tek').addEventListener('click', () => { showEK = !showEK; $('tek').classList.toggle('on', showEK); });
+  $('tuk').addEventListener('click', () => { showUK = !showUK; $('tuk').classList.toggle('on', showUK); });
+  $('tpf').addEventListener('click', () => { showPF = !showPF; $('tpf').classList.toggle('on', showPF); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>

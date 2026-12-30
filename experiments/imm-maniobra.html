@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>IMM &middot; seguimiento de un blanco que maniobra &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 252px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 12px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.im { border-color: #4bbcd6; color: #bdeaf4; background: #10303a; }
+  .toggles button.on.kf { border-color: #e2605f; color: #f6c3c2; background: #351717; }
+  .toggles button.on.ms { border-color: #8f9ec0; color: #d6ddf0; background: #20283c; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .mode { display: flex; gap: .3rem; align-items: center; font-size: 11px; color: #9aa4c2; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>IMM &middot; blanco que maniobra</h3>
+    <div class="cap">El blanco alterna tramos <b>rectos</b> y <b>giros</b> &plusmn;&Omega;. Un KF de <b>un solo modelo</b> no puede con ambos; el <b>IMM</b> corre un banco de modelos y los <b>mezcla</b> seg&uacute;n su probabilidad, siguiendo las maniobras.</div>
+    <div class="toggles">
+      <button id="tim" class="on im">IMM</button>
+      <button id="tkf" class="on kf">KF (solo CV)</button>
+      <button id="tms" class="on ms">Medidas</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida</span><b id="sv">1.6</b></div>
+      <input id="s" type="range" min="0.4" max="4" value="1.6" step="0.2">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Tasa de giro &Omega;</span><b id="ov">0.10</b></div>
+      <input id="o" type="range" min="0.03" max="0.20" value="0.10" step="0.01">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Frecuencia de maniobra</span><b id="fv">medio</b></div>
+      <input id="f" type="range" min="1" max="5" value="3" step="1">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE posici&oacute;n</th></tr>
+      <tr><td class="nm" style="color:#6fd6ec">IMM</td><td id="rim">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#ec7a79">KF&nbsp;CV</td><td id="rkf">&ndash;</td></tr>
+    </table>
+    <div class="mode"><span class="dot" style="background:#8f9ec0"></span>recto&nbsp;<b id="m0" style="color:#d6ddf0">&ndash;</b>
+      <span class="dot" style="background:#6fd68a;margin-left:6px"></span>izq&nbsp;<b id="m1" style="color:#c7f0d2">&ndash;</b>
+      <span class="dot" style="background:#e8c06a;margin-left:6px"></span>der&nbsp;<b id="m2" style="color:#f0dcb0">&ndash;</b></div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>The problem.</b> A tracked target does not obey one motion law: it flies <i>straight</i> (constant velocity) for a while, then throws in a <i>coordinated turn</i>, then straightens again. A single Kalman filter must pick one process model. Tune it for straight flight (small process noise) and it lags and overshoots every turn; loosen it enough to follow turns and it stays needlessly jittery on the straights. You cannot win with one model &mdash; here the red <b>KF (solo CV)</b> is that single constant-velocity filter, and you can watch it sail wide on each maneuver.</p>
+      <p><b>The IMM.</b> The Interacting Multiple Model filter runs a <b>bank</b> of Kalman filters in parallel, one per motion model &mdash; here three: constant velocity, left turn (+&Omega;) and right turn (&minus;&Omega;), all with a linear position measurement so each is an ordinary KF on the state [x, v<sub>x</sub>, y, v<sub>y</sub>]. Every step has four moves: (1) <b>mixing</b> &mdash; each model starts from a blend of all models' previous estimates, weighted by a Markov mode-transition matrix, so a filter that is about to take over inherits a sensible state; (2) <b>mode-matched filtering</b> &mdash; each KF predicts and updates with its own dynamics; (3) <b>mode update</b> &mdash; each model's probability is bumped by how well it predicted the new measurement (its likelihood); (4) <b>combination</b> &mdash; the reported estimate (cyan, with its 2&sigma; ellipse) is the probability-weighted mean of the bank.</p>
+      <p><b>Reading it.</b> The bottom strip is the live <b>mode probability</b> &mdash; grey for straight, green for left turn, amber for right &mdash; and it swings to the active model a beat after each maneuver begins: that is the filter <i>detecting</i> the turn. "RMSE posici&oacute;n" compares the IMM against the single CV filter; the IMM wins clearly, and the gap grows as you make the turns sharper (&Omega;) or more frequent. Sliders set the measurement noise, the turn rate and how often the target maneuvers. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">El blanco alterna recto y giros &middot; el KF de un modelo se abre en las curvas, el IMM conmuta &middot; mira la tira de modo &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- IMM: 3 modelos (CV, giro +Ω, giro −Ω) sobre estado [x,vx,y,vy], obs de posición ---
+  const DT = 1, NMODELS = 3;
+  const PI_SELF = 0.90, PI_OFF = 0.05;            // matriz de transición de modo (3x3)
+  const WORLD = 42, QPROC = 0.02, QTRUE = 0.015;  // vista, ruido de proceso filtro / verdad
+  const WM = 260;                                  // columnas de la tira de modo
+  const TRAIL = 220, MEASN = 90;
+
+  let sMeas = 1.6, OMEGA = 0.10, pSwitch = 0.015, running = true;
+  let showIMM = true, showKF = true, showMeas = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  // verdad
+  let ts, trueMode, trail, meas;
+  // banco IMM: X[m] (4), P[m] (16), mu[m]
+  let X, P, mu, immX, immP;
+  // KF solo CV
+  let cvX, cvP;
+  let camX, camY, modeHist;
+  let eIMM, eKF, warm;
+
+  const rg = () => randomGaussian();
+
+  // --- álgebra 4x4 (row-major, flat 16) y 4-vec ---
+  function mul44(A, B) { const C = new Float64Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += A[i * 4 + k] * B[k * 4 + j]; C[i * 4 + j] = s; } return C; }
+  function trans44(A) { const C = new Float64Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) C[i * 4 + j] = A[j * 4 + i]; return C; }
+  function matvec4(A, v) { const o = new Float64Array(4); for (let i = 0; i < 4; i++) o[i] = A[i * 4] * v[0] + A[i * 4 + 1] * v[1] + A[i * 4 + 2] * v[2] + A[i * 4 + 3] * v[3]; return o; }
+
+  function buildF(omega) {
+    const F = new Float64Array(16);
+    F[0] = 1; F[5] = 1; F[10] = 1; F[15] = 1;      // identidad base
+    if (Math.abs(omega) < 1e-5) { F[1] = DT; F[11] = DT; return F; }  // CV
+    const w = omega, s = Math.sin(w * DT), c = Math.cos(w * DT);
+    F[0] = 1; F[1] = s / w; F[2] = 0; F[3] = -(1 - c) / w;
+    F[4] = 0; F[5] = c;    F[6] = 0; F[7] = -s;
+    F[8] = 0; F[9] = (1 - c) / w; F[10] = 1; F[11] = s / w;
+    F[12] = 0; F[13] = s; F[14] = 0; F[15] = c;
+    return F;
+  }
+  function buildQ(q) {
+    // ruido blanco de aceleración discreto por eje (x: 0,1 ; y: 2,3)
+    const t3 = q * DT * DT * DT / 3, t2 = q * DT * DT / 2, t1 = q * DT;
+    const Q = new Float64Array(16);
+    Q[0] = t3; Q[1] = t2; Q[4] = t2; Q[5] = t1;
+    Q[10] = t3; Q[11] = t2; Q[14] = t2; Q[15] = t1;
+    return Q;
+  }
+
+  function predictKF(x, Pm, F, Q) {
+    const xp = matvec4(F, x);
+    const FP = mul44(F, Pm), Pp = mul44(FP, trans44(F));
+    for (let i = 0; i < 16; i++) Pp[i] += Q[i];
+    return [xp, Pp];
+  }
+  // actualización con medida de posición z=[zx,zy], R=sMeas² (devuelve x,P,verosimilitud)
+  function updatePos(xp, Pp, zx, zy, R) {
+    const nu0 = zx - xp[0], nu1 = zy - xp[2];
+    const S00 = Pp[0] + R, S01 = Pp[2], S10 = Pp[8], S11 = Pp[10] + R;
+    const det = S00 * S11 - S01 * S10, idet = 1 / det;
+    const Si00 = S11 * idet, Si01 = -S01 * idet, Si10 = -S10 * idet, Si11 = S00 * idet;
+    // PHt (4x2): columnas 0 y 2 de Pp
+    const x = new Float64Array(4), Pn = new Float64Array(16);
+    const K = new Float64Array(8);
+    for (let r = 0; r < 4; r++) { const a = Pp[r * 4], b = Pp[r * 4 + 2]; K[r * 2] = a * Si00 + b * Si10; K[r * 2 + 1] = a * Si01 + b * Si11; }
+    for (let r = 0; r < 4; r++) x[r] = xp[r] + K[r * 2] * nu0 + K[r * 2 + 1] * nu1;
+    // P = (I-KH)Pp, H toma filas 0 y 2
+    for (let r = 0; r < 4; r++) for (let cc = 0; cc < 4; cc++) Pn[r * 4 + cc] = Pp[r * 4 + cc] - K[r * 2] * Pp[cc] - K[r * 2 + 1] * Pp[8 + cc];
+    const q = Si00 * nu0 * nu0 + (Si01 + Si10) * nu0 * nu1 + Si11 * nu1 * nu1;
+    const like = Math.exp(-0.5 * q) / (2 * Math.PI * Math.sqrt(Math.max(det, 1e-12)));
+    return [x, Pn, like];
+  }
+
+  const omegaOf = (m) => (m === 0 ? 0 : m === 1 ? OMEGA : -OMEGA);
+
+  function reset() {
+    ts = new Float64Array([0, 1.7, 0, 0.3]); trueMode = 0;
+    trail = []; meas = []; modeHist = [];
+    X = []; P = []; mu = new Float64Array([0.34, 0.33, 0.33]);
+    for (let m = 0; m < NMODELS; m++) { X.push(new Float64Array([0, 1.5, 0, 0])); const p = new Float64Array(16); p[0] = 25; p[5] = 9; p[10] = 25; p[15] = 9; P.push(p); }
+    immX = new Float64Array(4); immP = new Float64Array(16);
+    cvX = new Float64Array([0, 1.5, 0, 0]); cvP = new Float64Array(16); cvP[0] = 25; cvP[5] = 9; cvP[10] = 25; cvP[15] = 9;
+    camX = 0; camY = 0; eIMM = 0; eKF = 0; warm = 0;
+  }
+
+  function stepOnce() {
+    // --- verdad: cambia de modo con prob pSwitch, integra CT(ω) ---
+    if (Math.random() < pSwitch) { const r = Math.random(); trueMode = r < 0.5 ? 0 : (r < 0.75 ? 1 : 2); }
+    const Ft = buildF(omegaOf(trueMode));
+    ts = matvec4(Ft, ts);
+    ts[1] += Math.sqrt(QTRUE) * rg(); ts[3] += Math.sqrt(QTRUE) * rg();
+    const R = sMeas * sMeas;
+    const zx = ts[0] + sMeas * rg(), zy = ts[2] + sMeas * rg();
+
+    trail.push(ts[0], ts[2]); if (trail.length > TRAIL * 2) trail.splice(0, trail.length - TRAIL * 2);
+    meas.push(zx, zy); if (meas.length > MEASN * 2) meas.splice(0, meas.length - MEASN * 2);
+
+    const Q = buildQ(QPROC);
+    const Pmat = [[PI_SELF, PI_OFF, PI_OFF], [PI_OFF, PI_SELF, PI_OFF], [PI_OFF, PI_OFF, PI_SELF]];
+
+    // --- IMM paso 1: mezcla ---
+    const cbar = [0, 0, 0];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) cbar[j] += Pmat[i][j] * mu[i];
+    const X0 = [], P0 = [];
+    for (let j = 0; j < 3; j++) {
+      const xm = new Float64Array(4);
+      for (let i = 0; i < 3; i++) { const w = Pmat[i][j] * mu[i] / cbar[j]; for (let r = 0; r < 4; r++) xm[r] += w * X[i][r]; }
+      const pm = new Float64Array(16);
+      for (let i = 0; i < 3; i++) { const w = Pmat[i][j] * mu[i] / cbar[j]; const d = [X[i][0] - xm[0], X[i][1] - xm[1], X[i][2] - xm[2], X[i][3] - xm[3]]; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) pm[r * 4 + c] += w * (P[i][r * 4 + c] + d[r] * d[c]); }
+      X0.push(xm); P0.push(pm);
+    }
+    // --- paso 2: filtrado por modo + verosimilitud ---
+    const L = [0, 0, 0];
+    for (let m = 0; m < 3; m++) {
+      const [xp, Pp] = predictKF(X0[m], P0[m], buildF(omegaOf(m)), Q);
+      const [xu, Pu, like] = updatePos(xp, Pp, zx, zy, R);
+      X[m] = xu; P[m] = Pu; L[m] = like;
+    }
+    // --- paso 3: actualización de probabilidad de modo ---
+    let sm = 0; for (let j = 0; j < 3; j++) { mu[j] = cbar[j] * L[j]; sm += mu[j]; }
+    if (sm > 1e-300) for (let j = 0; j < 3; j++) mu[j] /= sm; else mu = new Float64Array([0.34, 0.33, 0.33]);
+    // --- paso 4: combinación ---
+    immX = new Float64Array(4);
+    for (let m = 0; m < 3; m++) for (let r = 0; r < 4; r++) immX[r] += mu[m] * X[m][r];
+    immP = new Float64Array(16);
+    for (let m = 0; m < 3; m++) { const d = [X[m][0] - immX[0], X[m][1] - immX[1], X[m][2] - immX[2], X[m][3] - immX[3]]; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) immP[r * 4 + c] += mu[m] * (P[m][r * 4 + c] + d[r] * d[c]); }
+
+    // --- KF de un solo modelo (CV) ---
+    { const [xp, Pp] = predictKF(cvX, cvP, buildF(0), Q); const [xu, Pu] = updatePos(xp, Pp, zx, zy, R); cvX = xu; cvP = Pu; }
+
+    // --- cámara, tira de modo, métricas ---
+    camX += 0.5 * (ts[0] - camX); camY += 0.5 * (ts[2] - camY);
+    modeHist.push([mu[0], mu[1], mu[2]]); if (modeHist.length > WM) modeHist.shift();
+    warm++;
+    if (warm > 20) {
+      eIMM += 0.03 * ((immX[0] - ts[0]) ** 2 + (immX[2] - ts[2]) ** 2 - eIMM);
+      eKF += 0.03 * ((cvX[0] - ts[0]) ** 2 + (cvX[2] - ts[2]) ** 2 - eKF);
+    }
+  }
+
+  let cxs, cys, scl;
+  const SX = (x) => cxs + (x - camX) * scl, SY = (y) => cys - (y - camY) * scl;
+
+  function drawEllipse(mx, my, c00, c01, c11, kk) {
+    const tr2 = (c00 + c11) / 2, dif = (c00 - c11) / 2, rr = Math.sqrt(dif * dif + c01 * c01);
+    const l1 = Math.sqrt(Math.max(tr2 + rr, 1e-9)), l2 = Math.sqrt(Math.max(tr2 - rr, 1e-9));
+    const ph = 0.5 * Math.atan2(2 * c01, c00 - c11), c = Math.cos(ph), s = Math.sin(ph);
+    beginShape();
+    for (let a = 0; a <= 48; a++) { const t = a / 48 * TWO_PI, u = kk * l1 * Math.cos(t), v = kk * l2 * Math.sin(t); vertex(SX(mx + c * u - s * v), SY(my + s * u + c * v)); }
+    endShape(CLOSE);
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    const availW = (embed ? windowWidth : windowWidth - 290) - 20;
+    const top = embed ? 10 : 20, bot = windowHeight - 20;
+    const stripH = Math.min(96, (bot - top) * 0.2), stripGap = 14;
+    const planeB = bot - stripH - stripGap, planeT = top;
+    const planeH = planeB - planeT;
+    cxs = 10 + availW / 2; cys = planeT + planeH / 2; scl = Math.min(availW, planeH * 1.9) / 2 / WORLD;
+
+    // --- plano de seguimiento (cuadrícula que se desplaza con la cámara) ---
+    stroke(22, 28, 46); strokeWeight(1);
+    const g0 = Math.floor((camX - WORLD) / 10) * 10;
+    for (let gx = g0; gx <= camX + WORLD; gx += 10) line(SX(gx), planeT, SX(gx), planeB);
+    const gy0 = Math.floor((camY - WORLD) / 10) * 10;
+    for (let gy = gy0; gy <= camY + WORLD; gy += 10) line(10, SY(gy), 10 + availW, SY(gy));
+
+    // medidas
+    if (showMeas) { stroke(150, 160, 185, 90); strokeWeight(3); for (let i = 0; i < meas.length; i += 2) point(SX(meas[i]), SY(meas[i + 1])); }
+
+    // estela verdadera
+    noFill(); strokeWeight(1.6); beginShape();
+    for (let i = 0; i < trail.length; i += 2) { stroke(235, 238, 248, 14 + 150 * (i / trail.length)); vertex(SX(trail[i]), SY(trail[i + 1])); }
+    endShape();
+
+    // elipse + punto IMM
+    if (showIMM) { noFill(); stroke(111, 214, 236, 210); strokeWeight(2); drawEllipse(immX[0], immX[2], immP[0], immP[2], immP[10], 2); }
+    if (showKF) { stroke(236, 122, 121, 150); strokeWeight(6.5); point(SX(cvX[0]), SY(cvX[2])); }
+    if (showIMM) { stroke(111, 214, 236); strokeWeight(7); point(SX(immX[0]), SY(immX[2])); }
+    // blanco verdadero
+    stroke(255, 255, 255, 80); strokeWeight(13); point(SX(ts[0]), SY(ts[2]));
+    stroke(255); strokeWeight(6); point(SX(ts[0]), SY(ts[2]));
+
+    // --- tira de probabilidad de modo ---
+    const sT = planeB + stripGap, sB = bot, sL = 10, sR = 10 + availW;
+    noStroke(); fill(10, 14, 26); rect(sL, sT, sR - sL, sB - sT, 6);
+    const nh = modeHist.length;
+    if (nh > 0) {
+      const col = [[143, 158, 192], [111, 214, 138], [232, 192, 106]];
+      strokeWeight((sR - sL) / (WM - 1) + 0.8);
+      for (let c = 0; c < nh; c++) {
+        const x = sL + (sR - sL) * (c / (WM - 1)) + (sR - sL) * (WM - nh) / (WM - 1);
+        const h = modeHist[c]; let y = sB;
+        for (let m = 0; m < 3; m++) { const dh = h[m] * (sB - sT); stroke(col[m][0], col[m][1], col[m][2], 210); line(x, y, x, y - dh); y -= dh; }
+      }
+    }
+    noStroke(); fill(150, 160, 185); textSize(10.5); textAlign(LEFT, BOTTOM); text('probabilidad de modo  (recto / izq / der)', sL + 4, sT - 2);
+
+    // leyenda
+    noStroke(); textSize(12.5); textAlign(LEFT, CENTER);
+    let ly = planeT + 14; const lx = 20; if (!embed) ly = Math.max(ly, 62);
+    const leg = [[255, 255, 255, 'Blanco verdadero']];
+    if (showMeas) leg.push([170, 180, 205, 'Medidas (posici\u00f3n)']);
+    if (showIMM) leg.push([111, 214, 236, 'IMM (banco + mezcla)']);
+    if (showKF) leg.push([236, 122, 121, 'KF (solo CV)']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx + 22, ly); ly += 19; }
+
+    const fx = (v) => Math.sqrt(v).toFixed(2);
+    document.getElementById('rim').textContent = showIMM ? fx(eIMM) : '\u2013';
+    document.getElementById('rkf').textContent = showKF ? fx(eKF) : '\u2013';
+    document.getElementById('m0').textContent = Math.round(mu[0] * 100) + '%';
+    document.getElementById('m1').textContent = Math.round(mu[1] * 100) + '%';
+    document.getElementById('m2').textContent = Math.round(mu[2] * 100) + '%';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const FREQ = { 1: [0.004, 'muy baja'], 2: [0.009, 'baja'], 3: [0.015, 'medio'], 4: [0.025, 'alta'], 5: [0.04, 'muy alta'] };
+  $('s').addEventListener('input', (e) => { sMeas = parseFloat(e.target.value); $('sv').textContent = sMeas.toFixed(1); });
+  $('o').addEventListener('input', (e) => { OMEGA = parseFloat(e.target.value); $('ov').textContent = OMEGA.toFixed(2); });
+  $('f').addEventListener('input', (e) => { const v = FREQ[e.target.value]; pSwitch = v[0]; $('fv').textContent = v[1]; });
+  $('tim').addEventListener('click', () => { showIMM = !showIMM; $('tim').classList.toggle('on', showIMM); });
+  $('tkf').addEventListener('click', () => { showKF = !showKF; $('tkf').classList.toggle('on', showKF); });
+  $('tms').addEventListener('click', () => { showMeas = !showMeas; $('tms').classList.toggle('on', showMeas); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>

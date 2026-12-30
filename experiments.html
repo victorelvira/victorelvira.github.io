@@ -42,6 +42,60 @@
     </header>
 
     <div class="grid">
+      <a class="card" href="experiments/pf-proposal.html">
+        <div class="frame">
+          <iframe src="experiments/pf-proposal.html?embed" loading="lazy" title="Proposal del PF: bootstrap vs óptima" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>La proposal del PF: bootstrap vs &oacute;ptima</h2>
+          <p>&iquest;De d&oacute;nde nacen las part&iacute;culas? El bootstrap dispara a ciegas desde la din&aacute;mica; la &oacute;ptima apunta al dato y mantiene el ESS alto. Mira la anatom&iacute;a de un paso.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/pf-degeneracion-ess.html">
+        <div class="frame">
+          <iframe src="experiments/pf-degeneracion-ess.html?embed" loading="lazy" title="Degeneración, ESS y remuestreo" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Degeneraci&oacute;n, ESS y remuestreo</h2>
+          <p>Sin remuestrear, el peso se concentra en una part&iacute;cula y el ESS se desploma; el remuestreo lo cura, pero abusar empobrece la nube. Mira el acantilado de pesos.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/imm-maniobra.html">
+        <div class="frame">
+          <iframe src="experiments/imm-maniobra.html?embed" loading="lazy" title="IMM: seguimiento de un blanco que maniobra" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>IMM: seguir a un blanco que maniobra</h2>
+          <p>Un banco de modelos &mdash; recto y giros &mdash; que se mezclan seg&uacute;n su probabilidad: el filtro conmuta en cada maniobra donde un Kalman de un solo modelo se abre.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/ekf-ukf-kitagawa.html">
+        <div class="frame">
+          <iframe src="experiments/ekf-ukf-kitagawa.html?embed" loading="lazy" title="EKF vs UKF vs PF: modelo bimodal de Kitagawa" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Cuando los gaussianos fallan: y = x&sup2;/20</h2>
+          <p>El modelo bimodal de Kitagawa y Gordon: la medida pierde el signo, as&iacute; que EKF y UKF se enganchan al modo equivocado y el filtro de part&iacute;culas gana por goleada.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/ekf-ukf-nolineal.html">
+        <div class="frame">
+          <iframe src="experiments/ekf-ukf-nolineal.html?embed" loading="lazy" title="EKF vs UKF vs PF: solo rumbo" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Solo rumbo: la creencia es un arco</h2>
+          <p>Un sensor que mide s&oacute;lo el &aacute;ngulo (bearing-only): la posterior se curva en un arco y cada filtro &mdash; EKF, UKF, part&iacute;culas &mdash; lo aproxima a su manera.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/ekf-ukf-rango.html">
+        <div class="frame">
+          <iframe src="experiments/ekf-ukf-rango.html?embed" loading="lazy" title="EKF vs UKF vs PF: solo distancia" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Solo distancia: la creencia es un anillo</h2>
+          <p>Un sensor que mide s&oacute;lo la distancia (range-only): cada medida es un anillo alrededor del sensor, la forma menos gaussiana posible para una elipse.</p>
+        </div>
+      </a>
       <a class="card" href="experiments/lg-ssm-kf.html">
         <div class="frame">
           <iframe src="experiments/lg-ssm-kf.html?embed" loading="lazy" title="LG-SSM: Kalman exacto vs aproximados" tabindex="-1" aria-hidden="true"></iframe>
