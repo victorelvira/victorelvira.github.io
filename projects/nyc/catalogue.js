@@ -7130,7 +7130,7 @@ var catalogue = [
   },
   {
     "piece": "Sirenen Lieder, op. 13 [Arr. W. Dörner]",
-    "composer": "Josefine Weinlich",
+    "composer": "Josephine Weinlich",
     "piece_id": 397,
     "links": {
       "wiki": {
