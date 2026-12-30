@@ -182,6 +182,11 @@ body.resizing { user-select: none; cursor: col-resize; }
 .part h3.by-comp .k-comp:hover, .part h3.by-comp .k-comp:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
 /* pointing at a composer tints all their pieces */
 #concert .prog .row.of-comp { background: color-mix(in srgb, var(--c-composer) 9%, var(--paper)); }
+/* pointing at a form: the same form, and lighter the others of its family (every kind of polka) */
+#concert .prog .row.of-form { background: color-mix(in srgb, var(--c-form) 20%, var(--paper)); }
+#concert .prog .row.of-family { background: color-mix(in srgb, var(--c-form) 10%, var(--paper)); }
+#concert .prog .row.of-form .k-type { background: color-mix(in srgb, var(--c-form) 34%, var(--paper)); }
+#concert .prog .row.of-family .k-type { background: color-mix(in srgb, var(--c-form) 16%, var(--paper)); }
 ol.prog { list-style: none; margin: 0; padding: 0; }
 /* the number sits flush with "Part 1", close to the title and on its baseline; the opus follows the title */
 .prog .row { display: grid; grid-template-columns: 1.35em minmax(0, 1fr); gap: var(--sp-1) 6px; padding: var(--sp-2) 0;

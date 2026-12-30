@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.10.2";
-const BUILD_AT = "2026-12-30 23:41";
+const DATA_V = "1.10.3";
+const BUILD_AT = "2026-12-30 23:55";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -566,7 +566,7 @@ function drawConcert() {
     const p = PIECE.get(c.program.piece_id[pos - 1]);
     const { t: title, op } = splitOp(p.piece);
     const typeOn = k && k.kind === "type" && k.id === p.type;
-    return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}" data-cids="${namesOf(p).map(n => cidOf(p, n)).join(" ")}">
+    return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}" data-form="${esc(p.type || "")}" data-cids="${namesOf(p).map(n => cidOf(p, n)).join(" ")}">
         <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}${bis && pos > n ? ` <span class="tag tag-bis">${t("encore")}</span>` : ""}</span>
         <span class="sub">${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
       </li>`;
@@ -607,8 +607,23 @@ $("concert").addEventListener("click", e => {
 function tintComposer(cid) {
   $("concert").querySelectorAll(".row").forEach(r => r.classList.toggle("of-comp", !!cid && r.dataset.cids.split(" ").includes(cid)));
 }
-$("concert").addEventListener("mouseover", e => { const b = e.target.closest(".k-comp"); tintComposer(b ? b.dataset.cid : ""); });
-$("concert").addEventListener("mouseleave", () => tintComposer(""));
+// Pointing at a form does the same in orange: the same form darker, the rest of its family lighter. From plain
+// "Polka", which is the whole family, every polka is marked alike.
+const formFamily = f => f.startsWith("Polka") ? "Polka" : f.replace(/^Other dances$/, "Other dance");
+function tintForm(form) {
+  const fam = formFamily(form);
+  $("concert").querySelectorAll(".row").forEach(r => {
+    const same = !!form && formFamily(r.dataset.form) === fam, exact = same && (form === fam || r.dataset.form === form || fam !== "Polka");
+    r.classList.toggle("of-form", exact);
+    r.classList.toggle("of-family", same && !exact);
+  });
+}
+$("concert").addEventListener("mouseover", e => {
+  const b = e.target.closest(".k-comp"), f = e.target.closest(".k-type");
+  tintComposer(b ? b.dataset.cid : "");
+  tintForm(f ? f.dataset.type : "");
+});
+$("concert").addEventListener("mouseleave", () => { tintComposer(""); tintForm(""); });
 $("concert").addEventListener("change", e => {
   if (!e.target.matches(".prog-order select")) return;
   progOrder = e.target.value;
