@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Secci&oacute;n de Poincar&eacute; &middot; Lorenz &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 236px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .stat { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .stat b { color: #e6eaf6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  details.about { margin-top: .5rem; border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Secci&oacute;n de Poincar&eacute;</h3>
+    <div class="cap">Lorenz con &rho;=28 (ca&oacute;tico). La trayectoria 3D se mira solo donde cruza un plano, y sus m&aacute;ximos de z revelan un mapa 1D.</div>
+    <div class="ctrl">
+      <div class="lab"><span>Plano de secci&oacute;n z =</span><b id="zsv">27</b></div>
+      <input id="zsec" type="range" min="6" max="46" value="27" step="0.5">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">8</b></div>
+      <input id="spd" type="range" min="1" max="24" value="8" step="1">
+    </div>
+    <div class="stat"><span>Cruces del plano</span><b id="nc">0</b></div>
+    <div class="stat"><span>M&aacute;ximos de z</span><b id="nm">0</b></div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>A chaotic trajectory never repeats, so to see its structure Henri Poincar&eacute;'s trick is to stop watching the whole orbit and look only at the instants it pierces a chosen surface. Here the surface is the plane <b>z = z_sec</b> (amber line, left); every upward crossing drops a dot, and those dots &mdash; plotted as x vs y, top right &mdash; land on a thin curve, not a blob: the attractor is almost a 2D sheet. Take it one dimension further and record just the successive <b>maxima of z</b>; plotting each maximum against the next (bottom right) gives the famous <b>Lorenz map</b>, a sharp tent-shaped cusp. That a messy 3D flow collapses onto an almost-1D map was Lorenz's 1963 clue that the chaos is deterministic, and the map's steep slope (&gt;1 everywhere) is exactly why nearby states pull apart. Slide the plane to sample the flow at other heights.</p>
+    </details>
+  </div>
+  <div class="hint">Mueve el plano de secci&oacute;n con el deslizador &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  const SIG = 10, BET = 8 / 3, DT = 0.01, RHO = 28;
+  const TRAIL = 1400;
+  // rangos de las vistas
+  const AX_LO = -25, AX_HI = 25, AZ_LO = 0, AZ_HI = 50;       // atractor x-z
+  const SX = 19, SY = 27;                                      // sección: |x|<=SX, |y|<=SY
+  const ML = 30, MH = 47;                                      // mapa de retorno: z-max en [ML,MH]
+
+  let zsec = 27, STEPS = 8, running = true;
+  let live = new Float64Array([-6, -6, 24]), prev = new Float64Array(3);
+  let trail = [], crossPts = [];
+  let zm1 = 24, zm2 = 24, LM = 0, haveLM = false;
+  let secCount = 0, mapCount = 0, lastA = 0, lastB = 0;
+  let secGfx, mapGfx;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function lorenzStep(s, r) {
+    const x = s[0], y = s[1], z = s[2];
+    const k1x = SIG * (y - x), k1y = x * (r - z) - y, k1z = x * y - BET * z;
+    const xa = x + 0.5 * DT * k1x, ya = y + 0.5 * DT * k1y, za = z + 0.5 * DT * k1z;
+    const k2x = SIG * (ya - xa), k2y = xa * (r - za) - ya, k2z = xa * ya - BET * za;
+    const xb = x + 0.5 * DT * k2x, yb = y + 0.5 * DT * k2y, zb = z + 0.5 * DT * k2z;
+    const k3x = SIG * (yb - xb), k3y = xb * (r - zb) - yb, k3z = xb * yb - BET * zb;
+    const xc = x + DT * k3x, yc = y + DT * k3y, zc = z + DT * k3z;
+    const k4x = SIG * (yc - xc), k4y = xc * (r - zc) - yc, k4z = xc * yc - BET * zc;
+    s[0] = x + DT / 6 * (k1x + 2 * k2x + 2 * k3x + k4x);
+    s[1] = y + DT / 6 * (k1y + 2 * k2y + 2 * k3y + k4y);
+    s[2] = z + DT / 6 * (k1z + 2 * k2z + 2 * k3z + k4z);
+  }
+
+  function paintSec(xc, yc) {
+    const bx = (xc - (-SX)) / (2 * SX) * secGfx.width;
+    const by = secGfx.height - (yc - (-SY)) / (2 * SY) * secGfx.height;
+    secGfx.noStroke(); secGfx.fill(90, 210, 235, 90); secGfx.circle(bx, by, 2.2);
+  }
+  function paintMap(a, b) {
+    const bx = (a - ML) / (MH - ML) * mapGfx.width;
+    const by = mapGfx.height - (b - ML) / (MH - ML) * mapGfx.height;
+    mapGfx.noStroke(); mapGfx.fill(120, 225, 170, 95); mapGfx.circle(bx, by, 2.0);
+  }
+
+  // siembra la sección usando un estado de trabajo aparte (no mueve 'live')
+  function seedSection(n) {
+    const s = Float64Array.from(live), p = new Float64Array(3);
+    for (let i = 0; i < n; i++) {
+      p.set(s); lorenzStep(s, RHO);
+      if (p[2] < zsec && s[2] >= zsec) {
+        const f = (zsec - p[2]) / (s[2] - p[2]);
+        paintSec(p[0] + f * (s[0] - p[0]), p[1] + f * (s[1] - p[1])); secCount++;
+      }
+    }
+  }
+  function seedMap(n) {
+    const s = Float64Array.from(live); let a = s[2], b = s[2], lm = 0, have = false;
+    for (let i = 0; i < n; i++) {
+      lorenzStep(s, RHO); const z = s[2];
+      if (b > a && b > z) { if (have) { paintMap(lm, b); mapCount++; } lm = b; have = true; }
+      a = b; b = z;
+    }
+  }
+
+  function reset() {
+    live[0] = -6; live[1] = -6; live[2] = 24;
+    for (let i = 0; i < 1500; i++) lorenzStep(live, RHO);   // transitorio
+    trail = []; crossPts = [];
+    zm1 = live[2]; zm2 = live[2]; LM = 0; haveLM = false;
+    secCount = 0; mapCount = 0;
+    if (secGfx) secGfx.clear(); if (mapGfx) mapGfx.clear();
+    seedSection(22000); seedMap(18000);
+  }
+
+  function advance(n) {
+    for (let i = 0; i < n; i++) {
+      prev.set(live); lorenzStep(live, RHO);
+      // cruce ascendente del plano z=zsec
+      if (prev[2] < zsec && live[2] >= zsec) {
+        const f = (zsec - prev[2]) / (live[2] - prev[2]);
+        const xc = prev[0] + f * (live[0] - prev[0]), yc = prev[1] + f * (live[1] - prev[1]);
+        paintSec(xc, yc); secCount++;
+        crossPts.push(xc, yc); if (crossPts.length > 16) crossPts.splice(0, crossPts.length - 16);
+      }
+      // máximo local de z -> mapa de retorno
+      const z = live[2];
+      if (zm1 > zm2 && zm1 > z) {
+        if (haveLM) { paintMap(LM, zm1); mapCount++; lastA = LM; lastB = zm1; }
+        LM = zm1; haveLM = true;
+      }
+      zm2 = zm1; zm1 = z;
+      trail.push(live[0], live[2]);
+    }
+    if (trail.length > TRAIL * 2) trail.splice(0, trail.length - TRAIL * 2);
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    secGfx = createGraphics(360, 360); secGfx.pixelDensity(1); secGfx.clear();
+    mapGfx = createGraphics(360, 360); mapGfx.pixelDensity(1); mapGfx.clear();
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function layout() {
+    const xL = 46, xR = (embed ? windowWidth : windowWidth - 290) - 14;
+    const y0 = embed ? 16 : 20, y1 = windowHeight - (embed ? 14 : 46);
+    const W = xR - xL, H = y1 - y0;
+    const attW = W * 0.5, gap = 36;
+    const rightX = xL + attW + gap, rightW = W - attW - gap;
+    const panelGap = 34, pH = (H - panelGap) / 2;
+    return {
+      att: { x: xL, y: y0, w: attW, h: H },
+      sec: { x: rightX, y: y0, w: rightW, h: pH },
+      map: { x: rightX, y: y0 + pH + panelGap, w: rightW, h: pH }
+    };
+  }
+  // dibuja un cuadro cuadrado centrado dentro de un rect, devuelve el cuadro
+  function squareIn(r) {
+    const s = Math.min(r.w, r.h);
+    return { x: r.x + (r.w - s) / 2, y: r.y + (r.h - s) / 2, s: s };
+  }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) advance(STEPS);
+    const L = layout();
+
+    // --- atractor (izquierda) ---
+    const AX = (x) => L.att.x + (x - AX_LO) / (AX_HI - AX_LO) * L.att.w;
+    const AZ = (z) => L.att.y + L.att.h - (z - AZ_LO) / (AZ_HI - AZ_LO) * L.att.h;
+    // plano de sección
+    stroke(240, 180, 90, 150); strokeWeight(1.5);
+    line(L.att.x, AZ(zsec), L.att.x + L.att.w, AZ(zsec));
+    noStroke(); fill(240, 190, 110); textSize(11); textAlign(LEFT, BOTTOM);
+    text('plano z = ' + zsec.toFixed(1), L.att.x + 6, AZ(zsec) - 3);
+    // trayectoria
+    noFill(); strokeWeight(1.3);
+    const Ln = trail.length;
+    beginShape();
+    for (let i = 0; i < Ln; i += 2) {
+      stroke(90, 150, 255, 18 + 140 * (i / Ln));
+      vertex(AX(trail[i]), AZ(trail[i + 1]));
+    }
+    endShape();
+    // cruces recientes sobre el atractor
+    for (let i = 0; i < crossPts.length; i += 2) {
+      stroke(245, 195, 110, 180); strokeWeight(6); point(AX(crossPts[i]), AZ(zsec));
+    }
+    stroke(255, 255, 255, 70); strokeWeight(12); point(AX(live[0]), AZ(live[2]));
+    stroke(255); strokeWeight(5); point(AX(live[0]), AZ(live[2]));
+
+    // --- sección de Poincaré (arriba dcha) ---
+    const S = squareIn(L.sec);
+    image(secGfx, S.x, S.y, S.s, S.s);
+    noFill(); stroke(40, 48, 72, 170); strokeWeight(1); rect(S.x, S.y, S.s, S.s);
+    // ejes 0
+    stroke(70, 80, 110, 120);
+    const sx0 = S.x + (0 - (-SX)) / (2 * SX) * S.s, sy0 = S.y + S.s - (0 - (-SY)) / (2 * SY) * S.s;
+    line(sx0, S.y, sx0, S.y + S.s); line(S.x, sy0, S.x + S.s, sy0);
+
+    // --- mapa de retorno (abajo dcha) ---
+    const M = squareIn(L.map);
+    image(mapGfx, M.x, M.y, M.s, M.s);
+    noFill(); stroke(40, 48, 72, 170); strokeWeight(1); rect(M.x, M.y, M.s, M.s);
+    const MX = (v) => M.x + (v - ML) / (MH - ML) * M.s;
+    const MY = (v) => M.y + M.s - (v - ML) / (MH - ML) * M.s;
+    // diagonal z_{n+1} = z_n
+    stroke(150, 160, 190, 110); strokeWeight(1); line(MX(ML), MY(ML), MX(MH), MY(MH));
+    // último punto
+    if (mapCount > 0) {
+      stroke(255, 255, 255, 80); strokeWeight(10); point(MX(lastA), MY(lastB));
+      stroke(255); strokeWeight(5); point(MX(lastA), MY(lastB));
+    }
+
+    // títulos
+    noStroke(); textAlign(CENTER, BOTTOM); textStyle(BOLD); textSize(13);
+    fill(150, 200, 255); text('Atractor (\u03c1=28)', L.att.x + L.att.w / 2, L.att.y - 5);
+    fill(120, 215, 235); text('Secci\u00f3n de Poincar\u00e9  \u00b7  x vs y en z=' + zsec.toFixed(1), S.x + S.s / 2, S.y - 5);
+    fill(120, 225, 170); text('Mapa de retorno  \u00b7  z\u2099\u208a\u2081 vs z\u2099', M.x + M.s / 2, M.y - 5);
+    textStyle(NORMAL);
+    // etiquetas de ejes del mapa
+    fill(110, 120, 150); textSize(10);
+    textAlign(RIGHT, BOTTOM); text('z\u2099', M.x + M.s - 3, M.y + M.s - 3);
+    textAlign(LEFT, TOP); text('z\u2099\u208a\u2081', M.x + 3, M.y + 3);
+
+    // contadores
+    const a = document.getElementById('nc'); if (a) a.textContent = secCount;
+    const b = document.getElementById('nm'); if (b) b.textContent = mapCount;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('zsec').addEventListener('input', (e) => {
+    zsec = parseFloat(e.target.value); $('zsv').textContent = zsec.toFixed(1);
+    crossPts = []; secCount = 0; if (secGfx) { secGfx.clear(); seedSection(22000); }
+  });
+  $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
