@@ -135,8 +135,8 @@ const PAINTERS = [
   { slug: "sebastianoricci", name: "Sebastiano Ricci", file: "artatlas/data/sebastianoricci.geojson" },
   { slug: "maratta", name: "Carlo Maratta", file: "artatlas/data/maratta.geojson" },
 ];
-const DATA_V = "1.38.2";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
-const BUILD_AT = "2026-12-30 11:06";   // stamped by scripts/stamp_build.py at deploy: do not edit
+const DATA_V = "1.39.0";   // MAJOR.MINOR.PATCH + cache-bust. Patch per change, minor for features. Keep artatlas.html ?v= in sync. See README Changelog.
+const BUILD_AT = "2026-12-30 13:07";   // stamped by scripts/stamp_build.py at deploy: do not edit
 { const b = document.getElementById("build"); if (b) b.textContent = `v${DATA_V} · ${BUILD_AT}`; }
 
 // ── languages ────────────────────────────────────────────────────────────────────────────────
@@ -773,6 +773,7 @@ let panelVis = [];   // works currently listed in the panel
 const state = { mode: "current", museum: true, church: true, private: true, public: true,
                 painting: true, sculpture: true,
                 acceptedOnly: true, museumFilter: null, place: null, theme: null, cat: null,
+                fam: null,
                 me: "", near: null, q: "",
                 yearMin: -Infinity, yearMax: Infinity, painters: {} };
 
@@ -865,7 +866,7 @@ function passesAll(p) {
   const painterOk = state.painters[p.painter] !== false;
   const attrOk = !state.acceptedOnly || ATTR_ACCEPTED.has(p.attribution);
   const museumOk = !state.museumFilter || museumKey(p) === state.museumFilter;
-  return painterOk && kindOk && formOk && attrOk && museumOk && placeOk(p) && themeOk(p) && catOk(p)
+  return painterOk && kindOk && formOk && attrOk && museumOk && placeOk(p) && themeOk(p) && catOk(p) && famOk(p)
          && meOk(p) && inYear(p) && matchesQ(p);
 }
 // active coordinate per map: current location, or where it was painted (map 2)
@@ -1492,6 +1493,7 @@ function selectMuseum(key, { stay = false, url = true } = {}) {
   if (state.place) { state.place = null; renderPlaceChip(); }   // a museum is narrower than any city: one at a time
   if (state.theme) { state.theme = null; renderThemeChip(); }   // and narrower than any theme
   if (state.cat) { state.cat = null; renderCatChip(); }         // and than any category
+  if (state.fam) { state.fam = null; renderFamChip(); }         // and the family with it
   clearSearchBox();
   const mu = museumIndex.find(m => m.key === key);
   const pop = document.getElementById("painters-pop");
@@ -1500,7 +1502,7 @@ function selectMuseum(key, { stay = false, url = true } = {}) {
     if (view.table && !stay) setTableView(false);
     if (!view.table && view.map) map.setView([mu.lat, mu.lon], 14);
   }
-  if (url) histStep(urlWith(sp => { sp.set("m", key); ["c", "k", "th", "cat"].forEach(x => sp.delete(x)); }));
+  if (url) histStep(urlWith(sp => { sp.set("m", key); ["c", "k", "th", "cat", "fam"].forEach(x => sp.delete(x)); }));
   renderMuseumChip(); refresh();
 }
 
@@ -1605,10 +1607,10 @@ function goPainter(name) {
   state.museumFilter = null; renderMuseumChip();
   state.place = null; renderPlaceChip();
   state.theme = null; renderThemeChip();
-  state.cat = null; renderCatChip();
+  state.cat = null; renderCatChip(); state.fam = null; renderFamChip();
   updatePainterBtn(); renderPainterList(); refresh();
   if (!view.table && view.map) fitVisible(left ? 160 : 0);
-  writeGoStep(lbEntry, left, sp => { ["m", "c", "k", "th", "cat"].forEach(x => sp.delete(x)); setPainterParam(sp); });
+  writeGoStep(lbEntry, left, sp => { ["m", "c", "k", "th", "cat", "fam"].forEach(x => sp.delete(x)); setPainterParam(sp); });
   toast(`${t("Showing only")} ${pName(name)}`);
 }
 // · a city or a country: its works, every painter, no museum; the map fits them
@@ -1620,11 +1622,11 @@ function goPlace(pl) {
   state.museumFilter = null; renderMuseumChip();
   state.place = pl; renderPlaceChip();
   state.theme = null; renderThemeChip();
-  state.cat = null; renderCatChip();
+  state.cat = null; renderCatChip(); state.fam = null; renderFamChip();
   updatePainterBtn(); renderPainterList(); refresh();
   if (!view.table && view.map) fitVisible(left ? 160 : 0);
   writeGoStep(lbEntry, left, sp => {
-    ["p", "m", "c", "k", "th", "cat"].forEach(x => sp.delete(x));
+    ["p", "m", "c", "k", "th", "cat", "fam"].forEach(x => sp.delete(x));
     if (pl.kind === "city") sp.set("c", `${pl.city}|${pl.country}`); else sp.set("k", pl.country);
   });
 }
@@ -1784,10 +1786,10 @@ function goTheme(id) {
   // A theme is narrower than the category it sits in, so entering the room closes the door behind
   // it. Keeping both would read well as a breadcrumb and then show nothing at all the moment a
   // reader pressed a theme tag on a ficha whose work sits in some other category.
-  state.cat = null; renderCatChip();
+  state.cat = null; renderCatChip(); state.fam = null; renderFamChip();
   updatePainterBtn(); renderPainterList(); refresh();
   if (!view.table && view.map) fitVisible(left ? 160 : 0);
-  writeGoStep(lbEntry, left, sp => { ["p", "m", "c", "k", "cat"].forEach(x => sp.delete(x)); sp.set("th", id); });
+  writeGoStep(lbEntry, left, sp => { ["p", "m", "c", "k", "cat", "fam"].forEach(x => sp.delete(x)); sp.set("th", id); });
   toast(`${t("Showing")} ${themeName(id)}`);
 }
 function renderThemeChip() {
@@ -1877,6 +1879,52 @@ function loadCats() {
     .catch(() => null);                          // no category file → no axis, nothing else breaks
   return catsP;
 }
+// ── the tree over the themes: a family between the category and the theme, and the cast ────────
+// build_theme_tree.py works out, from the P31 classes Wikidata already gives, whether a theme is
+// a scene, a figure or a place, and which of twelve families it is in. The cast is measured, not
+// written: who is on the canvas when a scene is. Fetched only when the panel is opened.
+let TREE = null, themeTreeP = null;
+function loadTree() {
+  if (!themeTreeP) themeTreeP = fetch("artatlas/data/theme_tree.json?v=" + DATA_V)
+    .then(r => r.ok ? r.json() : null).then(j => { TREE = j; return j; })
+    .catch(() => null);
+  return themeTreeP;
+}
+function famName(fid) {
+  const f = TREE && TREE.fam && TREE.fam[fid];
+  return f ? (f[LANG] || f.en || fid) : fid;
+}
+// every theme of the family, so that pressing a family shows the whole of it at once
+function famOk(p) {
+  if (!state.fam || !TREE) return true;
+  const ids = themesOf(p);
+  for (const sid of ids) if (TREE.tf[sid] === state.fam) return true;
+  return false;
+}
+function goFam(fid) {
+  state.fam = fid; state.theme = null; state.cat = null;
+  renderThemeChip(); renderCatChip(); renderFamChip();
+  histStep(urlWith(q => { ["p", "m", "c", "k", "th", "cat", "fam"].forEach(x => q.delete(x));
+                          q.set("fam", fid); }));
+  refresh(); if (view.map && !view.table) fitVisible(120);
+  toast(`${t("Showing")} ${famName(fid)}`);
+}
+function clearFam() {
+  state.fam = null;
+  if (new URLSearchParams(location.search).has("fam")) histStep(urlWith(q => q.delete("fam")));
+  renderFamChip(); refresh();
+}
+function renderFamChip() {
+  let el = document.getElementById("fam-chip");
+  if (!state.fam) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("span"); el.id = "fam-chip"; el.className = "chip mchip";
+    (document.getElementById("cat-chip") || document.getElementById("painters")).after(el);
+  }
+  el.innerHTML = `🗃 ${esc(famName(state.fam))} ` +
+    `<button type="button" aria-label="${esc(t("Clear"))}">✕</button>`;
+  el.querySelector("button").addEventListener("click", clearFam);
+}
 function catOf(p) { return (p && catBy && catBy.get(workId(p))) || ""; }
 // The nine names travel with the data, in the atlas' own languages, so a category never shows up
 // as its slug while a dictionary is still loading.
@@ -1927,16 +1975,50 @@ function clearCat() {
 // empty room.
 const CAT_GLYPH = { religiosa: "✝", retrato: "👤", paisaje: "🏞", mitologica: "🏛",
                     genero: "🍺", bodegon: "🍐", desnudo: "🧍", historia: "⚔", alegoria: "🎭" };
-let catPanelOpen = null;                     // which category is unfolded inside the panel
+let catPanelOpen = null, famOpen = null, castOpen = null;                     // which category is unfolded inside the panel
 function renderCatPanel() {
   const pop = document.getElementById("cat-pop");
   if (!pop) return;
   if (!CATS) { pop.innerHTML = `<div class="cat-wait">${esc(t("Loading…"))}</div>`; return; }
+  // Three levels and a fourth that is the point of the whole thing: a category holds families,
+  // a family holds themes, and a theme that is a SCENE holds the figures measured on its
+  // canvases. Pressing a Holy Family's caret says who is in one: the Virgin on 47% of them,
+  // the Christ Child on 44%, Saint Joseph on 36%.
+  const famsOf = cid => {
+    const by = new Map();
+    for (const [sid, n] of (CATS[cid].t || [])) {
+      if (n < 2) continue;                       // a theme with one work is a caption, not a room
+      const fid = (TREE && TREE.tf[sid]) || "";
+      if (!by.has(fid)) by.set(fid, []);
+      by.get(fid).push([sid, n]);
+    }
+    // the biggest family first, by works and not by how many themes it happens to hold: counting
+    // themes put "Biblical figures" above "The life of Christ", which is not what a reader of a
+    // religious painting is looking for. The themes with no family go last, whatever their size.
+    const size = fid => (TREE && TREE.fam && TREE.fam[fid] && TREE.fam[fid].n) || 0;
+    return [...by.entries()].sort((a, b) =>
+      (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || size(b[0]) - size(a[0]) || b[1].length - a[1].length);
+  };
+  const themeRows = list => list.slice(0, 40).map(([sid, n]) => {
+    const cast = TREE && TREE.cast && TREE.cast[sid];
+    const open = castOpen === sid;
+    return `<div class="th-row${open ? " open" : ""}">` +
+      `<button type="button" class="wtheme" data-theme="${esc(sid)}">` +
+        `${esc(themeName(sid))}<span class="wt-n">${n}</span></button>` +
+      (cast ? `<button type="button" class="th-more" data-cast="${esc(sid)}" ` +
+              `aria-expanded="${open}" title="${esc(t("Who is in it"))}">` +
+              `${open ? "▾" : "▸"}</button>` : "") +
+      (open && cast
+        ? `<div class="cast">` + cast.map(([b, , pct]) =>
+            `<button type="button" class="wtheme wcast" data-theme="${esc(b)}">` +
+            `${esc(themeName(b))}<span class="wt-n">${pct}%</span></button>`).join("") + `</div>`
+        : "") +
+      `</div>`;
+  }).join("");
   const rows = CAT_ORDER.map(cid => {
     const c = CATS[cid], open = catPanelOpen === cid;
-    // a theme with one work behind it is a caption, not a room: the tail is not worth a line
     const inside = (c.t || []).filter(([, n]) => n >= 2);
-    const shown = open ? inside.slice(0, 40) : [];
+    const fams = open ? famsOf(cid) : [];
     return `<div class="cat-row${open ? " open" : ""}">` +
       `<button type="button" class="cat-pick${state.cat === cid ? " on" : ""}" data-cat="${esc(cid)}">` +
         `<span class="cat-g">${CAT_GLYPH[cid] || "🗂"}</span>` +
@@ -1947,13 +2029,21 @@ function renderCatPanel() {
           `aria-expanded="${open}" title="${esc(t("Show the themes inside"))}">` +
           `${open ? "▾" : "▸"} ${inside.length}</button>`
         : "") +
-      (shown.length
-        ? `<div class="cat-themes">` + shown.map(([sid, n]) =>
-            `<button type="button" class="wtheme" data-theme="${esc(sid)}">` +
-            `${esc(themeName(sid))}<span class="wt-n">${n}</span></button>`).join("") +
-          (inside.length > shown.length
-            ? `<span class="cat-rest">+${inside.length - shown.length}</span>` : "") +
-          `</div>`
+      (fams.length
+        ? `<div class="cat-fams">` + fams.map(([fid, list]) => {
+            const fopen = famOpen === cid + "|" + fid;
+            return `<div class="fam-row${fopen ? " open" : ""}">` +
+              (fid
+                ? `<button type="button" class="fam-pick${state.fam === fid ? " on" : ""}" ` +
+                  `data-fam="${esc(fid)}">${esc(famName(fid))}</button>`
+                : `<span class="fam-pick none">${esc(t("Everything else"))}</span>`) +
+              `<button type="button" class="fam-more" data-openfam="${esc(cid + "|" + fid)}" ` +
+              `aria-expanded="${fopen}">${fopen ? "▾" : "▸"} ${list.length}</button>` +
+              (fopen ? `<div class="cat-themes">` + themeRows(list) +
+                 (list.length > 40 ? `<span class="cat-rest">+${list.length - 40}</span>` : "") +
+                 `</div>` : "") +
+              `</div>`;
+          }).join("") + `</div>`
         : "") +
       `</div>`;
   });
@@ -1968,10 +2058,26 @@ function renderCatPanel() {
     if (state.cat === cid) clearCat(); else goCat(cid);
     renderCatPanel();
   }));
+  pop.querySelectorAll(".fam-pick[data-fam]").forEach(b => mine(b, () => {
+    const fid = b.dataset.fam;
+    if (state.fam === fid) clearFam(); else goFam(fid);
+    renderCatPanel();
+  }));
   pop.querySelectorAll(".cat-more").forEach(b => mine(b, () => {
     catPanelOpen = catPanelOpen === b.dataset.open ? null : b.dataset.open;
-    // the theme names live in the themes file, which may not have been fetched yet
-    loadThemes().then(renderCatPanel);
+    famOpen = null; castOpen = null;
+    // the names live in the themes file and the families in the tree, and neither may have
+    // been fetched yet
+    Promise.all([loadThemes(), loadTree()]).then(renderCatPanel);
+  }));
+  pop.querySelectorAll(".fam-more").forEach(b => mine(b, () => {
+    famOpen = famOpen === b.dataset.openfam ? null : b.dataset.openfam;
+    castOpen = null;
+    renderCatPanel();
+  }));
+  pop.querySelectorAll(".th-more").forEach(b => mine(b, () => {
+    castOpen = castOpen === b.dataset.cast ? null : b.dataset.cast;
+    renderCatPanel();
   }));
   pop.querySelectorAll(".wtheme[data-theme]").forEach(b => mine(b, () => {
     closeCatPanel(); goTheme(b.dataset.theme);
@@ -2008,8 +2114,8 @@ function wireCatButton() {
     const rail = document.getElementById("bar-rail");
     if (railed() && rail) rail.scrollLeft = 0;
     placePop();
-    renderCatPanel();                                   // "Loading…" until the two files are in
-    loadCats().then(() => loadThemes()).then(renderCatPanel);
+    renderCatPanel();                                   // "Loading…" until the three files are in
+    Promise.all([loadCats(), loadThemes(), loadTree()]).then(renderCatPanel);
   });
   addEventListener("resize", () => { if (!pop.hidden) placePop(); });
   document.addEventListener("click", e => {
@@ -3770,6 +3876,14 @@ function restoreFromHistory(e) {
       state.cat = ct; renderCatChip(); refresh(); crossed = true;
       if (ct && !CATS) loadCats().then(() => { renderCatChip(); refresh(); });         // same here
     }
+    const fm = sp.get("fam") || null;
+    if (fm !== state.fam) {
+      state.fam = fm; renderFamChip(); refresh(); crossed = true;
+      // the family filter needs BOTH files: the tree to say which theme is in the family and the
+      // themes to say which work carries which theme
+      if (fm && (!TREE || !THEMES))
+        Promise.all([loadTree(), loadThemes()]).then(() => { renderFamChip(); refresh(); });
+    }
     const w = sp.get("w");
     if (w) {
       if (!wcWork || wcWork.p.qid !== w) { const hit = works.find(x => x.p.qid === w); if (hit) openWorkCard(hit); }
@@ -3804,6 +3918,12 @@ function deepLink() {   // ?w=<qid> → open that painting's ficha; ?m=<museum k
     if (!CATS || !CATS[ct]) return;
     state.cat = ct; renderCatChip(); refresh();
     if (!mv && !m && !th && view.map && !view.table) fitVisible(120);
+  });
+  const fm = q.get("fam");                       // ?fam=santos: a shared family
+  if (fm) Promise.all([loadTree(), loadThemes()]).then(() => {
+    if (!TREE || !TREE.fam || !TREE.fam[fm]) return;
+    state.fam = fm; renderFamChip(); refresh();
+    if (!mv && !m && !th && !ct && view.map && !view.table) fitVisible(120);
   });
   // a shared "only Munch" or "Madrid" link must open ON its works, not on the default view with 0 in sight
   if (!mv && !m && (pl || q.has("p")) && view.map && !view.table) fitVisible(250);

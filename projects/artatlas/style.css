@@ -1603,3 +1603,42 @@ body.galaxy-tree #galaxy-hint, body.galaxy-tree #galaxy-legend, body.galaxy-tree
     max-height: calc(100vh - var(--pop-top, 86px) - 90px);
   }
 }
+
+/* ── the three levels inside the subject panel ──────────────────────────────────────────────
+   A category holds families, a family holds themes, and a scene holds the figures measured on
+   its canvases. Each level steps in a little and loses a little weight, so depth is read at a
+   glance instead of counted. */
+#cat-pop .cat-fams { margin: 2px 0 6px 26px; display: flex; flex-direction: column; gap: 1px; }
+#cat-pop .fam-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+                    padding: 2px 0; }
+#cat-pop .fam-pick {
+  border: 0; background: none; cursor: pointer; font: inherit; color: var(--ink, #2b2520);
+  font-size: 13px; font-weight: 600; padding: 3px 7px; border-radius: 7px; text-align: left;
+}
+#cat-pop .fam-pick:hover { background: rgba(0, 0, 0, .05); }
+#cat-pop .fam-pick.on { background: var(--accent, #8c6b4f); color: #fff; }
+#cat-pop .fam-pick.none { cursor: default; opacity: .55; font-weight: 500; font-style: italic; }
+#cat-pop .fam-pick.none:hover { background: none; }
+#cat-pop .fam-more {
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 11px;
+  color: var(--muted, #7a6f66); padding: 3px 5px; border-radius: 6px; white-space: nowrap;
+}
+#cat-pop .fam-more:hover { background: rgba(0, 0, 0, .05); }
+#cat-pop .fam-row > .cat-themes { flex: 1 0 100%; margin: 2px 0 6px 10px; }
+
+/* a theme and, when it is a scene, the caret that says who is in it */
+#cat-pop .th-row { display: inline-flex; align-items: center; gap: 1px; }
+#cat-pop .th-row.open { flex-wrap: wrap; }
+#cat-pop .th-more {
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: 10px;
+  color: var(--muted, #7a6f66); padding: 2px 4px; border-radius: 5px;
+}
+#cat-pop .th-more:hover { background: rgba(0, 0, 0, .06); }
+/* the cast: who is on the canvas when this scene is, as a percentage of its works */
+#cat-pop .cast {
+  flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px;
+  margin: 4px 0 6px 8px; padding: 6px 8px; border-radius: 9px;
+  background: rgba(140, 107, 79, .08); border-left: 2px solid var(--accent, #8c6b4f);
+}
+#cat-pop .wtheme.wcast { font-size: 11px; opacity: .92; }
+#cat-pop .wtheme.wcast .wt-n { opacity: .7; }
