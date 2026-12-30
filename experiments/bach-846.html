@@ -975,7 +975,7 @@
       version = 'mp3';
       const vs = document.getElementById('version'); if (vs) vs.value = 'mp3';
       const mr = document.getElementById('mp3row'); if (mr) mr.style.display = 'none';
-      loadMp3Notes(() => setActive('mp3'));
+      loadMp3Notes(() => setActive(version));       // respeta la version activa (p.ej. ?v=midi), no fuerza mp3
       autoLoadAudio();                              // la grabacion local se carga sola
       applyURL();                                   // aplica el estado de la URL (si lo hay)
     }
