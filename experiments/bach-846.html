@@ -377,7 +377,7 @@
       const FUT = wheelColor === 'voz'
         ? VOICECOL[(NOTES[i].v || 0) % VOICECOL.length]
         : Math.round(120 * bgt) + ',' + Math.round(165 * bgt) + ',' + Math.round(255 * bgt);
-      const PAST = wheelColor === 'voz' ? FUT : '255,150,95';
+      const PAST = '120,128,142';   // ya sonado: gris apagado ("agotado"), en ambos modos de color
       let r, col, rx, ry, alpha, glow = false;   // elipses verticales, mas pequenas
       if (sounding) {
         r = rp; col = '255,255,255'; rx = 3.2; ry = 4.8; alpha = 1; glow = true;
