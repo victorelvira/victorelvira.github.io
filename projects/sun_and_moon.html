@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.11.1">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.11.1">
+<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.11.2">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.11.2">
 </head>
 <body>
 <nav id="navbar">
@@ -68,6 +68,7 @@
     <button type="button" id="full-view"><span class="open">⛶ <span data-i18n>Full screen</span></span><span class="shut">✕ <span data-i18n>Close</span></span></button>
     <button type="button" id="lead" aria-pressed="false" hidden data-i18n>Follow the phone</button>
     <button type="button" id="camera" aria-pressed="false" hidden data-i18n>Camera</button>
+    <button type="button" id="adjust" aria-pressed="false" data-i18n>Adjust</button>
     <div class="zoom"><button type="button" id="closer" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="wider" aria-label="Zoom out" data-i18n-label>−</button><button type="button" id="round">360°</button></div>
     <p id="pano-hint" class="hint" data-i18n>One finger turns. Two fingers zoom and tilt.</p>
     <p id="lead-note" class="hint" role="status" hidden></p>
@@ -175,8 +176,8 @@
 // A file that does not arrive leaves the page dead: load it again, three times at most. app.js clears the count.
 function again() { const k = 'sun_and_moon.again', n = +sessionStorage.getItem(k) || 0; if (n < 3) { sessionStorage.setItem(k, n + 1); setTimeout(() => location.reload(), 500); } }
 </script>
-<script src="sun_and_moon/vendor/leaflet.js?v=0.11.1" onerror="again()"></script>
-<script type="module" src="sun_and_moon/app.js?v=0.11.1" onerror="again()"></script>
+<script src="sun_and_moon/vendor/leaflet.js?v=0.11.2" onerror="again()"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.11.2" onerror="again()"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

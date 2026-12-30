@@ -1,17 +1,17 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.11.1';
-import { track } from './counts.js?v=0.11.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.1';
-import { phase, mod, RAD } from './astro.mjs?v=0.11.1';
-import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.11.1';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.11.1';
-import { openHouse, redrawHouse } from './house.js?v=0.11.1';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.11.1';
-import { focal, project, unproject, level, pinch } from './camera.mjs?v=0.11.1';
-import { paint, names } from './scene.mjs?v=0.11.1';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.11.1';
+import './tips.js?v=0.11.2';
+import { track } from './counts.js?v=0.11.2';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.2';
+import { phase, mod, RAD } from './astro.mjs?v=0.11.2';
+import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.11.2';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.11.2';
+import { openHouse, redrawHouse } from './house.js?v=0.11.2';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.11.2';
+import { focal, project, unproject, level, pinch } from './camera.mjs?v=0.11.2';
+import { paint, names } from './scene.mjs?v=0.11.2';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.11.2';
 
-const DATA_V = '0.11.1', BUILD_AT = '2026-12-30 10:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.11.2', BUILD_AT = '2026-12-30 11:04';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -567,11 +567,13 @@ function face(p) {
 function leader(sky, ms) { const s = sky.pos('sun', ms), m = sky.pos('moon', ms); return s.app < -1 && m.app > 0 ? m : s; }
 function setNow() { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); }
 function look(what) {
+  const at = [S.az, S.alt, S.fov];
   if (what === 'now') { setNow(); face(leader(S.sky, now())); }
   else {
     const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
     S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(S.last, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
   }
+  if (S.cam) [S.az, S.alt, S.fov] = at;                 // over the camera only the time changes
   draw(); save();
 }
 function zoom(k) { const f = Math.max(6, Math.min(360, S.fov * k)); S.alt *= f / S.fov; S.fov = f; drawPanorama(); }
@@ -617,7 +619,7 @@ function grip() {
 }
 // What was under the fingers stays under them, also while the zoom changes.
 function hold(a, b, tilt) {
-  if (S.cam) return match(a, b);
+  if (S.cam) return S.adjust && match(a, b);
   const W = pano.clientWidth, h = pano.clientHeight, k = S.fov / W, dx = a.x - W / 2, dy = a.y - h / 2, was = [S.az, S.alt];
   const az = S.az + dx * k, alt = S.alt - dy * k;
   if (a.gap > 0 && b.gap > 0) S.fov = Math.max(6, Math.min(360, S.fov * a.gap / b.gap));
@@ -642,9 +644,9 @@ pano.addEventListener('pointermove', ev => {
 });
 pano.addEventListener('pointerup', ev => {
   const tap = fingers.has(ev.pointerId) && !pinched && far <= (ev.pointerType === 'mouse' ? 4 : 10);
-  fingers.delete(ev.pointerId); if (tap && S.H) aim(bearingAt(ev));
+  fingers.delete(ev.pointerId); if (tap && S.H && !S.adjust) aim(bearingAt(ev));
 });
-pano.addEventListener('pointercancel', ev => fingers.delete(ev.pointerId));
+for (const what of ['pointercancel', 'lostpointercapture']) pano.addEventListener(what, ev => fingers.delete(ev.pointerId));
 pano.addEventListener('pointerleave', () => { $('pano-tip').hidden = true; });
 // With two fingers down the page must not scroll or zoom underneath.
 for (const what of ['touchstart', 'touchmove']) pano.addEventListener(what, ev => { if (ev.touches.length > 1 && ev.cancelable) ev.preventDefault(); }, { passive: false });
@@ -655,6 +657,7 @@ if (!matchMedia('(pointer: coarse)').matches) $('pano-hint').hidden = true;
 // A turned phone or the full screen changes the shape of the picture: same scale, and the horizon where it was.
 let shape = [pano.clientWidth, pano.clientHeight];
 function refit() {
+  if (S.cam) { shape = [pano.clientWidth, pano.clientHeight]; return; }
   const [W, h] = shape, w = pano.clientWidth, k = pano.clientHeight; if (!w || !k) return;
   if (W && h) { const f = Math.max(6, Math.min(360, S.fov * w / W)); S.alt *= (f * k / w) / (S.fov * h / W); S.fov = f; }
   shape = [w, k];
@@ -678,13 +681,13 @@ function sensed(ev) {
   if (!led || ev.alpha === null || ev.beta === null) return;
   const d = direction(led.north(ev.alpha, ev.beta, ev.gamma, ev.webkitCompassHeading, ev.webkitCompassAccuracy), ev.beta, ev.gamma);
   if (!led.at && !opening && !S.cam) leadNote(t('Point with the back of the phone. If it does not match, drag until a hill falls in its place.'), 12000);
-  led.at = follow(led.at, d);
-  led.lean = follow(led.lean && { az: led.lean.az, alt: 0 }, { az: d.lean, alt: 0 });
+  led.last = performance.now(); led.at = follow(led.at, d, S.cam ? .3 : .1);
+  led.lean = follow(led.lean && { az: led.lean.az, alt: 0 }, { az: d.lean, alt: 0 }, S.cam ? .3 : .1);
   // With the rotation of the phone locked the page turns itself. It waits a little: unlocked, the browser does it.
-  const turned = screen.orientation?.angle ?? window.orientation ?? 0, q = S.cam ? 0 : quarter(d.lean, d.firm, turned, led.quarter);   // over the camera the drawing leans, the page does not
+  const turned = window.orientation ?? screen.orientation?.angle ?? 0, q = S.cam ? 0 : quarter(d.lean, d.firm, turned, led.quarter);   // over the camera the drawing leans, the page does not
   if (q === led.quarter) led.since = 0; else { led.since ||= ev.timeStamp; if (ev.timeStamp - led.since > 700) { led.quarter = q; led.since = 0; turnView(q); } }
+  if (S.cam) { S.az = mod(led.at.az + led.fix.az, 360); S.alt = Math.max(-89, Math.min(89, led.at.alt + led.fix.alt)); S.roll = angleDiff(led.lean.az, turned); askCompass(); return redraw(); }   // over the camera nothing stops it, a finger either
   if (fingers.size) return;                             // while a finger corrects it, it holds still
-  if (S.cam) { S.az = mod(led.at.az + led.fix.az, 360); S.alt = Math.max(-89, Math.min(89, led.at.alt + led.fix.alt)); S.roll = angleDiff(led.lean.az, turned); return redraw(); }
   const az = mod(led.at.az + led.fix.az, 360), alt = Math.max(-30, Math.min(85, led.at.alt + led.fix.alt));
   if (Math.abs(angleDiff(az, S.az)) + Math.abs(alt - S.alt) > .02) { S.az = az; S.alt = alt; redraw(); }
 }
@@ -706,13 +709,23 @@ $('lead').onclick = lead;
 
 /* The camera behind the lines. Its picture is only shown: nothing is kept or sent. No browser says how wide the lens
    is, so two fingers match it once and this device remembers it. */
-S.lens = 66; try { S.lens = Math.max(25, Math.min(130, +localStorage.getItem('sun_and_moon.lens') || 66)); } catch {}
+S.lens = 66; try { S.lens = Math.max(25, Math.min(130, +localStorage.getItem('sun_and_moon.lens.v2') || 66)); } catch {}
 let opening = false;
+// An iPhone's compass cannot be read upright: until there is a good reading, ask for it.
+function askCompass() {
+  if (led.north.sure) { if (led.asking) { led.asking = false; $('lead-note').hidden = true; } return; }
+  led.wait ||= led.last; if (!led.asking && led.last - led.wait > 1200) { led.asking = true; leadNote(t('Tilt the phone towards the ground for a moment, to read the compass.'), 60000); }
+}
+function setAdjust(on) {
+  S.adjust = on; $('adjust').setAttribute('aria-pressed', String(on)); $('adjust').textContent = on ? t('Done') : t('Adjust'); $('lead-note').hidden = true;
+  if (on) { led.north.held = true; leadNote(t('Drag until the white line falls on the hills. Two fingers make it larger or smaller.'), 12000); }
+}
+$('adjust').onclick = () => { setAdjust(!S.adjust); track('adjust'); };
 $('camera').hidden = $('lead').hidden || !navigator.mediaDevices?.getUserMedia;
 function match(a, b) {
   const f = sight().f, [x, y] = level(b.x - a.x, b.y - a.y, S.roll), az = -x / f / RAD / Math.max(.2, Math.cos(S.alt * RAD)), alt = y / f / RAD;
   S.az = mod(S.az + az, 360); S.alt += alt; led.fix.az += az; led.fix.alt += alt; $('lead-note').hidden = true;
-  if (a.gap > 0 && b.gap > 0) { S.lens = pinch(S.lens, a.gap, b.gap); try { localStorage.setItem('sun_and_moon.lens', S.lens.toFixed(1)); } catch {} }
+  if (a.gap > 0 && b.gap > 0) { S.lens = pinch(S.lens, a.gap, b.gap); try { localStorage.setItem('sun_and_moon.lens.v2', S.lens.toFixed(1)); } catch {} }
 }
 async function openCamera(again) {
   if (S.cam) return closeCamera(); if (opening) return; opening = true; let stream = null;
@@ -722,18 +735,24 @@ async function openCamera(again) {
     if (!stream) return leadNote(t('The camera cannot be used: there is none, or it has no permission. The drawn panorama stays.'), 9000);
     if (led !== mine || document.hidden) return stream.getTracks().forEach(x => x.stop());
     const e = $('eye'); S.cam = stream; S.roll = 0; if (led.quarter) { led.quarter = 0; turnView(0); }
-    e.srcObject = stream; e.hidden = false; e.onloadedmetadata = e.onresize = redraw; e.play().catch(() => {}); stream.getVideoTracks()[0].onended = closeCamera;
+    fingers.clear(); setAdjust(false); led.last = performance.now(); e.srcObject = stream; e.hidden = false; e.onloadedmetadata = e.onresize = redraw; e.play().catch(() => {}); stream.getVideoTracks()[0].onended = closeCamera;
     if (again !== true) setNow(); $('view').classList.add('cam'); $('camera').setAttribute('aria-pressed', 'true'); track('camera'); redraw();
-    leadNote((S.me ? '' : t('The lines are those of the place chosen on the map. If you are somewhere else, close this and tap "Here and now".') + ' ') + t('Drag until the white line falls on the hills. Two fingers make it larger or smaller. The picture stays in your phone.'), 14000);
+    leadNote((S.me ? '' : t('The lines are those of the place chosen on the map. If you are somewhere else, close this and tap "Here and now".') + ' ') + t('The lines follow the phone. If they do not fall on the hills, tap "Adjust". The picture stays in your phone.'), 14000);
   } finally { opening = false; }
 }
 function closeCamera() {
-  if (!S.cam) return; S.cam.getTracks().forEach(x => x.stop()); S.cam = null; const e = $('eye'); e.srcObject = null; e.hidden = true;
+  if (!S.cam) return; S.adjust = false; S.cam.getTracks().forEach(x => x.stop()); S.cam = null; const e = $('eye'); e.srcObject = null; e.hidden = true;
   $('view').classList.remove('cam'); $('camera').setAttribute('aria-pressed', 'false'); $('lead-note').hidden = true; redraw();
 }
 $('camera').onclick = openCamera;
 // Nobody is looking: the camera goes off, and comes back with the reader.
 let paused = false;
+// Sensors that fall silent are asked again; if they stay so, it is said: the lines would be false.
+setInterval(() => {
+  if (!S.cam || !led) return; const quiet = performance.now() - led.last;
+  if (quiet > 1500) { removeEventListener(SENSED, sensed); addEventListener(SENSED, sensed); }
+  if (quiet > 4000) leadNote(t('The phone no longer says where it points. Close the camera and open it again.'), 1500);
+}, 1000);
 // Over the camera the time runs with the clock, until the reader moves it.
 setInterval(() => { if (S.cam && !ticking && Math.abs(now() - Date.now()) < 150000) { setNow(); redraw(); } }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { paused = !!S.cam; closeCamera(); } else { if (paused && led && !S.cam) openCamera(true); paused = false; } });
