@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LG-SSM: Kalman exacto vs aproximados &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 244px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .5rem; }
+  .toggles button { flex: 1; padding: .4rem .3rem; border-radius: 8px; cursor: pointer; font: 12px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.pf { border-color: #4bbcd6; color: #bdeaf4; background: #10303a; }
+  .toggles button.on.en { border-color: #e0913f; color: #f6dcbb; background: #352416; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>LG-SSM &middot; Kalman exacto</h3>
+    <div class="cap">Oscilador lineal-gaussiano en el plano; solo se mide x. El filtro de Kalman da la posterior <b>exacta</b> (elipse dorada). Mira a los m&eacute;todos aproximados acercarse.</div>
+    <div class="toggles">
+      <button id="tpf" class="on pf">Part&iacute;culas</button>
+      <button id="ten" class="on en">EnKF</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas (PF)</span><b id="nv">300</b></div>
+      <input id="n" type="range" min="20" max="800" value="300" step="10">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Miembros (EnKF)</span><b id="mv">40</b></div>
+      <input id="m" type="range" min="4" max="120" value="40" step="2">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de observaci&oacute;n &sigma;</span><b id="sv">2.0</b></div>
+      <input id="s" type="range" min="0.5" max="5" value="2" step="0.1">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE</th><th>&Delta;cov vs KF</th></tr>
+      <tr><td class="nm" style="color:#f2c75b">Kalman</td><td id="rk">&ndash;</td><td style="color:#6b7490">0 (exacto)</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">Part&iacute;culas</td><td id="rp">&ndash;</td><td id="cp">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#f0a24e">EnKF</td><td id="re">&ndash;</td><td id="ce">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>A <b>linear-Gaussian state-space model</b> is the one case where filtering has a closed-form answer: if the dynamics and the measurement are linear and every noise is Gaussian, the exact posterior stays Gaussian forever and the <b>Kalman filter</b> computes its mean and covariance exactly &mdash; the gold ellipse here is <i>the</i> right answer, not an estimate. The hidden state is a point orbiting in the plane (a damped rotation driven by noise); only its x-coordinate is measured (grey line), so the filter must infer the unseen y through the dynamics, which is why the ellipse is stretched. Over it run two approximate filters you'd reach for when a model <i>isn't</i> linear: a bootstrap <b>particle filter</b> (a weighted cloud) and the <b>ensemble Kalman filter</b> (a small sample). Both should approach the exact ellipse as their sample size grows &mdash; watch the "&Delta;cov vs KF" numbers fall toward zero &mdash; and both visibly wobble or shrink too much when it is small. (An EKF or UKF would match the Kalman filter exactly here: linearizing something already linear changes nothing.)</p>
+    </details>
+  </div>
+  <div class="hint">Sube N y M y mira el &Delta;cov caer &middot; mueve &sigma; &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- modelo LG-SSM: s_{k+1}=A s_k + w,  w~N(0,q²I);  z_k = s_x + v,  v~N(0,σ²) ---
+  const TH = 0.12, DAMP = 0.992, Q = 0.5;      // rotación, amortiguación, ruido de proceso
+  const a11 = DAMP * Math.cos(TH), a12 = -DAMP * Math.sin(TH);
+  const a21 = DAMP * Math.sin(TH), a22 = DAMP * Math.cos(TH);
+  const WORLD = 15, ALPHA = 0.03, TR = 130;
+
+  let N = 300, M = 40, sobs = 2, running = true, showPF = true, showEN = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  // verdad
+  let tx = 6, ty = 0, z = 6, trail = [];
+  // Kalman: media (km) y covarianza (kp00,kp01,kp11)
+  let km0, km1, kp00, kp01, kp11, ktrail = [];
+  // PF
+  let pfx, pfy, wgt, rbx, rby, pmx, pmy, pc00, pc01, pc11;
+  // EnKF
+  let enx, eny, emx, emy, ec00, ec01, ec11;
+  // métricas (EMA)
+  let eRk = 0, eRp = 0, eRe = 0, eCp = 0, eCe = 0, warm = 0;
+
+  const rg = () => randomGaussian();
+
+  function allocPF() { pfx = new Float64Array(N); pfy = new Float64Array(N); wgt = new Float64Array(N); rbx = new Float64Array(N); rby = new Float64Array(N); }
+  function allocEN() { enx = new Float64Array(M); eny = new Float64Array(M); }
+
+  function reset() {
+    tx = 6; ty = 0; z = tx; trail = []; ktrail = [];
+    km0 = 0; km1 = 0; kp00 = 100; kp01 = 0; kp11 = 100;      // prior difuso
+    allocPF(); for (let i = 0; i < N; i++) { pfx[i] = 10 * rg(); pfy[i] = 10 * rg(); }
+    allocEN(); for (let i = 0; i < M; i++) { enx[i] = 10 * rg(); eny[i] = 10 * rg(); }
+    pmx = pmy = emx = emy = 0; pc00 = pc11 = ec00 = ec11 = 100; pc01 = ec01 = 0;
+    eRk = eRp = eRe = eCp = eCe = 0; warm = 0;
+  }
+  function setN(n) { N = n; allocPF(); for (let i = 0; i < N; i++) { pfx[i] = pmx + Math.sqrt(Math.max(pc00, 1)) * rg(); pfy[i] = pmy + Math.sqrt(Math.max(pc11, 1)) * rg(); } }
+  function setM(m) { M = m; allocEN(); for (let i = 0; i < M; i++) { enx[i] = emx + Math.sqrt(Math.max(ec00, 1)) * rg(); eny[i] = emy + Math.sqrt(Math.max(ec11, 1)) * rg(); } }
+
+  function stepOnce() {
+    // verdad + observación (solo x)
+    const ntx = a11 * tx + a12 * ty + Q * rg(), nty = a21 * tx + a22 * ty + Q * rg();
+    tx = ntx; ty = nty; z = tx + sobs * rg();
+    trail.push(tx, ty); if (trail.length > TR * 2) trail.splice(0, trail.length - TR * 2);
+    const r = sobs * sobs;
+
+    // --- Kalman (exacto) ---
+    const pm0 = a11 * km0 + a12 * km1, pm1 = a21 * km0 + a22 * km1;
+    const ap0 = a11 * kp00 + a12 * kp01, ap1 = a11 * kp01 + a12 * kp11;
+    const ap2 = a21 * kp00 + a22 * kp01, ap3 = a21 * kp01 + a22 * kp11;
+    let P0 = ap0 * a11 + ap1 * a12 + Q * Q;
+    let P1 = (ap0 * a21 + ap1 * a22 + ap2 * a11 + ap3 * a12) / 2;   // simetrizado
+    let P3 = ap2 * a21 + ap3 * a22 + Q * Q;
+    const S = P0 + r, K0 = P0 / S, K1 = P1 / S, inn = z - pm0;
+    km0 = pm0 + K0 * inn; km1 = pm1 + K1 * inn;
+    kp00 = P0 - K0 * P0; kp01 = P1 - K0 * P1; kp11 = P3 - K1 * P1;
+    ktrail.push(km0, km1); if (ktrail.length > TR * 2) ktrail.splice(0, ktrail.length - TR * 2);
+
+    // --- Particle filter (bootstrap) ---
+    let sw = 0, mx = 0, my = 0;
+    for (let i = 0; i < N; i++) {
+      const nx = a11 * pfx[i] + a12 * pfy[i] + Q * rg(), ny = a21 * pfx[i] + a22 * pfy[i] + Q * rg();
+      pfx[i] = nx; pfy[i] = ny;
+      const d = z - nx; wgt[i] = Math.exp(-0.5 * d * d / r); sw += wgt[i];
+    }
+    if (sw > 0) { for (let i = 0; i < N; i++) { wgt[i] /= sw; mx += wgt[i] * pfx[i]; my += wgt[i] * pfy[i]; } }
+    else { for (let i = 0; i < N; i++) wgt[i] = 1 / N; }
+    let c00 = 0, c01 = 0, c11 = 0;
+    for (let i = 0; i < N; i++) { const dx = pfx[i] - mx, dy = pfy[i] - my; c00 += wgt[i] * dx * dx; c01 += wgt[i] * dx * dy; c11 += wgt[i] * dy * dy; }
+    pmx = mx; pmy = my; pc00 = c00; pc01 = c01; pc11 = c11;
+    // remuestreo sistemático
+    const u0 = Math.random() / N; let cc = wgt[0], idx = 0;
+    for (let j = 0; j < N; j++) { const u = u0 + j / N; while (u > cc && idx < N - 1) { idx++; cc += wgt[idx]; } rbx[j] = pfx[idx]; rby[j] = pfy[idx]; }
+    let t; t = pfx; pfx = rbx; rbx = t; t = pfy; pfy = rby; rby = t;
+
+    // --- EnKF (estocástico, obs escalar) ---
+    let fmx = 0, fmy = 0;
+    for (let i = 0; i < M; i++) {
+      const nx = a11 * enx[i] + a12 * eny[i] + Q * rg(), ny = a21 * enx[i] + a22 * eny[i] + Q * rg();
+      enx[i] = nx; eny[i] = ny; fmx += nx; fmy += ny;
+    }
+    fmx /= M; fmy /= M;
+    let f00 = 0, f01 = 0;
+    for (let i = 0; i < M; i++) { const dx = enx[i] - fmx, dy = eny[i] - fmy; f00 += dx * dx; f01 += dx * dy; }
+    f00 /= (M - 1); f01 /= (M - 1);
+    const Se = f00 + r, G0 = f00 / Se, G1 = f01 / Se;
+    let amx = 0, amy = 0;
+    for (let i = 0; i < M; i++) { const d = (z + sobs * rg()) - enx[i]; enx[i] += G0 * d; eny[i] += G1 * d; amx += enx[i]; amy += eny[i]; }
+    amx /= M; amy /= M;
+    let e00 = 0, e01 = 0, e11 = 0;
+    for (let i = 0; i < M; i++) { const dx = enx[i] - amx, dy = eny[i] - amy; e00 += dx * dx; e01 += dx * dy; e11 += dy * dy; }
+    const dn = Math.max(1, M - 1); emx = amx; emy = amy; ec00 = e00 / dn; ec01 = e01 / dn; ec11 = e11 / dn;
+
+    // --- métricas (EMA tras breve calentamiento) ---
+    warm++;
+    if (warm > 25) {
+      const dk = (km0 - tx) ** 2 + (km1 - ty) ** 2;
+      const dp = (pmx - tx) ** 2 + (pmy - ty) ** 2;
+      const de = (emx - tx) ** 2 + (emy - ty) ** 2;
+      eRk += ALPHA * (dk - eRk); eRp += ALPHA * (dp - eRp); eRe += ALPHA * (de - eRe);
+      const fp = Math.sqrt((pc00 - kp00) ** 2 + 2 * (pc01 - kp01) ** 2 + (pc11 - kp11) ** 2);
+      const fe = Math.sqrt((ec00 - kp00) ** 2 + 2 * (ec01 - kp01) ** 2 + (ec11 - kp11) ** 2);
+      eCp += ALPHA * (fp - eCp); eCe += ALPHA * (fe - eCe);
+    }
+  }
+
+  // elipse k-sigma de una covarianza 2x2 simétrica [c00,c01,c11], centrada en (mx,my)
+  function covEllipse(mx, my, c00, c01, c11, k) {
+    const tr2 = (c00 + c11) / 2, dif = (c00 - c11) / 2;
+    const rr = Math.sqrt(dif * dif + c01 * c01);
+    const l1 = Math.max(tr2 + rr, 1e-9), l2 = Math.max(tr2 - rr, 1e-9);
+    const ang = 0.5 * Math.atan2(2 * c01, c00 - c11);
+    push();
+    translate(SX(mx), SY(my));
+    rotate(-ang);                      // y de pantalla va hacia abajo
+    ellipse(0, 0, 2 * k * Math.sqrt(l1) * scl, 2 * k * Math.sqrt(l2) * scl);
+    pop();
+  }
+
+  let cxs, cys, scl;
+  function SX(x) { return cxs + x * scl; }
+  function SY(y) { return cys - y * scl; }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    // encuadre: cuadrado centrado en el área disponible
+    const availW = (embed ? windowWidth : windowWidth - 290) - 20, availH = windowHeight - (embed ? 20 : 40);
+    const side = Math.min(availW, availH);
+    cxs = 10 + (embed ? windowWidth - 20 : windowWidth - 290 - 20) / 2;
+    cys = (embed ? 10 : 20) + availH / 2;
+    scl = side / 2 / WORLD;
+
+    // rejilla sutil
+    stroke(26, 32, 50); strokeWeight(1);
+    for (let g = -WORLD; g <= WORLD; g += 5) { line(SX(g), SY(-WORLD), SX(g), SY(WORLD)); line(SX(-WORLD), SY(g), SX(WORLD), SY(g)); }
+    noFill(); stroke(40, 48, 72); rect(SX(-WORLD), SY(WORLD), WORLD * 2 * scl, WORLD * 2 * scl);
+
+    // línea de observación (solo x medido)
+    stroke(150, 160, 185, 90); strokeWeight(1.2);
+    line(SX(z), SY(-WORLD), SX(z), SY(WORLD));
+
+    // nubes aproximadas (bajo las elipses)
+    if (showPF) { stroke(111, 214, 236, 46); strokeWeight(2.4); for (let i = 0; i < N; i++) point(SX(pfx[i]), SY(pfy[i])); }
+    if (showEN) { stroke(240, 162, 78, 150); strokeWeight(3.2); for (let i = 0; i < M; i++) point(SX(enx[i]), SY(eny[i])); }
+
+    // elipses 2σ
+    noFill(); strokeWeight(2);
+    if (showPF) { stroke(111, 214, 236, 210); covEllipse(pmx, pmy, pc00, pc01, pc11, 2); }
+    if (showEN) { stroke(240, 162, 78, 220); covEllipse(emx, emy, ec00, ec01, ec11, 2); }
+    stroke(242, 199, 91, 240); strokeWeight(2.4); covEllipse(km0, km1, kp00, kp01, kp11, 2);   // KF exacto
+
+    // trayectoria verdadera + punto
+    noFill(); strokeWeight(1.4);
+    beginShape();
+    for (let i = 0; i < trail.length; i += 2) { stroke(235, 238, 248, 14 + 150 * (i / trail.length)); vertex(SX(trail[i]), SY(trail[i + 1])); }
+    endShape();
+    stroke(255, 255, 255, 80); strokeWeight(13); point(SX(tx), SY(ty));
+    stroke(255); strokeWeight(6.5); point(SX(tx), SY(ty));
+
+    // leyenda
+    noStroke(); textSize(12.5); textAlign(LEFT, CENTER);
+    const lx = SX(-WORLD) + 10; let ly = SY(WORLD) + 16; if (!embed) ly = Math.max(ly, 62);
+    const leg = [[255, 255, 255, 'Estado verdadero'], [242, 199, 91, 'Kalman (exacto)']];
+    if (showPF) leg.push([111, 214, 236, 'Part\u00edculas']);
+    if (showEN) leg.push([240, 162, 78, 'EnKF']);
+    for (const L of leg) { fill(L[0], L[1], L[2]); rect(lx, ly - 4, 14, 4, 2); fill(210, 218, 236); text(L[3], lx + 22, ly - 2); ly += 20; }
+
+    // readouts
+    const fx = (v) => v.toFixed(2);
+    document.getElementById('rk').textContent = fx(Math.sqrt(eRk));
+    document.getElementById('rp').textContent = showPF ? fx(Math.sqrt(eRp)) : '\u2013';
+    document.getElementById('re').textContent = showEN ? fx(Math.sqrt(eRe)) : '\u2013';
+    document.getElementById('cp').textContent = showPF ? fx(eCp) : '\u2013';
+    document.getElementById('ce').textContent = showEN ? fx(eCe) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('m').addEventListener('input', (e) => { $('mv').textContent = e.target.value; setM(parseInt(e.target.value, 10)); });
+  $('s').addEventListener('input', (e) => { sobs = parseFloat(e.target.value); $('sv').textContent = sobs.toFixed(1); });
+  $('tpf').addEventListener('click', () => { showPF = !showPF; $('tpf').classList.toggle('on', showPF); });
+  $('ten').addEventListener('click', () => { showEN = !showEN; $('ten').classList.toggle('on', showEN); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
