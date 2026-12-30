@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Filtrado vs suavizado &middot; part&iacute;culas &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 236px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .ess { display: grid; gap: .3rem; }
+  .ess .lab { display: flex; justify-content: space-between; }
+  .ess .lab b { font-variant-numeric: tabular-nums; }
+  .cap { color: #8b95b5; font-size: 11px; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  details.about { margin-top: .5rem; border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Filtrado vs suavizado</h3>
+    <div class="ctrl">
+      <div class="lab"><span>N&ordm; de part&iacute;culas</span><b id="nv">80</b></div>
+      <input id="n" type="range" min="20" max="140" value="80" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">1</b></div>
+      <input id="spd" type="range" min="1" max="4" value="1" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso &sigma;</span><b id="svv">1.2</b></div>
+      <input id="sv" type="range" min="0.3" max="5" value="1.2" step="0.1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido observaci&oacute;n &sigma;</span><b id="swv">3.5</b></div>
+      <input id="sw" type="range" min="0.5" max="8" value="3.5" step="0.1">
+    </div>
+    <div class="ess">
+      <div class="lab"><span>RMSE filtro</span><b id="rf" style="color:#ffb54a">&ndash;</b></div>
+      <div class="lab"><span>RMSE suavizado</span><b id="rs" style="color:#5adcb4">&ndash;</b></div>
+      <div class="cap">El suavizador usa el futuro: su banda es m&aacute;s estrecha y pega mejor en los giros. N alto &rarr; m&aacute;s lento (es O(N&sup2;)).</div>
+    </div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>A hidden state drifts with random kicks around a slow oscillation, and we only ever see noisy measurements of it. <b>Filtering</b> is causal: at each instant the particle filter estimates the state from past data only, p(x<sub>t</sub>&nbsp;|&nbsp;y<sub>1:t</sub>), so it lags at sharp turns and stays uncertain (wide amber band). <b>Smoothing</b> is the retrospective estimate p(x<sub>t</sub>&nbsp;|&nbsp;y<sub>1:T</sub>) that also uses <i>future</i> observations: here a forward&ndash;backward particle smoother (FFBS) reweights the same forward particles with a backward recursion. The result (teal) hugs the truth and its band is tighter, especially away from the right edge. Near the newest sample the two agree &mdash; there is no future yet to borrow from.</p>
+    </details>
+  </div>
+  <div class="hint">Espacio pausa &middot; R reinicia &middot; mueve los deslizadores</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  const T = 110;                        // longitud de la ventana (columnas)
+  const VLO = -27, VHI = 27;           // rango del eje de valor
+  let N = 80, STEPS = 1, s_v = 1.2, s_w = 3.5;
+  const KAPPA = 0.15, AMP = 15, OMG = 0.08;   // reversión suave a una oscilación lenta
+
+  let tstep = 0, truthX = 0, running = true;
+  let part = new Float32Array(N), resb = new Float32Array(N), wgt = new Float32Array(N);
+  // historia (ventana): arrays de columnas, la 0 es la más antigua
+  let H = [];   // cada col: {parts:Float32Array, fpred:Float32Array, y, truth, fMean, fStd, n}
+  // buffers del suavizador (se re-dimensionan con N)
+  let Mtx, denom, smW = [];
+  let rmseF = NaN, rmseS = NaN;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function f(xp, n) { return xp + KAPPA * (AMP * Math.sin(OMG * n) - xp); }
+
+  function allocSmoother() {
+    Mtx = new Float32Array(N * N);
+    denom = new Float32Array(N);
+    smW = [];
+    for (let t = 0; t < T; t++) smW.push(new Float32Array(N));
+  }
+  function seed() {
+    for (let i = 0; i < N; i++) part[i] = randomGaussian() * 5;
+  }
+  function reset() {
+    tstep = 0; truthX = randomGaussian() * 3; H = []; rmseF = NaN; rmseS = NaN;
+    part = new Float32Array(N); resb = new Float32Array(N); wgt = new Float32Array(N);
+    seed();
+  }
+  function setN(n) { N = n; allocSmoother(); reset(); }
+
+  function stepOnce() {
+    tstep++;
+    // verdad + observación
+    truthX = f(truthX, tstep) + s_v * randomGaussian();
+    const y = truthX + s_w * randomGaussian();
+    // PF bootstrap: propaga (muestrea de la transición) y pesa por la verosimilitud
+    const inv2w = 1 / (2 * s_w * s_w);
+    let mx = -Infinity;
+    for (let i = 0; i < N; i++) {
+      part[i] = f(part[i], tstep) + s_v * randomGaussian();
+      wgt[i] = -inv2w * (y - part[i]) * (y - part[i]);
+      if (wgt[i] > mx) mx = wgt[i];
+    }
+    let sum = 0;
+    for (let i = 0; i < N; i++) { wgt[i] = Math.exp(wgt[i] - mx); sum += wgt[i]; }
+    for (let i = 0; i < N; i++) wgt[i] /= sum;
+    // estimación del filtro (antes de remuestrear)
+    let fMean = 0; for (let i = 0; i < N; i++) fMean += wgt[i] * part[i];
+    let fVar = 0; for (let i = 0; i < N; i++) { const d = part[i] - fMean; fVar += wgt[i] * d * d; }
+    // remuestreo sistemático -> conjunto equiponderado que representa el filtro
+    const u0 = Math.random() / N; let c = wgt[0], idx = 0;
+    for (let j = 0; j < N; j++) {
+      const u = u0 + j / N;
+      while (u > c && idx < N - 1) { idx++; c += wgt[idx]; }
+      resb[j] = part[idx];
+    }
+    const tmp = part; part = resb; resb = tmp;
+    // guarda la columna
+    const col = { parts: Float32Array.from(part), fpred: new Float32Array(N), y: y, truth: truthX, fMean: fMean, fStd: Math.sqrt(Math.max(0, fVar)), n: tstep };
+    for (let i = 0; i < N; i++) col.fpred[i] = f(col.parts[i], tstep + 1);   // media de transición hacia t+1
+    H.push(col);
+    if (H.length > T) H.shift();
+  }
+
+  // Suavizador FFBS (recursión marginal hacia atrás) sobre toda la ventana
+  // (ojo: p5 ya define un smooth() nativo, por eso este se llama ffbs)
+  function ffbs() {
+    const L = H.length;
+    if (L < 2) return;
+    const inv2v = 1 / (2 * s_v * s_v);
+    const last = smW[L - 1];
+    for (let i = 0; i < N; i++) last[i] = 1 / N;
+    for (let t = L - 2; t >= 0; t--) {
+      const pa1 = H[t + 1].parts, fp = H[t].fpred;
+      // M[j*N+i] = N(x_{t+1}^j ; fpred_t^i) sin normalizar; denom[j] = (1/N) Σ_i M
+      for (let j = 0; j < N; j++) {
+        const xj = pa1[j], base = j * N;
+        let mind = Infinity;
+        for (let i = 0; i < N; i++) { const d = xj - fp[i], dd = d * d; Mtx[base + i] = dd; if (dd < mind) mind = dd; }
+        let ds = 0;   // restar el mínimo por columna evita el underflow del exp (el factor común se cancela en denom y numerador)
+        for (let i = 0; i < N; i++) { const m = Math.exp(-(Mtx[base + i] - mind) * inv2v); Mtx[base + i] = m; ds += m; }
+        denom[j] = ds / N + 1e-300;
+      }
+      const sw1 = smW[t + 1], swt = smW[t];
+      for (let i = 0; i < N; i++) swt[i] = 0;
+      for (let j = 0; j < N; j++) {
+        const cj = sw1[j] / denom[j], base = j * N;
+        for (let i = 0; i < N; i++) swt[i] += cj * Mtx[base + i];
+      }
+      let s = 0; for (let i = 0; i < N; i++) { swt[i] *= (1 / N); s += swt[i]; }
+      if (s > 0) for (let i = 0; i < N; i++) swt[i] /= s;
+    }
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    allocSmoother(); reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function plotRect() {
+    const x0 = 52, x1 = (embed ? windowWidth : windowWidth - 290) - 16;
+    const y0 = embed ? 16 : 20, y1 = windowHeight - (embed ? 16 : 54);
+    return { x0, x1, y0, y1 };
+  }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) for (let s = 0; s < STEPS; s++) stepOnce();
+    ffbs();
+
+    const L = H.length;
+    const r = plotRect();
+    const dx = (r.x1 - r.x0) / (T - 1);
+    const sxT = (t) => r.x1 - (L - 1 - t) * dx;
+    const syV = (v) => r.y1 - (v - VLO) / (VHI - VLO) * (r.y1 - r.y0);
+
+    // rejilla
+    stroke(28, 34, 52); strokeWeight(1); noFill();
+    for (const gv of [-20, -10, 0, 10, 20]) { const yy = syV(gv); line(r.x0, yy, r.x1, yy); }
+    noStroke(); fill(90, 100, 128); textAlign(RIGHT, CENTER); textSize(11);
+    for (const gv of [-20, 0, 20]) text(gv, r.x0 - 6, syV(gv));
+
+    if (L >= 2) {
+      // observaciones
+      noStroke(); fill(150, 170, 210, 120);
+      for (let t = 0; t < L; t++) { const yy = syV(H[t].y); circle(sxT(t), yy, 3); }
+
+      // banda del filtro (±1σ)
+      noStroke(); fill(255, 181, 74, 46);
+      beginShape();
+      for (let t = 0; t < L; t++) vertex(sxT(t), syV(H[t].fMean + H[t].fStd));
+      for (let t = L - 1; t >= 0; t--) vertex(sxT(t), syV(H[t].fMean - H[t].fStd));
+      endShape(CLOSE);
+
+      // banda del suavizador (±1σ)
+      fill(90, 220, 180, 60);
+      beginShape();
+      for (let t = 0; t < L; t++) { const m = smMean(t), sd = smStd(t, m); vertex(sxT(t), syV(m + sd)); }
+      for (let t = L - 1; t >= 0; t--) { const m = smMean(t), sd = smStd(t, m); vertex(sxT(t), syV(m - sd)); }
+      endShape(CLOSE);
+
+      // líneas medias
+      noFill(); strokeWeight(1.8);
+      stroke(255, 181, 74, 230); beginShape(); for (let t = 0; t < L; t++) vertex(sxT(t), syV(H[t].fMean)); endShape();
+      stroke(90, 230, 190, 240); beginShape(); for (let t = 0; t < L; t++) vertex(sxT(t), syV(smMean(t))); endShape();
+      // verdad
+      stroke(255, 255, 255, 230); strokeWeight(2); beginShape(); for (let t = 0; t < L; t++) vertex(sxT(t), syV(H[t].truth)); endShape();
+
+      // RMSE sobre la ventana
+      let sf = 0, ss = 0;
+      for (let t = 0; t < L; t++) { const dt1 = H[t].fMean - H[t].truth; sf += dt1 * dt1; const dm = smMean(t) - H[t].truth; ss += dm * dm; }
+      const rf = Math.sqrt(sf / L), rs = Math.sqrt(ss / L);
+      rmseF = isNaN(rmseF) ? rf : rmseF + 0.08 * (rf - rmseF);
+      rmseS = isNaN(rmseS) ? rs : rmseS + 0.08 * (rs - rmseS);
+      document.getElementById('rf').textContent = rmseF.toFixed(2);
+      document.getElementById('rs').textContent = rmseS.toFixed(2);
+    }
+
+    // leyenda
+    const lx = r.x0 + 8, ly = embed ? 12 : 50;
+    textAlign(LEFT, TOP); textSize(12); textStyle(BOLD);
+    const items = [['Verdad', 255, 255, 255], ['Observaciones', 150, 170, 210], ['Filtro (causal)', 255, 181, 74], ['Suavizador (usa el futuro)', 90, 220, 180]];
+    for (let k = 0; k < items.length; k++) {
+      const it = items[k], yy = ly + k * 17;
+      noStroke(); fill(it[1], it[2], it[3]); rect(lx, yy + 2, 11, 8, 2);
+      fill(210, 218, 236); text(it[0], lx + 17, yy);
+    }
+    textStyle(NORMAL);
+  }
+  function smMean(t) { const sw = smW[t], pa = H[t].parts; let m = 0; for (let i = 0; i < N; i++) m += sw[i] * pa[i]; return m; }
+  function smStd(t, m) { const sw = smW[t], pa = H[t].parts; let v = 0; for (let i = 0; i < N; i++) { const d = pa[i] - m; v += sw[i] * d * d; } return Math.sqrt(Math.max(0, v)); }
+
+  // --- controles ---
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
+  $('sv').addEventListener('input', (e) => { s_v = parseFloat(e.target.value); $('svv').textContent = s_v.toFixed(1); });
+  $('sw').addEventListener('input', (e) => { s_w = parseFloat(e.target.value); $('swv').textContent = s_w.toFixed(1); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
