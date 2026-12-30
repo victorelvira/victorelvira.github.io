@@ -115,7 +115,7 @@
     <button id="sound" class="ic" title="Sonido">&#128264;</button>
   </div>
 
-  <div class="hint">Activa el sonido &middot; arrastra para explorar &middot; rueda = zoom; con zoom, arrastra para mover (Shift = explorar)</div>
+  <div class="hint">Activa el sonido &middot; arrastra para explorar &middot; rueda = zoom; con zoom, &#8984;+arrastra (o bot&oacute;n derecho) para mover</div>
 
   <script src="vendor/tone.min.js"></script>
   <script>
@@ -1130,7 +1130,7 @@
 
   // ---- arrastre (scrub) para explorar ----
   let scrubbing = false, lastAngle = 0, lastX = 0, wasRunning = true;
-  let panning = false, lastPX = 0, lastPY = 0;   // pan del lienzo con zoom (Shift+arrastrar o boton derecho)
+  let panning = false, lastPX = 0, lastPY = 0;   // pan del lienzo con zoom (Cmd+arrastrar o boton derecho)
   function clampPan() {                            // no dejar que el dibujo se salga de la pantalla
     const r = cv.getBoundingClientRect();
     panX = Math.min(0, Math.max(r.width * (1 - zoom), panX));
@@ -1160,9 +1160,9 @@
     }
   }
   cv.addEventListener('pointerdown', e => {
-    // con zoom: arrastrar MUEVE el lienzo (ir a C6, etc.); Shift+arrastrar explora el tiempo.
-    // boton secundario y vistas sin scrub tambien mueven. Sin zoom, arrastrar explora (abajo).
-    if (zoom > 1 && (scrubMode === 'none' || e.button !== 0 || !e.shiftKey)) {
+    // arrastrar EXPLORA el tiempo (rota la rueda), con o sin zoom; con zoom, Cmd+arrastrar
+    // (o boton derecho) MUEVE el lienzo. Vistas sin scrub: con zoom, arrastrar mueve.
+    if (zoom > 1 && (scrubMode === 'none' || e.button !== 0 || e.metaKey)) {
       panning = true; lastPX = e.clientX; lastPY = e.clientY;
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       cv.style.cursor = 'grabbing'; e.preventDefault(); return;
