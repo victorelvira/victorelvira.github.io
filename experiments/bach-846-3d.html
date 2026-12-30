@@ -24,6 +24,8 @@
     border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
   .row button:hover { background: #1b2238; }
   .tc { font-variant-numeric: tabular-nums; color: #aab4d6; font-size: 12px; text-align: center; }
+  .now { text-align: center; font-size: 13px; color: #c7cfe8; min-height: 1.25em; font-variant-numeric: tabular-nums; }
+  .now .n { display: inline-block; padding: 0 .18rem; font-weight: 600; }
   .legend { display: grid; gap: .28rem; margin-top: .15rem; }
   .legend .r { display: flex; align-items: center; gap: .5rem; }
   .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
@@ -40,12 +42,17 @@
   <a class="back" href="../experiments.html">&larr; Lab</a>
   <div class="panel">
     <h3>Bach &middot; Disco 3D</h3>
-    <div class="sub">Preludio y fuga BWV 846. &Aacute;ngulo = tiempo, radio = altura; cada bola se eleva y brilla al sonar.</div>
+    <div class="sub">Preludio y fuga BWV 846. &Aacute;ngulo = tiempo, radio = altura (anillos = octavas). El arco exterior separa preludio y fuga.</div>
     <div class="tc"><span id="tnow">0:00</span> / <span id="ttot">0:00</span></div>
+    <div class="now" id="nowdisp">&mdash;</div>
     <div class="row">
       <button id="restart" title="Volver al principio">&#9198;&#65038;</button>
       <button id="pause" title="Reproducir / Pausa">&#9654;</button>
       <button id="sound" title="Sonido">&#128266;</button>
+    </div>
+    <div class="row">
+      <button id="zoomout" title="Alejar">&minus;</button>
+      <button id="zoomin" title="Acercar">+</button>
     </div>
     <div class="legend">
       <div class="r"><span class="dot" style="background:rgb(120,170,255)"></span> Preludio</div>
@@ -55,7 +62,7 @@
       <div class="r"><span class="dot" style="background:rgb(240,205,90)"></span> Fuga &middot; voz 4</div>
     </div>
   </div>
-  <div class="hint">Arrastra para darle la vuelta al disco &middot; rueda para acercar</div>
+  <div class="hint">Arrastra para darle la vuelta al disco &middot; rueda o +/&minus; para acercar</div>
   <script src="vendor/p5.min.js"></script>
   <script>
   // Disco 3D del BWV 846: port en p5/WEBGL del visor 2D (misma idea que el Lorenz 3D del lab).
@@ -66,6 +73,8 @@
 
   let DATA, NOTES = [], DUR = 1, MINP = 127, MAXP = 0;
   let audioEl = null, audioReady = false, running = false, playT = 0, lastMs = 0;
+  let zoomF = 1;   // zoom propio (rueda / botones): mas fiable que el de orbitControl dentro del panel
+  let PREL_END = 0, FUGA_START = 1, lastNow = '';
 
   function preload() { DATA = loadJSON('data/bach-846-mp3.json'); }
 
@@ -81,6 +90,9 @@
     }
     if (MAXP <= MINP) MAXP = MINP + 1;
     DUR = (DATA && DATA.duration) || (NOTES.length ? NOTES[NOTES.length - 1].t + 2 : 1);
+    PREL_END = 0; FUGA_START = DUR;    // frontera preludio/fuga (voz 0 = preludio, voces 1-4 = fuga)
+    for (const n of NOTES) { if (n.v === 0) { if (n.t + n.d > PREL_END) PREL_END = n.t + n.d; } else if (n.t < FUGA_START) FUGA_START = n.t; }
+    if (!(FUGA_START < DUR)) FUGA_START = PREL_END;
     if (!embed) document.getElementById('ttot').textContent = fmt(DUR);
     // grabacion local (NO publicada: gitignored). Si no esta, queda mudo pero el disco corre con reloj propio.
     audioEl = new Audio();
@@ -93,8 +105,11 @@
     const hint = document.querySelector('.hint');
     if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
     if (embed) { running = true; playT = DUR * 0.3; }
+    else { const z = parseFloat(new URLSearchParams(location.search).get('zoom')); if (z >= 0.6 && z <= 2.4) zoomF = z; }
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+  function mouseWheel(e) { zoomF = constrain(zoomF * Math.exp(-e.deltaY * 0.0012), 0.6, 2.4); write3D(); return false; }
+  function write3D() { if (embed) return; history.replaceState(null, '', Math.abs(zoomF - 1) > 0.01 ? ('?zoom=' + zoomF.toFixed(2)) : location.pathname); }
 
   function fmt(s) { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + ('0' + (s % 60)).slice(-2); }
   const Rout = () => Math.min(width, height) * 0.42;
@@ -102,6 +117,9 @@
   const radOf = p => map(p, MINP, MAXP, Rin(), Rout());
   const angOf = t => TWO_PI * t / DUR - HALF_PI;
   function ring(r) { beginShape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TWO_PI; vertex(r * Math.cos(a), 0, r * Math.sin(a)); } endShape(CLOSE); }
+  function arc3d(r, a0, a1, y) { beginShape(); const N = 56; for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; vertex(r * Math.cos(a), y, r * Math.sin(a)); } endShape(); }
+  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const noteName = p => NAMES[((p % 12) + 12) % 12] + (Math.floor(p / 12) - 1);
 
   function draw() {
     const now = performance.now(); const dt = Math.min((now - lastMs) / 1000, 0.1); lastMs = now;
@@ -110,14 +128,25 @@
     if (!embed) document.getElementById('tnow').textContent = fmt(playT);
 
     background(3, 4, 10);
-    orbitControl(1.1, 1.1, 0.08);
+    orbitControl(1.1, 1.1, 0);      // rotar solo; el zoom lo llevamos con zoomF (rueda / botones)
+    scale(zoomF);
     rotateX(-0.95);                 // inclina el disco horizontal hacia el espectador
     if (embed) rotateY(frameCount * 0.004);   // giro suave solo en la miniatura del lab
 
     const Ro = Rout(), Ri = Rin();
-    // anillos guia (plano XZ)
-    push(); noFill(); stroke(120, 140, 190, 42); strokeWeight(1);
-    for (let g = 0; g <= 4; g++) ring(Ri + (Ro - Ri) * g / 4);
+    // anillos = octavas: borde interior/exterior tenue + un anillo mas marcado en cada Do
+    push(); noFill();
+    stroke(120, 140, 190, 26); strokeWeight(1); ring(Ri); ring(Ro);
+    for (let p = Math.ceil(MINP / 12) * 12; p <= MAXP; p += 12) { stroke(150, 170, 215, 72); strokeWeight(1.2); ring(radOf(p)); }
+    pop();
+
+    // arco exterior: marca preludio (frio) vs fuga (calido), con tick en la frontera
+    push(); noFill();
+    stroke(120, 170, 255, 180); strokeWeight(3.5); arc3d(Ro + 10, angOf(0), angOf(PREL_END), -1);
+    stroke(230, 200, 120, 160); strokeWeight(3.5); arc3d(Ro + 10, angOf(FUGA_START), angOf(DUR), -1);
+    const fa = angOf(FUGA_START);
+    stroke(255, 255, 255, 130); strokeWeight(1.5);
+    line(Ri * Math.cos(fa), -1, Ri * Math.sin(fa), (Ro + 18) * Math.cos(fa), -1, (Ro + 18) * Math.sin(fa));
     pop();
 
     // imprenta: todas las notas como puntos tenues (el surco del disco)
@@ -139,6 +168,7 @@
     ambientLight(74);
     directionalLight(255, 255, 255, 0.4, 0.85, -0.3);
     noStroke();
+    const sndNames = [], sndSeen = {};
     for (let i = 0; i < NOTES.length; i++) {
       const n = NOTES[i], rel = playT - n.t;
       if (rel < -WIN || rel > WIN) continue;
@@ -155,10 +185,15 @@
       else if (rel <= 0) b = 0.55 + 0.35 * (1 + rel / WIN);     // futuro: se aviva al acercarse
       else b = Math.max(0.22, 1 - rel / WIN);                   // pasado: se apaga
       push(); translate(x, y, z);
-      if (sounding) { rad *= 1.7; fill(255, 255, 255); }
+      if (sounding) { rad *= 1.7; fill(255, 255, 255);
+        if (!embed) { const nm = noteName(n.n); if (!sndSeen[nm]) { sndSeen[nm] = 1; sndNames.push('<span class="n" style="color:rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')">' + nm + '</span>'); } } }
       else fill(c[0] * b, c[1] * b, c[2] * b);
       sphere(rad);
       pop();
+    }
+    if (!embed) {
+      const html = sndNames.length ? sndNames.join(' ') : '&mdash;';
+      if (html !== lastNow) { document.getElementById('nowdisp').innerHTML = html; lastNow = html; }
     }
   }
 
@@ -182,6 +217,8 @@
       e.currentTarget.innerHTML = audioEl.muted ? '&#128263;' : '&#128266;';
       if (!audioEl.muted && audioEl.paused) togglePlay();
     });
+    document.getElementById('zoomin').addEventListener('click', () => { zoomF = constrain(zoomF * 1.18, 0.6, 2.4); write3D(); });
+    document.getElementById('zoomout').addEventListener('click', () => { zoomF = constrain(zoomF * 0.85, 0.6, 2.4); write3D(); });
   }
   </script>
 </body>
