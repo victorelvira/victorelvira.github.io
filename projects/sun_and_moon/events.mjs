@@ -1,6 +1,6 @@
 // When a body shows and hides behind the real horizon, and which days it does so in one direction.
 // Pure: it takes a place and its horizon, and knows nothing of the page. Tested in scripts/.
-import { position, phase, mod, RAD } from './astro.mjs?v=0.9.1';
+import { position, phase, mod, RAD } from './astro.mjs?v=0.10.0';
 
 export const MIN = 60000;
 export const angleDiff = (a, b) => mod(a - b + 180, 360) - 180;
@@ -61,6 +61,11 @@ export function skyAt(lat, lon, H) {
   return { pos, clear, day, all };
 }
 
+// Dates from a to b, both included and evenly spread, never more than `most`: more lines than that are a blur.
+export function spread(a, b, most) {
+  const A = Date.parse(a + 'T00:00Z'), B = Date.parse(b + 'T00:00Z'), from = Math.min(A, B), n = Math.round(Math.abs(B - A) / 864e5), k = Math.min(most - 1, n);
+  return Array.from({ length: k + 1 }, (_, i) => new Date(from + Math.round(k ? i * n / k : 0) * 864e5).toISOString().slice(0, 10));
+}
 // The stretches of the horizon, from the first bearing to the last clockwise, where it appears and where it hides.
 // Around east and west, not as plain numbers: far north both can go past north.
 export function spans(events) {

@@ -15,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://victorelvira.github.io/projects/sun_and_moon.html">
 <link rel="icon" href="sun_and_moon/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.9.1">
-<link rel="stylesheet" href="sun_and_moon/style.css?v=0.9.1">
+<link rel="stylesheet" href="sun_and_moon/vendor/leaflet.css?v=0.10.0">
+<link rel="stylesheet" href="sun_and_moon/style.css?v=0.10.0">
 </head>
 <body>
 <nav id="navbar">
@@ -38,6 +38,8 @@
 </header>
 
 <main>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-view="sky" aria-selected="true" data-i18n>Horizon</button><button type="button" role="tab" data-view="house" aria-selected="false" data-i18n>My home</button></div>
+<div id="sky-tab">
 <section id="filters" class="controls" aria-label="Place and date" data-i18n-label>
   <button type="button" id="here-now" class="main">📍 <span id="here-now-text" data-i18n>Here and now</span></button>
   <button type="button" id="fold" aria-expanded="false" aria-controls="settings"><span id="sum"></span></button>
@@ -66,9 +68,18 @@
     <p id="pano-hint" class="hint" data-i18n>One finger turns. Two fingers zoom and tilt.</p>
     <p id="lead-note" class="hint" role="status" hidden></p>
     <div id="loading" class="loading" role="status" hidden><span id="loading-text"></span><progress id="progress" max="1" value="0"></progress></div></div>
-  <div class="clock"><button type="button" id="play" aria-label="Play the day" data-i18n-label>▶</button><input id="time" type="range" min="0" max="1439" step="1" aria-label="Time" data-i18n-label><output id="clock"></output></div>
+  <div class="clock"><button type="button" id="play" aria-label="Play the day" data-i18n-label>▶</button><span class="span"><input id="time" type="range" min="-360" max="1799" step="1" aria-label="Time" data-i18n-label></span><output id="clock"></output></div>
+  <div class="day-row"><button type="button" id="day-before"></button><b id="day-now"></b><button type="button" id="day-after"></button></div>
   <div class="row tools"><label><span data-i18n>Light</span> <select id="light"><option value="auto" data-i18n>as the hour</option><option value="day" data-i18n>day</option><option value="night" data-i18n>night</option></select></label>
-    <button type="button" id="near" aria-pressed="false" hidden data-i18n>Houses and trees close by</button></div>
+    <button type="button" id="near" aria-pressed="false" hidden data-i18n>Houses and trees close by</button>
+    <button type="button" id="compare" aria-pressed="false" data-i18n>Compare days</button></div>
+  <div id="compare-box" class="panel" hidden>
+    <div class="row"><button type="button" data-compare="range" data-i18n>All between two dates</button><button type="button" data-compare="dates" data-i18n>Only some dates</button></div>
+    <div id="compare-range" class="controls"><label><span data-i18n>From</span> <input id="compare-a" type="date" autocomplete="off"></label><label><span data-i18n>To</span> <input id="compare-b" type="date" autocomplete="off"></label>
+      <button type="button" data-span="06-21 12-21" data-i18n>Summer to winter</button><button type="button" data-span="01-01 12-31" data-i18n>Whole year</button></div>
+    <div id="compare-dates" class="controls"><label><span data-i18n>Another date</span> <input id="compare-day" type="date" autocomplete="off"></label><button type="button" id="compare-add" data-i18n>Add</button></div>
+    <ul id="compare-list"></ul><p id="compare-note" class="note"></p>
+  </div>
   <p id="status" class="note"></p>
   <p id="relief" class="note"></p>
   <p class="note legend"><span><i style="background:#f2a900"></i><span data-i18n>sun this day</span></span> <span><i style="background:#8f9fe0"></i><span data-i18n>moon this day</span></span> <span><i class="dash"></i><span data-i18n>sun at the solstices</span></span> <span><i id="span-mark" class="thick"></i><span id="span-text"></span></span> <span data-i18n>Drag to turn, two fingers to zoom and tilt, tap to choose a target. Altitudes are in degrees.</span></p>
@@ -111,6 +122,47 @@
 <section class="note">
   <p data-i18n>In Spain the first 6 km are detailed, with the trees of the hills. Houses, and trees on flat ground, only count with their button. Nothing closer than 40 m is seen. Land below sea level counts as sea. The time zone is worked out from the point: next to a border, check it. Refraction changes with the weather: near the horizon the time can move by a couple of minutes.</p>
 </section>
+</div>
+<div id="house-tab" hidden>
+<section>
+  <h2 data-i18n>How much sun comes in through your window?</h2>
+  <p class="note" data-i18n>1. Tap on the map the wall where the window is. 2. Drag the sun so that the arrow looks straight out of it. 3. Fill in the boxes. Your home stays in this browser.</p>
+  <div class="row"><button type="button" id="house-locate" class="main">📍 <span data-i18n>I am at home</span></button><button type="button" data-hbase="photo" aria-pressed="true" data-i18n>Aerial photo</button><button type="button" data-hbase="streets" aria-pressed="false" data-i18n>Streets</button></div>
+  <p id="house-note" class="note" role="status"></p>
+  <div class="stage"><div id="house-map" role="application" aria-label="Map to place the window" data-i18n-label></div>
+    <div class="zoom"><button type="button" id="house-in" aria-label="Zoom in" data-i18n-label>+</button><button type="button" id="house-less" aria-label="Zoom out" data-i18n-label>−</button></div></div>
+  <div class="controls house-fields">
+    <label><span><span data-i18n>It looks</span> <b id="house-looks"></b> (°)</span> <input id="house-wall" type="number" min="0" max="359" autocomplete="off" inputmode="numeric"></label>
+    <label><span data-i18n>Floor (0: ground)</span> <input id="house-floor" type="number" min="0" max="60" autocomplete="off" inputmode="numeric"></label>
+    <label><span data-i18n>Window: width (m)</span> <input id="house-w" type="number" step="0.1" autocomplete="off" inputmode="decimal"></label>
+    <label><span data-i18n>Window: height (m)</span> <input id="house-h" type="number" step="0.1" autocomplete="off" inputmode="decimal"></label>
+    <label><span data-i18n>From the floor to the glass (m)</span> <input id="house-sill" type="number" step="0.1" autocomplete="off" inputmode="decimal"></label>
+    <label><span data-i18n>Balcony or eave above (m)</span> <input id="house-over" type="number" step="0.1" autocomplete="off" inputmode="decimal"></label>
+    <label><span data-i18n>Room: depth (m)</span> <input id="house-deep" type="number" step="0.5" autocomplete="off" inputmode="decimal"></label>
+    <label><span data-i18n>Room: width (m)</span> <input id="house-wide" type="number" step="0.5" autocomplete="off" inputmode="decimal"></label>
+  </div>
+</section>
+<section id="house-wait" class="panel" role="status"><span id="house-wait-text"></span> <progress id="house-bar" max="1" value="0"></progress></section>
+<div id="house-out" hidden>
+<section class="panel"><h2 id="house-title"></h2><p id="house-words"></p><p id="house-trust" class="note"></p></section>
+<section class="two">
+  <div>
+    <h2 data-i18n>The whole year, hour by hour</h2>
+    <canvas id="house-year" role="img" aria-label="Hours of sun through the year" data-i18n-label></canvas>
+    <p class="note legend"><span><i class="thick" style="background:#ffbe14"></i><span data-i18n>sun comes in</span></span> <span><i class="thick" style="background:#8b8f9e"></i><span data-i18n>something covers it</span></span> <span><i class="thick" style="background:#d6e0ea"></i><span data-i18n>daylight, no sun on the window</span></span> <span><i class="thick" style="background:#262c4a"></i><span data-i18n>night</span></span> <span data-i18n>Tap a day and an hour.</span></p>
+    <h2 data-i18n>Hours of sun a day, by month</h2>
+    <canvas id="house-months" role="img" aria-label="Hours of sun a day, by month" data-i18n-label></canvas>
+  </div>
+  <div>
+    <h2 data-i18n>The room, from above</h2>
+    <div class="row"><input id="house-date" type="date" aria-label="Date" data-i18n-label autocomplete="off"><button type="button" data-hday="today" data-i18n>Today</button><button type="button" data-hday="12-21" data-i18n>21 December</button><button type="button" data-hday="03-21" data-i18n>21 March</button><button type="button" data-hday="06-21" data-i18n>21 June</button></div>
+    <canvas id="house-room" role="img" aria-label="Where the sun falls on the floor" data-i18n-label></canvas>
+    <div class="clock"><input id="house-time" type="range" min="0" max="1439" step="5" aria-label="Time" data-i18n-label><output id="house-clock"></output></div>
+    <p id="house-now"></p><p id="house-day" class="note"></p>
+  </div>
+</section>
+</div>
+</div>
 </main>
 
 <footer><a href="https://victorelvira.github.io" data-goatcounter-click="sun_and_moon/footer-victorelvira" data-goatcounter-title="footer: victorelvira.github.io">victorelvira.github.io</a> · <button type="button" class="link" data-suggest data-i18n>Suggestions and corrections</button> · <span data-i18n>Elevation: MDT05 and MDS05, CC BY 4.0 scne.es, in Spain; Terrain Tiles (Mapzen, AWS Open Data), with SRTM, EU-DEM, GMTED2010, ETOPO1 and other data. Photos: PNOA, CC BY 4.0 scne.es, in Spain; EOxCloudless 2016 by EOX (modified Copernicus Sentinel data), CC BY 4.0. Names: © OpenStreetMap contributors. Astronomy: algorithms by Jean Meeus, checked against JPL Horizons.</span></footer>
@@ -119,8 +171,8 @@
 // A file that does not arrive leaves the page dead: load it again, three times at most. app.js clears the count.
 function again() { const k = 'sun_and_moon.again', n = +sessionStorage.getItem(k) || 0; if (n < 3) { sessionStorage.setItem(k, n + 1); setTimeout(() => location.reload(), 500); } }
 </script>
-<script src="sun_and_moon/vendor/leaflet.js?v=0.9.1" onerror="again()"></script>
-<script type="module" src="sun_and_moon/app.js?v=0.9.1" onerror="again()"></script>
+<script src="sun_and_moon/vendor/leaflet.js?v=0.10.0" onerror="again()"></script>
+<script type="module" src="sun_and_moon/app.js?v=0.10.0" onerror="again()"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GHT1L88XYZ"></script>
 <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-GHT1L88XYZ', { page_location: document.querySelector('link[rel=canonical]').href });</script>
 <script>var sc_project=11157426; var sc_invisible=1; var sc_security="c4968ba5";</script>

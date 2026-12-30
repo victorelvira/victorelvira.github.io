@@ -1,6 +1,6 @@
 // The terrain: downloads elevation tiles (Terrarium format, AWS Open Data) and casts one ray per
 // direction to find how high the land stands there. In Spain the first 6 km come from spain.mjs.
-import { inSpain, detail } from './spain.mjs?v=0.9.1';
+import { inSpain, detail } from './spain.mjs?v=0.10.0';
 
 const RAD = Math.PI / 180, R = 6371008, K = 0.13; // K: the usual terrestrial refraction
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -166,7 +166,7 @@ export async function horizon(lat, lon, eyes, progress, current) {
   const open = { N, ang, dist, height, sea, top, low: Math.min(...ang) }, full = { N, ang: ang.slice(), dist: dist.slice(), height: height.slice(), sea: sea.slice() }; let things = false;
   for (let i = 0; i < N; i++) if (wall[i] > ang[i]) { things = true; full.ang[i] = wall[i]; full.dist[i] = wallDist[i]; full.height[i] = wallHeight[i]; full.sea[i] = 0; }
   full.top = Math.max(...full.ang); full.low = Math.min(...full.ang);
-  return { ...open, open, full, things, wall, foot, wet, source, at, lat, lon, ground, eye, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, near: ground > 0 ? [74, 98, 62] : [38, 92, 122], pieces, depth, tall, rows: ROWS };
+  return { ...open, open, full, things, wall, foot, wet, surface: (X, Y) => heightAt(M[0], X, Y), source, at, lat, lon, ground, eye, tex, bottom: BOTTOM, topEdge: BOTTOM + tall / ROWS, near: ground > 0 ? [74, 98, 62] : [38, 92, 122], pieces, depth, tall, rows: ROWS };
 }
 
 // Apparent altitude, in degrees, of something at height h and distance d for an eye at height `eye`.
