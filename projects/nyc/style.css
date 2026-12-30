@@ -176,9 +176,12 @@ body.resizing { user-select: none; cursor: col-resize; }
 .prog-order span::after { content: "▾"; margin-left: 4px; font-size: 1.15em; line-height: 0; }
 .prog-order:hover, .prog-order:focus-within { color: var(--gold); }
 .prog-order select { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }   /* 16px: a phone does not zoom in */
-.part h3.by-comp { margin: var(--sp-4) 0 0; font: 600 var(--fs-m)/1.3 var(--f-body); color: var(--c-composer); }
+.part h3.by-comp { margin: var(--sp-4) 0 var(--sp-1); font: 600 var(--fs-m)/1.3 var(--f-body); color: var(--c-composer); }
 .part h3.by-comp .part-src { font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
 .part h3.by-comp .amp { color: var(--muted); font-weight: 400; }
+.part h3.by-comp .k-comp:hover, .part h3.by-comp .k-comp:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+/* pointing at a composer tints all their pieces */
+#concert .prog .row.of-comp { background: color-mix(in srgb, var(--c-composer) 9%, var(--paper)); }
 ol.prog { list-style: none; margin: 0; padding: 0; }
 /* the number sits flush with "Part 1", close to the title and on its baseline; the opus follows the title */
 .prog .row { display: grid; grid-template-columns: 1.35em minmax(0, 1fr); gap: var(--sp-1) 6px; padding: var(--sp-2) 0;
@@ -223,9 +226,9 @@ ol.prog { list-style: none; margin: 0; padding: 0; }
 .chip.k-debut.on, .chip.k-cdebut.on { background: var(--d); color: #fff; }
 /* on a programme line, "new", "only time" and "debut" wear the same box and letter as "Nth time" (Víctor, 2026-12-30);
    the star and the hover say they can be clicked */
-.prog .row .chip.k-new, .prog .row .chip.k-debut { font-size: var(--fs-s); font-weight: 400; line-height: 1.4; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.prog .row .chip.k-new, .prog .row .chip.k-debut, .by-comp .chip.k-debut { font-size: var(--fs-s); font-weight: 400; line-height: 1.4; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
 .prog .row .chip.k-new:not(:hover, :focus-visible, .on) { background: color-mix(in srgb, var(--c-piece) 9%, var(--paper)); }
-.prog .row .chip.k-debut:not(:hover, :focus-visible, .on) { background: color-mix(in srgb, var(--d) 9%, var(--paper)); }
+.prog .row .chip.k-debut:not(:hover, :focus-visible, .on), .by-comp .chip.k-debut:not(:hover, :focus-visible, .on) { background: color-mix(in srgb, var(--d) 9%, var(--paper)); }
 .fresh-list .k-c { text-align: left; }
 .fresh-list { margin: 10px 0 0; padding-left: 20px; }
 .fresh-list li { margin: 4px 0; }

@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.10.1";
-const BUILD_AT = "2026-12-30 23:38";
+const DATA_V = "1.10.2";
+const BUILD_AT = "2026-12-30 23:41";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -504,11 +504,13 @@ function composerGroups(c, positions) {
   out.forEach(g => { g.shared = g.names.length > 1 ? 0 : out.filter(o => o.names.length > 1 && o.names.includes(g.names[0])).reduce((x, o) => x + o.list.length, 0); });
   return out;
 }
-function groupHead(g) {
+function groupHead(g, c) {
   const n = g.list.length;
   const count = g.names.length > 1 ? t(n === 1 ? "1 piece together" : "{n} pieces together", { n })
     : t(n === 1 ? "1 piece" : "{n} pieces", { n }) + (g.shared ? " " + t(g.shared === 1 ? "+ 1 shared" : "+ {n} shared", { n: g.shared }) : "");
-  return `${g.names.map(esc).join(' <span class="amp">+</span> ')} <span class="part-src">· ${count}</span>`;
+  const one = PIECE.get(c.program.piece_id[g.list[0] - 1]);
+  const who = name => `<button type="button" class="k k-comp" data-cid="${NAME2ID.get(name) ?? one.composer_id}">${esc(name)}</button>${composerAside(c, name)}`;
+  return `${g.names.map(who).join(' <span class="amp">+</span> ')} <span class="part-src">· ${count}</span>`;
 }
 function drawConcert() {
   if (ANNOUNCED.has(state.year)) return drawAnnounced(ANNOUNCED.get(state.year));
@@ -559,17 +561,18 @@ function drawConcert() {
       ${note ? `<p class="c-note">${esc(note)}</p>` : ""}
       <p class="tap-key">${t('Tap a <span class="e-conductor">conductor</span>, <span class="e-composer">composer</span>, <span class="e-form">form</span> or <span class="e-piece">piece</span> to light up its years.')}</p></div>`;
   const n = Number(c.n_program);
-  const row = (pos, bis) => {
+  const cidOf = (p, n) => NAME2ID.get(n) ?? p.composer_id;
+  const row = (pos, bis, grouped) => {   // grouped: the composer is already in the group's heading
     const p = PIECE.get(c.program.piece_id[pos - 1]);
     const { t: title, op } = splitOp(p.piece);
     const typeOn = k && k.kind === "type" && k.id === p.type;
-    return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}">
+    return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}" data-cids="${namesOf(p).map(n => cidOf(p, n)).join(" ")}">
         <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}${bis && pos > n ? ` <span class="tag tag-bis">${t("encore")}</span>` : ""}</span>
-        <span class="sub">${namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
+        <span class="sub">${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
       </li>`;
   };
   const all = c.program.piece_id.map((_, x) => x + 1);
-  const rows = (list, bis) => `<ol class="prog">${list.map(pos => row(pos, bis)).join("")}</ol>`;
+  const rows = (list, bis, grouped) => `<ol class="prog">${list.map(pos => row(pos, bis, grouped)).join("")}</ol>`;
   const head = (title, first) => `<div class="part-head"><h2>${title}</h2>${first ? orderPicker() : ""}</div>`;
   if (progOrder === "programme") {
     partsOf(c).forEach((part, x) => {
@@ -579,7 +582,7 @@ function drawConcert() {
     const count = pos => PLAYS.get(c.program.piece_id[pos - 1]).findIndex(x => x.year === c.year && x.pos === pos) + 1;
     const dir = progOrder === "most" ? -1 : 1;
     html += `<section class="part">${head(t("Programme"), true)}${progOrder === "composer"
-      ? composerGroups(c, all).map(g => `<h3 class="by-comp">${groupHead(g)}</h3>${rows(g.list, true)}`).join("")
+      ? composerGroups(c, all).map(g => `<h3 class="by-comp">${groupHead(g, c)}</h3>${rows(g.list, true, true)}`).join("")
       : rows([...all].sort((x, y) => dir * (count(x) - count(y)) || x - y), true)}</section>`;
   }
   $("concert").innerHTML = html;
@@ -600,6 +603,12 @@ $("concert").addEventListener("click", e => {
   if (row) return go(state.year, { kind: "perf", pos: Number(row.dataset.pos) });
   if (e.target.closest('[data-card="conductor"]')) go(state.year, { kind: "conductor", id: conductorIdOf(state.year) });
 });
+// Pointing at a composer (a chip, or the heading of a group) tints every piece of theirs in the programme.
+function tintComposer(cid) {
+  $("concert").querySelectorAll(".row").forEach(r => r.classList.toggle("of-comp", !!cid && r.dataset.cids.split(" ").includes(cid)));
+}
+$("concert").addEventListener("mouseover", e => { const b = e.target.closest(".k-comp"); tintComposer(b ? b.dataset.cid : ""); });
+$("concert").addEventListener("mouseleave", () => tintComposer(""));
 $("concert").addEventListener("change", e => {
   if (!e.target.matches(".prog-order select")) return;
   progOrder = e.target.value;
