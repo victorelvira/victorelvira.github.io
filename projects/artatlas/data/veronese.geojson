@@ -8504,7 +8504,7 @@
     "title": "David Victorious Over Goliath",
     "year": "1567",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-88%29%20-%20David%20Victorious%20Over%20Goliath%20-%20RCIN%20402613%20-%20Royal%20Collection.jpg?width=500",
@@ -8546,7 +8546,7 @@
     "title": "Judith with the Head of Holofernes",
     "year": "1564",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo%20Veronese%20%281528-88%29%20-%20Judith%20with%20the%20Head%20of%20Holofernes%20-%20RCIN%20402615%20-%20Royal%20Collection.jpg?width=500",
@@ -10301,12 +10301,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -10342,12 +10348,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -12592,12 +12604,18 @@
       "at": "2026-10-19",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {

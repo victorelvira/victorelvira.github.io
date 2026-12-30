@@ -257,7 +257,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on panel",
     "dimensions": "60 × 31 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112231752",
@@ -268,7 +268,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -327,7 +334,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on panel",
     "dimensions": "58.5 × 38.5 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112231808",
@@ -338,7 +345,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {

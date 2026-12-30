@@ -8171,7 +8171,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -8955,7 +8963,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -8986,7 +9002,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -10057,7 +10081,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {

@@ -816,7 +816,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "83 × 100 cm",
     "genre": "mythological painting",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%281659-1734%29%20-%20Bacchanal%20-%201814%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -838,6 +838,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q20880309 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q20880309",
@@ -864,7 +869,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "40.5 × 29.5 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%28Pittoni%2C%20Giovanni%20Battista%29%20%281687-1767%29%20-%20Degenscene%2C%20Bischof%20einen%20Sterbenden%20segnend%20-%202825%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -886,6 +891,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111647976 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111647976",
@@ -912,7 +922,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "143 × 75.5 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Ricci%20%281659-1734%29%20-%20Anbetung%20der%20Maria%20-%203483%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -934,6 +944,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111648991 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111648991",
@@ -989,7 +1004,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "150 × 125 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112233667",
@@ -1000,7 +1015,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1020,7 +1042,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "150 × 125 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112233668",
@@ -1031,7 +1053,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1051,7 +1080,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "113 × 162 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112233670",
@@ -1062,7 +1091,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1082,7 +1118,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "112 × 162 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112233673",
@@ -1093,7 +1129,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1113,7 +1156,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "84 × 225 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112233676",
@@ -1124,7 +1167,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1175,7 +1225,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "160 × 300 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112245321",
@@ -1186,7 +1236,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1206,7 +1263,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "wikidata": "https://www.wikidata.org/wiki/Q112253519",
     "_source": {
      "source": "Wikidata",
@@ -1215,7 +1272,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -1235,7 +1299,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "112 × 162 cm",
     "wikidata": "https://www.wikidata.org/wiki/Q112253525",
     "_source": {
@@ -1245,7 +1309,14 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -4030,7 +4101,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "88 × 87 cm",
     "genre": "religious art",
@@ -4053,6 +4124,11 @@
       "at": "2026-10-19",
       "source": "Wikidata reconciliation",
       "note": "matched to Q18518789 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -4226,7 +4302,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "49 × 38 cm",
     "genre": "religious art",
@@ -4249,6 +4325,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q18573902 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q18573902",
@@ -6423,17 +6504,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Sebastiano Ricci",
     "title": "Aurora and Tithonus",
     "year": "1705",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -6461,7 +6542,7 @@
      }
     },
     "qid": "Q28029758",
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -6471,17 +6552,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Sebastiano Ricci",
     "title": "Christ and the Woman who Believed",
     "year": "1724",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -6510,7 +6591,7 @@
      }
     },
     "qid": "Q28029996",
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -6520,17 +6601,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Sebastiano Ricci",
     "title": "Christ and the Woman of Samaria",
     "year": "1724",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -6553,7 +6634,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -6563,17 +6644,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Sebastiano Ricci",
     "title": "The Magdalen Anointing Christ's Feet",
     "year": "1725",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -6595,7 +6676,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -6886,17 +6967,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Sebastiano Ricci",
     "title": "The Sacrifice of Polyxena",
     "year": "1728",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -6924,7 +7005,7 @@
      }
     },
     "qid": "Q28031094",
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -8815,12 +8896,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {

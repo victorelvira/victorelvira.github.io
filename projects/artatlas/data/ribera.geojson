@@ -812,7 +812,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "110 × 87 cm",
     "genre": "portrait",
@@ -830,6 +830,11 @@
      "creation": {
       "at": "2026-08-23",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -856,7 +861,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "127 × 94 cm",
     "genre": "portrait",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jusepe%20de%29%20Art%20des%20Ribera%20%28Ribera%20%281588-1652%29%20-%20Halbfigur%20eines%20Philosophen%20mit%20einem%20Folianten%20-%203204%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -873,6 +878,11 @@
      "creation": {
       "at": "2026-08-23",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",

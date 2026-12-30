@@ -259,7 +259,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar II: The Bearers of Standards and Siege Equipment",
     "year": "1490",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -301,7 +301,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar IV: The Vase-Bearers",
     "year": "1490",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -343,7 +343,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar V: The Elephants",
     "year": "1490",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -1371,7 +1371,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 1. The Picture-Bearers",
     "year": "1488",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -1416,7 +1416,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 2. The Bearers of Standards and Siege Equipment",
     "year": "1488",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -1461,7 +1461,7 @@
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 3. The Bearers of Trophies and Bullion",
     "year": "1488",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -1498,17 +1498,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 4. The Vase-Bearers",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1529,7 +1529,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029283",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -1540,17 +1540,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 5. The Elephants",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1571,7 +1571,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029284",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -1582,17 +1582,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 6. The Corselet-Bearers",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1613,7 +1613,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029286",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -1624,17 +1624,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 7. The Captives",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1655,7 +1655,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029288",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -1666,17 +1666,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 8. The Musicians",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1697,7 +1697,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029289",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -1708,17 +1708,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Mantegna",
     "title": "The Triumphs of Caesar: 9. Caesar on his Chariot",
     "year": "1488",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -1740,7 +1740,7 @@
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "qid": "Q28029290",
     "location_src": "Hampton Castle",
     "form": "painting"
@@ -4349,10 +4349,10 @@
       "note": "was present; the item's own description (en): \"destroyed fresco by Andrea Mantegna\""
      }
     },
-    "museum_id": "italy",
     "qid": "Q7588508",
     "location_src": "Italy",
-    "form": "painting"
+    "form": "painting",
+    "placeless": true
    }
   },
   {

@@ -1,5 +1,5 @@
 // The sun through a window. Pure maths: house.js asks and draws. Metres and degrees.
-import { mod, RAD } from './astro.mjs?v=0.11.3';
+import { mod, RAD } from './astro.mjs?v=0.12.0';
 
 const diff = (a, b) => mod(a - b + 180, 360) - 180;
 export const WALL = .25, GAP = .2;      // how thick the wall is, and how far over the window the eave or balcony sits

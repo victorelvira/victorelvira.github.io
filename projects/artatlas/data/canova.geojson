@@ -606,8 +606,8 @@
     "_source": {
      "source": "Wikidata: sculptures by Antonio Canova (Q5547)"
     },
-    "museum_id": "italy",
-    "location_src": "Italy"
+    "location_src": "Italy",
+    "placeless": true
    },
    "geometry": {
     "type": "Point",

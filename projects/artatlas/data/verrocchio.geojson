@@ -632,8 +632,8 @@
     "_source": {
      "source": "Wikidata: sculptures by Andrea del Verrocchio (Q183458)"
     },
-    "museum_id": "italy-2",
-    "location_src": "Italy"
+    "location_src": "Italy",
+    "placeless": true
    },
    "geometry": {
     "type": "Point",

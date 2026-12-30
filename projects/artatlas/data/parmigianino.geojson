@@ -854,7 +854,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "generally accepted",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on panel",
     "dimensions": "45.5 × 32.5 cm",
     "genre": "portrait",
@@ -875,6 +875,11 @@
      "creation": {
       "at": "2026-08-23",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -1266,7 +1271,7 @@
     "painter": "Parmigianino",
     "title": "Pallas Athena",
     "year": "1534",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -1852,7 +1857,7 @@
     "painter": "Parmigianino",
     "title": "Ritratto di giovane",
     "year": "1529",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",

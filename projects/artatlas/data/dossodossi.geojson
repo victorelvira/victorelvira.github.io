@@ -3065,17 +3065,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Dosso Dossi",
     "title": "Saint William",
     "year": "1532",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -3104,7 +3104,7 @@
      }
     },
     "qid": "Q28029246",
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
@@ -3170,7 +3170,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "60 × 52.5 cm",
     "genre": "history painting",
@@ -3193,6 +3193,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q28060681 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q28060681",

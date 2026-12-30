@@ -243,7 +243,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "110 × 86 cm",
     "genre": "portrait",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sebastiano%20Luciani%20gen.%20Del%20Piombo%20%281485-1547%29%20-%20Damenportr%C3%A4t%20mit%20Kopftuch%20%28Giulia%20Gonzaga%29%20-%200223%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -265,6 +265,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111635752 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111635752",
@@ -290,7 +295,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "77.5 × 69.5 cm",
     "genre": "portrait",
@@ -307,6 +312,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111648543 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",

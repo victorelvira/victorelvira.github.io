@@ -2404,10 +2404,10 @@
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
      }
     },
-    "museum_id": "italy",
     "location_src": "Italy",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "placeless": true
    }
   }
  ]

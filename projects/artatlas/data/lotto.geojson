@@ -707,7 +707,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "97.5 × 79.5 cm",
     "genre": "portrait",
@@ -730,6 +730,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111642726 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111642726",
@@ -756,7 +761,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "103 × 82 cm",
     "genre": "portrait",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lorenzo%20Lotto%20%281480-1556%29%20-%20Bildnis%20eines%20Edelmanns%20in%20Schwarz%20mit%20Degen%20und%20Barett%20-%201721%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -778,6 +783,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644780 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644780",
@@ -8188,12 +8198,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   }
  ]

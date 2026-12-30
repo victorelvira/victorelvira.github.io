@@ -9999,7 +9999,7 @@
     "painter": "Rubens",
     "title": "Diana and her Nymphs Spied upon by Satyrs",
     "year": "1616",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -10044,7 +10044,7 @@
     "painter": "Rubens",
     "title": "Pythagoras Advocating Vegetarianism",
     "year": "1624",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "location": "Hampton Court Palace",
     "kind": "museum",
@@ -13713,7 +13713,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "generally accepted",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "265 × 188 cm",
     "genre": "equestrian portrait",
@@ -13733,6 +13733,11 @@
      "creation": {
       "at": "2026-08-23",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -14087,7 +14092,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on panel",
     "dimensions": "68 × 107 cm",
     "genre": "religious art",
@@ -14105,6 +14110,11 @@
      "creation": {
       "at": "2026-08-23",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -21244,12 +21254,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -27731,12 +27747,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -34737,12 +34759,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -48442,12 +48470,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -48483,12 +48517,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -52936,12 +52976,18 @@
       "at": "2026-10-19",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {

@@ -422,7 +422,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "179.5 × 260 cm",
     "genre": "religious art",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mattia%20gen.%20Calabrese%20Preti%20%281613-1699%29%20-%20Das%20Gastmahl%20des%20Herodes%20-%202878%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -444,6 +444,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111648099 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111648099",

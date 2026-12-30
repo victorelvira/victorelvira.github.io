@@ -615,7 +615,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "73 × 60 cm",
     "genre": "portrait",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20Maratta%20%281625-1713%29%20-%20Brustbild%20eines%20jungen%20Mannes%20-%201655%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -637,6 +637,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644689 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644689",
@@ -5457,12 +5462,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -5721,16 +5732,16 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Carlo Maratta",
     "title": "The Annunciation",
     "year": "",
-    "location": "Hampton Castle",
-    "city": "Hope under Dinmore",
+    "location": "Hampton Court Palace",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlo%20Maratti%20%281625-1713%29%20-%20The%20Annunciation%20-%20RCIN%20405633%20-%20Royal%20Collection.jpg?width=500",
@@ -5741,7 +5752,7 @@
      "url": "https://www.wikidata.org/wiki/Q28031086",
      "note": "harvested: painting by this creator with an image and a documented collection"
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "kind": "museum",
     "form": "painting"

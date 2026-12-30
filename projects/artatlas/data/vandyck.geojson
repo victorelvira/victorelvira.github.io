@@ -16260,7 +16260,7 @@
     "title": "Margaret Lemon (fl.1635-1640)",
     "year": "1638",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anthony%20van%20Dyck%20%281599-1641%29%20-%20Margaret%20Lemon%20%28fl.1635-1640%29%20-%20RCIN%20402531%20-%20Royal%20Collection.jpg?width=500",
@@ -16302,7 +16302,7 @@
     "title": "Charles I (1600-49) on Horseback",
     "year": "1635",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Van%20Dyck%20-%20Charles%20I%20%281600-49%29%20on%20Horseback%20c.1635-6.jpg?width=500",
@@ -16766,12 +16766,18 @@
       "source": "tier-2 cleaning",
       "was": "generally accepted",
       "note": "dated 1662, after death (1599–1641) → later copy / not autograph at this date (Timeline anomaly)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -16802,7 +16808,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -16833,7 +16847,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -16864,7 +16886,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -16895,7 +16925,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -16926,7 +16964,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -16957,7 +17003,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {
@@ -21700,12 +21754,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -40472,7 +40532,15 @@
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
+     }
+    },
+    "status": "unknown"
    }
   },
   {

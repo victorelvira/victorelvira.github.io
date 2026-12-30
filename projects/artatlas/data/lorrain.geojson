@@ -7893,16 +7893,16 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Claude Lorrain",
     "title": "Harbour Scene at Sunset",
     "year": "1643",
-    "location": "Hampton Castle",
-    "city": "Hope under Dinmore",
+    "location": "Hampton Court Palace",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Claude%20Lorrain%20%281604-5-82%29%20-%20Harbour%20Scene%20at%20Sunset%20-%20RCIN%20401382%20-%20Royal%20Collection.jpg?width=500",
@@ -7923,7 +7923,7 @@
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
      }
     },
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "kind": "museum",
     "form": "painting"

@@ -1,17 +1,17 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.11.3';
-import { track } from './counts.js?v=0.11.3';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.3';
-import { phase, mod, RAD } from './astro.mjs?v=0.11.3';
-import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.11.3';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.11.3';
-import { openHouse, redrawHouse } from './house.js?v=0.11.3';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.11.3';
-import { focal, project, unproject, level, pinch, snap } from './camera.mjs?v=0.11.3';
-import { paint, names } from './scene.mjs?v=0.11.3';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.11.3';
+import './tips.js?v=0.12.0';
+import { track } from './counts.js?v=0.12.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.12.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.12.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.12.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.12.0';
+import { openHouse, redrawHouse } from './house.js?v=0.12.0';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.12.0';
+import { focal, project, unproject, level, pinch, snap, candidates } from './camera.mjs?v=0.12.0';
+import { paint, names } from './scene.mjs?v=0.12.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.12.0';
 
-const DATA_V = '0.11.3', BUILD_AT = '2026-12-30 11:26';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.12.0', BUILD_AT = '2026-12-30 15:48';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -225,6 +225,7 @@ function drawOver(g, W, h, v, paths, bodies) {
     boxes.push({ x: foot[0], y, half }); g.beginPath(); g.moveTo(foot[0], y + 4); g.lineTo(...foot); g.lineWidth = 1.2; g.strokeStyle = '#fff'; g.stroke(); tag(g, text, foot[0], y);
   }
   for (let a = Math.ceil((S.az - 80) / 10) * 10; a < S.az + 80; a += 10) { const q = v.at(a, 0), b = mod(a, 360); if (inside(q)) tag(g, b % 45 === 0 ? `${point(b)} ${b}°` : b + '°', q[0], q[1] + 44, '#dfe6ee'); }
+  const q = touched && v.at(touched.az, touched.alt); if (inside(q)) { g.beginPath(); g.arc(...q, 13, 0, 7); g.moveTo(q[0] - 19, q[1]); g.lineTo(q[0] + 19, q[1]); g.moveTo(q[0], q[1] - 19); g.lineTo(q[0], q[1] + 19); g.lineWidth = 4.5; g.strokeStyle = 'rgba(15,22,30,.6)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
 }
 function drawPanorama() {
   const [g, W, h] = prepare('pano'), view = S.cam && sight(), v = view ? { at: (az, alt) => project(az, alt, view), ppd: view.f * RAD } : lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), light = S.light === 'day' ? 40 : S.light === 'night' ? -20 : s.app, [c1, c2] = skyColours(light);
@@ -689,6 +690,7 @@ function sensed(ev) {
   // With the rotation of the phone locked the page turns itself. It waits a little: unlocked, the browser does it.
   const turned = window.orientation ?? screen.orientation?.angle ?? 0, q = S.cam ? 0 : quarter(d.lean, d.firm, turned, led.quarter);   // over the camera the drawing leans, the page does not
   if (q === led.quarter) led.since = 0; else { led.since ||= ev.timeStamp; if (ev.timeStamp - led.since > 700) { led.quarter = q; led.since = 0; turnView(q); } }
+  if (touched && touched.H !== S.H) untouch();          // the place changed meanwhile: those hills are no longer the ones
   if (S.cam) { S.az = mod(led.at.az + led.fix.az, 360); S.alt = Math.max(-89, Math.min(89, led.at.alt + led.fix.alt)); S.roll = angleDiff(led.lean.az, turned); askCompass(); return redraw(); }   // over the camera nothing stops it, a finger either
   if (fingers.size) return;                             // while a finger corrects it, it holds still
   const az = mod(led.at.az + led.fix.az, 360), alt = Math.max(-30, Math.min(85, led.at.alt + led.fix.alt));
@@ -724,22 +726,33 @@ function askCompass() {
 }
 // Whichever of the two is in sight at this moment, whatever the slider says.
 const seen = () => S.H ? ['sun', 'moon'].filter(b => S.sky.clear(b, Date.now()) > 0).map(b => ({ body: b, ...S.sky.pos(b, Date.now()) })) : [];
+// What was touched to adjust: the sun and the moon are known by themselves, a hill has to be named by the reader. The turn
+// is worked out at the touch, so the phone may move while the name is chosen.
+let touched = null;
+function untouch() { touched = null; $('pick').hidden = true; }
+function turnBy(d, note, what) {
+  S.az = mod(S.az + d.az, 360); S.alt += d.alt; led.fix.az += d.az; led.fix.alt += d.alt; redraw(); track('adjust-' + what); setAdjust(false); leadNote(note, 4000);
+}
 function touchSky(ev) {
-  const [x, y] = level(ev.offsetX - pano.clientWidth / 2, ev.offsetY - pano.clientHeight / 2, S.roll), view = sight(), p = unproject(x, y, view);
-  const gap = b => Math.hypot(angleDiff(b.az, p.az) * Math.cos(b.app * RAD), b.app - p.alt), b = seen().sort((a, c) => gap(a) - gap(c))[0];
-  if (!b || gap(b) > 45) return leadNote(t('Neither the sun nor the moon can be there now. Drag the lines instead.'), 6000);
-  const d = snap(x, y, view, b.az, b.app); S.az = mod(S.az + d.az, 360); S.alt += d.alt; led.fix.az += d.az; led.fix.alt += d.alt; redraw(); track('adjust-' + b.body);
-  setAdjust(false); leadNote(b.body === 'sun' ? t('Adjusted with the sun.') : t('Adjusted with the moon.'), 4000);
+  untouch(); const [x, y] = level(ev.offsetX - pano.clientWidth / 2, ev.offsetY - pano.clientHeight / 2, S.roll), view = sight(), p = unproject(x, y, view);
+  const gap = b => Math.hypot(angleDiff(b.az, p.az) * Math.cos(b.app * RAD), b.app - p.alt), bodies = seen().filter(b => gap(b) <= 45 && Math.abs(b.app - p.alt) < 10).sort((a, c) => gap(a) - gap(c)), hills = candidates(S.H?.names || [], p);
+  const withBody = b => turnBy(snap(x, y, view, b.az, b.app), b.body === 'sun' ? t('Adjusted with the sun.') : t('Adjusted with the moon.'), b.body);
+  if (!hills.length) return bodies.length ? withBody(bodies[0]) : leadNote(!S.H?.names ? t('The names of the hills are still on their way. Touch again in a moment.') : t('No hill with a name is known there. Touch the top of another one, or drag the lines.'), 6000);
+  touched = { ...p, H: S.H }; $('lead-note').hidden = true; const list = $('pick-list'); list.textContent = '';
+  const add = (text, go) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = go; list.append(b); };
+  for (const b of bodies) add(b.body === 'sun' ? t('Sun') : t('Moon'), () => withBody(b));
+  for (const n of hills) { const name = n.tags['name:' + lang] || n.tags.name; add(`${name} · ${km(n.d)}`, () => turnBy(snap(x, y, view, n.az, n.alt), fill(t('Adjusted with {name}.'), { name }), 'hill')); }
+  add(t('None of these'), () => { untouch(); redraw(); }); $('pick').hidden = false; redraw();
 }
 function setAdjust(on) {
-  S.adjust = on; $('adjust').setAttribute('aria-pressed', String(on)); $('adjust').textContent = on ? t('Done') : t('Adjust'); $('lead-note').hidden = true;
-  if (on) { led.north.held = true; leadNote((seen().length ? t('Touch the sun or the moon where you see it in the picture, and the lines go to their place. Or drag them.') : t('Drag until the white line falls on the hills. Two fingers make it larger or smaller.')) + (led.north.error > 0 ? ' ' + fill(t('Your phone says its compass can be {n}° off.'), { n: Math.round(led.north.error) }) : ''), 12000); }
+  untouch(); S.adjust = on; $('adjust').setAttribute('aria-pressed', String(on)); $('adjust').textContent = on ? t('Done') : t('Adjust'); $('lead-note').hidden = true; redraw();
+  if (on) { led.north.held = true; leadNote((seen().length ? t('Touch the top of a hill you know, the sun or the moon where you see it in the picture. Or drag the lines; two fingers make them larger or smaller.') : t('Touch the top of a hill you know where you see it in the picture. Or drag the lines; two fingers make them larger or smaller.')) + (led.north.error > 0 ? ' ' + fill(t('Your phone says its compass can be {n}° off.'), { n: Math.round(led.north.error) }) : ''), 12000); }
 }
 $('adjust').onclick = () => { setAdjust(!S.adjust); track('adjust'); };
 $('camera').hidden = $('lead').hidden || !navigator.mediaDevices?.getUserMedia;
 function match(a, b) {
   const f = sight().f, [x, y] = level(b.x - a.x, b.y - a.y, S.roll), az = -x / f / RAD / Math.max(.2, Math.cos(S.alt * RAD)), alt = y / f / RAD;
-  S.az = mod(S.az + az, 360); S.alt += alt; led.fix.az += az; led.fix.alt += alt; $('lead-note').hidden = true;
+  S.az = mod(S.az + az, 360); S.alt += alt; led.fix.az += az; led.fix.alt += alt; $('lead-note').hidden = true; untouch();
   if (a.gap > 0 && b.gap > 0) { S.lens = pinch(S.lens, a.gap, b.gap); try { localStorage.setItem('sun_and_moon.lens.v2', S.lens.toFixed(1)); } catch {} }
 }
 async function openCamera(again) {
@@ -757,7 +770,7 @@ async function openCamera(again) {
   } finally { opening = false; }
 }
 function closeCamera() {
-  if (!S.cam) return; S.adjust = false; S.cam.getTracks().forEach(x => x.stop()); S.cam = null; const e = $('eye'); e.srcObject = null; e.hidden = true;
+  if (!S.cam) return; S.adjust = false; untouch(); S.cam.getTracks().forEach(x => x.stop()); S.cam = null; const e = $('eye'); e.srcObject = null; e.hidden = true;
   $('view').classList.remove('cam'); $('camera').setAttribute('aria-pressed', 'false'); $('lead-note').hidden = true; redraw();
 }
 $('camera').onclick = openCamera;

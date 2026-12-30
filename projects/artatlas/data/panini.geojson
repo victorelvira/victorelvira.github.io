@@ -157,7 +157,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "98 × 134 cm",
     "genre": "capriccio, history painting",
@@ -180,6 +180,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q107316853 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q107316853",
@@ -325,7 +330,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "99 × 137 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20Das%20Pantheon%20in%20Rom%20-%200393%20-%20F%C3%BChrermuseum.jpg?width=420",
     "wikidata": "https://www.wikidata.org/wiki/Q111637298",
@@ -346,6 +351,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111637298 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111637298",
@@ -372,7 +382,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "99 × 136.5 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20Das%20Kolosseum%20in%20Rom%20-%200394%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -394,6 +404,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111637307 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111637307",
@@ -420,7 +435,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "98 × 136 cm",
     "genre": "religious art",
@@ -443,6 +458,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644374 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644374",
@@ -469,7 +489,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "74 × 98.5 cm",
     "genre": "capriccio",
@@ -492,6 +512,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q119795541 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q119795541",
@@ -518,7 +543,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "152 × 222 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20Gro%C3%9Fe%20Landschaft%20mit%20r%C3%B6mischen%20Ruinen%20und%20Staffage%20-%201724%20-%20F%C3%BChrermuseum.jpg?width=420",
     "wikidata": "https://www.wikidata.org/wiki/Q111644787",
@@ -539,6 +564,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644787 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644787",
@@ -565,7 +595,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "100 × 137 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20Architekturbild%2C%20Reiterstatue%20inmitten%20von%20Ruinen%20und%20Staffage%20-%203027%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -587,6 +617,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111648301 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111648301",
@@ -613,7 +648,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "99 × 136 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pannini-b%C3%A9lissaire.jpg?width=420",
@@ -635,6 +670,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111648303 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111648303",
@@ -6420,7 +6460,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "42.5 × 74 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20Architekturphantasie%20mit%20Motiven%20vom%20r%C3%B6mischen%20Forum%20-%203303%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -6442,6 +6482,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q28061513 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q28061513",
@@ -6468,7 +6513,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "63 × 51 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Paolo%20Pannini%20%281692-1765%29%20-%20R%C3%B6mische%20Ruinen%20mit%20Staffage%20-%201230%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -6490,6 +6535,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q28071157 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q28071157",
@@ -7741,7 +7791,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on panel",
     "dimensions": "99 × 134 cm",
     "genre": "history painting",
@@ -7759,6 +7809,11 @@
      "creation": {
       "at": "2026-10-18",
       "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
@@ -7901,7 +7956,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil paint",
     "dimensions": "66 × 99 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/VuForumaRome%20D952-8-969.jpg?width=420",
@@ -7915,7 +7970,14 @@
     "location_src": "Führermuseum",
     "form": "painting",
     "_title_was": "Q59978241",
-    "_title_src": "wikidata label (fr)"
+    "_title_src": "wikidata label (fr)",
+    "_overrides": {
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
+     }
+    }
    }
   },
   {
@@ -9237,12 +9299,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -9278,12 +9346,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -9319,12 +9393,18 @@
       "at": "2026-10-18",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {

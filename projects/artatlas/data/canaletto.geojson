@@ -8868,12 +8868,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -8909,12 +8915,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -8950,12 +8962,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -8991,12 +9009,18 @@
       "at": "2026-08-24",
       "source": "derived",
       "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was unmarked; Führermuseum was never built, so nobody says where this is"
      }
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "status": "unknown"
    }
   },
   {
@@ -11177,7 +11201,7 @@
     "title": "Venice: San Geremia and the Entrance to the Cannaregio",
     "year": "1726",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20S.%20Geremia%20and%20the%20Entrance%20to%20the%20Cannaregio%20RCIN%20400532.jpg?width=500",
@@ -11219,7 +11243,7 @@
     "title": "Venice: The Canale di Santa Chiara towards the Lagoon",
     "year": "1730",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Canale%20di%20Santa%20Chiara%20looking%20north%20towards%20the%20Lagoon%20RCIN%20401403.jpg?width=500",
@@ -11261,7 +11285,7 @@
     "title": "Venice: The Grand Canal from Campo San Vio towards the Bacino",
     "year": "1727",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20%28Venice%201697-Venice%201768%29%20-%20The%20Grand%20Canal%20looking%20East%20from%20Campo%20San%20Vio%20towards%20the%20Bacino%20-%20RCIN%20400518%20-%20Royal%20Collection.jpg?width=500",
@@ -11303,7 +11327,7 @@
     "title": "Venice: The Grand Canal from the Carità towards the Bacino",
     "year": "1727",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20%28Venice%201697-Venice%201768%29%20-%20The%20Grand%20Canal%20looking%20East%20from%20the%20Carit%C3%A0%20towards%20the%20Bacino%20-%20RCIN%20400523%20-%20Royal%20Collection.jpg?width=500",
@@ -11345,7 +11369,7 @@
     "title": "Venice: The Grand Canal from the Palazzo Foscari to the Carità",
     "year": "1726",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20looking%20south%20from%20Ca%E2%80%99%20Foscari%20to%20the%20Carit%C3%A0%20RCIN%20401404.jpg?width=500",
@@ -11387,7 +11411,7 @@
     "title": "Venice: The Grand Canal from the Palazzo Vendramin-Calergi towards San Geremia",
     "year": "1727",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20from%20the%20Palazzo%20Vendramin-Calergi%20towards%20S.%20Geremia%20RCIN%20406982.jpg?width=500",
@@ -11429,7 +11453,7 @@
     "title": "Venice: The Grand Canal from the Rialto to the Palazzo Foscari",
     "year": "1725",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20looking%20south-west%20from%20the%20Rialto%20to%20Ca%E2%80%99%20Foscari%20RCIN%20406890.jpg?width=500",
@@ -11471,7 +11495,7 @@
     "title": "Venice: The Grand Canal from the Salute towards the Carità",
     "year": "1729",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20from%20the%20Salute%20towards%20the%20Carit%C3%A0%20RCIN%20400519.jpg?width=500",
@@ -11513,7 +11537,7 @@
     "title": "Venice: The Grand Canal Looking North from the Rialto",
     "year": "1726",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20Looking%20North%20from%20the%20Rialto%20RCIN%20406017.jpg?width=500",
@@ -11555,7 +11579,7 @@
     "title": "Venice: The Grand Canal with Santa Maria della Salute towards the Riva degli Schiavoni",
     "year": "1730",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20The%20Grand%20Canal%20with%20S.%20Maria%20della%20Salute%20towards%20the%20Riva%20degli%20Schiavoni%20RCIN%20400520.jpg?width=500",
@@ -11597,7 +11621,7 @@
     "title": "Venice: The Grand Canal with the Scalzi and San Simeone Piccolo",
     "year": "1727",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20%28Venice%201697-Venice%201768%29%20-%20The%20Grand%20Canal%20looking%20West%20with%20the%20Scalzi%20and%20San%20Simeone%20Piccolo%20-%20RCIN%20407267%20-%20Royal%20Collection.jpg?width=500",
@@ -11639,7 +11663,7 @@
     "title": "Venice: The Rialto Bridge from the North",
     "year": "1726",
     "location": "Hampton Court Palace",
-    "city": "London",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
     "attribution": "generally accepted",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Canaletto%20-%20Rialto%20Bridge%20from%20the%20North%20RCIN%20400668.jpg?width=500",

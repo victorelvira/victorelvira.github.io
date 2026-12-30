@@ -59,7 +59,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "81.5 × 61.5 cm",
     "genre": "nude",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Giulio%20Romano%20%28Filippo%2C%20Giulio%20di%29%20%281493-1546%29%20-%20Frauenportr%C3%A4t%20%28Halbakt%29%20-%200781%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -81,6 +81,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111640065 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111640065",

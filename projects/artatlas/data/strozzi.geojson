@@ -111,7 +111,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "163 × 111 cm",
     "genre": "religious art",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bernado%20Strozzi%20%281581-1644%29%20-%20Die%20heilige%20Katharina%20-%201659%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -133,6 +133,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644694 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644694",
@@ -159,7 +164,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "163.5 × 111 cm",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bernado%20Strozzi%20%281581-1644%29%20-%20Die%20heilige%20Caecilie%20-%201660%20-%20F%C3%BChrermuseum.jpg?width=420",
     "wikidata": "https://www.wikidata.org/wiki/Q111644695",
@@ -180,6 +185,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644695 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644695",
@@ -206,7 +216,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "dimensions": "100 × 75 cm",
     "genre": "portrait",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bernado%20Strozzi%20%281581-1644%29%20-%20Brustbild%20der%20heiligen%20Katharina%20%28M%C3%A4rtyrerin%29%20-%201661%20-%20F%C3%BChrermuseum.jpg?width=420",
@@ -228,6 +238,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111644696 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111644696",
@@ -254,7 +269,7 @@
     "location": "Führermuseum",
     "kind": "museum",
     "attribution": "attributed",
-    "status": "present",
+    "status": "unknown",
     "medium": "Oil on canvas",
     "dimensions": "163.5 × 105 cm",
     "genre": "religious art",
@@ -277,6 +292,11 @@
       "at": "2026-10-18",
       "source": "Wikidata reconciliation",
       "note": "matched to Q111645209 by normalised title + year (±8), same creator (merge_wd_extras)"
+     },
+     "status": {
+      "at": "2026-12-30",
+      "source": "mark_never_built.py",
+      "note": "was present; Führermuseum was never built, so nobody says where this is"
      }
     },
     "qid": "Q111645209",
@@ -4916,17 +4936,17 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -2.70414,
-     52.1677
+     -0.3375,
+     51.4034
     ]
    },
    "properties": {
     "painter": "Bernardo Strozzi",
     "title": "The Concert",
     "year": "1635",
-    "city": "Hope under Dinmore",
+    "city": "Richmond upon Thames",
     "country": "United Kingdom",
-    "location": "Hampton Castle",
+    "location": "Hampton Court Palace",
     "kind": "museum",
     "attribution": "attributed",
     "status": "present",
@@ -4954,7 +4974,7 @@
      }
     },
     "qid": "Q132817993",
-    "museum_id": "hampton-castle",
+    "museum_id": "hampton-court-palace",
     "location_src": "Hampton Castle",
     "form": "painting"
    }
