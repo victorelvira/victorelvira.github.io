@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.9.5";
-const BUILD_AT = "2026-12-30 23:03";
+const DATA_V = "1.10.0";
+const BUILD_AT = "2026-12-30 23:27";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -476,6 +476,39 @@ function partSource(c, part) {
   }
   return bits.length ? ` <span class="part-src">· ${esc(bits.join(" · "))}</span>` : "";
 }
+// The programme can be read in another order: as played (always the first view), by how many times each piece
+// has been played, or by composer. It lasts while the page is open; it is not part of the link.
+let progOrder = { by: "programme", dir: -1 };
+function orderBar() {
+  const b = (by, label, title) => `<button type="button" data-order="${by}" aria-pressed="${progOrder.by === by}"${title ? ` title="${title}"` : ""}>${label}</button>`;
+  const arrow = progOrder.by === "times" ? (progOrder.dir < 0 ? " ↓" : " ↑") : "";
+  return `<div class="prog-order" role="group" aria-label="${t("Order of the programme")}">${b("programme", t("As played"))}${b("times", t("Times played") + arrow, t("Press again to turn it round"))}${b("composer", t("Composer"))}</div>`;
+}
+// "Johann Strauß II." -> "strauss johann ii": by surname, then first name, then I. / II. / Jr. / Sr.
+function surnameKey(name) {
+  const m = name.match(/^(.*?)( (?:I|II|III|Jr|Sr)\.)?$/), w = m[1].split(" ");
+  return [w.pop(), ...w, (m[2] || "").trim()].join(" ").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+// One group per composer. A piece written by two brothers is not repeated nor split: it makes a group of its
+// own, right after the first of them, so that Johann II · both · Josef reads like the overlap it is.
+function composerGroups(c, positions) {
+  const groups = new Map();
+  positions.forEach(pos => {
+    const names = [...namesOf(PIECE.get(c.program.piece_id[pos - 1]))].sort((a, b) => surnameKey(a) < surnameKey(b) ? -1 : 1);
+    const key = names.map(surnameKey).join(" ~ ");
+    if (!groups.has(key)) groups.set(key, { key, names, list: [] });
+    groups.get(key).list.push(pos);
+  });
+  const out = [...groups.values()].sort((a, b) => a.key < b.key ? -1 : 1);
+  out.forEach(g => { g.shared = g.names.length > 1 ? 0 : out.filter(o => o.names.length > 1 && o.names.includes(g.names[0])).reduce((x, o) => x + o.list.length, 0); });
+  return out;
+}
+function groupHead(g) {
+  const n = g.list.length;
+  const count = g.names.length > 1 ? t(n === 1 ? "1 piece together" : "{n} pieces together", { n })
+    : t(n === 1 ? "1 piece" : "{n} pieces", { n }) + (g.shared ? " " + t(g.shared === 1 ? "+ 1 shared" : "+ {n} shared", { n: g.shared }) : "");
+  return `${g.names.map(esc).join(' <span class="amp">+</span> ')} <span class="part-src">· ${count}</span>`;
+}
 function drawConcert() {
   if (ANNOUNCED.has(state.year)) return drawAnnounced(ANNOUNCED.get(state.year));
   const c = BY_YEAR.get(state.year);
@@ -524,24 +557,41 @@ function drawConcert() {
       </dl>
       ${note ? `<p class="c-note">${esc(note)}</p>` : ""}
       <p class="tap-key">${t('Tap a <span class="e-conductor">conductor</span>, <span class="e-composer">composer</span>, <span class="e-form">form</span> or <span class="e-piece">piece</span> to light up its years.')}</p></div>`;
-  partsOf(c).forEach(part => {
-    html += `<section class="part${part.enc ? " zugaben" : ""}"><h2>${part.name}${partSource(c, part)}</h2><ol class="prog">`;
-    for (let pos = part.from; pos <= part.to; pos++) {
-      const p = PIECE.get(c.program.piece_id[pos - 1]);
-      const { t: title, op } = splitOp(p.piece);
-      const typeOn = k && k.kind === "type" && k.id === p.type;
-      html += `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}">
-          <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}</span>
-          <span class="sub">${namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
-        </li>`;
-    }
-    html += `</ol></section>`;
-  });
+  const n = Number(c.n_program);
+  const row = (pos, bis) => {
+    const p = PIECE.get(c.program.piece_id[pos - 1]);
+    const { t: title, op } = splitOp(p.piece);
+    const typeOn = k && k.kind === "type" && k.id === p.type;
+    return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}">
+        <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}${bis && pos > n ? ` <span class="tag tag-bis">${t("encore")}</span>` : ""}</span>
+        <span class="sub">${namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
+      </li>`;
+  };
+  const all = c.program.piece_id.map((_, x) => x + 1);
+  const section = (cls, head, list, bis) => `<section class="part${cls}"><h2>${head}</h2><ol class="prog">${list.map(pos => row(pos, bis)).join("")}</ol></section>`;
+  html += orderBar();
+  if (progOrder.by === "times") {
+    const count = pos => PLAYS.get(c.program.piece_id[pos - 1]).findIndex(x => x.year === c.year && x.pos === pos) + 1;
+    html += section("", progOrder.dir < 0 ? t("Most played first") : t("Least played first"), [...all].sort((x, y) => progOrder.dir * (count(x) - count(y)) || x - y), true);
+  } else if (progOrder.by === "composer") {
+    composerGroups(c, all).forEach(g => { html += section(" by-comp", groupHead(g), g.list, true); });
+  } else {
+    partsOf(c).forEach(part => {
+      html += section(part.enc ? " zugaben" : "", part.name + partSource(c, part), all.slice(part.from - 1, part.to), false);
+    });
+  }
   $("concert").innerHTML = html;
 }
 $("concert").addEventListener("click", e => {
   const sh = e.target.closest(".c-head > .share");
   if (sh) return shareUrl(location.origin + location.pathname + "#" + state.year, sh);
+  const ord = e.target.closest("[data-order]");
+  if (ord) {
+    const by = ord.dataset.order;
+    progOrder = { by, dir: by === "times" && progOrder.by === "times" ? -progOrder.dir : -1 };
+    drawConcert();
+    return $("concert").querySelector(`[data-order="${by}"]`).focus({ preventScroll: true });
+  }
   const comp = e.target.closest(".k-comp");
   if (comp) return go(state.year, { kind: "composer", id: Number(comp.dataset.cid) });
   const type = e.target.closest(".k-type");
