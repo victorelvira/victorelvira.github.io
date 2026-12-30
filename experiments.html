@@ -24,6 +24,7 @@
   .card:hover { transform: translateY(-3px); border-color: #38456a; }
   .frame { position: relative; aspect-ratio: 16 / 10; background: #03040a; }
   .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .frame::after { content: ""; position: absolute; inset: 0; } /* keep clicks on the card */
   .meta { padding: .9rem 1rem 1.1rem; }
   .meta h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
@@ -84,6 +85,24 @@
         <div class="meta">
           <h2>EnKF vs filtro de part&iacute;culas</h2>
           <p>El mismo Lorenz y las mismas observaciones, dos filtros: la elipse gaussiana del EnKF frente a la nube de part&iacute;culas.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/bach-846.html">
+        <div class="frame">
+          <iframe src="experiments/bach-846.html?embed" loading="lazy" title="Bach BWV 846 visualizado" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Bach &middot; El clave bien temperado</h2>
+          <p>El Preludio n.&ordm; 1 en Do mayor como espiral viva: cada nota gira hacia el ahora y suena. BWV 846.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/bach-846-3d.html">
+        <div class="frame">
+          <img src="experiments/bach-846-3d.jpg" loading="lazy" alt="Bach BWV 846 &middot; disco 3D" />
+        </div>
+        <div class="meta">
+          <h2>Bach &middot; Disco 3D</h2>
+          <p>El mismo preludio y fuga como un disco que puedes voltear: cada nota es una bola que se eleva y brilla al sonar. BWV 846.</p>
         </div>
       </a>
       <a class="card" href="experiments/lorenz-pf-3d.html">

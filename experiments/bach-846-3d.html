@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bach · Disco 3D BWV 846 · Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 210px;
+    padding: .9rem 1rem; display: grid; gap: .7rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .panel .sub { margin: -.35rem 0 .1rem; color: #7f8bb0; font-size: 11.5px; line-height: 1.35; }
+  .row { display: flex; gap: .5rem; align-items: center; }
+  .row button { flex: 1; padding: .5rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .tc { font-variant-numeric: tabular-nums; color: #aab4d6; font-size: 12px; text-align: center; }
+  .legend { display: grid; gap: .28rem; margin-top: .15rem; }
+  .legend .r { display: flex; align-items: center; gap: .5rem; }
+  .dot { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Bach &middot; Disco 3D</h3>
+    <div class="sub">Preludio y fuga BWV 846. &Aacute;ngulo = tiempo, radio = altura; cada bola se eleva y brilla al sonar.</div>
+    <div class="tc"><span id="tnow">0:00</span> / <span id="ttot">0:00</span></div>
+    <div class="row">
+      <button id="restart" title="Volver al principio">&#9198;&#65038;</button>
+      <button id="pause" title="Reproducir / Pausa">&#9654;</button>
+      <button id="sound" title="Sonido">&#128266;</button>
+    </div>
+    <div class="legend">
+      <div class="r"><span class="dot" style="background:rgb(120,170,255)"></span> Preludio</div>
+      <div class="r"><span class="dot" style="background:rgb(120,220,160)"></span> Fuga &middot; voz 1</div>
+      <div class="r"><span class="dot" style="background:rgb(255,170,90)"></span> Fuga &middot; voz 2</div>
+      <div class="r"><span class="dot" style="background:rgb(225,130,235)"></span> Fuga &middot; voz 3</div>
+      <div class="r"><span class="dot" style="background:rgb(240,205,90)"></span> Fuga &middot; voz 4</div>
+    </div>
+  </div>
+  <div class="hint">Arrastra para darle la vuelta al disco &middot; rueda para acercar</div>
+  <script src="vendor/p5.min.js"></script>
+  <script>
+  // Disco 3D del BWV 846: port en p5/WEBGL del visor 2D (misma idea que el Lorenz 3D del lab).
+  // Datos: tiempos reales del alineamiento (data/bach-846-mp3.json); audio local (gitignored, no publicado).
+  const VOICE = [[120,170,255],[120,220,160],[255,170,90],[225,130,235],[240,205,90],[255,110,140]];
+  const WIN = 5.0, LIFT = 48, FADE = 1.3;   // ventana de esferas (s), altura al sonar, caida tras sonar (s)
+  const embed = location.search.indexOf('embed') >= 0;
+
+  let DATA, NOTES = [], DUR = 1, MINP = 127, MAXP = 0;
+  let audioEl = null, audioReady = false, running = false, playT = 0, lastMs = 0;
+
+  function preload() { DATA = loadJSON('data/bach-846-mp3.json'); }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight, WEBGL);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1'; c.elt.style.touchAction = 'none';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
+    if (typeof sphereDetail === 'function') sphereDetail(12);
+    const arr = (DATA && DATA.notes) || [];
+    for (const a of arr) {
+      const n = { t: a[0], d: Math.min(a[1], 6), n: a[2], v: a[3] || 0 };
+      NOTES.push(n); if (n.n < MINP) MINP = n.n; if (n.n > MAXP) MAXP = n.n;
+    }
+    if (MAXP <= MINP) MAXP = MINP + 1;
+    DUR = (DATA && DATA.duration) || (NOTES.length ? NOTES[NOTES.length - 1].t + 2 : 1);
+    if (!embed) document.getElementById('ttot').textContent = fmt(DUR);
+    // grabacion local (NO publicada: gitignored). Si no esta, queda mudo pero el disco corre con reloj propio.
+    audioEl = new Audio();
+    audioEl.preload = 'auto';
+    audioEl.addEventListener('canplay', () => { audioReady = true; }, { once: true });
+    audioEl.addEventListener('error', () => { audioEl = null; }, { once: true });
+    audioEl.addEventListener('ended', () => { running = false; updateBtn(); });
+    audioEl.src = 'data/bach-846.mp3';
+    lastMs = performance.now();
+    const hint = document.querySelector('.hint');
+    if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 6500); }
+    if (embed) { running = true; playT = DUR * 0.3; }
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function fmt(s) { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + ('0' + (s % 60)).slice(-2); }
+  const Rout = () => Math.min(width, height) * 0.42;
+  const Rin = () => Rout() * 0.3;
+  const radOf = p => map(p, MINP, MAXP, Rin(), Rout());
+  const angOf = t => TWO_PI * t / DUR - HALF_PI;
+  function ring(r) { beginShape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * TWO_PI; vertex(r * Math.cos(a), 0, r * Math.sin(a)); } endShape(CLOSE); }
+
+  function draw() {
+    const now = performance.now(); const dt = Math.min((now - lastMs) / 1000, 0.1); lastMs = now;
+    if (audioEl && audioReady && !audioEl.paused) { playT = audioEl.currentTime; running = true; }
+    else if (running) { playT += dt; if (playT >= DUR) { playT = 0; if (audioEl) audioEl.currentTime = 0; } }
+    if (!embed) document.getElementById('tnow').textContent = fmt(playT);
+
+    background(3, 4, 10);
+    orbitControl(1.1, 1.1, 0.08);
+    rotateX(-0.95);                 // inclina el disco horizontal hacia el espectador
+    if (embed) rotateY(frameCount * 0.004);   // giro suave solo en la miniatura del lab
+
+    const Ro = Rout(), Ri = Rin();
+    // anillos guia (plano XZ)
+    push(); noFill(); stroke(120, 140, 190, 42); strokeWeight(1);
+    for (let g = 0; g <= 4; g++) ring(Ri + (Ro - Ri) * g / 4);
+    pop();
+
+    // imprenta: todas las notas como puntos tenues (el surco del disco)
+    push(); strokeWeight(3.2);
+    beginShape(POINTS);
+    for (let i = 0; i < NOTES.length; i++) {
+      const n = NOTES[i], a = angOf(n.t), r = radOf(n.n), c = VOICE[n.v % VOICE.length];
+      stroke(c[0], c[1], c[2], 55); vertex(r * Math.cos(a), 0, r * Math.sin(a));
+    }
+    endShape();
+    pop();
+
+    // aguja (ahora)
+    const pa = angOf(playT);
+    push(); stroke(255, 255, 255, 150); strokeWeight(2);
+    line(Ri * Math.cos(pa), -2, Ri * Math.sin(pa), Ro * Math.cos(pa), -2, Ro * Math.sin(pa)); pop();
+
+    // esferas: la ventana viva alrededor del ahora
+    ambientLight(74);
+    directionalLight(255, 255, 255, 0.4, 0.85, -0.3);
+    noStroke();
+    for (let i = 0; i < NOTES.length; i++) {
+      const n = NOTES[i], rel = playT - n.t;
+      if (rel < -WIN || rel > WIN) continue;
+      const sounding = (n.t <= playT && playT < n.t + n.d);
+      let lift = 0;
+      if (sounding) lift = LIFT;
+      else if (rel > 0 && rel < FADE) lift = LIFT * (1 - rel / FADE);
+      const a = angOf(n.t), r = radOf(n.n);
+      const x = r * Math.cos(a), z = r * Math.sin(a), y = -lift - 3;
+      const c = VOICE[n.v % VOICE.length];
+      let rad = 2.8 + Math.min(3.4, n.d * 2.2);
+      let b;                         // brillo segun pasado/futuro/sonando
+      if (sounding) b = 1;
+      else if (rel <= 0) b = 0.55 + 0.35 * (1 + rel / WIN);     // futuro: se aviva al acercarse
+      else b = Math.max(0.22, 1 - rel / WIN);                   // pasado: se apaga
+      push(); translate(x, y, z);
+      if (sounding) { rad *= 1.7; fill(255, 255, 255); }
+      else fill(c[0] * b, c[1] * b, c[2] * b);
+      sphere(rad);
+      pop();
+    }
+  }
+
+  // --- controles ---
+  function updateBtn() {
+    if (embed) return;
+    const run = audioEl ? (audioReady && !audioEl.paused) : running;
+    document.getElementById('pause').innerHTML = run ? '&#9208;&#65038;' : '&#9654;';
+  }
+  function togglePlay() {
+    if (audioEl && audioReady) { if (audioEl.paused) { audioEl.muted = false; audioEl.play().catch(() => {}); } else audioEl.pause(); }
+    else running = !running;
+    updateBtn();
+  }
+  if (!embed) {
+    document.getElementById('pause').addEventListener('click', togglePlay);
+    document.getElementById('restart').addEventListener('click', () => { playT = 0; if (audioEl) audioEl.currentTime = 0; });
+    document.getElementById('sound').addEventListener('click', e => {
+      if (!audioEl) return;
+      audioEl.muted = !audioEl.muted;
+      e.currentTarget.innerHTML = audioEl.muted ? '&#128263;' : '&#128266;';
+      if (!audioEl.muted && audioEl.paused) togglePlay();
+    });
+  }
+  </script>
+</body>
+</html>
