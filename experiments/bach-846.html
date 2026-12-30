@@ -629,7 +629,8 @@
   function loadMp3Notes(cb) {
     if (mp3Notes) { cb && cb(); return; }
     fetch('data/bach-846-mp3.json').then(r => r.json()).then(d => {
-      mp3Notes = d.notes.map(a => ({ t: a[0], d: a[1], n: a[2] })); mp3Dur = d.duration; cb && cb();
+      // tope de duracion: el alineamiento infla algunos offsets (notas de 10-23 s) -> no colgar notas
+      mp3Notes = d.notes.map(a => ({ t: a[0], d: Math.min(a[1], 6), n: a[2] })); mp3Dur = d.duration; cb && cb();
     }).catch(e => console.error('mp3 notes', e));
   }
   function setActive(which) {
