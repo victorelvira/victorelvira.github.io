@@ -96,6 +96,8 @@
     <div id="wheelCtrls">
       <div class="row"><button id="follow" class="on">Seguir el ahora</button></div>
       <div class="row"><button id="layout">Disposici&oacute;n: anillos</button></div>
+      <div class="lab"><span>Tama&ntilde;o</span></div>
+      <input id="size" type="range" min="0.5" max="2.5" value="1" step="0.1">
     </div>
     <div class="cap" id="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
   </div>
@@ -134,6 +136,7 @@
   let followNow = true;    // la rueda gira para mantener el "ahora" arriba
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
   let layout = 'rings';          // disposicion de la rueda: 'spiral' | 'rings' | 'bar' | 'estela'
+  let sizeMul = 1;               // tamano de las notas (ajustable)
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -346,34 +349,37 @@
       const rp = radius(p);
       const sounding = nt <= playT && playT < nt + d;
       let aa = angleFor(nt, phi);
-      let r, col, rad, alpha, glow = false;
+      // azul proporcional a la altura: grave = oscuro, agudo = claro
+      const bgt = 0.3 + 0.7 * Math.min(1, Math.max(0, (p - MINP) / ((MAXP - MINP) || 1)));
+      const BLU = Math.round(120 * bgt) + ',' + Math.round(165 * bgt) + ',' + Math.round(255 * bgt);
+      let r, col, rx, ry, alpha, glow = false;   // elipses verticales, mas pequenas
       if (sounding) {
-        r = rp; col = '255,255,255'; rad = 6.5; alpha = 1; glow = true;
+        r = rp; col = '255,255,255'; rx = 3.2; ry = 4.8; alpha = 1; glow = true;
       } else if (layout === 'estela') {
         if (nt > playT) {
           const ahead = nt - playT;
           if (ahead > 6) continue;                 // solo el futuro cercano
-          r = rp; col = '120,165,255'; rad = 3.2; alpha = 0.12 + 0.3 * (1 - ahead / 6);
+          r = rp; col = BLU; rx = 1.7; ry = 2.8; alpha = 0.12 + 0.3 * (1 - ahead / 6);
         } else {
           const age = playT - nt;
           if (age > LIFE) continue;                // ya desaparecio
           const k = age / LIFE;
           aa += k * 0.6;                            // deriva tangencial
           r = rp * (1 + k * 0.18);                  // se aleja un poco
-          col = '255,150,95'; rad = 4 - k * 2; alpha = 1 - k;
+          col = '255,150,95'; rx = 2.2 - k * 1.2; ry = 3.4 - k * 1.8; alpha = 1 - k;
         }
       } else if (nt > playT) {
         r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
-        col = '120,165,255'; rad = 3.4;
+        col = BLU; rx = 1.8; ry = 3.0;
         alpha = 0.3 + 0.55 * (1 - (nt - playT) / DUR);
       } else {
-        r = rp; col = '255,150,95'; rad = 3.2; alpha = 0.6;
+        r = rp; col = '255,150,95'; rx = 1.8; ry = 3.0; alpha = 0.6;
       }
       const x = cx + r * Math.cos(aa), y = cy + r * Math.sin(aa);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      if (glow) { ctx.shadowColor = 'rgba(180,205,255,.9)'; ctx.shadowBlur = 14; }
+      if (glow) { ctx.shadowColor = 'rgba(180,205,255,.9)'; ctx.shadowBlur = 12; }
       ctx.fillStyle = 'rgb(' + col + ')';
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, TWO_PI); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.5, rx * sizeMul), Math.max(0.5, ry * sizeMul), 0, 0, TWO_PI); ctx.fill();
       if (glow) ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
@@ -408,14 +414,29 @@
     for (let i = 0; i < NOTES.length; i++) {
       const nt = NOTES[i].t, p = NOTES[i].n, d = NOTES[i].d;
       if (nt + d < t0 || nt > t1) continue;
-      const x = xOf(nt), w = Math.max(2, d / span * plotW);
-      const y = yOf(p) - rowH * 0.42, h = Math.max(2, rowH * 0.84);
+      const x = xOf(nt);
+      const yC = yOf(p);
       const sounding = nt <= playT && playT < nt + d;
-      if (sounding) ctx.fillStyle = 'rgba(255,255,255,.96)';
-      else if (nt > playT) ctx.fillStyle = 'rgba(110,150,255,.75)';
-      else ctx.fillStyle = 'rgba(255,150,100,.6)';
-      ctx.fillRect(x, y, w, h);
+      const bgt = 0.4 + 0.6 * (p - MINP) / range;            // registro: grave oscuro, agudo claro
+      const hue = sounding ? '255,255,255'
+        : nt > playT ? Math.round(110 * bgt) + ',' + Math.round(150 * bgt) + ',255'
+        : '255,150,100';
+      // cola de sostenido: fina y tenue, recortada al area (evita barras kilometricas)
+      const xs = Math.max(padL, x), xe = Math.min(padL + plotW, xOf(nt + d));
+      if (xe > xs + 0.5) {
+        ctx.globalAlpha = sounding ? 0.45 : 0.22;
+        ctx.fillStyle = 'rgb(' + hue + ')';
+        ctx.fillRect(xs, yC - Math.max(1, rowH * 0.12), xe - xs, Math.max(2, rowH * 0.24));
+      }
+      // cabeza del ataque: marca clara en el onset (lo que lleva el rubato)
+      if (x >= padL - 2 && x <= padL + plotW) {
+        ctx.globalAlpha = sounding ? 1 : 0.9;
+        ctx.fillStyle = 'rgb(' + hue + ')';
+        const hh = Math.max(3, rowH * 0.72);
+        ctx.fillRect(Math.max(padL, x - 1.5), yC - hh / 2, 3, hh);
+      }
     }
+    ctx.globalAlpha = 1;
     const xp = xOf(playT);
     ctx.strokeStyle = 'rgba(180,205,255,.8)'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(xp, padT - 4); ctx.lineTo(xp, padT + plotH + 4); ctx.stroke();
@@ -520,8 +541,9 @@
     lastFrame = ts;
 
     if (version === 'mp3') {
-      // con grabacion cargada, el reloj lo gobierna el audio; sin ella, corre solo (mudo)
-      if (audioEl && mp3Ready) { playT = audioEl.currentTime || 0; running = !audioEl.paused; }
+      // durante el arrastre manda el scrub; con grabacion lista, el reloj lo gobierna el audio; sin ella, corre solo
+      if (scrubbing) { /* playT lo fija scrubBy */ }
+      else if (audioEl && mp3Ready) { playT = audioEl.currentTime || 0; running = !audioEl.paused; }
       else if (running) { playT += dt * speed; if (playT >= DUR) playT -= DUR; }
     } else if (running) {
       playT += dt * speed;
@@ -576,6 +598,23 @@
     playT = 0; audioPtr = 0;
     if (!embed) ttot.textContent = fmt(DUR);
   }
+  function bindAudio(a) {
+    a.addEventListener('ended', updatePauseIcon);
+    a.addEventListener('play', updatePauseIcon);
+    a.addEventListener('pause', updatePauseIcon);
+  }
+  // intenta cargar la grabacion local (NO publicada: gitignored). Si no esta (web publica), queda mudo.
+  function autoLoadAudio() {
+    if (audioEl) return;
+    const a = new Audio(); a.preload = 'auto'; a.muted = false;
+    bindAudio(a);
+    a.addEventListener('canplay', () => {       // listo: el reloj ya puede gobernarse por el audio
+      mp3Ready = true; a.playbackRate = speed; audioOn = true; setSoundLabel(); updatePauseIcon();
+    }, { once: true });
+    a.addEventListener('error', () => { audioEl = null; mp3Ready = false; }, { once: true });
+    audioEl = a;                                 // asignar YA, para que arrastre y sonido respondan
+    a.src = 'data/bach-846.mp3';
+  }
 
   function setup(data) {
     NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2] }));
@@ -596,8 +635,9 @@
     if (!embed) {                                   // por defecto, version MP3 (grabacion real)
       version = 'mp3';
       const vs = document.getElementById('version'); if (vs) vs.value = 'mp3';
-      const mr = document.getElementById('mp3row'); if (mr) mr.style.display = '';
+      const mr = document.getElementById('mp3row'); if (mr) mr.style.display = 'none';
       loadMp3Notes(() => setActive('mp3'));
+      autoLoadAudio();                              // la grabacion local se carga sola
     }
     const hint = document.querySelector('.hint');
     if (hint) { if (embed) hint.classList.add('gone'); else setTimeout(() => hint.classList.add('gone'), 7000); }
@@ -622,9 +662,9 @@
     versionSel.addEventListener('change', () => {
       version = versionSel.value;
       const isMp3 = version === 'mp3';
-      mp3row.style.display = isMp3 ? '' : 'none';
+      mp3row.style.display = 'none';                // sin friccion: la grabacion se carga sola
       if (audioEl) audioEl.pause();
-      if (isMp3) { running = false; loadMp3Notes(() => setActive('mp3')); }
+      if (isMp3) { running = false; loadMp3Notes(() => setActive('mp3')); autoLoadAudio(); }
       else { setActive('midi'); running = true; }
       setSoundLabel(); updatePauseIcon();
     });
@@ -660,6 +700,7 @@
       document.getElementById('spd').value = 1;
       document.getElementById('spdv').textContent = '1.0\u00d7';
     });
+    document.getElementById('size').addEventListener('input', e => { sizeMul = parseFloat(e.target.value); });
     document.getElementById('follow').addEventListener('click', e => {
       if (followNow) frozenPhi = -FREQ * playT - Math.PI / 2;
       followNow = !followNow;
@@ -673,8 +714,10 @@
     });
     document.getElementById('pause').addEventListener('click', () => {
       if (version === 'mp3') {
-        if (!audioEl || !mp3Ready) return;
-        if (audioEl.paused) audioEl.play(); else audioEl.pause();
+        if (!audioEl) return;
+        if (audioEl.paused) { audioEl.muted = false; audioOn = true; audioEl.play().catch(() => {}); }
+        else audioEl.pause();
+        setSoundLabel();
       } else { running = !running; }
       updatePauseIcon();
     });
@@ -684,8 +727,11 @@
     });
     document.getElementById('sound').addEventListener('click', () => {
       if (version === 'mp3') {
-        if (audioEl) { audioEl.muted = !audioEl.muted; audioOn = !audioEl.muted; }
-        setSoundLabel(); return;
+        if (!audioEl || !mp3Ready) return;          // sin grabacion local (web publica): solo visual
+        audioEl.muted = !audioEl.muted;
+        audioOn = !audioEl.muted;
+        if (!audioEl.muted && audioEl.paused) audioEl.play().catch(() => {});
+        setSoundLabel(); updatePauseIcon(); return;
       }
       audioOn = !audioOn;
       if (audioOn) {
@@ -728,8 +774,9 @@
     return Math.atan2((clientY - rect.top) - cy, (clientX - rect.left) - cx);
   }
   function scrubBy(dt) {
-    if (version === 'mp3') {
-      if (audioEl) audioEl.currentTime = Math.min(DUR, Math.max(0, (audioEl.currentTime || 0) + dt));
+    if (version === 'mp3') {                    // mueve el visual SIEMPRE y el audio si esta
+      playT = Math.min(DUR, Math.max(0, playT + dt));
+      if (audioEl) { try { audioEl.currentTime = playT; } catch (_) {} }
       return;
     }
     const prev = playT;
