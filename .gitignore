@@ -2,3 +2,7 @@
 
 # scraper/ETL de fiestas, nunca al repo
 fiestas_cantabria/pipeline/
+
+# macOS
+.DS_Store
+**/.DS_Store
