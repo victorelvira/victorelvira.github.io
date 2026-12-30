@@ -97,10 +97,11 @@
     <div id="wheelCtrls">
       <div class="row"><button id="follow" class="on">Seguir el ahora</button></div>
       <div class="row"><button id="layout">Disposici&oacute;n: anillos</button></div>
+      <div class="row"><button id="wcolor">Color: voz</button></div>
       <div class="lab"><span>Tama&ntilde;o</span></div>
       <input id="size" type="range" min="0.5" max="2.5" value="1" step="0.1">
     </div>
-    <div class="cap" id="cap">Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c&aacute;lidas en su anillo.</div>
+    <div class="cap" id="cap">Radio = altura del tono, &aacute;ngulo = tiempo. Color por voz o por altura (bot&oacute;n Color); al sonar destellan en blanco.</div>
   </div>
 
   <div class="transport">
@@ -138,6 +139,7 @@
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
   let layout = 'rings';          // disposicion de la rueda: 'spiral' | 'rings' | 'bar' | 'estela'
   let sizeMul = 1;               // tamano de las notas (ajustable)
+  let wheelColor = 'voz';        // color de la rueda: 'voz' | 'altura'
   let zoom = 1, panX = 0, panY = 0;   // zoom con rueda (zoom-al-cursor); 1 = vista completa
   let gridLevel = 0;             // rejilla: 0 off, 1 negras, 2 corcheas, 3 semicorcheas
   let gridTimes = [], gridDown = [], m2a = null;   // tiempos de rejilla (linea activa) y mapa MIDI->audio
@@ -367,9 +369,12 @@
       const rp = radius(p);
       const sounding = nt <= playT && playT < nt + d;
       let aa = angleFor(nt, phi);
-      // azul proporcional a la altura: grave = oscuro, agudo = claro
+      // color: por voz (canal) o azul proporcional a la altura (grave=oscuro, agudo=claro)
       const bgt = 0.3 + 0.7 * Math.min(1, Math.max(0, (p - MINP) / ((MAXP - MINP) || 1)));
-      const BLU = Math.round(120 * bgt) + ',' + Math.round(165 * bgt) + ',' + Math.round(255 * bgt);
+      const FUT = wheelColor === 'voz'
+        ? VOICECOL[(NOTES[i].v || 0) % VOICECOL.length]
+        : Math.round(120 * bgt) + ',' + Math.round(165 * bgt) + ',' + Math.round(255 * bgt);
+      const PAST = wheelColor === 'voz' ? FUT : '255,150,95';
       let r, col, rx, ry, alpha, glow = false;   // elipses verticales, mas pequenas
       if (sounding) {
         r = rp; col = '255,255,255'; rx = 3.2; ry = 4.8; alpha = 1; glow = true;
@@ -377,21 +382,21 @@
         if (nt > playT) {
           const ahead = nt - playT;
           if (ahead > 6) continue;                 // solo el futuro cercano
-          r = rp; col = BLU; rx = 1.7; ry = 2.8; alpha = 0.12 + 0.3 * (1 - ahead / 6);
+          r = rp; col = FUT; rx = 1.7; ry = 2.8; alpha = 0.12 + 0.3 * (1 - ahead / 6);
         } else {
           const age = playT - nt;
           if (age > LIFE) continue;                // ya desaparecio
           const k = age / LIFE;
           aa += k * 0.6;                            // deriva tangencial
           r = rp * (1 + k * 0.18);                  // se aleja un poco
-          col = '255,150,95'; rx = 2.2 - k * 1.2; ry = 3.4 - k * 1.8; alpha = 1 - k;
+          col = PAST; rx = 2.2 - k * 1.2; ry = 3.4 - k * 1.8; alpha = 1 - k;
         }
       } else if (nt > playT) {
         r = layout === 'spiral' ? rp * (DUR - nt + playT) / DUR : rp;
-        col = BLU; rx = 1.8; ry = 3.0;
+        col = FUT; rx = 1.8; ry = 3.0;
         alpha = 0.3 + 0.55 * (1 - (nt - playT) / DUR);
       } else {
-        r = rp; col = '255,150,95'; rx = 1.8; ry = 3.0; alpha = 0.6;
+        r = rp; col = PAST; rx = 1.8; ry = 3.0; alpha = 0.6;
       }
       const x = cx + r * Math.cos(aa), y = cy + r * Math.sin(aa);
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -716,7 +721,7 @@
   }
 
   const CAPS = {
-    wheel: 'Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c\u00e1lidas.',
+    wheel: 'Radio = altura del tono, \u00e1ngulo = tiempo. Color por voz o por altura (bot\u00f3n Color); al sonar destellan en blanco.',
     roll: 'Tiempo \u2192 derecha, tono \u2191. La l\u00ednea vertical es el ahora. Cada color = una voz (en la fuga, las cuatro).',
     chroma: '12 clases de tono en c\u00edrculo. Cada sector crece con lo que ha sonado en los \u00faltimos compases: la armon\u00eda.',
     ssm: 'Cada punto compara dos instantes de la pieza: claro = parecido. Los bloques y diagonales son repeticiones.'
@@ -772,6 +777,10 @@
       document.getElementById('spdv').textContent = '1.0\u00d7';
     });
     document.getElementById('size').addEventListener('input', e => { sizeMul = parseFloat(e.target.value); });
+    document.getElementById('wcolor').addEventListener('click', e => {
+      wheelColor = wheelColor === 'voz' ? 'altura' : 'voz';
+      e.target.textContent = 'Color: ' + wheelColor;
+    });
     document.getElementById('grid').addEventListener('click', e => {
       gridLevel = (gridLevel + 1) % 4;
       e.target.textContent = 'Rejilla: ' + ['off', 'negras', 'corcheas', 'semicorcheas'][gridLevel];
