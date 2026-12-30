@@ -87,6 +87,7 @@
         <option value="roll">Piano-roll</option>
         <option value="chroma">Cromagrama</option>
         <option value="ssm">Auto-similitud (SSM)</option>
+        <option value="ioi">Ritmo (IOI)</option>
       </select>
     </div>
     <div class="ctrl">
@@ -578,6 +579,82 @@
     scrubPxPerSec = size / DUR;
   }
 
+  // ======== VISTA: HISTOGRAMA DE IOI (ritmo) ========
+  const IOIMAX = 1.3, IOIBW = 0.025;      // s: rango y ancho de cada barra
+  let ioiData = null;
+  function iois(notes) {                   // intervalos entre ataques distintos (acordes fusionados)
+    if (!notes || !notes.length) return null;
+    const on = notes.map(n => n.t).sort((a, b) => a - b);
+    const uniq = [];
+    for (const t of on) if (!uniq.length || t - uniq[uniq.length - 1] > 0.025) uniq.push(t);
+    const nb = Math.ceil(IOIMAX / IOIBW);
+    const h = new Float64Array(nb); let tot = 0;
+    for (let i = 1; i < uniq.length; i++) {
+      const g = uniq[i] - uniq[i - 1];
+      if (g > 0 && g < IOIMAX) { h[Math.floor(g / IOIBW)]++; tot++; }
+    }
+    return { h, tot, nb };
+  }
+  function buildIOI() {
+    ioiData = { midi: iois(midiNotes), mp3: iois(mp3Notes), nMp3: mp3Notes ? mp3Notes.length : 0 };
+  }
+  function drawIOI() {
+    if (!ioiData || ioiData.nMp3 !== (mp3Notes ? mp3Notes.length : 0)) buildIOI();
+    const d = ioiData; if (!d || !d.midi) return;
+    const L = 52, Rt = W - 24, top = 44, bot = H - 104;
+    const pw = Rt - L, ph = bot - top;
+    const dens = hh => { const o = new Float64Array(hh.nb); const t = hh.tot || 1; for (let i = 0; i < hh.nb; i++) o[i] = hh.h[i] / t; return o; };
+    const dm = dens(d.midi), dp = d.mp3 ? dens(d.mp3) : null;
+    let mx = 0; for (let i = 0; i < d.midi.nb; i++) { mx = Math.max(mx, dm[i]); if (dp) mx = Math.max(mx, dp[i]); }
+    mx = mx || 1;
+    // ejes + rejilla vertical cada 0.25 s
+    ctx.strokeStyle = 'rgba(120,140,190,.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, top); ctx.lineTo(L, bot); ctx.lineTo(Rt, bot); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,165,205,.7)'; ctx.font = '11px system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    for (let s = 0; s <= IOIMAX + 1e-6; s += 0.25) {
+      const x = L + (s / IOIMAX) * pw;
+      ctx.strokeStyle = 'rgba(120,140,190,.10)';
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+      ctx.fillText(s.toFixed(2) + 's', x, bot + 16);
+    }
+    // barras (densidad: comparables aunque difiera el n.o de notas)
+    const bw = pw / d.midi.nb;
+    const bars = (arr, col, a) => {
+      ctx.fillStyle = 'rgba(' + col + ',' + a + ')';
+      for (let i = 0; i < arr.length; i++) {
+        const hv = arr[i] / mx * ph; if (hv <= 0) continue;
+        ctx.fillRect(L + i * bw, bot - hv, Math.max(1, bw - 1), hv);
+      }
+    };
+    if (dp) bars(dp, '255,170,90', 0.6);     // Gould (real)
+    bars(dm, '120,160,235', 0.6);            // MIDI (nominal)
+    // marcador del IOI que acaba de sonar
+    const on = NOTES.map(n => n.t).sort((a, b) => a - b);
+    let pa = -1, pb = -1;
+    for (let i = 0; i < on.length; i++) { if (on[i] > playT) break; if (pb < 0 || on[i] - pb > 0.025) { pa = pb; pb = on[i]; } }
+    if (pa >= 0 && pb > pa) {
+      const g = pb - pa;
+      if (g < IOIMAX) {
+        const x = L + (g / IOIMAX) * pw;
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, top - 4); ctx.lineTo(x, bot); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('ahora: ' + Math.round(g * 1000) + ' ms', x, top - 8);
+      }
+    }
+    // leyenda (arriba a la izquierda, con fondo para leerse sobre las barras)
+    const lx = L, ly = 50;
+    ctx.fillStyle = 'rgba(3,4,10,.62)'; ctx.fillRect(lx - 6, ly - 8, 150, 48);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '12px system-ui';
+    ctx.fillStyle = 'rgba(120,160,235,.95)'; ctx.fillRect(lx, ly, 12, 12);
+    ctx.fillStyle = 'rgba(210,218,240,.9)'; ctx.fillText('MIDI (nominal)', lx + 18, ly + 6);
+    ctx.fillStyle = 'rgba(255,170,90,.95)'; ctx.fillRect(lx, ly + 20, 12, 12);
+    ctx.fillStyle = 'rgba(210,218,240,.9)'; ctx.fillText('Gould (real)', lx + 18, ly + 26);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    scrubPxPerSec = 0;
+  }
+
   // ---- bucle ----
   function frame(ts) {
     requestAnimationFrame(frame);
@@ -610,6 +687,7 @@
     else if (view === 'roll') drawRoll();
     else if (view === 'chroma') drawChroma();
     else if (view === 'ssm') drawSSM();
+    else if (view === 'ioi') drawIOI();
 
     if (!embed) updateSeek();
   }
@@ -724,7 +802,8 @@
     wheel: 'Radio = altura del tono, \u00e1ngulo = tiempo. Color por voz o por altura (bot\u00f3n Color); al sonar destellan en blanco.',
     roll: 'Tiempo \u2192 derecha, tono \u2191. La l\u00ednea vertical es el ahora. Cada color = una voz (en la fuga, las cuatro).',
     chroma: '12 clases de tono en c\u00edrculo. Cada sector crece con lo que ha sonado en los \u00faltimos compases: la armon\u00eda.',
-    ssm: 'Cada punto compara dos instantes de la pieza: claro = parecido. Los bloques y diagonales son repeticiones.'
+    ssm: 'Cada punto compara dos instantes de la pieza: claro = parecido. Los bloques y diagonales son repeticiones.',
+    ioi: 'Cu\u00e1ntas veces aparece cada intervalo entre ataques. El MIDI lo clava en la rejilla; Gould lo reparte: eso es el rubato.'
   };
 
   if (!embed) {
@@ -763,7 +842,7 @@
       view = viewSel.value;
       wheelCtrls.style.display = view === 'wheel' ? '' : 'none';
       capEl.textContent = CAPS[view];
-      scrubMode = view === 'wheel' ? 'angle' : view === 'chroma' ? 'none' : 'x';
+      scrubMode = view === 'wheel' ? 'angle' : (view === 'chroma' || view === 'ioi') ? 'none' : 'x';
       cv.style.cursor = scrubMode === 'none' ? 'default' : 'grab';
     });
     document.getElementById('spd').addEventListener('input', e => {
@@ -775,6 +854,7 @@
       speed = 1;
       document.getElementById('spd').value = 1;
       document.getElementById('spdv').textContent = '1.0\u00d7';
+      if (version === 'mp3' && audioEl) audioEl.playbackRate = 1;   // tambien al audio
     });
     document.getElementById('size').addEventListener('input', e => { sizeMul = parseFloat(e.target.value); });
     document.getElementById('wcolor').addEventListener('click', e => {
