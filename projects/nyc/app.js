@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.8.6";
-const BUILD_AT = "2026-11-01 23:28";
+const DATA_V = "1.9.0";
+const BUILD_AT = "2026-12-30 22:31";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -392,7 +392,10 @@ function pieceAside(c, pos) {
   if (idx === 0 && plays.length === 1 && c.year < CONCERTS[N - 1].year) return ` <button type="button" class="chip k k-new${on}" title="${t("Played at the New Year's Concert this once only: see this year's new pieces")}">${t("only time")}</button>`;
   if (idx === 0) return ` <button type="button" class="chip k k-new${on}" title="${t("First time this piece was played at the New Year's Concert: see this year's new pieces")}">${t("new")}</button>`;
   const gap = c.year - plays[idx - 1].year;
-  return gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap })}</span>` : "";
+  // every other line says which time it is, counting this concert (Víctor, 2026-12-30)
+  const nth = ordinal(idx + 1, true);
+  const count = ` <span class="tag tag-nth" title="${t("The {nth} time this piece is played at the New Year's Concert", { nth })}">${t("{nth} time", { nth })}</span>`;
+  return count + (gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap })}</span>` : "");
 }
 function composerAside(c, name) {
   if (FIRST_YEAR_OF_NAME.get(name) !== c.year) return "";
@@ -453,7 +456,8 @@ function lineSource(c, pos) {
   const page = c.source ? `<a href="${esc(c.source)}" target="_blank" rel="noopener">${t("the Vienna Philharmonic's page")}</a>` : t("the Vienna Philharmonic's page");
   if (!o) return t("listed on {page}", { page });
   const how = o.from === "wikipedia_de"
-    ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${t("German Wikipedia")}</a>` : t("added by hand, no second source yet");
+    ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${t("German Wikipedia")}</a>`
+    : o.from === "zdf" ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${t("the ZDF broadcast page")}</a>` : t("added by hand, no second source yet");
   return t("not on {page}; {how}", { page, how }) + (o.disc ? t(", confirmed by the official recording") : "");
 }
 function partSource(c, part) {
@@ -464,8 +468,8 @@ function partSource(c, part) {
     for (let p = part.from; p <= part.to; p++) if ((meta.origin || {})[p]) o.push(meta.origin[p]);
     if (o.length) {
       const all = o.length === part.to - part.from + 1 ? t("not listed by the orchestra") : t("{n} not listed by the orchestra", { n: o.length });
-      const wiki = o.some(x => x.from === "wikipedia_de"), hand = o.some(x => x.from === "hand"), disc = o.every(x => x.disc);
-      bits.push(`${all}: ${yearsList([wiki ? "Wikipedia (de)" : "", hand ? t("added by hand") : ""].filter(Boolean))}${disc ? t(", confirmed by the recording") : ""}`);
+      const wiki = o.some(x => x.from === "wikipedia_de"), zdf = o.some(x => x.from === "zdf"), hand = o.some(x => x.from === "hand"), disc = o.every(x => x.disc);
+      bits.push(`${all}: ${yearsList([wiki ? "Wikipedia (de)" : "", zdf ? "ZDF" : "", hand ? t("added by hand") : ""].filter(Boolean))}${disc ? t(", confirmed by the recording") : ""}`);
     }
   }
   return bits.length ? ` <span class="part-src">· ${esc(bits.join(" · "))}</span>` : "";
@@ -497,12 +501,14 @@ function drawConcert() {
   const meta = META[c.year] || {};
   const origin = Object.values(meta.origin || {});
   const fromWiki = origin.filter(o => o.from === "wikipedia_de").length;
+  const fromZdf = origin.filter(o => o.from === "zdf");
   const disc = (typeof recordings === "object" && recordings.discs || {})[c.year];
   const role = what => ` <span class="role">(${what})</span>`;
   const wikiRoles = [meta.parts_source ? t("parts") : "", fromWiki ? (fromWiki > 1 ? t("{n} encores", { n: fromWiki }) : t("1 encore")) : ""].filter(Boolean);
   const links = [c.source ? `<a href="${esc(c.source)}" target="_blank" rel="noopener">${t("Vienna Philharmonic")}</a>${role(t("programme"))}` : "",
     w.en ? `<a href="${esc(w.en)}" target="_blank" rel="noopener">Wikipedia</a>` : "",
     w.de ? `<a href="${esc(w.de)}" target="_blank" rel="noopener">Wikipedia (de)</a>${wikiRoles.length ? role(wikiRoles.join(", ")) : ""}` : "",
+    fromZdf.length ? `<a href="${esc(fromZdf[0].url)}" target="_blank" rel="noopener">ZDF</a>${role(fromZdf.length > 1 ? t("{n} encores", { n: fromZdf.length }) : t("1 encore"))}` : "",
     disc ? `<a href="${esc(disc.url)}" target="_blank" rel="noopener">${t("official recording")}</a>${role(t("durations"))}` : ""].filter(Boolean);
   let html = `<div class="c-head">${shareButton(t("Share this concert"))}
       <h1>${c.year} <span class="date">${esc(day)}</span></h1>

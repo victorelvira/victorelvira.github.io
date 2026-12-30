@@ -172,11 +172,14 @@ ol.prog { list-style: none; margin: 0; padding: 0; }
 /* the number sits flush with "Part 1", close to the title and on its baseline; the opus follows the title */
 .prog .row { display: grid; grid-template-columns: 1.35em minmax(0, 1fr); gap: var(--sp-1) 6px; padding: var(--sp-2) 0;
   border-bottom: 1px solid var(--line); cursor: pointer; border-radius: var(--radius-s); }
-.prog .row:hover, .prog .row:focus-visible { background: var(--chip); outline: none; }
+/* the line opens the piece, so it lights in the piece's blue; over a chip (composer, form…) the click is the chip's, and the line goes back */
+.prog .row:hover, .prog .row:focus-visible { background: color-mix(in srgb, var(--c-piece) 8%, var(--paper)); outline: none; }
+.prog .row:not(.hl):has(button:hover) { background: none; }
+.prog .row:hover:not(:has(button:hover)) .tag-nth, .prog .row:focus-visible .tag-nth { background: color-mix(in srgb, var(--c-piece) 18%, var(--paper)); }
 .prog .row.hl { background: var(--gold-soft); }
 .prog .row .n { color: var(--gold); font-weight: 600; font-size: var(--fs-m); font-variant-numeric: tabular-nums; text-align: left; align-self: baseline; }
 .prog .row .t { font-size: var(--fs-m); line-height: 1.35; color: var(--c-piece); align-self: baseline; }
-.prog .row .op { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prog .row .op { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .prog .row .sub { grid-column: 2 / 3; font-size: var(--fs-m); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; }
 .prog .row .chip { font-size: inherit; }
 
@@ -215,6 +218,9 @@ ol.prog { list-style: none; margin: 0; padding: 0; }
 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted); white-space: nowrap; }
 .tag::before { content: "●"; font-size: .8em; margin-right: 3px; vertical-align: .05em; }
 .tag-back::before { content: "○"; }
+/* which time the piece is played: a blue label with square corners, so it is not taken for a chip (it cannot be clicked) */
+.tag-nth { display: inline-block; padding: 0 5px; border-radius: 3px; line-height: 1.4; color: var(--c-piece); background: color-mix(in srgb, var(--c-piece) 9%, var(--paper)); font-variant-numeric: tabular-nums; }
+.tag-nth::before { content: none; }
 .tag-new { color: var(--gold); }
 .tag-piece { color: var(--c-piece); }
 .tag-comp { color: var(--c-composer); }

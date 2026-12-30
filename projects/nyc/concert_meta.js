@@ -1027,6 +1027,23 @@ var concert_meta = {
   },
   "2027": {
     "title": "New Year's Concert",
-    "date": "2027-01-01"
+    "date": "2027-01-01",
+    "origin": {
+      "19": {
+        "from": "zdf",
+        "url": "https://www.zdf.de/konzerte/neujahrskonzert-der-wiener-philharmoniker-2027-movie-100",
+        "disc": false
+      },
+      "20": {
+        "from": "zdf",
+        "url": "https://www.zdf.de/konzerte/neujahrskonzert-der-wiener-philharmoniker-2027-movie-100",
+        "disc": false
+      },
+      "21": {
+        "from": "zdf",
+        "url": "https://www.zdf.de/konzerte/neujahrskonzert-der-wiener-philharmoniker-2027-movie-100",
+        "disc": false
+      }
+    }
   }
 };
