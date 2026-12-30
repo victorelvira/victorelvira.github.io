@@ -85,7 +85,7 @@
     if (typeof sphereDetail === 'function') sphereDetail(12);
     const arr = (DATA && DATA.notes) || [];
     for (const a of arr) {
-      const n = { t: a[0], d: Math.min(a[1], 6), n: a[2], v: a[3] || 0 };
+      const n = { t: a[0], d: a[1], n: a[2], v: a[3] || 0 };
       NOTES.push(n); if (n.n < MINP) MINP = n.n; if (n.n > MAXP) MAXP = n.n;
     }
     if (MAXP <= MINP) MAXP = MINP + 1;
