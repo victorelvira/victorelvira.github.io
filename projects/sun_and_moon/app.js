@@ -1,15 +1,16 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.9.1';
-import { track } from './counts.js?v=0.9.1';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.9.1';
-import { phase, mod, RAD } from './astro.mjs?v=0.9.1';
-import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan } from './events.mjs?v=0.9.1';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.9.1';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.9.1';
-import { paint, names } from './scene.mjs?v=0.9.1';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.9.1';
+import './tips.js?v=0.10.0';
+import { track } from './counts.js?v=0.10.0';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.10.0';
+import { phase, mod, RAD } from './astro.mjs?v=0.10.0';
+import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.10.0';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.10.0';
+import { openHouse, redrawHouse } from './house.js?v=0.10.0';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.10.0';
+import { paint, names } from './scene.mjs?v=0.10.0';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.10.0';
 
-const DATA_V = '0.9.1', BUILD_AT = '2026-12-30 00:03';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.10.0', BUILD_AT = '2026-12-30 01:11';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -24,7 +25,7 @@ const REACH = 150000, NEAR = 40;      // metres: how far the terrain is read, an
 const $ = id => document.getElementById(id);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 const S = { ...PLACES[0], eyes: 2, date: '', minute: 0, az: 270, fov: 100, alt: 9, H: null, sky: null, ev: null, year: null, all: null,
-  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', base: 'streets', light: 'auto', near: false };
+  target: null, body: 'sun', margin: 1, full: false, side: 'set', tap: 'point', base: 'streets', light: 'auto', near: false, last: 1439, cmp: null };
 
 /* ---------- local time, numbers and names ---------- */
 const clocks = {};
@@ -46,15 +47,18 @@ const point = az => { const p = POINTS[Math.round(az / 22.5) % 16]; return lang 
 const now = () => S.d0 + S.minute * MIN;
 
 /* ---------- the day ---------- */
+const EDGE = 360;                     // minutes of the day before and of the next that the slider shows
 function track24(body, a, b) { const r = []; for (let x = a; x <= b; x += 4 * MIN) { const p = S.sky.pos(body, x); r.push([p.az, p.app, x]); } return r; }
 function computeDay() {
   S.d0 = dayStart(S.date); S.d1 = dayStart(addDays(S.date, 1));
-  $('time').max = Math.round((S.d1 - S.d0) / MIN) - 1; S.minute = Math.min(S.minute, +$('time').max);
+  S.last = Math.round((S.d1 - S.d0) / MIN) - 1; S.minute = Math.max(0, Math.min(S.minute, S.last)); $('time').min = -EDGE; $('time').max = S.last + EDGE;   // the slider reaches into both neighbours
+  for (const [id, n] of [['day-before', -1], ['day-after', 1]]) $(id).textContent = n < 0 ? '‹ ' + human(addDays(S.date, n)) : human(addDays(S.date, n)) + ' ›';
+  $('day-now').textContent = human(S.date, { weekday: 'long' });
   S.sky = skyAt(S.lat, S.lon, S.H);
   const y = S.date.slice(0, 4), solstice = d => { const x = dayStart(y + d); return track24('sun', x, x + 864e5); };
-  S.paths = { sun: track24('sun', S.d0, S.d1), moon: track24('moon', S.d0, S.d1), solstices: [solstice('-06-21'), solstice('-12-21')] };
+  S.paths = { sun: track24('sun', S.d0, S.d1), moon: track24('moon', S.d0, S.d1), more: ['sun', 'moon'].flatMap(b => [track24(b, S.d0 - EDGE * MIN, S.d0), track24(b, S.d1, S.d1 + EDGE * MIN)]), solstices: [solstice('-06-21'), solstice('-12-21')] };
   S.ev = S.H ? { sun: S.sky.day('sun', S.d0, S.d1, MIN), moon: S.sky.day('moon', S.d0, S.d1, MIN) } : null;
-  drawCards(); draw();
+  computeCompare(); drawCards(); draw();
 }
 
 // What stands above the map changes height with every new point: whoever is looking at the map must not see it jump.
@@ -159,17 +163,19 @@ function drawPanorama() {
   const [g, W, h] = prepare('pano'), v = lens(W, h), ms = now(), s = S.sky.pos('sun', ms), m = S.sky.pos('moon', ms), light = S.light === 'day' ? 40 : S.light === 'night' ? -20 : s.app, [c1, c2] = skyColours(light);
   const gr = g.createLinearGradient(0, Math.min(0, v.Y(35)), 0, v.Y(0)); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, h);
   const paths = () => {
+    if (S.cmp) return drawCompared(g, W, v);
+    g.lineWidth = 1.2; for (const [i, c] of S.paths.more.entries()) { g.strokeStyle = i < 2 ? 'rgba(242,169,0,.5)' : 'rgba(143,159,224,.6)'; line(g, W, v, c); g.stroke(); }
     g.lineWidth = 1.2; g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,240,200,.75)'; for (const c of S.paths.solstices) { line(g, W, v, c); g.stroke(); } g.setLineDash([]);
     g.lineWidth = 2; g.strokeStyle = MOON; line(g, W, v, S.paths.moon); g.stroke(); g.strokeStyle = SUN; line(g, W, v, S.paths.sun); g.stroke();
   };
   paths(); g.font = `11px ${FONT}`; g.textAlign = 'center';
-  for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (let x = S.d0; x < S.d1; x += 60 * MIN) {
+  if (!S.cmp) for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (let x = S.d0; x < S.d1; x += 60 * MIN) {
     const p = S.sky.pos(body, x), px = v.X(p.az), py = v.Y(p.app); if (px < 0 || px > W || (S.H && p.app < skyline(S.H, p.az))) continue;
     g.fillStyle = colour; g.beginPath(); g.arc(px, py, 3, 0, 7); g.fill(); g.fillStyle = light > -4 ? INK : '#e8ecf5'; g.fillText(parts(x).hour + 'h', px, py - 7);
   }
   const xs = v.X(s.az), ys = v.Y(s.app), rs = Math.max(ICON, s.r * v.ppd);
-  if (s.app > -3 && light > -4) { const glow = g.createRadialGradient(xs, ys, rs, xs, ys, rs * 7 + 25); glow.addColorStop(0, 'rgba(255,236,170,.85)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, h); }
-  const bodies = () => { drawMoon(g, v.X(m.az), v.Y(m.app), Math.max(ICON, m.r * v.ppd), ms, m); drawSun(g, xs, ys, s.r * v.ppd); };
+  if (!S.cmp && s.app > -3 && light > -4) { const glow = g.createRadialGradient(xs, ys, rs, xs, ys, rs * 7 + 25); glow.addColorStop(0, 'rgba(255,236,170,.85)'); glow.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, h); }
+  const bodies = () => { if (S.cmp) return drawSuns(g, W, v); drawMoon(g, v.X(m.az), v.Y(m.app), Math.max(ICON, m.r * v.ppd), ms, m); drawSun(g, xs, ys, s.r * v.ppd); };
   bodies();
   if (S.H) {
     const H = S.H, w = 360 * v.ppd, x0 = W / 2 - mod(S.az, 360) * v.ppd;
@@ -179,9 +185,8 @@ function drawPanorama() {
     g.globalAlpha = .28; paths(); g.globalAlpha = .45; bodies(); g.restore();   // under the ground, faint: where they are now
     if (S.near) drawThings(g, W, v);
     outline(g, W, h, v, H.open); g.strokeStyle = 'rgba(15,22,30,.55)'; g.lineWidth = 1; g.stroke();
-    drawSpans(g, W, v);
-    drawNames(g, W, v);
-    for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
+    if (!S.cmp) { drawSpans(g, W, v); drawNames(g, W, v); }
+    if (!S.cmp) for (const [body, colour] of [['sun', SUN], ['moon', MOON]]) for (const side of ['rise', 'set']) {
       const x = S.ev?.[body][side]; if (!x) continue; const px = v.X(x.az), py = v.Y(skyline(H, x.az)); if (px < 0 || px > W) continue;
       g.fillStyle = colour; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 6, py + 11); g.lineTo(px + 6, py + 11); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.fillText(hhmm(x.t), px, py + 24);
@@ -195,21 +200,65 @@ function drawPanorama() {
   g.fillStyle = 'rgba(15,22,30,.6)'; g.fillRect(0, h - 20, W, 20); g.fillStyle = '#fff';
   const step = [1, 2, 5, 10, 15, 30, 45].find(p => p * v.ppd > 46) || 90;
   for (let a = Math.ceil((S.az - S.fov / 2) / step) * step; a < S.az + S.fov / 2; a += step) { const b = mod(a, 360); g.fillText(b % 22.5 === 0 ? `${point(b)} ${b}°` : b + '°', W / 2 + (a - S.az) * v.ppd, h - 6); }
-  $('clock').textContent = hhmm(ms); $('time').value = S.minute;
+  $('clock').innerHTML = `${hhmm(ms)}<small>${S.cmp ? '' : human(dateOf(ms))}</small>`; $('time').value = S.minute;
   const state = (body, p) => !S.H ? '' : S.sky.clear(body, ms) > 0 ? t('in sight') : p.app > 0 ? t('behind the terrain') : t('below the horizon');
   const say = (name, body, p) => fill(t('{name}: bearing {az}°, altitude {alt}°'), { name, az: num(p.az), alt: num(p.app) }) + (S.H ? `, ${state(body, p)}.` : '.');
   $('status').textContent = say(t('Sun'), 'sun', s) + ' ' + say(t('Moon'), 'moon', m);
 }
+
+/* ---------- several days at once ---------- */
+const MOST = 40, RAMP = [[43, 58, 158], [138, 47, 160], [214, 51, 108], [242, 113, 28], [255, 208, 46]], LOOSE = ['#ffd02e', '#d6336c', '#1b2a80', '#2e8b3d', '#f2711c', '#8a2fa0', '#ffffff', '#111111'];
+const ramp = u => { const x = u * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(x)); return `rgb(${RAMP[i].map((c, k) => Math.round(c + (RAMP[i + 1][k] - c) * (x - i)))})`; };
+function computeCompare() {
+  const c = S.cmp; if (!c) return; const dates = c.mode === 'range' ? spread(c.a, c.b, MOST) : c.dates, key = [S.lat, S.lon, S.tz, S.near, !!S.H, c.mode, ...dates].join();
+  if (c.key !== key) {
+    c.key = key; c.list = dates.map((date, i) => { const a = dayStart(date), b = dayStart(addDays(date, 1)), path = track24('sun', a, b); return { date, a, path, zone: offset(a + 432e5), colour: c.mode === 'range' ? ramp(dates.length > 1 ? i / (dates.length - 1) : 1) : LOOSE[i % LOOSE.length], top: Math.max(...path.map(p => p[1])) }; });
+    for (const x of c.mode === 'range' ? new Set([c.list[0], c.list.at(-1)]) : c.list) x.ev = S.H ? S.sky.day('sun', x.a, dayStart(addDays(x.date, 1)), 2 * MIN) : null;
+  }
+  showCompare();
+}
+function drawCompared(g, W, v) {
+  const loose = S.cmp.mode === 'dates'; g.save(); g.setLineDash([]);
+  for (const x of S.cmp.list) { line(g, W, v, x.path); if (loose) { g.lineWidth = 4.5; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke(); } g.lineWidth = loose ? 2.5 : 1.6; g.strokeStyle = x.colour; g.stroke(); }
+  g.restore();
+}
+// Every sun at the same time of the clock, joined by a line: over a whole year it is the figure of eight photographers look for.
+function drawSuns(g, W, v) {
+  const { list, mode } = S.cmp, loose = mode === 'dates', q = list.map(x => { const p = S.sky.pos('sun', x.a + S.minute * MIN); return { ...x, x: v.X(p.az), y: v.Y(p.app) }; }); g.save(); g.setLineDash([]);
+  if (!loose) { g.beginPath(); q.forEach((p, i) => { const b = q[i - 1]; b && b.zone === p.zone && Math.abs(b.x - p.x) < W / 3 ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); }
+  for (const p of q) { g.beginPath(); g.arc(p.x, p.y, loose ? 10 : 5, 0, 7); g.fillStyle = p.colour; g.fill(); g.lineWidth = loose ? 2 : 1; g.strokeStyle = p.colour === '#ffffff' ? '#111' : '#fff'; g.stroke(); }
+  g.font = `600 12px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(15,22,30,.85)'; g.fillStyle = '#fff'; const put = [];
+  for (const p of loose ? q : [q[0], q.at(-1)]) { let y = p.y - 16; while (put.some(o => Math.abs(o.x - p.x) < 56 && Math.abs(o.y - y) < 15)) y -= 15; put.push({ x: p.x, y }); g.strokeText(human(p.date), p.x, y); g.fillText(human(p.date), p.x, y); }
+  g.restore(); g.font = `11px ${FONT}`; g.textAlign = 'center';
+}
+function showCompare() {
+  const c = S.cmp; $('compare').setAttribute('aria-pressed', String(!!c)); $('compare-box').hidden = !c; if (!c) return;
+  for (const b of document.querySelectorAll('[data-compare]')) b.setAttribute('aria-pressed', String(b.dataset.compare === c.mode));
+  $('compare-range').hidden = c.mode !== 'range'; $('compare-dates').hidden = c.mode !== 'dates'; $('compare-a').value = c.a; $('compare-b').value = c.b;
+  const loose = c.mode === 'dates', rows = loose ? c.list : [...new Set([c.list[0], c.list.at(-1)])];
+  $('compare-list').innerHTML = rows.map((x, i) => `<li><i style="background:${x.colour}"></i><b>${human(x.date, { year: 'numeric' })}</b> <span>${[x.ev?.rise && fill(t('appears {at}'), { at: hhmm(x.ev.rise.t) }), x.ev?.set && fill(t('hides {at}'), { at: hhmm(x.ev.set.t) }), fill(t('highest {n}°'), { n: Math.round(x.top) })].filter(Boolean).join(', ')}</span>${loose && c.list.length > 1 ? `<button type="button" class="link" data-off="${i}" aria-label="${t('Remove')}">✕</button>` : ''}</li>`).join('');
+  const days = Math.round(Math.abs(Date.parse(c.b) - Date.parse(c.a)) / 864e5) + 1;
+  $('compare-note').textContent = loose ? t('Move the time: every sun moves at once.') : (days > c.list.length ? fill(t('{n} paths, about one every {k} days. '), { n: c.list.length, k: num((days - 1) / (c.list.length - 1), 0) }) : fill(t('{n} paths, one a day. '), { n: c.list.length })) + t('The white line joins the sun of every day at the same time of the clock. Move the time and see how it changes.') + (c.list.some(x => x.zone !== c.list[0].zone) ? ' ' + t('It breaks where the clocks change.') : '');
+}
+function compare(next, wide) { S.cmp = next; if (next) computeCompare(); else showCompare(); if (wide) $('round').onclick(); else drawPanorama(); save(); }
+const year = () => S.date.slice(0, 4);
+$('compare').onclick = () => { track('compare'); compare(S.cmp ? null : { mode: 'range', a: `${year()}-06-21`, b: `${year()}-12-21`, dates: [S.date, `${year()}-06-21`].filter((d, i, l) => l.indexOf(d) === i) }, !S.cmp); };
+for (const b of document.querySelectorAll('[data-compare]')) b.onclick = () => compare({ ...S.cmp, mode: b.dataset.compare });
+for (const k of ['a', 'b']) $('compare-' + k).onchange = ev => { if (ev.target.value) compare({ ...S.cmp, [k]: ev.target.value }); };
+for (const b of document.querySelectorAll('[data-span]')) b.onclick = () => { const [a, z] = b.dataset.span.split(' '); compare({ ...S.cmp, a: `${year()}-${a}`, b: `${year()}-${z}` }); };
+$('compare-add').onclick = () => { const d = $('compare-day').value; if (d && !S.cmp.dates.includes(d) && S.cmp.dates.length < 8) compare({ ...S.cmp, dates: [...S.cmp.dates, d] }); };
+$('compare-list').onclick = ev => { const b = ev.target.closest('[data-off]'); if (b) compare({ ...S.cmp, dates: S.cmp.dates.filter((_, i) => i !== +b.dataset.off) }); };
 
 /* ---------- the map ---------- */
 const CLOSE = 16;                     // the zoom that shows street names and single houses
 const map = L.map('map', { center: [PLACES[0].lat, PLACES[0].lon], zoom: CLOSE, minZoom: 4, maxZoom: 19, doubleClickZoom: false, zoomControl: false, worldCopyJump: true });
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 L.control.scale({ imperial: false }).addTo(map);
-const BASES = {
+const layers = () => ({
   streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
   photo: L.tileLayer('https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}', { maxZoom: 19, detectRetina: true, attribution: 'PNOA CC BY 4.0 <a href="https://www.scne.es">scne.es</a>' }),
-  relief: L.layerGroup() };
+});
+const BASES = { ...layers(), relief: L.layerGroup() };
 // The aerial photo only covers Spain: elsewhere its button goes away and the streets take its place.
 const photographed = () => ['Europe/Madrid', 'Atlantic/Canary', 'Africa/Ceuta'].includes(zoneAt(S.lat, S.lon));
 function showBase() {
@@ -392,7 +441,7 @@ function drawSearchNow() {
   box.onclick = ev => {
     const b = ev.target.closest('[data-day]'); if (!b) return; const x = r.hits[b.dataset.day], pano = $('pano');
     if (S.date !== x.date) setDate(x.date);
-    S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (x.rises ? 2 : -2)));
+    S.minute = Math.max(0, Math.min(S.last, Math.floor((x.t - S.d0) / MIN) + (x.rises ? 2 : -2)));
     S.az = S.target.az; S.fov = Math.min(S.fov, 25); const tall = pano.clientHeight / pano.clientWidth * S.fov; S.alt = Math.max(skyline(S.H, S.az) + tall * .24, tall / 2 - 8);
     draw(); save(); track('search-day'); if (pano.getBoundingClientRect().top < 0) pano.scrollIntoView({ block: 'start' });
   };
@@ -423,7 +472,7 @@ async function loadPlace(keepView, first = 'sun-set') {
   try {
     const H = await horizon(S.lat, S.lon, S.eyes, p => { if (mine === placeTurn) $('progress').value = p; }, () => mine === placeTurn);
     if (!H || mine !== placeTurn) return;
-    S.H = H; stand(); dress(H); $('loading').hidden = true; computeDay(); if (!keepView) look(first);
+    S.H = H; stand(); dress(H); $('loading').hidden = true; computeDay(); if (!keepView && !S.cmp) look(first);
     const o = S.target; if (o && o.lat !== undefined) { S.target = null; await aimAt(o.lat, o.lon, true); } else if (o && !keepView) S.target = null;
     if (mine !== placeTurn) return;
     if (keepView && S.target) { S.az = S.target.az; S.fov = Math.min(S.fov, 60); frame(skyline(H, S.az)); }
@@ -473,7 +522,7 @@ function look(what) {
   if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); face(leader(S.sky, x)); }
   else {
     const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
-    S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(+$('time').max, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
+    S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(S.last, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
   }
   draw(); save();
 }
@@ -482,10 +531,15 @@ $('closer').onclick = () => zoom(1 / 1.5); $('wider').onclick = () => zoom(1.5);
 for (const b of document.querySelectorAll('[data-look]')) b.onclick = () => { look(b.dataset.look); track('look-' + b.dataset.look); };
 for (const b of document.querySelectorAll('[data-side]')) b.onclick = () => { S.side = b.dataset.side; drawYear(); save(); };
 for (const b of document.querySelectorAll('[data-tap]')) b.onclick = () => { S.tap = b.dataset.tap; for (const x of document.querySelectorAll('[data-tap]')) x.setAttribute('aria-pressed', String(x === b)); };
-$('time').oninput = ev => { S.minute = +ev.target.value; drawPanorama(); drawSunRay(); save(); };
+// Past midnight the clock goes on, and the page changes day once the slider is let go.
+const inDay = () => S.minute >= 0 && S.minute <= S.last;
+function settle() { if (inDay()) return; const x = now(); setDate(dateOf(x)); S.minute = Math.round((x - S.d0) / MIN); draw(); save(); track('next-day'); }
+$('time').oninput = ev => { S.minute = +ev.target.value; drawPanorama(); drawSunRay(); if (inDay()) save(); };
+$('time').onchange = settle;
+for (const [id, n] of [['day-before', -1], ['day-after', 1]]) $(id).onclick = () => { setDate(addDays(S.date, n)); track('next-day'); };
 let ticking = null;
 $('play').onclick = () => {
-  if (ticking) { clearInterval(ticking); ticking = null; save(); } else { ticking = setInterval(() => { S.minute = (S.minute + 1) % (+$('time').max + 1); drawPanorama(); drawSunRay(); }, 60); track('play'); }
+  if (ticking) { clearInterval(ticking); ticking = null; save(); } else { ticking = setInterval(() => { S.minute++; if (inDay()) { drawPanorama(); drawSunRay(); } else settle(); }, 60); track('play'); }
   $('play').textContent = ticking ? '❚❚' : '▶';
 };
 $('date').onchange = ev => { if (ev.target.value) setDate(ev.target.value); };
@@ -606,16 +660,18 @@ for (const b of document.querySelectorAll('[data-base]')) b.onclick = () => { S.
 addEventListener('resize', () => { refit(); draw(); });
 
 /* ---------- the address bar: every screen is a link ---------- */
-let pending;
+let pending, tab = new URLSearchParams(location.search).get('tab') === 'house' ? 'house' : 'sky';
 function address() {
   const q = new URLSearchParams({ at: S.me ? 'me' : `${S.lat.toFixed(5)},${S.lon.toFixed(5)}`, tz: S.tz, date: S.date, time: `${String(Math.floor(S.minute / 60)).padStart(2, '0')}${String(S.minute % 60).padStart(2, '0')}` });
   if (S.eyes !== 2) q.set('eyes', S.eyes); if (S.side !== 'set') q.set('side', S.side); if (S.base !== 'streets') q.set('map', S.base); if (S.light !== 'auto') q.set('light', S.light); if (S.near) q.set('near', 1);
+  if (S.cmp) q.set('days', S.cmp.mode === 'range' ? `${S.cmp.a}..${S.cmp.b}` : S.cmp.dates.join(','));
   if (S.target) { q.set('to', S.target.sea ? S.target.az.toFixed(2) : `${S.target.lat.toFixed(5)},${S.target.lon.toFixed(5)}`); q.set('body', S.body); q.set('margin', S.margin); if (S.full) q.set('full', 1); }
   if (chosen()) q.set('lang', lang);
   return '?' + q.toString().replaceAll('%2C', ',').replaceAll('%2F', '/');
 }
 // A place or a target is a step back can undo. Everything else replaces, a little later: a slider writes often.
 function save(step) {
+  if (tab === 'house') return;
   clearTimeout(pending);
   if (step) history.pushState(null, '', address()); else pending = setTimeout(() => history.replaceState(null, '', address()), 250);
 }
@@ -632,17 +688,22 @@ function restore() {
   S.eyes = Math.max(1, Math.min(500, +q.get('eyes') || 2)); S.side = q.get('side') === 'rise' ? 'rise' : 'set'; S.base = ['photo', 'relief'].includes(q.get('map')) ? q.get('map') : 'streets';
   S.light = ['day', 'night'].includes(q.get('light')) ? q.get('light') : 'auto'; $('light').value = S.light; S.near = q.get('near') === '1';
   S.body = q.get('body') === 'moon' ? 'moon' : 'sun'; S.full = q.get('full') === '1'; S.margin = [.3, .5, 1, 2, 5].includes(+q.get('margin')) ? +q.get('margin') : 1;
+  const days = (q.get('days') || '').split(/\.\.|,/).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d + 'T00:00Z'))).slice(0, 8), span = q.get('days')?.includes('..') && days.length === 2;
+  S.cmp = !days.length ? null : { mode: span ? 'range' : 'dates', a: span ? days[0] : `${S.date.slice(0, 4)}-06-21`, b: span ? days[1] : `${S.date.slice(0, 4)}-12-21`, dates: span ? [S.date] : [...new Set(days)] }; if (!S.cmp) showCompare();
   const to = q.get('to'), place = pair(to, 85, 180); S.target = place ? { lat: place[0], lon: place[1], az: 0 } : to && !isNaN(+to) ? { az: mod(+to, 360), sea: true } : null;
   return !!time;
 }
 async function start() {
   const kept = restore();
   if (kept && !S.target) face(leader(skyAt(S.lat, S.lon, null), dayStart(S.date) + S.minute * MIN));
+  if (S.cmp && !S.target) Object.assign(S, { fov: 360, az: 180, alt: 30 }, kept ? {} : { minute: 720 });
   centre(); await loadPlace(kept);
 }
-addEventListener('popstate', () => { if (!isFull()) return start(); setFull(false); clearTimeout(pending); history.replaceState(null, '', address()); });
+addEventListener('popstate', () => {
+  const next = new URLSearchParams(location.search).get('tab') === 'house' ? 'house' : 'sky'; if (next !== tab) { show(next); return; } if (tab === 'house') return;
+  if (!isFull()) return start(); setFull(false); clearTimeout(pending); history.replaceState(null, '', address()); });
 
-for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; sum(); drawCards(); draw(); drawSearch(); save(); });
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { setLang(b.dataset.lang); $('locate-note').textContent = ''; if (tab === 'house') return redrawHouse(); if (S.d0) { sum(); computeDay(); drawSearch(); } save(); });
 // The brand reloads the project to its clean default view (CONVENTIONS.md section 2).
 document.querySelector('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 
@@ -650,5 +711,16 @@ $('place').insertAdjacentHTML('beforeend', PLACES.map((p, i) => `<option value="
 const zones = [...new Set(['UTC', ...PLACES.map(p => p.tz), ...Intl.supportedValuesOf('timeZone')])]; $('tz').innerHTML = zones.map(z => `<option>${z}</option>`).join('');
 try { sessionStorage.removeItem('sun_and_moon.again'); } catch {}
 applyStatic();
-document.fonts.ready.then(() => draw());
-start();
+document.fonts.ready.then(() => { draw(); redrawHouse(); });
+/* Two pages in one: the horizon and the window. The home's place is never in the address, only that the tab is open. */
+function show(next) {
+  tab = next; $('sky-tab').hidden = tab !== 'sky'; $('house-tab').hidden = tab !== 'house';
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-selected', String(b.dataset.view === tab));
+  if (tab === 'house') return openHouse(S.lat, S.lon, layers);
+  if (!S.d0) start(); else { map.invalidateSize(); refit(); draw(); }
+}
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => {
+  if (b.dataset.view === tab) return; clearTimeout(pending); if (tab === 'sky') history.replaceState(null, '', address());
+  const next = b.dataset.view; history.pushState(null, '', next === 'house' ? '?tab=house' + (chosen() ? '&lang=' + lang : '') : S.d0 ? address() : location.pathname); show(next);
+};
+show(tab);

@@ -35,6 +35,12 @@ h1, h2, h3 { font-family: var(--font-title); font-weight: 600; }
 main { max-width: 1240px; margin: 0 auto; padding: 14px; }
 main > section { margin-bottom: 20px; }
 h2 { font-size: 18px; margin: 0 0 8px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--edge); }
+main .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 600; color: var(--muted); min-height: 42px; padding: 5px 14px; } main .tabs button[aria-selected=true] { border-color: var(--accent); color: var(--ink); }
+#house-map { height: 440px; border-radius: 6px; isolation: isolate; font-family: var(--font-text); } #house-map.leaflet-grab { cursor: crosshair; }
+.look { display: grid; place-items: center; border: 2px solid #b86e00; border-radius: 50%; background: #ffc61a; font-size: 20px; line-height: 1; color: #5a3600; }
+.house-fields input { width: 118px; } #house-year { height: 330px; cursor: crosshair; touch-action: pan-y; } #house-months { height: 170px; } #house-room { height: 400px; background: var(--paper); }
+#house-words { margin: 0; } #house-title { font-size: 24px; } #house-now { margin: 8px 0 0; font-weight: 600; } #house-out section { margin-bottom: 20px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .controls label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
 #settings { display: contents; } #fold { display: none; }
@@ -72,6 +78,9 @@ canvas { display: block; width: 100%; border-radius: 6px; }
 button.link, main button.link { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-align: left; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
 .card h3 { margin: 0; font-size: 15px; } .card b { display: block; font-size: 26px; font-weight: 600; } .card p { margin: 3px 0 0; font-size: 13.5px; }
+.span { flex: 1; min-width: 0; display: flex; padding: 5px 0; border-radius: 6px; background: linear-gradient(90deg, #cfc8dd 16.67%, transparent 16.67% 83.33%, #cfc8dd 83.33%); } #clock small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.day-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; flex-shrink: 0; }
+#compare-box { margin-top: 10px; } #compare-list { list-style: none; margin: 10px 0 6px; padding: 0; } #compare-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 30px; } #compare-list i { width: 18px; height: 6px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); } #view.full #compare-box { display: none; }
 .zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
 #view .zoom button { width: 46px; min-height: 42px; padding: 0; font-size: 20px; line-height: 1; } #view .zoom #round { font-size: 13px; }
 #full-view, #lead { position: absolute; left: 8px; top: 8px; min-height: 42px; } #lead { top: 54px; }
