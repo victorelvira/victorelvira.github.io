@@ -1,43 +1,43 @@
 {
  "_doc": "numbers for the statistics page (build_stats.py). No ranking of who painted most: that would measure who is best documented.",
- "built": "2026-12-27",
+ "built": "2026-12-30",
  "totals": {
-  "works": 26589,
+  "works": 26346,
   "painters": 108,
-  "venues": 2252,
+  "venues": 2249,
   "cities": 1176,
   "countries": 64,
-  "with_qid": 24521,
-  "with_image": 25530,
-  "dated": 24255,
-  "accepted": 22198,
+  "with_qid": 24337,
+  "with_image": 25287,
+  "dated": 24039,
+  "accepted": 22022,
   "forms": {
-   "painting": 26023,
+   "painting": 25780,
    "sculpture": 478,
    "architecture": 88
   },
   "kinds": {
-   "museum": 25381,
-   "church": 1086,
+   "museum": 25141,
+   "church": 1083,
    "public": 62,
    "private": 60
   }
  },
  "travel": {
-  "travelled": 13110,
-  "stayed": 5471,
+  "travelled": 12968,
+  "stayed": 5447,
   "from": [
    [
     "Italy",
-    5274
+    5139
    ],
    [
     "France",
-    3545
+    3542
    ],
    [
     "Belgium",
-    1535
+    1534
    ],
    [
     "Spain",
@@ -49,7 +49,7 @@
    ],
    [
     "United Kingdom",
-    537
+    534
    ],
    [
     "Germany",
@@ -83,39 +83,39 @@
   "to": [
    [
     "United States",
-    3997
+    3989
    ],
    [
     "United Kingdom",
-    1868
+    1856
    ],
    [
     "Germany",
-    1586
+    1530
    ],
    [
     "France",
-    1027
+    1005
    ],
    [
     "Spain",
-    589
+    584
    ],
    [
     "Netherlands",
-    466
-   ],
-   [
-    "Russia",
     465
    ],
    [
+    "Russia",
+    461
+   ],
+   [
     "Austria",
-    425
+    423
    ],
    [
     "Switzerland",
-    380
+    374
    ],
    [
     "Norway",
@@ -127,7 +127,7 @@
    ],
    [
     "Denmark",
-    175
+    171
    ],
    [
     "Vatican City",
@@ -151,22 +151,22 @@
    {
     "from": "Italy",
     "to": "United Kingdom",
-    "works": 1104
+    "works": 1093
    },
    {
     "from": "Italy",
     "to": "United States",
-    "works": 1092
+    "works": 1084
    },
    {
     "from": "Italy",
     "to": "Germany",
-    "works": 771
+    "works": 716
    },
    {
     "from": "Italy",
     "to": "France",
-    "works": 678
+    "works": 657
    },
    {
     "from": "Spain",
@@ -176,7 +176,7 @@
    {
     "from": "Italy",
     "to": "Spain",
-    "works": 382
+    "works": 378
    },
    {
     "from": "Germany",
@@ -216,7 +216,7 @@
    {
     "from": "Belgium",
     "to": "United Kingdom",
-    "works": 237
+    "works": 236
    },
    {
     "from": "Belgium",
@@ -235,43 +235,43 @@
    },
    {
     "from": "Italy",
-    "to": "Russia",
-    "works": 192
+    "to": "Austria",
+    "works": 189
    },
    {
     "from": "Italy",
-    "to": "Austria",
-    "works": 191
+    "to": "Russia",
+    "works": 188
    }
   ],
   "made_in": [
    [
     "Paris",
-    2984
+    2981
    ],
    [
     "Venice",
-    2438
+    2389
    ],
    [
     "Rome",
-    1898
+    1834
    ],
    [
     "Antwerp",
-    1513
+    1512
    ],
    [
     "Florence",
-    1251
+    1224
    ],
    [
     "London",
-    1229
+    1223
    ],
    [
     "Madrid",
-    1125
+    1124
    ],
    [
     "Oslo",
@@ -283,7 +283,7 @@
    ],
    [
     "Seville",
-    508
+    507
    ],
    [
     "Aix-en-Provence",
@@ -291,7 +291,7 @@
    ],
    [
     "Naples",
-    444
+    441
    ],
    [
     "Berlin",
@@ -299,7 +299,7 @@
    ],
    [
     "Kragerø",
-    327
+    326
    ],
    [
     "Giverny",
@@ -323,7 +323,7 @@
    ],
    [
     "Bologna",
-    158
+    157
    ]
   ]
  },
@@ -331,20 +331,20 @@
   "most": [
    {
     "painter": "Edvard Munch",
-    "works": 1420,
+    "works": 1419,
     "share": 0.773,
     "museum": "Munch Museum",
     "city": "Oslo",
-    "there": 1098,
+    "there": 1097,
     "venues": 90
    },
    {
     "painter": "Julio Romero de Torres",
-    "works": 133,
-    "share": 0.541,
+    "works": 131,
+    "share": 0.542,
     "museum": "Museo Julio Romero de Torres",
     "city": "Córdoba",
-    "there": 72,
+    "there": 71,
     "venues": 18
    },
    {
@@ -394,11 +394,11 @@
    },
    {
     "painter": "Fra Angelico",
-    "works": 210,
-    "share": 0.314,
+    "works": 209,
+    "share": 0.311,
     "museum": "Museum of San Marco",
     "city": "Florence",
-    "there": 66,
+    "there": 65,
     "venues": 67
    },
    {
@@ -441,8 +441,8 @@
   "least": [
    {
     "painter": "Bernardo Strozzi",
-    "works": 172,
-    "share": 0.047,
+    "works": 159,
+    "share": 0.05,
     "museum": "Palazzo Rosso",
     "city": "Genoa",
     "there": 8,
@@ -450,7 +450,7 @@
    },
    {
     "painter": "Anthony van Dyck",
-    "works": 1074,
+    "works": 1073,
     "share": 0.051,
     "museum": "Bavarian State Painting Collections",
     "city": "Munich",
@@ -495,12 +495,21 @@
    },
    {
     "painter": "Annibale Carracci",
-    "works": 203,
+    "works": 202,
     "share": 0.059,
     "museum": "Louvre",
     "city": "Paris",
     "there": 12,
     "venues": 83
+   },
+   {
+    "painter": "Mattia Preti",
+    "works": 98,
+    "share": 0.061,
+    "museum": "Museo di Capodimonte",
+    "city": "Naples",
+    "there": 6,
+    "venues": 69
    },
    {
     "painter": "Guercino",
@@ -522,7 +531,7 @@
    },
    {
     "painter": "Francesco Guardi",
-    "works": 350,
+    "works": 349,
     "share": 0.063,
     "museum": "National Gallery",
     "city": "London",
@@ -530,22 +539,13 @@
     "venues": 117
    },
    {
-    "painter": "Mattia Preti",
-    "works": 110,
+    "painter": "Sebastiano del Piombo",
+    "works": 78,
     "share": 0.064,
-    "museum": "Bavarian State Painting Collections",
-    "city": "Munich",
-    "there": 7,
-    "venues": 69
-   },
-   {
-    "painter": "Guido Reni",
-    "works": 276,
-    "share": 0.065,
-    "museum": "Louvre",
-    "city": "Paris",
-    "there": 18,
-    "venues": 129
+    "museum": "National Gallery",
+    "city": "London",
+    "there": 5,
+    "venues": 48
    }
   ]
  },
@@ -554,49 +554,49 @@
    "museum": "Munch Museum",
    "city": "Oslo",
    "country": "Norway",
-   "works": 1098,
+   "works": 1097,
    "painters": 1
   },
   {
    "museum": "Museo del Prado",
    "city": "Madrid",
    "country": "Spain",
-   "works": 815,
+   "works": 811,
    "painters": 57
   },
   {
    "museum": "National Gallery",
    "city": "London",
    "country": "United Kingdom",
-   "works": 679,
+   "works": 672,
    "painters": 94
   },
   {
    "museum": "Metropolitan Museum of Art",
    "city": "New York",
    "country": "United States",
-   "works": 670,
+   "works": 666,
    "painters": 94
   },
   {
    "museum": "Louvre",
    "city": "Paris",
    "country": "France",
-   "works": 638,
+   "works": 630,
    "painters": 90
   },
   {
    "museum": "National Gallery of Art",
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 519,
+   "works": 516,
    "painters": 89
   },
   {
    "museum": "Hermitage Museum",
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 452,
+   "works": 447,
    "painters": 75
   },
   {
@@ -610,21 +610,21 @@
    "museum": "Gemäldegalerie Berlin",
    "city": "Berlin",
    "country": "Germany",
-   "works": 411,
+   "works": 398,
    "painters": 69
   },
   {
    "museum": "Bavarian State Painting Collections",
    "city": "Munich",
    "country": "Germany",
-   "works": 406,
+   "works": 390,
    "painters": 51
   },
   {
    "museum": "Kunsthistorisches Museum",
    "city": "Vienna",
    "country": "Austria",
-   "works": 362,
+   "works": 360,
    "painters": 58
   },
   {
@@ -633,13 +633,6 @@
    "country": "United Kingdom",
    "works": 350,
    "painters": 15
-  },
-  {
-   "museum": "Uffizi Gallery",
-   "city": "Florence",
-   "country": "Italy",
-   "works": 301,
-   "painters": 66
   },
   {
    "museum": "Barnes Foundation",
@@ -656,11 +649,11 @@
    "painters": 8
   },
   {
-   "museum": "Alte Pinakothek",
-   "city": "Munich",
-   "country": "Germany",
-   "works": 297,
-   "painters": 58
+   "museum": "Uffizi Gallery",
+   "city": "Florence",
+   "country": "Italy",
+   "works": 296,
+   "painters": 66
   },
   {
    "museum": "Museum of Fine Arts Boston",
@@ -668,6 +661,13 @@
    "country": "United States",
    "works": 289,
    "painters": 66
+  },
+  {
+   "museum": "Alte Pinakothek",
+   "city": "Munich",
+   "country": "Germany",
+   "works": 268,
+   "painters": 58
   },
   {
    "museum": "Art Institute of Chicago",
@@ -680,42 +680,42 @@
    "museum": "Philadelphia Museum of Art",
    "city": "Philadelphia",
    "country": "United States",
-   "works": 222,
+   "works": 221,
    "painters": 57
-  },
-  {
-   "museum": "Buckingham Palace",
-   "city": "England",
-   "country": "United Kingdom",
-   "works": 182,
-   "painters": 34
   },
   {
    "museum": "Gemäldegalerie Alte Meister",
    "city": "Dresden",
    "country": "Germany",
-   "works": 181,
+   "works": 180,
    "painters": 49
+  },
+  {
+   "museum": "Buckingham Palace",
+   "city": "England",
+   "country": "United Kingdom",
+   "works": 179,
+   "painters": 34
   },
   {
    "museum": "Courtauld Gallery",
    "city": "London",
    "country": "United Kingdom",
-   "works": 170,
+   "works": 169,
    "painters": 35
   },
   {
    "museum": "Detroit Institute of Arts",
    "city": "Detroit",
    "country": "United States",
-   "works": 167,
+   "works": 163,
    "painters": 69
   },
   {
    "museum": "Statens Museum for Kunst",
    "city": "Copenhagen",
    "country": "Denmark",
-   "works": 162,
+   "works": 159,
    "painters": 51
   },
   {
@@ -728,84 +728,84 @@
  ],
  "cities": [
   {
-   "city": "London",
-   "country": "United Kingdom",
-   "works": 1522
-  },
-  {
    "city": "Paris",
    "country": "France",
-   "works": 1493
+   "works": 1482
+  },
+  {
+   "city": "London",
+   "country": "United Kingdom",
+   "works": 1467
   },
   {
    "city": "Oslo",
    "country": "Norway",
-   "works": 1231
+   "works": 1230
   },
   {
    "city": "Madrid",
    "country": "Spain",
-   "works": 1228
+   "works": 1222
   },
   {
    "city": "New York",
    "country": "United States",
-   "works": 852
+   "works": 848
   },
   {
    "city": "Florence",
    "country": "Italy",
-   "works": 818
+   "works": 810
   },
   {
    "city": "Munich",
    "country": "Germany",
-   "works": 748
+   "works": 703
   },
   {
    "city": "Washington, D.C.",
    "country": "United States",
-   "works": 566
-  },
-  {
-   "city": "Berlin",
-   "country": "Germany",
-   "works": 530
+   "works": 563
   },
   {
    "city": "Philadelphia",
    "country": "United States",
-   "works": 523
+   "works": 522
+  },
+  {
+   "city": "Berlin",
+   "country": "Germany",
+   "works": 517
   },
   {
    "city": "Vienna",
    "country": "Austria",
-   "works": 506
+   "works": 504
   },
   {
    "city": "Saint Petersburg",
    "country": "Russia",
-   "works": 452
+   "works": 447
   },
   {
    "city": "Amsterdam",
    "country": "Netherlands",
-   "works": 450
+   "works": 447
   },
   {
    "city": "Rome",
    "country": "Italy",
-   "works": 408
+   "works": 403
   },
   {
    "city": "Venice",
    "country": "Italy",
-   "works": 406
+   "works": 403
   },
   {
    "city": "Boston",
    "country": "United States",
-   "works": 342
+   "works": 341
   },
   {
    "city": "Chicago",
@@ -815,27 +815,22 @@
   {
    "city": "Oxford",
    "country": "United Kingdom",
-   "works": 241
+   "works": 240
   },
   {
    "city": "Copenhagen",
    "country": "Denmark",
-   "works": 225
+   "works": 222
   },
   {
    "city": "Los Angeles",
    "country": "United States",
-   "works": 218
+   "works": 216
   },
   {
    "city": "Dresden",
    "country": "Germany",
-   "works": 207
-  },
-  {
-   "city": "England",
-   "country": "United Kingdom",
-   "works": 201
+   "works": 206
   },
   {
    "city": "Manhattan",
@@ -843,14 +838,19 @@
    "works": 200
   },
   {
+   "city": "England",
+   "country": "United Kingdom",
+   "works": 198
+  },
+  {
    "city": "New Haven",
    "country": "United States",
-   "works": 186
+   "works": 185
   },
   {
    "city": "Antwerp",
    "country": "Belgium",
-   "works": 183
+   "works": 182
   }
  ],
  "by_century": [
@@ -888,19 +888,19 @@
   },
   {
    "century": 15,
-   "works": 1863
+   "works": 1823
   },
   {
    "century": 16,
-   "works": 3735
+   "works": 3690
   },
   {
    "century": 17,
-   "works": 6091
+   "works": 5999
   },
   {
    "century": 18,
-   "works": 1980
+   "works": 1948
   },
   {
    "century": 19,
@@ -908,7 +908,7 @@
   },
   {
    "century": 20,
-   "works": 2907
+   "works": 2900
   }
  ],
  "themes": [
@@ -916,23 +916,23 @@
    "id": "the-virgin",
    "label": "The Virgin",
    "family": "christ",
-   "works": 1466,
+   "works": 1438,
    "top_venue": "Louvre",
-   "top_venue_works": 75
+   "top_venue_works": 73
   },
   {
    "id": "the-christ-child",
    "label": "The Christ Child",
    "family": "christ",
-   "works": 1163,
+   "works": 1136,
    "top_venue": "National Gallery",
-   "top_venue_works": 62
+   "top_venue_works": 58
   },
   {
    "id": "christ",
    "label": "Christ",
    "family": "christ",
-   "works": 1062,
+   "works": 1050,
    "top_venue": "Metropolitan Museum of Art",
    "top_venue_works": 48
   },
@@ -940,15 +940,15 @@
    "id": "madonna-and-child",
    "label": "Madonna and Child",
    "family": "theme",
-   "works": 693,
+   "works": 670,
    "top_venue": "Louvre",
-   "top_venue_works": 40
+   "top_venue_works": 38
   },
   {
    "id": "angel",
    "label": "Angel",
    "family": "myth",
-   "works": 399,
+   "works": 398,
    "top_venue": "Louvre",
    "top_venue_works": 58
   },
@@ -956,7 +956,7 @@
    "id": "john-the-baptist",
    "label": "John the Baptist",
    "family": "bible",
-   "works": 371,
+   "works": 367,
    "top_venue": "Louvre",
    "top_venue_works": 22
   },
@@ -964,7 +964,7 @@
    "id": "mary-magdalene",
    "label": "Mary Magdalene",
    "family": "bible",
-   "works": 274,
+   "works": 271,
    "top_venue": "Louvre",
    "top_venue_works": 17
   },
@@ -972,33 +972,33 @@
    "id": "jerome",
    "label": "Jerome",
    "family": "saint",
-   "works": 268,
+   "works": 263,
    "top_venue": "National Gallery",
    "top_venue_works": 16
-  },
-  {
-   "id": "saint-peter",
-   "label": "Saint Peter",
-   "family": "saint",
-   "works": 234,
-   "top_venue": "National Gallery",
-   "top_venue_works": 8
   },
   {
    "id": "crucifixion",
    "label": "Crucifixion",
    "family": "theme",
-   "works": 232,
+   "works": 231,
    "top_venue": "Bavarian State Painting Collections",
    "top_venue_works": 10
+  },
+  {
+   "id": "saint-peter",
+   "label": "Saint Peter",
+   "family": "saint",
+   "works": 225,
+   "top_venue": "Museo del Prado",
+   "top_venue_works": 8
   },
   {
    "id": "francis-of-assisi",
    "label": "Francis of Assisi",
    "family": "saint",
-   "works": 215,
+   "works": 212,
    "top_venue": "Museo del Prado",
-   "top_venue_works": 13
+   "top_venue_works": 12
   },
   {
    "id": "holy-family",
@@ -1033,36 +1033,28 @@
    "top_venue_works": 28
   },
   {
-   "id": "annunciation",
-   "label": "Annunciation",
-   "family": "theme",
-   "works": 171,
-   "top_venue": "Uffizi Gallery",
-   "top_venue_works": 6
-  },
-  {
    "id": "catherine-of-alexandria",
    "label": "Catherine of Alexandria",
    "family": "saint",
-   "works": 168,
+   "works": 166,
    "top_venue": "Louvre",
    "top_venue_works": 9
+  },
+  {
+   "id": "annunciation",
+   "label": "Annunciation",
+   "family": "theme",
+   "works": 166,
+   "top_venue": "Uffizi Gallery",
+   "top_venue_works": 6
   },
   {
    "id": "venus",
    "label": "Venus",
    "family": "myth",
-   "works": 162,
+   "works": 161,
    "top_venue": "Louvre",
    "top_venue_works": 13
-  },
-  {
-   "id": "adoration-of-the-magi",
-   "label": "Adoration of the Magi",
-   "family": "theme",
-   "works": 129,
-   "top_venue": "Uffizi Gallery",
-   "top_venue_works": 10
   },
   {
    "id": "sacra-conversazione",
@@ -1076,9 +1068,17 @@
    "id": "saint-sebastian",
    "label": "Saint Sebastian",
    "family": "saint",
-   "works": 128,
+   "works": 126,
    "top_venue": "Louvre",
    "top_venue_works": 10
+  },
+  {
+   "id": "adoration-of-the-magi",
+   "label": "Adoration of the Magi",
+   "family": "theme",
+   "works": 126,
+   "top_venue": "Uffizi Gallery",
+   "top_venue_works": 9
   },
   {
    "id": "infant-saint-john",
@@ -1092,7 +1092,7 @@
    "id": "cupid",
    "label": "Cupid",
    "family": "myth",
-   "works": 122,
+   "works": 121,
    "top_venue": "Louvre",
    "top_venue_works": 13
   },
@@ -1100,7 +1100,7 @@
    "id": "john-the-evangelist",
    "label": "John the Evangelist",
    "family": "bible",
-   "works": 118,
+   "works": 117,
    "top_venue": "Museo del Prado",
    "top_venue_works": 8
   },
@@ -1116,7 +1116,7 @@
    "id": "paul-the-apostle",
    "label": "Paul the Apostle",
    "family": "saint",
-   "works": 110,
+   "works": 109,
    "top_venue": "Museo del Prado",
    "top_venue_works": 11
   },
@@ -1124,7 +1124,7 @@
    "id": "john-the-apostle",
    "label": "John the Apostle",
    "family": "bible",
-   "works": 106,
+   "works": 104,
    "top_venue": "Louvre",
    "top_venue_works": 8
   },
@@ -1132,7 +1132,7 @@
    "id": "lamentation",
    "label": "Lamentation",
    "family": "theme",
-   "works": 102,
+   "works": 100,
    "top_venue": "Bavarian State Painting Collections",
    "top_venue_works": 6
   },
@@ -1140,9 +1140,9 @@
    "id": "adoration-of-the-shepherds",
    "label": "Adoration of the Shepherds",
    "family": "theme",
-   "works": 97,
-   "top_venue": "National Gallery",
-   "top_venue_works": 6
+   "works": 94,
+   "top_venue": "Louvre",
+   "top_venue_works": 5
   },
   {
    "id": "grand-canal",
