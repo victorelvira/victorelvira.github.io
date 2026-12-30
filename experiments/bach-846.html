@@ -141,6 +141,8 @@
   let zoom = 1, panX = 0, panY = 0;   // zoom con rueda (zoom-al-cursor); 1 = vista completa
   let gridLevel = 0;             // rejilla: 0 off, 1 negras, 2 corcheas, 3 semicorcheas
   let gridTimes = [], gridDown = [], m2a = null;   // tiempos de rejilla (linea activa) y mapa MIDI->audio
+  // colores por voz (canal MIDI): 0 = preludio; 1-4 = las cuatro voces de la fuga
+  const VOICECOL = ['120,170,255', '120,220,160', '255,170,90', '225,130,235', '240,205,90', '255,110,140'];
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -448,10 +450,7 @@
       const x = xOf(nt);
       const yC = yOf(p);
       const sounding = nt <= playT && playT < nt + d;
-      const bgt = 0.4 + 0.6 * (p - MINP) / range;            // registro: grave oscuro, agudo claro
-      const hue = sounding ? '255,255,255'
-        : nt > playT ? Math.round(110 * bgt) + ',' + Math.round(150 * bgt) + ',255'
-        : '255,150,100';
+      const hue = sounding ? '255,255,255' : VOICECOL[(NOTES[i].v || 0) % VOICECOL.length];  // color por voz
       // cola de sostenido: fina y tenue, recortada al area (evita barras kilometricas)
       const xs = Math.max(padL, x), xe = Math.min(padL + plotW, xOf(nt + d));
       if (xe > xs + 0.5) {
@@ -630,7 +629,7 @@
     if (mp3Notes) { cb && cb(); return; }
     fetch('data/bach-846-mp3.json').then(r => r.json()).then(d => {
       // tope de duracion: el alineamiento infla algunos offsets (notas de 10-23 s) -> no colgar notas
-      mp3Notes = d.notes.map(a => ({ t: a[0], d: Math.min(a[1], 6), n: a[2] })); mp3Dur = d.duration; cb && cb();
+      mp3Notes = d.notes.map(a => ({ t: a[0], d: Math.min(a[1], 6), n: a[2], v: a[3] || 0 })); mp3Dur = d.duration; cb && cb();
     }).catch(e => console.error('mp3 notes', e));
   }
   function setActive(which) {
@@ -689,7 +688,7 @@
   }
 
   function setup(data) {
-    NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2] }));
+    NOTES = data.notes.map(a => ({ t: a[0], d: a[1], n: a[2], v: a[3] || 0 }));
     DUR = data.duration;
     BARS = data.bars || [];
     BEATS = data.beatsPerBar || 4;
@@ -718,7 +717,7 @@
 
   const CAPS = {
     wheel: 'Radio = altura del tono. Futuras en azul hacia el ahora (la aguja); al sonar destellan y quedan c\u00e1lidas.',
-    roll: 'Tiempo \u2192 derecha, tono \u2191. La l\u00ednea vertical es el ahora. Arrastra en horizontal para explorar.',
+    roll: 'Tiempo \u2192 derecha, tono \u2191. La l\u00ednea vertical es el ahora. Cada color = una voz (en la fuga, las cuatro).',
     chroma: '12 clases de tono en c\u00edrculo. Cada sector crece con lo que ha sonado en los \u00faltimos compases: la armon\u00eda.',
     ssm: 'Cada punto compara dos instantes de la pieza: claro = parecido. Los bloques y diagonales son repeticiones.'
   };
