@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.10.0";
-const BUILD_AT = "2026-12-30 23:27";
+const DATA_V = "1.10.1";
+const BUILD_AT = "2026-12-30 23:38";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -478,11 +478,12 @@ function partSource(c, part) {
 }
 // The programme can be read in another order: as played (always the first view), by how many times each piece
 // has been played, or by composer. It lasts while the page is open; it is not part of the link.
-let progOrder = { by: "programme", dir: -1 };
-function orderBar() {
-  const b = (by, label, title) => `<button type="button" data-order="${by}" aria-pressed="${progOrder.by === by}"${title ? ` title="${title}"` : ""}>${label}</button>`;
-  const arrow = progOrder.by === "times" ? (progOrder.dir < 0 ? " ↓" : " ↑") : "";
-  return `<div class="prog-order" role="group" aria-label="${t("Order of the programme")}">${b("programme", t("As played"))}${b("times", t("Times played") + arrow, t("Press again to turn it round"))}${b("composer", t("Composer"))}</div>`;
+let progOrder = "programme";
+// One quiet phrase at the right of the heading; the list opens on it (a real select, invisible on top).
+function orderPicker() {
+  const options = { programme: t("in concert order"), most: t("most played first"), least: t("rarest first"), composer: t("by composer") };
+  return `<label class="prog-order"><span>${options[progOrder]}</span><select aria-label="${t("Order of the programme")}">${Object.entries(options).map(([k, v]) =>
+    `<option value="${k}"${k === progOrder ? " selected" : ""}>${v}</option>`).join("")}</select></label>`;
 }
 // "Johann Strauß II." -> "strauss johann ii": by surname, then first name, then I. / II. / Jr. / Sr.
 function surnameKey(name) {
@@ -568,30 +569,24 @@ function drawConcert() {
       </li>`;
   };
   const all = c.program.piece_id.map((_, x) => x + 1);
-  const section = (cls, head, list, bis) => `<section class="part${cls}"><h2>${head}</h2><ol class="prog">${list.map(pos => row(pos, bis)).join("")}</ol></section>`;
-  html += orderBar();
-  if (progOrder.by === "times") {
-    const count = pos => PLAYS.get(c.program.piece_id[pos - 1]).findIndex(x => x.year === c.year && x.pos === pos) + 1;
-    html += section("", progOrder.dir < 0 ? t("Most played first") : t("Least played first"), [...all].sort((x, y) => progOrder.dir * (count(x) - count(y)) || x - y), true);
-  } else if (progOrder.by === "composer") {
-    composerGroups(c, all).forEach(g => { html += section(" by-comp", groupHead(g), g.list, true); });
-  } else {
-    partsOf(c).forEach(part => {
-      html += section(part.enc ? " zugaben" : "", part.name + partSource(c, part), all.slice(part.from - 1, part.to), false);
+  const rows = (list, bis) => `<ol class="prog">${list.map(pos => row(pos, bis)).join("")}</ol>`;
+  const head = (title, first) => `<div class="part-head"><h2>${title}</h2>${first ? orderPicker() : ""}</div>`;
+  if (progOrder === "programme") {
+    partsOf(c).forEach((part, x) => {
+      html += `<section class="part${part.enc ? " zugaben" : ""}">${head(part.name + partSource(c, part), x === 0)}${rows(all.slice(part.from - 1, part.to), false)}</section>`;
     });
+  } else {
+    const count = pos => PLAYS.get(c.program.piece_id[pos - 1]).findIndex(x => x.year === c.year && x.pos === pos) + 1;
+    const dir = progOrder === "most" ? -1 : 1;
+    html += `<section class="part">${head(t("Programme"), true)}${progOrder === "composer"
+      ? composerGroups(c, all).map(g => `<h3 class="by-comp">${groupHead(g)}</h3>${rows(g.list, true)}`).join("")
+      : rows([...all].sort((x, y) => dir * (count(x) - count(y)) || x - y), true)}</section>`;
   }
   $("concert").innerHTML = html;
 }
 $("concert").addEventListener("click", e => {
   const sh = e.target.closest(".c-head > .share");
   if (sh) return shareUrl(location.origin + location.pathname + "#" + state.year, sh);
-  const ord = e.target.closest("[data-order]");
-  if (ord) {
-    const by = ord.dataset.order;
-    progOrder = { by, dir: by === "times" && progOrder.by === "times" ? -progOrder.dir : -1 };
-    drawConcert();
-    return $("concert").querySelector(`[data-order="${by}"]`).focus({ preventScroll: true });
-  }
   const comp = e.target.closest(".k-comp");
   if (comp) return go(state.year, { kind: "composer", id: Number(comp.dataset.cid) });
   const type = e.target.closest(".k-type");
@@ -604,6 +599,12 @@ $("concert").addEventListener("click", e => {
   const row = e.target.closest(".row");
   if (row) return go(state.year, { kind: "perf", pos: Number(row.dataset.pos) });
   if (e.target.closest('[data-card="conductor"]')) go(state.year, { kind: "conductor", id: conductorIdOf(state.year) });
+});
+$("concert").addEventListener("change", e => {
+  if (!e.target.matches(".prog-order select")) return;
+  progOrder = e.target.value;
+  drawConcert();
+  $("concert").querySelector(".prog-order select").focus({ preventScroll: true });
 });
 $("concert").addEventListener("keydown", e => {
   const row = e.target.closest(".row");
