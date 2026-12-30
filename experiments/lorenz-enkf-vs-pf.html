@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EnKF vs filtro de part&iacute;culas · Lorenz · Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 236px;
+    padding: .9rem 1rem; display: grid; gap: .65rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .ctrl { display: grid; gap: .28rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .cap { color: #8b95b5; font-size: 11px; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  details.about { margin-top: .55rem; border-top: 1px solid #222a40; padding-top: .55rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>EnKF vs part&iacute;culas</h3>
+    <div class="ctrl">
+      <div class="lab"><span>N&ordm; miembros / part&iacute;culas</span><b id="nv">120</b></div>
+      <input id="n" type="range" min="1" max="3.2" value="2.08" step="0.01">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">4</b></div>
+      <input id="spd" type="range" min="1" max="60" value="4" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>&Delta;t (paso de Euler)</span><b id="dtv">1.0e-3</b></div>
+      <input id="dt" type="range" min="-3.7" max="-2.4" value="-3" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido observaci&oacute;n &sigma;</span><b id="sov">0.71</b></div>
+      <input id="so" type="range" min="-1.3" max="0.9" value="-0.15" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso &sigma;</span><b id="spv">0.032</b></div>
+      <input id="sp" type="range" min="-2.5" max="-0.7" value="-1.5" step="0.02">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Asimilar cada</span><b id="riv">100</b></div>
+      <input id="ri" type="range" min="10" max="300" value="100" step="5">
+    </div>
+    <div class="cap">RMSE = error del estimador frente a la verdad (media m&oacute;vil). Mira d&oacute;nde cada filtro la pierde.</div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>Both estimators track the <b>same</b> chaotic Lorenz truth from the <b>same</b> noisy stream of observations &mdash; only the coordinate <b>x</b> is ever measured, assimilated once every N steps &mdash; so any difference you see is the method, not the data. The <b>Ensemble Kalman Filter</b> (left) carries a cloud of members but updates them as if the posterior were Gaussian: at each analysis it shifts the whole ensemble along the Kalman gain, and the ellipse is its 2&sigma; covariance. The <b>bootstrap particle filter</b> (right) instead re-weights particles by how well each explains the observation and resamples, so it can represent two separate clusters at once. Watch near a wing-to-wing transition, when the posterior turns bimodal: the particle filter can split across both lobes, while the Gaussian ellipse smears between them and its mean can land in the empty middle.</p>
+    </details>
+  </div>
+  <div class="hint">Arrastra para mover &middot; rueda o &plusmn; zoom &middot; espacio pausa &middot; R reinicia</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  const S = 10, R = 28, B = 8 / 3;
+  const IC = [-5.91652, -5.52332, 24.5723];
+  const ZC = 25, SPAN = 56, TRAIL = 2000;
+
+  let h = 1e-3, STEPS = 4, N = 120;
+  let s_obs = 0.7071, s_proc = 0.0316, assimEvery = 100;
+
+  // verdad
+  let x, y, z, obs, obsShown, step = 0, running = true;
+  let trail = [];
+  // EnKF
+  let Ex, Ey, Ez, eErr = NaN;
+  // PF
+  let Px, Py, Pz, Pxr, Pyr, Pzr, w, pErr = NaN;
+
+  let sc, cxE, cyE, cxP, cyP, byE, byP, stacked = false, dividerX = 0;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function computeView() {
+    stacked = windowHeight > windowWidth;
+    if (stacked) {                               // retrato (móvil): paneles apilados
+      const panelH = windowHeight / 2;
+      sc = Math.min(windowWidth, panelH) / SPAN * 0.85;
+      cxE = cxP = windowWidth / 2; cyE = windowHeight * 0.25; cyP = windowHeight * 0.75;
+      byE = windowHeight / 2 - 10; byP = windowHeight - 52;
+    } else {                                     // apaisado: lado a lado, con hueco para el panel
+      const rm = embed ? 0 : 250;
+      const uW = windowWidth - rm;
+      const panelW = uW / 2;
+      sc = Math.min(panelW, windowHeight) / SPAN * 0.85;
+      cxE = uW * 0.25; cxP = uW * 0.75; cyE = cyP = windowHeight / 2;
+      byE = byP = windowHeight - 52; dividerX = uW / 2;
+    }
+  }
+  function px(v, cxC) { return cxC + cam.panX + v * sc * cam.zoom; }
+  function pz(v, cyC) { return cyC + cam.panY - (v - ZC) * sc * cam.zoom; }
+
+  function alloc(n) {
+    Ex = new Float32Array(n); Ey = new Float32Array(n); Ez = new Float32Array(n);
+    Px = new Float32Array(n); Py = new Float32Array(n); Pz = new Float32Array(n);
+    Pxr = new Float32Array(n); Pyr = new Float32Array(n); Pzr = new Float32Array(n);
+    w = new Float32Array(n);
+  }
+  function seed() {
+    for (let i = 0; i < N; i++) {
+      Ex[i] = x + randomGaussian() * 0.5; Ey[i] = y + randomGaussian() * 0.5; Ez[i] = z + randomGaussian() * 0.5;
+      Px[i] = x + randomGaussian() * 0.5; Py[i] = y + randomGaussian() * 0.5; Pz[i] = z + randomGaussian() * 0.5;
+    }
+  }
+  function reset() {
+    x = IC[0]; y = IC[1]; z = IC[2]; obs = x; obsShown = x; step = 0; trail = [];
+    eErr = NaN; pErr = NaN; cam.reset();
+    alloc(N); seed();
+  }
+  function setN(n) { N = n; alloc(N); seed(); eErr = NaN; pErr = NaN; }
+
+  // un paso de Lorenz (Euler) sobre un arreglo de miembros, con ruido de proceso
+  function stepEnsemble(Ax, Ay, Az) {
+    for (let i = 0; i < N; i++) {
+      const ox = Ax[i], oy = Ay[i], oz = Az[i];
+      Ax[i] = ox - h * S * (ox - oy) + s_proc * randomGaussian();
+      Ay[i] = oy + h * (R * ox - oy - ox * oz) + s_proc * randomGaussian();
+      Az[i] = oz + h * (ox * oy - B * oz) + s_proc * randomGaussian();
+    }
+  }
+
+  function enkfUpdate() {
+    // media del ensemble
+    let mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < N; i++) { mx += Ex[i]; my += Ey[i]; mz += Ez[i]; }
+    mx /= N; my /= N; mz /= N;
+    // covarianzas que hacen falta (obs escalar de x): Pxx, Pxy, Pxz
+    let Pxx = 0, Pxy = 0, Pxz = 0;
+    for (let i = 0; i < N; i++) {
+      const dx = Ex[i] - mx;
+      Pxx += dx * dx; Pxy += dx * (Ey[i] - my); Pxz += dx * (Ez[i] - mz);
+    }
+    const nn = Math.max(1, N - 1);
+    Pxx /= nn; Pxy /= nn; Pxz /= nn;
+    const Robs = s_obs * s_obs;
+    const denom = Pxx + Robs;
+    const Kx = Pxx / denom, Ky = Pxy / denom, Kz = Pxz / denom;
+    // actualización con observaciones perturbadas (EnKF estocástico)
+    for (let i = 0; i < N; i++) {
+      const d = (obs + s_obs * randomGaussian()) - Ex[i];
+      Ex[i] += Kx * d; Ey[i] += Ky * d; Ez[i] += Kz * d;
+    }
+  }
+
+  function pfUpdate() {
+    let mxw = -Infinity;
+    const inv = 1 / (2 * s_obs * s_obs);
+    for (let i = 0; i < N; i++) { const d = obs - Px[i]; w[i] = -inv * d * d; if (w[i] > mxw) mxw = w[i]; }
+    let sum = 0;
+    for (let i = 0; i < N; i++) { w[i] = Math.exp(w[i] - mxw); sum += w[i]; }
+    for (let i = 0; i < N; i++) w[i] /= sum;
+    // remuestreo sistemático
+    const u0 = Math.random() / N; let c = w[0], idx = 0;
+    for (let j = 0; j < N; j++) {
+      const u = u0 + j / N;
+      while (u > c && idx < N - 1) { idx++; c += w[idx]; }
+      Pxr[j] = Px[idx]; Pyr[j] = Py[idx]; Pzr[j] = Pz[idx];
+    }
+    [Px, Pxr] = [Pxr, Px]; [Py, Pyr] = [Pyr, Py]; [Pz, Pzr] = [Pzr, Pz];
+  }
+
+  function simulate() {
+    for (let s = 0; s < STEPS; s++) {
+      step++;
+      // verdad determinista
+      const nx = x - h * S * (x - y);
+      const ny = y + h * (R * x - y - x * z);
+      const nz = z + h * (x * y - B * z);
+      x = nx; y = ny; z = nz;
+      obs = x + s_obs * randomGaussian();
+      trail.push(x, z);
+      if (trail.length > TRAIL * 2) trail.splice(0, trail.length - TRAIL * 2);
+
+      stepEnsemble(Ex, Ey, Ez);
+      stepEnsemble(Px, Py, Pz);
+
+      if (step % assimEvery === 0) { enkfUpdate(); pfUpdate(); }
+    }
+  }
+
+  // elipse 2sigma del EnKF en el plano x-z
+  function covEllipse() {
+    let mx = 0, mz = 0;
+    for (let i = 0; i < N; i++) { mx += Ex[i]; mz += Ez[i]; }
+    mx /= N; mz /= N;
+    let a = 0, b = 0, c = 0;
+    for (let i = 0; i < N; i++) { const dx = Ex[i] - mx, dz = Ez[i] - mz; a += dx * dx; b += dx * dz; c += dz * dz; }
+    const nn = Math.max(1, N - 1); a /= nn; b /= nn; c /= nn;
+    const tr = a + c, det = a * c - b * b;
+    const disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    const l1 = tr / 2 + disc, l2 = Math.max(0, tr / 2 - disc);
+    let ang = Math.atan2(l1 - a, b);          // ángulo en datos
+    if (Math.abs(b) < 1e-9) ang = a >= c ? 0 : Math.PI / 2;
+    return { mx, mz, r1: 2 * Math.sqrt(Math.max(0, l1)), r2: 2 * Math.sqrt(l2), ang };
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    c.elt.style.touchAction = 'none';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    computeView(); reset();
+    cam.attachMouse(c.elt);   // arrastrar = pan, rueda = zoom (chasis)
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); computeView(); }
+
+  function drawTruthLayer(cxC, cyC) {
+    // observación de x: guía vertical suave
+    const ox = px(obsShown, cxC);
+    stroke(120, 200, 255, 9); strokeWeight(6); line(ox, 0, ox, height);
+    stroke(150, 205, 255, 26); strokeWeight(1); line(ox, 0, ox, height);
+    // estela de la verdad (ámbar)
+    noFill(); strokeWeight(1.4);
+    const L = trail.length;
+    beginShape();
+    for (let i = 0; i < L; i += 2) {
+      const al = i / L;
+      stroke(210, 160, 40, 30 + 130 * al);
+      vertex(px(trail[i], cxC), pz(trail[i + 1], cyC));
+    }
+    endShape();
+  }
+  function drawTruthPoint(cxC, cyC) {
+    stroke(255, 255, 255, 45); strokeWeight(14); point(px(x, cxC), pz(z, cyC));
+    stroke(255); strokeWeight(6); point(px(x, cxC), pz(z, cyC));
+  }
+  function meanOf(Ax, Az) {
+    let mx = 0, mz = 0; for (let i = 0; i < N; i++) { mx += Ax[i]; mz += Az[i]; } return [mx / N, mz / N];
+  }
+  function err3(Ax, Ay, Az) {
+    let mx = 0, my = 0, mz = 0; for (let i = 0; i < N; i++) { mx += Ax[i]; my += Ay[i]; mz += Az[i]; }
+    mx /= N; my /= N; mz /= N;
+    return (mx - x) * (mx - x) + (my - y) * (my - y) + (mz - z) * (mz - z);
+  }
+
+  function draw() {
+    background(3, 4, 10);
+    cam.update((deltaTime || 16) / 1000);
+    if (running) simulate();
+    obsShown += (obs - obsShown) * 0.18;
+
+    // --- EnKF ---
+    drawTruthLayer(cxE, cyE);
+    stroke(80, 210, 170, 150); strokeWeight(3);
+    for (let i = 0; i < N; i++) point(px(Ex[i], cxE), pz(Ez[i], cyE));
+    // elipse de covarianza (su supuesto gaussiano)
+    const el = covEllipse();
+    push();
+    translate(px(el.mx, cxE), pz(el.mz, cyE));
+    rotate(-el.ang);  // eje vertical invertido en pantalla
+    noFill(); stroke(120, 240, 200, 150); strokeWeight(1.6);
+    ellipse(0, 0, 2 * el.r1 * sc * cam.zoom, 2 * el.r2 * sc * cam.zoom);
+    pop();
+    let em = meanOf(Ex, Ez);
+    stroke(120, 240, 200, 60); strokeWeight(16); point(px(em[0], cxE), pz(em[1], cyE));
+    stroke(150, 255, 215); strokeWeight(8); point(px(em[0], cxE), pz(em[1], cyE));
+    drawTruthPoint(cxE, cyE);
+
+    // --- PF ---
+    drawTruthLayer(cxP, cyP);
+    stroke(255, 70, 70, 150); strokeWeight(3);
+    for (let i = 0; i < N; i++) point(px(Px[i], cxP), pz(Pz[i], cyP));
+    let pm = meanOf(Px, Pz);
+    stroke(255, 210, 90, 60); strokeWeight(16); point(px(pm[0], cxP), pz(pm[1], cyP));
+    stroke(255, 215, 110); strokeWeight(8); point(px(pm[0], cxP), pz(pm[1], cyP));
+    drawTruthPoint(cxP, cyP);
+
+    // divisoria
+    stroke(40, 48, 72, 180); strokeWeight(1);
+    if (stacked) line(0, height / 2, width, height / 2);
+    else line(dividerX, 0, dividerX, height);
+
+    // RMSE (media móvil del error cuadrático)
+    const e2 = err3(Ex, Ey, Ez), p2 = err3(Px, Py, Pz);
+    eErr = isNaN(eErr) ? e2 : eErr + 0.03 * (e2 - eErr);
+    pErr = isNaN(pErr) ? p2 : pErr + 0.03 * (p2 - pErr);
+
+    // títulos + RMSE (al pie de cada panel)
+    noStroke(); textAlign(CENTER, BOTTOM);
+    textStyle(BOLD); textSize(15);
+    fill(150, 255, 215); text('EnKF', cxE, byE - 20);
+    fill(255, 215, 110); text('Filtro de part\u00edculas', cxP, byP - 20);
+    textStyle(NORMAL); textSize(12.5); fill(150, 160, 190);
+    text('RMSE \u2248 ' + Math.sqrt(eErr).toFixed(2), cxE, byE);
+    text('RMSE \u2248 ' + Math.sqrt(pErr).toFixed(2), cxP, byP);
+  }
+
+  // --- controles ---
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { const n = Math.round(Math.pow(10, parseFloat(e.target.value))); $('nv').textContent = n; setN(n); });
+  $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
+  $('dt').addEventListener('input', (e) => { h = Math.pow(10, parseFloat(e.target.value)); $('dtv').textContent = h.toExponential(1); });
+  $('so').addEventListener('input', (e) => { s_obs = Math.pow(10, parseFloat(e.target.value)); $('sov').textContent = s_obs.toFixed(2); });
+  $('sp').addEventListener('input', (e) => { s_proc = Math.pow(10, parseFloat(e.target.value)); $('spv').textContent = s_proc.toFixed(3); });
+  $('ri').addEventListener('input', (e) => { assimEvery = parseInt(e.target.value, 10); $('riv').textContent = assimEvery; });
+  // chasis: botones + espacio/R + teclado + cámara de pan/zoom (compartida por los dos paneles)
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  const cam = Lab.panCamera(input);
+  </script>
+</body>
+</html>

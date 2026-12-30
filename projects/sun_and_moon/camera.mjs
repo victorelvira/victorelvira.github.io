@@ -21,3 +21,9 @@ export function unproject(x, y, view) {
 export const level = (x, y, roll) => { const c = Math.cos(roll * RAD), s = Math.sin(roll * RAD); return [x * c + y * s, y * c - x * s]; };
 // The lens after the fingers go from one gap to another.
 export const pinch = (lens, was, now) => Math.max(25, Math.min(130, 2 * Math.atan(Math.tan(lens / 2 * RAD) * was / now) / RAD));
+// How much the view must turn (az, alt) for something in the sky to fall on the point where it is seen.
+export function snap(x, y, view, az, alt) {
+  const v = { ...view };
+  for (let k = 0; k < 8; k++) { const p = unproject(x, y, v); v.az += mod(az - p.az + 180, 360) - 180; v.alt = Math.max(-89, Math.min(89, v.alt + alt - p.alt)); }
+  return { az: v.az - view.az, alt: v.alt - view.alt };
+}
