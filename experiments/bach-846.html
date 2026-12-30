@@ -137,6 +137,7 @@
   let frozenPhi = -Math.PI / 2;  // fase congelada cuando followNow esta off
   let layout = 'rings';          // disposicion de la rueda: 'spiral' | 'rings' | 'bar' | 'estela'
   let sizeMul = 1;               // tamano de las notas (ajustable)
+  let zoom = 1, panX = 0, panY = 0;   // zoom con rueda (zoom-al-cursor); 1 = vista completa
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -560,6 +561,7 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#03040a';
     ctx.fillRect(0, 0, W, H);
+    ctx.translate(panX, panY); ctx.scale(zoom, zoom);   // zoom con rueda (al cursor)
 
     if (view === 'wheel') drawWheel();
     else if (view === 'roll') drawRoll();
@@ -771,7 +773,8 @@
   let scrubbing = false, lastAngle = 0, lastX = 0, wasRunning = true;
   function pointerAngle(clientX, clientY) {
     const rect = cv.getBoundingClientRect();
-    return Math.atan2((clientY - rect.top) - cy, (clientX - rect.left) - cx);
+    const wx = ((clientX - rect.left) - panX) / zoom, wy = ((clientY - rect.top) - panY) / zoom;
+    return Math.atan2(wy - cy, wx - cx);
   }
   function scrubBy(dt) {
     if (version === 'mp3') {                    // mueve el visual SIEMPRE y el audio si esta
@@ -811,7 +814,7 @@
       scrubBy(-dA / FREQ);             // CCW = adelante
     } else if (scrubMode === 'x') {
       const dx = e.clientX - lastX; lastX = e.clientX;
-      if (scrubPxPerSec > 0) scrubBy(dx / scrubPxPerSec);   // derecha = adelante
+      if (scrubPxPerSec > 0) scrubBy((dx / zoom) / scrubPxPerSec);   // derecha = adelante
     }
   });
   function endScrub() {
@@ -822,6 +825,17 @@
     cv.style.cursor = scrubMode === 'none' ? 'default' : 'grab';
   }
   cv.addEventListener('pointerup', endScrub);
+  // ---- zoom con la rueda, centrado en el cursor (doble clic = volver a vista completa) ----
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = cv.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    const wx = (sx - panX) / zoom, wy = (sy - panY) / zoom;
+    zoom = Math.min(9, Math.max(1, zoom * Math.exp(-e.deltaY * 0.0016)));
+    panX = sx - wx * zoom; panY = sy - wy * zoom;
+    if (zoom <= 1.001) { zoom = 1; panX = 0; panY = 0; }   // tope de zoom-out = vista completa
+  }, { passive: false });
+  cv.addEventListener('dblclick', () => { zoom = 1; panX = 0; panY = 0; });
   cv.addEventListener('pointercancel', endScrub);
 
   // ---- carga de datos ----
