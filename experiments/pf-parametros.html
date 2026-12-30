@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Par&aacute;metro desconocido en el PF &middot; ingenuo vs Liu-West &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 11.5px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.ng { border-color: #e8c06a; color: #f0dcb0; background: #332a12; }
+  .toggles button.on.lw { border-color: #6fd6ec; color: #bdeaf4; background: #10303a; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Par&aacute;metro desconocido</h3>
+    <div class="cap">Un AR(1) x&#8341; = &theta;&middot;x&#8341;&#8331;&#8321; + ruido con <b>&theta; desconocido</b>. Augmentamos el estado con &theta; y lo estimamos con el PF. <b>Ingenuo</b>: &theta; est&aacute;tico &rarr; el remuestreo mata su diversidad. <b>Liu-West</b>: jitter regularizado que la conserva.</div>
+    <div class="toggles">
+      <button id="tng" class="on ng">Ingenuo</button>
+      <button id="tlw" class="on lw">Liu-West</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas N</span><b id="nv">600</b></div>
+      <input id="n" type="range" min="50" max="3000" value="600" step="50">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>&theta; real</span><b id="tv">0.90</b></div>
+      <input id="t" type="range" min="0.5" max="0.98" value="0.9" step="0.01">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Jitter Liu-West (&delta;)</span><b id="dv">0.98</b></div>
+      <input id="dl" type="range" min="0.9" max="0.995" value="0.98" step="0.005">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>&theta;&#770; (&plusmn;&sigma;)</th><th>&theta; distintos</th></tr>
+      <tr><td class="nm" style="color:#e8c06a">Ingenuo</td><td id="thn">&ndash;</td><td id="dvn">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">Liu-West</td><td id="thl">&ndash;</td><td id="dvl">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#e6eaf6">&theta; real</td><td id="thr">&ndash;</td><td></td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>Estimating a parameter with a particle filter.</b> The signal is an AR(1), x<sub>k</sub> = &theta;&middot;x<sub>k-1</sub> + v, observed as y<sub>k</sub> = x<sub>k</sub> + e, and &theta; is unknown. The standard move is to <i>augment</i> the state with the parameter and let the filter infer both at once: each particle carries its own (x<sub>i</sub>, &theta;<sub>i</sub>).</p>
+      <p><b>Why the naive version fails.</b> A parameter is static &mdash; it has no dynamics &mdash; so the only thing that happens to the &theta;-particles is resampling, which <i>copies</i> good ones and <i>deletes</i> bad ones but never creates new values. The set of distinct &theta; values can only shrink. After a while every particle shares one or two &theta; values: the posterior over &theta; collapses to a spike. That spike is near the truth if you were lucky, but its width &mdash; the filter's stated uncertainty &mdash; goes to zero regardless, so the filter becomes <b>overconfident</b>, and a single unlucky early resampling can lock it onto the wrong value with no way back.</p>
+      <p><b>The fix: regularized jitter (Liu &amp; West, 2001).</b> After resampling, refresh the &theta;-particles by drawing from a kernel built on the current &theta;-posterior: &theta;<sub>i</sub> &larr; a&middot;&theta;<sub>i</sub> + (1&minus;a)&middot;&theta;&#772; + h&middot;s<sub>&theta;</sub>&middot;z. The shrinkage toward the mean &theta;&#772; (with a = (3&delta;&minus;1)/2&delta;) exactly cancels the variance the added noise would otherwise inflate, so diversity is restored <i>without</i> artificially widening the posterior. The middle panel shows &theta;&#770; &plusmn; &sigma; over time: the naive band (amber) pinches shut &mdash; often off-target &mdash; while Liu-West (cyan) narrows onto the true &theta; (white) and stays calibrated. The bottom panel is the &theta;-posterior right now: a lone spike for the naive filter, a proper bell for Liu-West. Drop &delta; for more jitter. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">AR(1) con &theta; desconocido &middot; el ingenuo colapsa la diversidad de &theta; (sobre-confiado); Liu-West la conserva y converge a la verdad &middot; mira el posterior de &theta; &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- AR(1) con parámetro θ desconocido: x_k = θ·x_{k-1} + v ; y = x + e ; se estima (x,θ) ---
+  const SV = 0.4, SE = 0.5;                          // ruido de proceso y de medida (conocidos)
+  const TLO = 0.4, THI = 1.02;                        // rango de dibujo de θ
+  const W = 320;
+  let N = 600, thTrue = 0.9, delta = 0.98, running = true;
+  let showN = true, showL = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let k, tx;
+  let nx, nth, nw, nbx, nbt;                          // ingenuo: x, θ, pesos, buffers
+  let lx, lth, lw, lbx, lbt;                          // Liu-West
+  let estThN, sdThN, divN, estThL, sdThL, divL;
+  let postN, postL;                                    // histogramas de θ (posterior actual)
+  let hist;
+
+  const rg = () => randomGaussian();
+  const NB = 60;                                       // bins del histograma de θ
+  const clampT = (t) => Math.max(TLO + 0.001, Math.min(THI - 0.001, t));
+
+  function alloc() {
+    nx = new Float64Array(N); nth = new Float64Array(N); nw = new Float64Array(N); nbx = new Float64Array(N); nbt = new Float64Array(N);
+    lx = new Float64Array(N); lth = new Float64Array(N); lw = new Float64Array(N); lbx = new Float64Array(N); lbt = new Float64Array(N);
+  }
+  function seedParticles() { for (let i = 0; i < N; i++) { nx[i] = rg(); nth[i] = 0.5 + 0.49 * Math.random(); lx[i] = rg(); lth[i] = 0.5 + 0.49 * Math.random(); } }  // prior θ ~ U(0.5,0.99)
+  function reset() {
+    k = 0; tx = rg();
+    alloc(); seedParticles();
+    estThN = estThL = 0.74; sdThN = sdThL = 0.14; divN = divL = N;
+    postN = new Float64Array(NB); postL = new Float64Array(NB);
+    hist = [];
+  }
+  function setN(n) { N = n; alloc(); seedParticles(); }
+
+  function finishW(w) { let m = -Infinity; for (let i = 0; i < N; i++) if (w[i] > m) m = w[i]; let s = 0; for (let i = 0; i < N; i++) { w[i] = Math.exp(w[i] - m); s += w[i]; } for (let i = 0; i < N; i++) w[i] /= s; }
+  function systematic(w, out) { const u0 = Math.random() / N; let cc = w[0], idx = 0; for (let j = 0; j < N; j++) { const u = u0 + j / N; while (u > cc && idx < N - 1) { idx++; cc += w[idx]; } out[j] = idx; } }
+  function wmean(w, a) { let m = 0; for (let i = 0; i < N; i++) m += w[i] * a[i]; return m; }
+  function wstd(w, a, m) { let v = 0; for (let i = 0; i < N; i++) v += w[i] * (a[i] - m) ** 2; return Math.sqrt(Math.max(v, 0)); }
+  function diversity(th) { const s = new Set(); for (let i = 0; i < N; i++) s.add(Math.round(th[i] * 500)); return s.size; }
+  function histTh(th, out) { out.fill(0); for (let i = 0; i < N; i++) { let b = Math.floor((th[i] - TLO) / (THI - TLO) * NB); b = Math.max(0, Math.min(NB - 1, b)); out[b] += 1 / N; } }
+
+  function stepOnce() {
+    k++;
+    tx = thTrue * tx + SV * rg();
+    const y = tx + SE * rg();
+
+    // --- Ingenuo: θ estático, remuestrea (x,θ) ---
+    if (showN) {
+      for (let i = 0; i < N; i++) { nx[i] = nth[i] * nx[i] + SV * rg(); const e = y - nx[i]; nw[i] = -0.5 * e * e / (SE * SE); }
+      finishW(nw); estThN = wmean(nw, nth); sdThN = wstd(nw, nth, estThN);
+      systematic(nw, nbx); for (let j = 0; j < N; j++) { nbt[j] = nth[nbx[j]]; } const tmpX = nbx; for (let j = 0; j < N; j++) tmpX[j] = nx[nbx[j]];
+      for (let j = 0; j < N; j++) { nx[j] = tmpX[j]; nth[j] = nbt[j]; }
+      divN = diversity(nth); histTh(nth, postN);
+    }
+
+    // --- Liu-West: tras remuestrear, refresca θ con kernel de contracción (sin inflar varianza) ---
+    if (showL) {
+      for (let i = 0; i < N; i++) { lx[i] = lth[i] * lx[i] + SV * rg(); const e = y - lx[i]; lw[i] = -0.5 * e * e / (SE * SE); }
+      finishW(lw); estThL = wmean(lw, lth); sdThL = wstd(lw, lth, estThL);
+      const a = (3 * delta - 1) / (2 * delta), h = Math.sqrt(Math.max(1 - a * a, 0)), sTh = sdThL;
+      systematic(lw, lbx); for (let j = 0; j < N; j++) { lbt[j] = lth[lbx[j]]; } const tmpX = lbx; for (let j = 0; j < N; j++) tmpX[j] = lx[lbx[j]];
+      for (let j = 0; j < N; j++) { lx[j] = tmpX[j]; lth[j] = clampT(a * lbt[j] + (1 - a) * estThL + h * sTh * rg()); }
+      divL = diversity(lth); histTh(lth, postL);
+    }
+
+    hist.push({ thN: estThN, sdN: sdThN, thL: estThL, sdL: sdThL, thTrue }); if (hist.length > W) hist.shift();
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B;
+  const CX = (c, n) => L + (Rr - L) * ((c + (W - n)) / (W - 1));
+  const TY = (v) => p1B - (v - TLO) / (THI - TLO) * (p1B - p1T);
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) stepOnce();
+
+    L = 54; Rr = (embed ? windowWidth : windowWidth - 298) - 18;
+    const top = embed ? 16 : 58, bot = windowHeight - 34;
+    const H = bot - top, gap = 26;
+    p1T = top; p1B = top + H * 0.56;
+    p2T = p1B + gap; p2B = bot;
+    const nh = hist.length;
+
+    // ===== PANEL 1: θ estimado en el tiempo (±σ) =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('\u03b8 estimado en el tiempo  (banda \u00b1\u03c3; el ingenuo se cierra sobre-confiado)', L, p1T - 2);
+    stroke(22, 28, 46); strokeWeight(1); for (let v = 0.5; v <= 1.0; v += 0.1) line(L, TY(v), Rr, TY(v));
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(RIGHT, CENTER); for (let v = 0.5; v <= 1.0; v += 0.1) text(v.toFixed(1), L - 5, TY(v));
+    // θ real
+    stroke(230, 236, 250); strokeWeight(1.4); line(L, TY(thTrue), Rr, TY(thTrue));
+    noStroke(); fill(230, 236, 250, 200); textSize(9.5); textAlign(LEFT, BOTTOM); text('\u03b8 real', L + 3, TY(thTrue) - 2);
+    if (nh > 1) {
+      const band = (mk, sk, r, g, b) => { noStroke(); fill(r, g, b, 45); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), TY(hist[c][mk] + hist[c][sk])); for (let c = nh - 1; c >= 0; c--) vertex(CX(c, nh), TY(hist[c][mk] - hist[c][sk])); endShape(CLOSE); };
+      if (showN) band('thN', 'sdN', 232, 192, 106);
+      if (showL) band('thL', 'sdL', 111, 214, 236);
+      const lineOf = (key, r, g, b) => { noFill(); stroke(r, g, b); strokeWeight(1.6); beginShape(); for (let c = 0; c < nh; c++) vertex(CX(c, nh), TY(hist[c][key])); endShape(); };
+      if (showN) lineOf('thN', 232, 192, 106);
+      if (showL) lineOf('thL', 111, 214, 236);
+    }
+    // leyenda
+    noStroke(); textSize(12); textAlign(LEFT, CENTER);
+    let ly = p1T + 14; const lx0 = L + 6; if (!embed) ly = Math.max(ly, 60);
+    const leg = []; if (showN) leg.push([232, 192, 106, 'Ingenuo']); if (showL) leg.push([111, 214, 236, 'Liu-West']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx0, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[2 + 1] || Lg[3], lx0 + 22, ly); ly += 17; }
+
+    // ===== PANEL 2: posterior de θ ahora =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('posterior de \u03b8 (ahora)  \u2014  espiga del ingenuo vs campana de Liu-West', L, p2T - 2);
+    const bBase = p2B - 2, bTop = p2T + 6;
+    const PX = (t) => L + (Rr - L) * (t - TLO) / (THI - TLO);
+    stroke(22, 28, 46); strokeWeight(1); line(L, bBase, Rr, bBase);
+    let pmax = 1e-6; for (let b = 0; b < NB; b++) { if (showN && postN[b] > pmax) pmax = postN[b]; if (showL && postL[b] > pmax) pmax = postL[b]; }
+    const PV = (p) => bBase - Math.min(p / pmax, 1) * (bBase - bTop);
+    const drawPost = (post, r, g, b, fillA) => { noStroke(); fill(r, g, b, fillA); beginShape(); vertex(PX(TLO), bBase); for (let bi = 0; bi < NB; bi++) { const t = TLO + (bi + 0.5) / NB * (THI - TLO); vertex(PX(t), PV(post[bi])); } vertex(PX(THI), bBase); endShape(CLOSE); noFill(); stroke(r, g, b, 220); strokeWeight(1.5); beginShape(); for (let bi = 0; bi < NB; bi++) { const t = TLO + (bi + 0.5) / NB * (THI - TLO); vertex(PX(t), PV(post[bi])); } endShape(); };
+    if (showN) drawPost(postN, 232, 192, 106, 55);
+    if (showL) drawPost(postL, 111, 214, 236, 55);
+    // θ real
+    stroke(230, 236, 250); strokeWeight(1.5); line(PX(thTrue), bTop, PX(thTrue), bBase);
+    noStroke(); fill(230, 236, 250); textSize(9.5); textAlign(CENTER, TOP); text('\u03b8 real', PX(thTrue), bTop);
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(LEFT, TOP); for (let v = 0.5; v <= 1.0; v += 0.1) text(v.toFixed(1), PX(v) - 6, bBase + 3);
+
+    document.getElementById('thn').textContent = showN ? estThN.toFixed(3) + ' \u00b1' + sdThN.toFixed(3) : '\u2013';
+    document.getElementById('thl').textContent = showL ? estThL.toFixed(3) + ' \u00b1' + sdThL.toFixed(3) : '\u2013';
+    document.getElementById('thr').textContent = thTrue.toFixed(3);
+    document.getElementById('dvn').textContent = showN ? divN + '/' + N : '\u2013';
+    document.getElementById('dvl').textContent = showL ? divL + '/' + N : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setN(parseInt(e.target.value, 10)); });
+  $('t').addEventListener('input', (e) => { thTrue = parseFloat(e.target.value); $('tv').textContent = thTrue.toFixed(2); });
+  $('dl').addEventListener('input', (e) => { delta = parseFloat(e.target.value); $('dv').textContent = delta.toFixed(3); });
+  $('tng').addEventListener('click', () => { showN = !showN; $('tng').classList.toggle('on', showN); });
+  $('tlw').addEventListener('click', () => { showL = !showL; $('tlw').classList.toggle('on', showL); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
