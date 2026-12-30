@@ -1,6 +1,6 @@
 // When a body shows and hides behind the real horizon, and which days it does so in one direction.
 // Pure: it takes a place and its horizon, and knows nothing of the page. Tested in scripts/.
-import { position, phase, mod, RAD } from './astro.mjs?v=0.10.0';
+import { position, phase, mod, RAD } from './astro.mjs?v=0.11.0';
 
 export const MIN = 60000;
 export const angleDiff = (a, b) => mod(a - b + 180, 360) - 180;

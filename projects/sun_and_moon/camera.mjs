@@ -1,0 +1,23 @@
+// What a camera sees: a true perspective, unlike the drawn panorama, where a degree measures the same everywhere.
+// Points are in pixels from the centre of the picture, with the horizon level: app.js turns the canvas by the roll.
+const RAD = Math.PI / 180, mod = (a, n) => ((a % n) + n) % n;
+
+// Focal length in pixels of a w x h box that the picture covers. lens: degrees along the long side of the picture.
+export function focal(W, h, width, height, lens) {
+  const k = width && height ? Math.max(W / width, h / height) * Math.max(width, height) : Math.max(W, h);
+  return k / 2 / Math.tan(lens / 2 * RAD);
+}
+// null for what is behind or too far to the side.
+export function project(az, alt, view) {
+  const a = (az - view.az) * RAD, b = alt * RAD, c = view.alt * RAD, level = Math.cos(b) * Math.cos(a), up = Math.sin(b);
+  const depth = level * Math.cos(c) + up * Math.sin(c); if (depth < .12) return null;
+  return [view.f * Math.cos(b) * Math.sin(a) / depth, -view.f * (up * Math.cos(c) - level * Math.sin(c)) / depth];
+}
+export function unproject(x, y, view) {
+  const c = view.alt * RAD, u = -y / view.f, r = x / view.f, level = Math.cos(c) - u * Math.sin(c), up = Math.sin(c) + u * Math.cos(c);
+  return { az: mod(view.az + Math.atan2(r, level) / RAD, 360), alt: Math.atan2(up, Math.hypot(r, level)) / RAD };
+}
+// From the screen, which may lean, to the level picture.
+export const level = (x, y, roll) => { const c = Math.cos(roll * RAD), s = Math.sin(roll * RAD); return [x * c + y * s, y * c - x * s]; };
+// The lens after the fingers go from one gap to another.
+export const pinch = (lens, was, now) => Math.max(25, Math.min(130, 2 * Math.atan(Math.tan(lens / 2 * RAD) * was / now) / RAD));
