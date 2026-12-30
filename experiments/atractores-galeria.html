@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Galer&iacute;a de atractores extra&ntilde;os &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 244px;
+    padding: .9rem 1rem; display: grid; gap: .7rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .sel { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+  .sel button { padding: .4rem .3rem; color: #c2cae2; background: #121829; border: 1px solid #28324c;
+    border-radius: 8px; cursor: pointer; font: 12px system-ui; text-align: center; }
+  .sel button:hover { background: #1a2238; }
+  .sel button.on { background: #203056; border-color: #4f78c8; color: #fff; }
+  .now { display: grid; gap: .3rem; }
+  .now .nm { font-size: 14px; font-weight: 700; color: #fff; }
+  .now .sub { color: #93a0c4; font-size: 11.5px; line-height: 1.4; }
+  .eq { font: 11px ui-monospace, Menlo, monospace; color: #9fe6c8; line-height: 1.55;
+    background: rgba(8,14,26,.6); border: 1px solid #1d2740; border-radius: 8px; padding: .45rem .55rem; white-space: nowrap; overflow-x: auto; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Atractores extra&ntilde;os</h3>
+    <div class="sel" id="sel"></div>
+    <div class="now">
+      <div class="nm" id="nm">&mdash;</div>
+      <div class="sub" id="sub"></div>
+      <div class="eq" id="eq"></div>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">14</b></div>
+      <input id="spd" type="range" min="2" max="40" value="14" step="1">
+    </div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>Each of these is a <b>strange attractor</b>: a set of three simple differential equations whose solution never settles and never repeats, yet is forever trapped in the same intricate shape. Starting from almost any point, the trajectory is pulled onto this shape and then wanders it chaotically &mdash; the curve you see is a single orbit, drawn over time and never erased, so the attractor fills in as a glowing cloud. Lorenz's is the famous butterfly; R&ouml;ssler folds a single band; Thomas is a cyclically symmetric lattice; Aizawa wraps a sphere with a spike. Each is auto-framed by its own bounding box, so switching is fair. Drag to orbit, wheel or pinch to zoom, and watch how different the roads to chaos look.</p>
+    </details>
+  </div>
+  <div class="hint">Elige un atractor &middot; arrastra para orbitar &middot; rueda/pellizco = zoom &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- catálogo de atractores: f(x,y,z,out) escribe las derivadas en out ---
+  const ATTR = [
+    { name: 'Lorenz', sub: 'La mariposa (1963). Convecci\u00f3n t\u00e9rmica.', col: [90, 150, 255],
+      dt: 0.006, ic: [0.1, 0, 0], tr: 1500, bb: 9000,
+      eq: ['\u1e8b = 10 (y\u2212x)', '\u1e8f = x(28\u2212z) \u2212 y', '\u017c = xy \u2212 \u215c z'],
+      f: (x, y, z, o) => { o[0] = 10 * (y - x); o[1] = x * (28 - z) - y; o[2] = x * y - 2.6666667 * z; } },
+    { name: 'R\u00f6ssler', sub: 'Una sola banda que se pliega.', col: [120, 220, 150],
+      dt: 0.025, ic: [1, 1, 1], tr: 2000, bb: 13000,
+      eq: ['\u1e8b = \u2212(y+z)', '\u1e8f = x + 0.2 y', '\u017c = 0.2 + z(x\u22125.7)'],
+      f: (x, y, z, o) => { o[0] = -(y + z); o[1] = x + 0.2 * y; o[2] = 0.2 + z * (x - 5.7); } },
+    { name: 'Aizawa', sub: 'Una esfera atravesada por un eje.', col: [232, 150, 220],
+      dt: 0.009, ic: [0.1, 1, 0.01], tr: 1500, bb: 13000,
+      eq: ['\u1e8b = (z\u22120.7)x \u2212 3.5y', '\u1e8f = 3.5x + (z\u22120.7)y', '\u017c = 0.6+0.95z\u2212z\u00b3/3\u2212(x\u00b2+y\u00b2)(1+0.25z)+0.1zx\u00b3'],
+      f: (x, y, z, o) => { o[0] = (z - 0.7) * x - 3.5 * y; o[1] = 3.5 * x + (z - 0.7) * y; o[2] = 0.6 + 0.95 * z - z * z * z / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x; } },
+    { name: 'Thomas', sub: 'Sim\u00e9trico c\u00edclico: una celos\u00eda.', col: [240, 190, 90],
+      dt: 0.04, ic: [1.1, 1.1, -0.01], tr: 1500, bb: 16000,
+      eq: ['\u1e8b = sin(y) \u2212 0.2082 x', '\u1e8f = sin(z) \u2212 0.2082 y', '\u017c = sin(x) \u2212 0.2082 z'],
+      f: (x, y, z, o) => { const b = 0.208186; o[0] = Math.sin(y) - b * x; o[1] = Math.sin(z) - b * y; o[2] = Math.sin(x) - b * z; } },
+    { name: 'Halvorsen', sub: 'Tres brazos en espiral.', col: [120, 210, 235],
+      dt: 0.005, ic: [-5, 0, 0], tr: 1500, bb: 10000,
+      eq: ['\u1e8b = \u22121.89x \u2212 4y \u2212 4z \u2212 y\u00b2', '\u1e8f = \u22121.89y \u2212 4z \u2212 4x \u2212 z\u00b2', '\u017c = \u22121.89z \u2212 4x \u2212 4y \u2212 x\u00b2'],
+      f: (x, y, z, o) => { const a = 1.89; o[0] = -a * x - 4 * y - 4 * z - y * y; o[1] = -a * y - 4 * z - 4 * x - z * z; o[2] = -a * z - 4 * x - 4 * y - x * x; } },
+    { name: 'Chen', sub: 'Primo del de Lorenz, m\u00e1s enroscado.', col: [255, 120, 110],
+      dt: 0.0035, ic: [-0.1, 0.5, -0.6], tr: 1500, bb: 10000,
+      eq: ['\u1e8b = 35 (y\u2212x)', '\u1e8f = \u22127x \u2212 xz + 28y', '\u017c = xy \u2212 3z'],
+      f: (x, y, z, o) => { o[0] = 35 * (y - x); o[1] = (28 - 35) * x - x * z + 28 * y; o[2] = x * y - 3 * z; } },
+    { name: 'Dadras', sub: 'Cuatro alas enlazadas.', col: [170, 150, 255],
+      dt: 0.005, ic: [1.1, 2.1, -2], tr: 1500, bb: 11000,
+      eq: ['\u1e8b = y \u2212 3x + 2.7 yz', '\u1e8f = 1.7y \u2212 xz + z', '\u017c = 2xy \u2212 9z'],
+      f: (x, y, z, o) => { o[0] = y - 3 * x + 2.7 * y * z; o[1] = 1.7 * y - x * z + z; o[2] = 2 * x * y - 9 * z; } }
+  ];
+  const DEFAULT = 2;   // Aizawa de entrada (vistoso)
+  const CHUNK = 1200, CAPF = 280;
+
+  let cur = DEFAULT, STEPS = 14, running = true;
+  let st = new Float64Array(3);
+  let cx = 0, cy = 0, cz = 25, sc = 8;
+  let activeTrail = [], frozen = [];
+  const k1 = new Float64Array(3), k2 = new Float64Array(3), k3 = new Float64Array(3), k4 = new Float64Array(3);
+  let embed = location.search.indexOf('embed') >= 0;
+
+  function rk4(s, A) {
+    const h = A.dt;
+    A.f(s[0], s[1], s[2], k1);
+    A.f(s[0] + 0.5 * h * k1[0], s[1] + 0.5 * h * k1[1], s[2] + 0.5 * h * k1[2], k2);
+    A.f(s[0] + 0.5 * h * k2[0], s[1] + 0.5 * h * k2[1], s[2] + 0.5 * h * k2[2], k3);
+    A.f(s[0] + h * k3[0], s[1] + h * k3[1], s[2] + h * k3[2], k4);
+    s[0] += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    s[1] += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    s[2] += h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+  }
+  // coords de vista (z arriba), centradas y escaladas por la caja envolvente
+  const VX = (x) => (x - cx) * sc;
+  const VY = (z) => -(z - cz) * sc;
+  const VZ = (y) => (y - cy) * sc;
+
+  function clearFrozen() {
+    if (typeof freeGeometry === 'function') for (const g of frozen) { try { freeGeometry(g); } catch (e) {} }
+    frozen = []; activeTrail = [];
+  }
+
+  // (ojo: p5 define select() nativo (p5.dom), por eso este se llama pick)
+  function pick(i) {
+    cur = i; const A = ATTR[i];
+    clearFrozen();
+    st[0] = A.ic[0]; st[1] = A.ic[1]; st[2] = A.ic[2];
+    for (let n = 0; n < A.tr; n++) rk4(st, A);                 // transitorio
+    // caja envolvente con un estado de sondeo (no mueve st)
+    const p = Float64Array.from(st);
+    let mnx = 1e9, mny = 1e9, mnz = 1e9, mxx = -1e9, mxy = -1e9, mxz = -1e9;
+    for (let n = 0; n < A.bb; n++) {
+      rk4(p, A);
+      if (p[0] < mnx) mnx = p[0]; if (p[0] > mxx) mxx = p[0];
+      if (p[1] < mny) mny = p[1]; if (p[1] > mxy) mxy = p[1];
+      if (p[2] < mnz) mnz = p[2]; if (p[2] > mxz) mxz = p[2];
+    }
+    cx = (mnx + mxx) / 2; cy = (mny + mxy) / 2; cz = (mnz + mxz) / 2;
+    const ext = Math.max(mxx - mnx, mxy - mny, mxz - mnz, 1e-6);
+    sc = 330 / ext;
+    running = true;
+    // UI
+    for (const b of document.querySelectorAll('#sel button')) b.classList.toggle('on', +b.dataset.i === i);
+    document.getElementById('nm').textContent = A.name;
+    document.getElementById('sub').textContent = A.sub;
+    document.getElementById('eq').innerHTML = A.eq.join('<br>');
+  }
+  function reset() { pick(cur); }
+
+  function bakeChunk() {
+    const seg = activeTrail;
+    const g = buildGeometry(() => {
+      beginShape();
+      for (let i = 0; i < CHUNK * 3; i += 3) vertex(VX(seg[i]), VY(seg[i + 2]), VZ(seg[i + 1]));
+      endShape();
+    });
+    frozen.push(g);
+    if (frozen.length > CAPF) { const old = frozen.shift(); if (typeof freeGeometry === 'function') { try { freeGeometry(old); } catch (e) {} } }
+    activeTrail.splice(0, (CHUNK - 1) * 3);
+  }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight, WEBGL);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    c.elt.style.touchAction = 'none';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
+    // botones del selector
+    const sel = document.getElementById('sel');
+    ATTR.forEach((A, i) => {
+      const b = document.createElement('button');
+      b.textContent = A.name; b.dataset.i = i;
+      b.addEventListener('click', () => pick(i));
+      sel.appendChild(b);
+    });
+    pick(DEFAULT);
+    cam.attachWheel(c.elt);
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (activeTrail.length >= CHUNK * 3) bakeChunk();   // congela en identidad
+
+    orbitControl(1.1, 1.1, 0);
+    cam.update((deltaTime || 16) / 1000);
+    scale(cam.zoom);
+    rotateY(frameCount * 0.0016 + cam.yaw);
+    rotateX(-0.22 + cam.pitch);
+
+    const A = ATTR[cur];
+    if (running) for (let s = 0; s < STEPS; s++) { rk4(st, A); activeTrail.push(st[0], st[1], st[2]); }
+
+    blendMode(ADD);
+    noFill();
+    const col = A.col;
+    stroke(col[0], col[1], col[2], 30); strokeWeight(1.25);
+    for (const g of frozen) model(g);
+    stroke(col[0], col[1], col[2], 120); strokeWeight(1.5);
+    beginShape();
+    for (let i = 0; i < activeTrail.length; i += 3) vertex(VX(activeTrail[i]), VY(activeTrail[i + 2]), VZ(activeTrail[i + 1]));
+    endShape();
+    // punto actual
+    stroke(255, 255, 255, 230); strokeWeight(8); point(VX(st[0]), VY(st[2]), VZ(st[1]));
+    blendMode(BLEND);
+  }
+
+  document.getElementById('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); document.getElementById('spdv').textContent = STEPS; });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  const cam = Lab.orbitCamera(input, { zoomMin: 0.15, zoomMax: 10, zoomRate: 1.3 });
+  </script>
+</body>
+</html>
