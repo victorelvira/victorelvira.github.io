@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.9.2";
-const BUILD_AT = "2026-12-30 22:34";
+const DATA_V = "1.9.3";
+const BUILD_AT = "2026-12-30 22:39";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -849,11 +849,15 @@ function freshCard(c) {
 function debutsCard(c) {
   const names = debutsOf(c), n = names.length, value = METRICS.debuts.value;
   const more = CONCERTS.filter(x => value(x) > n).length, top = Math.max(...CONCERTS.slice(1).map(value));
+  const who = nm => { const id = NAME2ID.get(nm); return id ? `<button type="button" class="k k-c" data-go="composer-${id}">${esc(nm)}</button>` : esc(nm); };
+  const others = CONCERTS.filter(x => x.year !== c.year && debutsOf(x).length);
   return `<p class="k-eyebrow">${t("New composers")}</p><h2>${t(n === 1 ? "1 debut in {year}" : "{n} debuts in {year}", { n, year: c.year })}</h2>
     <p class="small">${t("Composers heard at the New Year's Concert for the first time.")}
       ${t(more === 0 ? "No concert brought more (the most after the first concert: {top})." : more === 1 ? "1 concert brought more (the most after the first concert: {top})." : "{n} concerts brought more (the most after the first concert: {top}).", { n: more, top })}
       ${t("The years are coloured by how many composers each concert brought.")}</p>
-    <ol class="fresh-list">${names.map(nm => { const id = NAME2ID.get(nm); return `<li>${id ? `<button type="button" class="k k-c" data-go="composer-${id}">${esc(nm)}</button>` : esc(nm)}</li>`; }).join("")}</ol>`;
+    ${n ? `<ol class="fresh-list">${names.map(nm => `<li>${who(nm)}</li>`).join("")}</ol>` : ""}
+    <h3>${t("Other debuts")} ${orderButton()}</h3>
+    <ul class="fresh-list by-year">${ordered(others).map(x => `<li><button type="button" class="link" data-year="${x.year}" data-debuts>${x.year}</button> <span>${debutsOf(x).map(who).join(", ")}</span></li>`).join("")}</ul>`;
 }
 // Every conductor's first New Year's Concert, lit on the years in the conductors' colours.
 function conductorDebutsCard(c) {
@@ -910,7 +914,7 @@ $("card").addEventListener("click", e => {
     return go(state.year, { kind, id: Number(id) });
   }
   const year = b.dataset.year ? Number(b.dataset.year) : state.year;
-  go(year, b.dataset.pos ? { kind: "perf", pos: Number(b.dataset.pos) } : null);
+  go(year, b.dataset.pos ? { kind: "perf", pos: Number(b.dataset.pos) } : "debuts" in b.dataset ? { kind: "debuts" } : null);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && state.card) closeCard(); });
 

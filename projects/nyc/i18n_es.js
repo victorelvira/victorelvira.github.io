@@ -135,6 +135,7 @@ var i18n_es = {
   "Originally a galop": "Originalmente un galop",
   "Other dance": "Otra danza",
   "Other dances": "Otras danzas",
+  "Other debuts": "Otros debuts",
   "Others": "Otros",
   "Others (%)": "Otros (%)",
   "Overture": "Obertura",

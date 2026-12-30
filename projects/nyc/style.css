@@ -218,7 +218,13 @@ ol.prog { list-style: none; margin: 0; padding: 0; }
 .fresh-list .k-c { text-align: left; }
 .fresh-list { margin: 10px 0 0; padding-left: 20px; }
 .fresh-list li { margin: 4px 0; }
+/* one line per year: the year, then its names */
+.fresh-list.by-year { list-style: none; padding-left: 0; }
+.fresh-list.by-year li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); align-items: baseline; }
+.fresh-list.by-year .link { justify-self: start; }
 .fresh-list .k { color: var(--c-piece); text-align: left; }
+.fresh-list .k[data-go^="composer"] { color: var(--c-composer); }
+.fresh-list .k[data-go^="conductor"] { color: var(--c-conductor); }
 /* tags: a short word after a dot, in the colour of what they are about; filled for new, hollow for a return */
 .tag { font-size: var(--fs-s); font-weight: 400; color: var(--muted); white-space: nowrap; }
 .tag::before { content: "●"; font-size: .8em; margin-right: 3px; vertical-align: .05em; }
