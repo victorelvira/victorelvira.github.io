@@ -159,12 +159,13 @@
     c.elt.style.touchAction = 'none';
     pixelDensity(Math.min(window.devicePixelRatio || 1, 1.5));
     reset();
+    cam.attachWheel(c.elt);   // rueda/pinch = zoom (chasis)
   }
   function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 
   function draw() {
     background(3, 4, 10);
-    orbitControl(1.1, 1.1, 0.08);
+    orbitControl(1.1, 1.1, 0);              // arrastrar = orbitar; el zoom de rueda lo lleva attachWheel
     cam.update((deltaTime || 16) / 1000);   // flechas = órbita, ± = zoom (chasis)
     scale(cam.zoom);
     rotateY(frameCount * 0.0016 + cam.yaw);
@@ -198,7 +199,7 @@
   });
   // chasis de controles: botones + espacio/R + teclado + cámara de órbita
   const input = Lab.input({ pause: () => (running = !running), reset: reset });
-  const cam = Lab.orbitCamera(input);
+  const cam = Lab.orbitCamera(input, { zoomMin: 0.15, zoomMax: 10, zoomRate: 1.3 });
   epsv.textContent = eps.toExponential(0);
   </script>
 </body>

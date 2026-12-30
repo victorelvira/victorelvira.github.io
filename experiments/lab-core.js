@@ -95,6 +95,16 @@
         if (z > 0) cam.zoom = Math.min(zMax, cam.zoom * (1 + zoomRate * d));
         else if (z < 0) cam.zoom = Math.max(zMin, cam.zoom * (1 - zoomRate * d));
         return cam;
+      },
+      // rueda/pinch = zoom sobre cam.zoom (la escena hace scale(cam.zoom));
+      // desactiva el zoom de rueda de orbitControl para no duplicarlo.
+      attachWheel: function (el, strength) {
+        const s = strength || 0.0015;
+        el.addEventListener('wheel', function (e) {
+          cam.zoom = clamp(cam.zoom * (1 - e.deltaY * s), zMin, zMax);
+          e.preventDefault();
+        }, { passive: false });
+        return cam;
       }
     };
     return cam;
