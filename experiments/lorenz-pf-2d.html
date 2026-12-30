@@ -38,6 +38,12 @@
     background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
     backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
   .hint.gone { opacity: 0; }
+  details.about { margin-top: .55rem; border-top: 1px solid #222a40; padding-top: .55rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
   .embed .back, .embed .panel, .embed .hint { display: none !important; }
 </style>
 <script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
@@ -51,8 +57,8 @@
       <input id="n" type="range" min="1" max="3.3" value="2.2" step="0.01">
     </div>
     <div class="ctrl">
-      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">10</b></div>
-      <input id="spd" type="range" min="1" max="60" value="10" step="1">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">4</b></div>
+      <input id="spd" type="range" min="1" max="60" value="4" step="1">
     </div>
     <div class="ctrl">
       <div class="lab"><span>&Delta;t (paso de Euler)</span><b id="dtv">1.0e-3</b></div>
@@ -80,6 +86,10 @@
       <button id="reset">Reiniciar</button>
       <button id="pause">Pausa</button>
     </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>This is the full three-dimensional Lorenz system (shown here on the x&ndash;y phase plane), integrated in time with an Euler&ndash;Maruyama scheme in which each particle follows the deterministic Lorenz drift plus a Gaussian process-noise kick at every step. The twist is that only one coordinate, <b>x</b>, is ever observed &mdash; <b>y</b> and <b>z</b> are never measured, so the filter has to infer them through the chaotic coupling of the equations. A noisy reading of x is generated at every step but assimilated (re-weighting and resampling the particles) only once every N steps &mdash; the resample interval you set &mdash; which is why the particle cloud drifts freely and then snaps back toward the truth.</p>
+    </details>
   </div>
   <div class="hint">Arrastra o &larr; &rarr; &uarr; &darr; para mover &middot; rueda o &plusmn; zoom &middot; espacio pausa &middot; R reinicia</div>
   <script src="vendor/p5.min.js"></script>
@@ -89,10 +99,10 @@
   const IC = [-5.91652, -5.52332, 24.5723];
   const VLO = -28, VHI = 28, TRAIL = 2400;
 
-  let h = 1e-3, STEPS = 10, N = 160;
+  let h = 1e-3, STEPS = 4, N = 160;
   let s_obs = 0.7071, s_proc = 0.0316, resampleEvery = 100, doResample = true;
 
-  let x, y, z, obs;
+  let x, y, z, obs, obsShown;
   let Xp, Yp, Zp, Xr, Yr, Zr, llk, w;
   let trail = [];
   let step = 0, ess = NaN;
@@ -112,7 +122,7 @@
   function seedParticles() { for (let i = 0; i < N; i++) { Xp[i] = x; Yp[i] = y; Zp[i] = z; } }
 
   function reset() {
-    x = IC[0]; y = IC[1]; z = IC[2]; obs = x; step = 0; ess = NaN; trail = [];
+    x = IC[0]; y = IC[1]; z = IC[2]; obs = x; obsShown = x; step = 0; ess = NaN; trail = [];
     cam.reset();
     allocParticles(N); seedParticles();
   }
@@ -171,9 +181,11 @@
     cam.update((deltaTime || 16) / 1000);   // flechas = pan, ± = zoom (chasis)
     if (running) simulate();
 
-    // observación de x (recta vertical)
-    stroke(120, 200, 255, 45); strokeWeight(1);
-    line(sx(obs), 0, sx(obs), height);
+    // observación de x: guía vertical suave (posición filtrada solo para dibujar)
+    obsShown += (obs - obsShown) * 0.18;
+    const ox = sx(obsShown);
+    stroke(120, 200, 255, 10); strokeWeight(6); line(ox, 0, ox, height);   // halo
+    stroke(150, 205, 255, 30); strokeWeight(1); line(ox, 0, ox, height);   // núcleo fino
 
     // estela del estado real (ámbar)
     noFill(); strokeWeight(1.6);
@@ -194,9 +206,11 @@
     let mx = 0, my = 0;
     for (let i = 0; i < N; i++) { mx += Xp[i]; my += Yp[i]; }
     mx /= N; my /= N;
-    stroke(255, 210, 90, 230); strokeWeight(9); point(sx(mx), sy(my));
+    stroke(255, 210, 90, 55); strokeWeight(18); point(sx(mx), sy(my));   // halo
+    stroke(255, 210, 90, 235); strokeWeight(9); point(sx(mx), sy(my));
 
     // estado real
+    stroke(255, 255, 255, 50); strokeWeight(15); point(sx(x), sy(y));    // halo
     stroke(255); strokeWeight(7); point(sx(x), sy(y));
 
     // HUD ESS
