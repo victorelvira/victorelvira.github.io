@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.9.1";
-const BUILD_AT = "2026-12-30 22:33";
+const DATA_V = "1.9.2";
+const BUILD_AT = "2026-12-30 22:34";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);

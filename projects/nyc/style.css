@@ -199,19 +199,19 @@ ol.prog { list-style: none; margin: 0; padding: 0; }
 .chip.k-ver { color: var(--c-piece); background: color-mix(in srgb, var(--c-piece) 10%, var(--paper)); }
 .chip.k-ver:hover, .chip.k-ver:focus-visible { background: color-mix(in srgb, var(--c-piece) 20%, var(--paper)); }
 .chip.k-ver.on { background: color-mix(in srgb, var(--c-piece) 70%, #000); color: #fff; }
-/* a piece's first time at the concert: a chip (it opens the year's new pieces), blue like a piece, with its dot */
+/* a piece's first time at the concert: a chip (it opens the year's new pieces), blue like a piece, with a star */
 .chip.k-new { color: var(--c-piece); background: color-mix(in srgb, var(--c-piece) 16%, var(--paper)); }
-.chip.k-new::before { content: "●"; font-size: .8em; margin-right: 3px; vertical-align: .05em; }
+.chip.k-new::before { content: "★"; content: "★" / ""; font-size: .9em; margin-right: 3px; }
 .chip.k-new:hover, .chip.k-new:focus-visible { background: color-mix(in srgb, var(--c-piece) 26%, var(--paper)); }
 .chip.k-new.on { background: var(--c-piece); color: #fff; }
 /* the same for a composer's first concert (red) and a conductor's (green) */
 .chip.k-debut, .chip.k-cdebut { --d: var(--c-composer); color: var(--d); background: color-mix(in srgb, var(--d) 14%, var(--paper)); }
 .chip.k-cdebut { --d: var(--c-conductor); }
-.chip.k-debut::before, .chip.k-cdebut::before { content: "●"; font-size: .8em; margin-right: 3px; vertical-align: .05em; }
+.chip.k-debut::before, .chip.k-cdebut::before { content: "★"; content: "★" / ""; font-size: .9em; margin-right: 3px; }
 .chip.k-debut:hover, .chip.k-cdebut:hover { background: color-mix(in srgb, var(--d) 24%, var(--paper)); }
 .chip.k-debut.on, .chip.k-cdebut.on { background: var(--d); color: #fff; }
 /* on a programme line, "new", "only time" and "debut" wear the same box and letter as "Nth time" (Víctor, 2026-12-30);
-   the dot and the hover say they can be clicked */
+   the star and the hover say they can be clicked */
 .prog .row .chip.k-new, .prog .row .chip.k-debut { font-size: var(--fs-s); font-weight: 400; line-height: 1.4; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
 .prog .row .chip.k-new:not(:hover, :focus-visible, .on) { background: color-mix(in srgb, var(--c-piece) 9%, var(--paper)); }
 .prog .row .chip.k-debut:not(:hover, :focus-visible, .on) { background: color-mix(in srgb, var(--d) 9%, var(--paper)); }
