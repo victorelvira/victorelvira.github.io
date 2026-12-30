@@ -1,6 +1,6 @@
 // What makes the panorama look like the place: aerial photos laid over the terrain, and the names of what shows.
 // Both arrive after the horizon and neither is needed: without them the panorama keeps its plain relief.
-import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.10.0';
+import { breathe, towards, angleTo, mx, my } from './terrain.js?v=0.11.2';
 
 const RAD = Math.PI / 180;
 const PNOA = (z, x, y) => `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix=${z}&tilerow=${y}&tilecol=${x}`;

@@ -1,6 +1,6 @@
 // The terrain: downloads elevation tiles (Terrarium format, AWS Open Data) and casts one ray per
 // direction to find how high the land stands there. In Spain the first 6 km come from spain.mjs.
-import { inSpain, detail } from './spain.mjs?v=0.10.0';
+import { inSpain, detail } from './spain.mjs?v=0.11.2';
 
 const RAD = Math.PI / 180, R = 6371008, K = 0.13; // K: the usual terrestrial refraction
 const TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
