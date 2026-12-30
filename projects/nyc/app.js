@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.9.4";
-const BUILD_AT = "2026-12-30 22:53";
+const DATA_V = "1.9.5";
+const BUILD_AT = "2026-12-30 23:03";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -469,7 +469,9 @@ function partSource(c, part) {
     if (o.length) {
       const all = o.length === part.to - part.from + 1 ? t("not listed by the orchestra") : t("{n} not listed by the orchestra", { n: o.length });
       const wiki = o.some(x => x.from === "wikipedia_de"), zdf = o.some(x => x.from === "zdf"), hand = o.some(x => x.from === "hand"), disc = o.every(x => x.disc);
-      bits.push(`${all}: ${yearsList([wiki ? "Wikipedia (de)" : "", zdf ? "ZDF" : "", hand ? t("added by hand") : ""].filter(Boolean))}${disc ? t(", confirmed by the recording") : ""}`);
+      const named = [wiki ? t("German Wikipedia") : "", zdf ? "ZDF" : ""].filter(Boolean);
+      const how = [named.length ? t("source: {who}", { who: yearsList(named) }) : "", hand ? t("added by hand") : ""].filter(Boolean).join(", ");
+      bits.push(`${all} (${how}${disc ? t(", confirmed by the recording") : ""})`);
     }
   }
   return bits.length ? ` <span class="part-src">· ${esc(bits.join(" · "))}</span>` : "";

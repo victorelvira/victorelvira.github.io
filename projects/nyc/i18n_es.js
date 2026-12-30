@@ -274,6 +274,7 @@ var i18n_es = {
   "pieces played": "obras tocadas",
   "programme": "programa",
   "soloist": "solista",
+  "source: {who}": "fuente: {who}",
   "the Vienna Philharmonic's page": "la página de la Filarmónica de Viena",
   "the ZDF broadcast page": "la página de la retransmisión de la ZDF",
   "transcribed, not yet confirmed": "transcrito, aún sin confirmar",
