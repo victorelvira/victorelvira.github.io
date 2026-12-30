@@ -55021,47 +55021,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.11771,
-     51.51157
-    ]
-   },
-   "properties": {
-    "painter": "Rubens",
-    "title": "Bounty of James I Triumphing over Avarice",
-    "year": "1633",
-    "location": "Courtauld Gallery",
-    "city": "London",
-    "country": "United Kingdom",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rubens%20-%20Bounty%20of%20James%20I%20Triumphing%20over%20Avarice%20CIA%20CIA%20P%201978%20PG%20377.jpg?width=500",
-    "qid": "Q111286685",
-    "wikidata": "https://www.wikidata.org/wiki/Q111286685",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q111286685",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Antwerp",
-    "creation_lat": 51.217778,
-    "creation_lon": 4.400278,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-19",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "courtauld-gallery",
-    "location_src": "Courtauld Gallery",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      -1.25361,
      51.75083
     ]

@@ -245,49 +245,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     14.292,
-     48.2901
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Antikes Opferfest vor einem Rundtempel",
-    "year": "1621",
-    "city": "Linz",
-    "country": "German Reich",
-    "location": "Führermuseum",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "214 × 312 cm",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20da%20Cortona%20%281596-1669%29%20-%20Antikes%20Opferfest%20vor%20einem%20Rundtempel%20-%201760%20-%20F%C3%BChrermuseum.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q111644856",
-    "creation_place": "Rome",
-    "creation_lat": 41.9028,
-    "creation_lon": 12.4964,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q111644856",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "fuhrermuseum",
-    "location_src": "Führermuseum",
-    "form": "painting",
-    "_title_was": "Q111644856",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      2.3358,
      48.8611
     ]
@@ -2984,138 +2941,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     11.57,
-     48.14833
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Heimkehr Jacobs (Kopie nach)",
-    "year": "1632",
-    "city": "Munich",
-    "country": "Germany",
-    "location": "Alte Pinakothek",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "196 × 194 cm",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20da%20Cortona%20%28Kopie%20nach%29%20-%20Heimkehr%20Jacobs%20-%206204%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q29918030",
-    "creation_place": "Rome",
-    "creation_lat": 41.9028,
-    "creation_lon": 12.4964,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q29918030",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "alte-pinakothek",
-    "location_src": "Alte Pinakothek",
-    "form": "painting",
-    "venue_of": "Bavarian State Painting Collections",
-    "_title_was": "Q29918030",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     11.57178,
-     48.14958
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Sündenfall",
-    "year": "1632",
-    "city": "Munich",
-    "country": "Germany",
-    "location": "Bavarian State Painting Collections",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "256 × 186 cm",
-    "genre": "religious art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20da%20Cortona%20-%20S%C3%BCndenfall%20-%204840%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q30093469",
-    "creation_place": "Rome",
-    "creation_lat": 41.9028,
-    "creation_lon": 12.4964,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q30093469",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "bavarian-state-painting-collections",
-    "location_src": "Bavarian State Painting Collections",
-    "form": "painting",
-    "_title_was": "Q30093469",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     11.57178,
-     48.14958
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Die Ehebrecherin",
-    "year": "1632",
-    "city": "Munich",
-    "country": "Germany",
-    "location": "Bavarian State Painting Collections",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "132 × 97.4 cm",
-    "genre": "religious art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20da%20Cortona%20-%20Die%20Ehebrecherin%20-%20491%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q30095634",
-    "creation_place": "Rome",
-    "creation_lat": 41.9028,
-    "creation_lon": 12.4964,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q30095634",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "bavarian-state-painting-collections",
-    "location_src": "Bavarian State Painting Collections",
-    "form": "painting",
-    "_title_was": "Q30095634",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      12.48278,
      41.89306
     ]
@@ -3932,37 +3757,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     5.45295,
-     43.52535
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Sainte Martine refusant d'adorer les idoles",
-    "year": "1700",
-    "location": "Musée Granet",
-    "city": "Aix-en-Provence",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pietro%20da%20Cortona%20-%20Sainte%20Martine%20refusant%20d%27adorer%20les%20idoles%2002.jpg?width=500",
-    "qid": "Q125123151",
-    "wikidata": "https://www.wikidata.org/wiki/Q125123151",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q125123151",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "musee-granet",
-    "location_src": "Musée Granet",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      12.48953,
      41.90278
     ]
@@ -4160,47 +3954,6 @@
     },
     "museum_id": "fuhrermuseum",
     "location_src": "Führermuseum",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -1.675,
-     48.10944
-    ]
-   },
-   "properties": {
-    "painter": "Pietro da Cortona",
-    "title": "Vierge à l'Enfant et sainte Martine",
-    "year": "1643",
-    "location": "Musée des Beaux-Arts de Rennes",
-    "city": "Rennes",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/La%20Vierge%2C%20l%27Enfant%20J%C3%A9sus%20et%20Sainte%20Martine.JPG?width=500",
-    "qid": "Q115669945",
-    "wikidata": "https://www.wikidata.org/wiki/Q115669945",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q115669945",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Florence",
-    "creation_lat": 43.771389,
-    "creation_lon": 11.254167,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "musee-des-beaux-arts-de-rennes",
-    "location_src": "Musée des Beaux-Arts de Rennes",
     "kind": "museum",
     "form": "painting"
    }

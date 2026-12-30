@@ -3800,37 +3800,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     11.25528,
-     43.76833
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "Adoration of the Magi",
-    "city": "Florence",
-    "country": "Italy",
-    "location": "Uffizi Gallery",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "genre": "religious art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Signorelli%20-%20Adoration%20of%20The%20Magi%20-%20Uffizi.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q72274251",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q72274251",
-     "retrieved_at": "2026-10-18"
-    },
-    "museum_id": "uffizi-gallery",
-    "location_src": "Uffizi Gallery",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      -6.25255,
      53.34091
     ]
@@ -4071,37 +4040,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     4.80639,
-     43.95264
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "Le Calvaire",
-    "year": "1450",
-    "location": "Petit Palais",
-    "city": "Avignon",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Signorelli%20-%20Le%20Calvaire%2C%20INV%2020799.jpg?width=500",
-    "qid": "Q115670543",
-    "wikidata": "https://www.wikidata.org/wiki/Q115670543",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q115670543",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "petit-palais",
-    "location_src": "Petit Palais",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      12.113272222,
      42.717011111
     ]
@@ -4257,99 +4195,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -72.93096,
-     41.30839
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "The Adoration of the Magi",
-    "year": "1508",
-    "location": "Yale University Art Gallery",
-    "city": "New Haven",
-    "country": "United States",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Luca%20Signorelli%20-%20The%20Adoration%20of%20the%20Magi%20-%201871.69%20-%20Yale%20University%20Art%20Gallery.jpg?width=500",
-    "qid": "Q49265584",
-    "wikidata": "https://www.wikidata.org/wiki/Q49265584",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q49265584",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "yale-university-art-gallery",
-    "location_src": "Yale University Art Gallery",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -0.1283,
-     51.5089
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "Adoration of the Shepherds",
-    "year": "1496",
-    "location": "National Gallery",
-    "city": "London",
-    "country": "United Kingdom",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Luca%20signorelli%2C%20adorazione%20dei%20pastori%2C%20londra.jpg?width=500",
-    "qid": "Q3605554",
-    "wikidata": "https://www.wikidata.org/wiki/Q3605554",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q3605554",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "national-gallery",
-    "location_src": "National Gallery",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -4.31851,
-     55.828
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "Lamentation over the Dead Christ",
-    "year": "1489",
-    "location": "Pollok House",
-    "city": "Glasgow City",
-    "country": "United Kingdom",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Luca%20Signorelli%20Glasgow%20Museum.png?width=500",
-    "qid": "Q61944842",
-    "wikidata": "https://www.wikidata.org/wiki/Q61944842",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q61944842",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "pollok-house",
-    "location_src": "Pollok House",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      11.25528,
      43.76833
     ]
@@ -4368,37 +4213,6 @@
     "_source": {
      "source": "Wikidata",
      "url": "https://www.wikidata.org/wiki/Q72274251",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "uffizi-gallery",
-    "location_src": "Uffizi Gallery",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     11.25528,
-     43.76833
-    ]
-   },
-   "properties": {
-    "painter": "Luca Signorelli",
-    "title": "Madonna and Child",
-    "year": "1490",
-    "location": "Uffizi Gallery",
-    "city": "Florence",
-    "country": "Italy",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Luca%20Signorelli%20006.jpg?width=500",
-    "qid": "Q3842589",
-    "wikidata": "https://www.wikidata.org/wiki/Q3842589",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q3842589",
      "note": "harvested: painting by this creator with an image and a documented collection"
     },
     "museum_id": "uffizi-gallery",

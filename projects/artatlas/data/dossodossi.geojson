@@ -4427,37 +4427,6 @@
     "location_src": "Museo Horne",
     "form": "painting"
    }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     6.02306,
-     47.24028
-    ]
-   },
-   "properties": {
-    "painter": "Dosso Dossi",
-    "title": "Portrait d'une femme avec un filet blanc",
-    "year": "1550",
-    "location": "Musée des Beaux-Arts et d'Archéologie de Besançon",
-    "city": "Besançon",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dosso%20dossi%2002.jpg?width=500",
-    "qid": "Q130918728",
-    "wikidata": "https://www.wikidata.org/wiki/Q130918728",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q130918728",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "musee-des-beaux-arts-et-d-archeologie-de-besancon",
-    "location_src": "Musée des Beaux-Arts et d'Archéologie de Besançon",
-    "kind": "museum",
-    "form": "painting"
-   }
   }
  ]
 }

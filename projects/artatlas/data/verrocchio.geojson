@@ -614,48 +614,6 @@
   },
   {
    "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     2.31051,
-     48.87543
-    ]
-   },
-   "properties": {
-    "painter": "Andrea del Verrocchio",
-    "title": "La Bataille de Pydna",
-    "year": "1475",
-    "location": "Musée Jacquemart André",
-    "city": "Paris",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Andrea%20del%20Verrocchio%20-%20The%20Battle%20of%20Pydna%20-%20WGA24993.jpg?width=500",
-    "qid": "Q117459768",
-    "wikidata": "https://www.wikidata.org/wiki/Q117459768",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q117459768",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Florence",
-    "creation_lat": 43.771389,
-    "creation_lon": 11.254167,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "musee-jacquemart-andre",
-    "location_src": "Musée Jacquemart-André",
-    "kind": "museum",
-    "form": "painting",
-    "city_src": "8th arrondissement of Paris"
-   }
-  },
-  {
-   "type": "Feature",
    "properties": {
     "painter": "Andrea del Verrocchio",
     "title": "Statue of Bartolomeo Colleoni",

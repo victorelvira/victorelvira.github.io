@@ -11710,47 +11710,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -5.995387293,
-     37.383996643
-    ]
-   },
-   "properties": {
-    "painter": "Murillo",
-    "title": "The Miracle of the Loaves and Fishes",
-    "year": "1669",
-    "location": "Hospital de la Santa Caridad",
-    "city": "Seville",
-    "country": "Spain",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Milagro%20de%20la%20multiplicaci%C3%B3n%20de%20los%20panes%20y%20los%20peces.jpg?width=500",
-    "qid": "Q109656918",
-    "wikidata": "https://www.wikidata.org/wiki/Q109656918",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q109656918",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Seville",
-    "creation_lat": 37.388611,
-    "creation_lon": -5.995,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-19",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "hospital-de-la-santa-caridad",
-    "location_src": "Hospital de la Santa Caridad",
-    "kind": "church",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      -3.6922,
      40.4139
     ]

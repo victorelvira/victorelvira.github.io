@@ -3132,47 +3132,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     4.39435,
-     51.20882
-    ]
-   },
-   "properties": {
-    "painter": "Rogier van der Weyden",
-    "title": "Croy family shield",
-    "year": "1460",
-    "location": "Royal Museum of Fine Arts Antwerp",
-    "city": "Antwerp",
-    "country": "Belgium",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Croyblazon.jpg?width=500",
-    "qid": "Q21614521",
-    "wikidata": "https://www.wikidata.org/wiki/Q21614521",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q21614521",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Brussels",
-    "creation_lat": 50.846667,
-    "creation_lon": 4.3525,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-19",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "royal-museum-of-fine-arts-antwerp",
-    "location_src": "Royal Museum of Fine Arts Antwerp",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      -83.06472,
      42.35944
     ]

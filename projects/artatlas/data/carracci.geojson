@@ -8149,45 +8149,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     0.11944,
-     52.20028
-    ]
-   },
-   "properties": {
-    "painter": "Annibale Carracci",
-    "title": "St Roch and the Angel",
-    "year": "1550",
-    "location": "Fitzwilliam Museum",
-    "city": "Cambridge",
-    "country": "United Kingdom",
-    "attribution": "copy or later version",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Annibale%20Carracci%20%281560-1609%29%20-%20St%20Roch%20and%20the%20Angel%20-%20134%20-%20Fitzwilliam%20Museum.jpg?width=500",
-    "qid": "Q50811592",
-    "wikidata": "https://www.wikidata.org/wiki/Q50811592",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q50811592",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "museum_id": "fitzwilliam-museum",
-    "location_src": "Fitzwilliam Museum",
-    "kind": "museum",
-    "form": "painting",
-    "_overrides": {
-     "attribution": {
-      "at": "2026-10-19",
-      "source": "tier-2 cleaning",
-      "was": "generally accepted",
-      "note": "dated 1550, before birth (1560–1609) → later copy / not autograph at this date (Timeline anomaly)"
-     }
-    }
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      -1.25585,
      51.7502
     ]

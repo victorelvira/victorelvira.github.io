@@ -113,49 +113,6 @@
    },
    "properties": {
     "painter": "Filippino Lippi",
-    "title": "Bildnis eines Jünglings",
-    "year": "1484",
-    "city": "Berlin",
-    "country": "Germany",
-    "location": "Gemäldegalerie Berlin",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/1484%20Lippi%20Bildnis%20eines%20J%C3%BCnglings%20anagoria.JPG?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q107436086",
-    "creation_place": "Florence",
-    "creation_lat": 43.7696,
-    "creation_lon": 11.2558,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q107436086",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "gemaldegalerie-berlin",
-    "location_src": "Gemäldegalerie Berlin",
-    "form": "painting",
-    "city_src": "Bezirk Mitte",
-    "_title_was": "Q107436086",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     13.36472,
-     52.50861
-    ]
-   },
-   "properties": {
-    "painter": "Filippino Lippi",
     "title": "Mary with the Child",
     "year": "1490",
     "city": "Berlin",
@@ -3641,88 +3598,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -1.62306,
-     49.63722
-    ]
-   },
-   "properties": {
-    "painter": "Filippino Lippi",
-    "title": "Mise au tombeau",
-    "year": "1480",
-    "location": "Musée Thomas-Henry",
-    "city": "Cherbourg-en-Cotentin",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lippi%20Filippino%20-%20Mise%20au%20tombeau%2C%201480%2C%20835.12.jpg?width=500",
-    "qid": "Q121355869",
-    "wikidata": "https://www.wikidata.org/wiki/Q121355869",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q121355869",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Florence",
-    "creation_lat": 43.771389,
-    "creation_lon": 11.254167,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "musee-thomas-henry",
-    "location_src": "Musée Thomas-Henry",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     6.02306,
-     47.24028
-    ]
-   },
-   "properties": {
-    "painter": "Filippino Lippi",
-    "title": "Le Christ",
-    "year": "1500",
-    "location": "Musée des Beaux-Arts et d'Archéologie de Besançon",
-    "city": "Besançon",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Filippino%20Lippi%20-%20Le%20Christ%2C%201500%20vers%2C%20896.1.147.jpg?width=500",
-    "qid": "Q130646810",
-    "wikidata": "https://www.wikidata.org/wiki/Q130646810",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q130646810",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Florence",
-    "creation_lat": 43.771389,
-    "creation_lon": 11.254167,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "musee-des-beaux-arts-et-d-archeologie-de-besancon",
-    "location_src": "Musée des Beaux-Arts et d'Archéologie de Besançon",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      13.36472,
      52.50861
     ]
@@ -3798,47 +3673,6 @@
     "museum_id": "santa-maria-sopra-minerva",
     "location_src": "Santa Maria sopra Minerva",
     "kind": "church",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -73.9631,
-     40.7794
-    ]
-   },
-   "properties": {
-    "painter": "Filippino Lippi",
-    "title": "Madonna and Child",
-    "year": "1483",
-    "location": "Metropolitan Museum of Art",
-    "city": "New York",
-    "country": "United States",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Madonna%20and%20Child%20MET%20DP243637.jpg?width=500",
-    "qid": "Q19911420",
-    "wikidata": "https://www.wikidata.org/wiki/Q19911420",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q19911420",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Florence",
-    "creation_lat": 43.771389,
-    "creation_lon": 11.254167,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-19",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "metropolitan-museum-of-art",
-    "location_src": "Metropolitan Museum of Art",
-    "kind": "museum",
     "form": "painting"
    }
   }

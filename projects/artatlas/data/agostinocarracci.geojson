@@ -1468,50 +1468,6 @@
    },
    "properties": {
     "painter": "Agostino Carracci",
-    "title": "Venus und Amor mit einem Satyr",
-    "year": "1598",
-    "city": "Vienna",
-    "country": "Austria",
-    "location": "Kunsthistorisches Museum",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "129 × 184 cm",
-    "genre": "mythological painting",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Agostino%20Carracci%20%5E%20-%20Venus%20und%20Amor%20mit%20einem%20Satyr%20-%20GG%20257%20-%20Kunsthistorisches%20Museum.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q27979519",
-    "creation_place": "Rome",
-    "creation_lat": 41.9028,
-    "creation_lon": 12.4964,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q27979519",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "kunsthistorisches-museum",
-    "location_src": "Kunsthistorisches Museum",
-    "form": "painting",
-    "_title_was": "Q27979519",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     16.3616,
-     48.20388
-    ]
-   },
-   "properties": {
-    "painter": "Agostino Carracci",
     "title": "Stigmatisation des Hl. Franz von Assisi",
     "city": "Vienna",
     "country": "Austria",
@@ -1623,50 +1579,6 @@
     "museum_id": "university-of-kentucky-art-museum",
     "location_src": "University of Kentucky Art Museum",
     "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     11.57178,
-     48.14958
-    ]
-   },
-   "properties": {
-    "painter": "Agostino Carracci",
-    "title": "Männliches Bildnis",
-    "year": "1589",
-    "city": "Munich",
-    "country": "Germany",
-    "location": "Bavarian State Painting Collections",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "53 × 42 cm",
-    "genre": "portrait",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Agostino%20Carracci%20-%20M%C3%A4nnliches%20Bildnis%20-%20162%20-%20Bavarian%20State%20Painting%20Collections.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q29955789",
-    "creation_place": "Bologna",
-    "creation_lat": 44.4949,
-    "creation_lon": 11.3426,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q29955789",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "bavarian-state-painting-collections",
-    "location_src": "Bavarian State Painting Collections",
-    "form": "painting",
-    "_title_was": "Q29955789",
-    "_title_src": "wikidata label (de)"
    }
   },
   {

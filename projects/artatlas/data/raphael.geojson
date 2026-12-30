@@ -4603,7 +4603,6 @@
      "coord": "MediaWiki coordinates API"
     },
     "museum_id": "museo-del-prado",
-    "qid": "Q2467082",
     "wikidata": "https://www.wikidata.org/wiki/Q2467082",
     "_merged": [
      {
@@ -4615,7 +4614,8 @@
     ],
     "location_src": "Museo del Prado",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q2467082"
    }
   },
   {
@@ -4909,8 +4909,7 @@
     "location_src": "Louvre",
     "kind": "museum",
     "form": "painting",
-    "qid_shared": "Q3464523",
-    "qid": "Q2310025",
+    "qid_shared": "Q2310025",
     "_overrides": {
      "qid": {
       "at": "2026-09-15",
@@ -4950,11 +4949,11 @@
     },
     "museum_id": "musee-des-beaux-arts-de-strasbourg",
     "country": "France",
-    "qid": "Q786196",
     "wikidata": "https://www.wikidata.org/wiki/Q786196",
     "location_src": "Musée des Beaux-Arts de Strasbourg",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q786196"
    }
   },
   {
@@ -5086,7 +5085,6 @@
     },
     "museum_id": "louvre",
     "country": "France",
-    "qid": "Q3399388",
     "wikidata": "https://www.wikidata.org/wiki/Q3399388",
     "wga_url": "https://www.wga.hu/html/r/raphael/5roma/5/05aragon.html",
     "_merged": [
@@ -5099,7 +5097,8 @@
     ],
     "location_src": "Louvre",
     "kind": "museum",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q3399388"
    }
   },
   {

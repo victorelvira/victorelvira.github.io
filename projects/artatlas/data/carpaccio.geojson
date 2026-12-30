@@ -54,50 +54,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     8.4,
-     49.0119
-    ]
-   },
-   "properties": {
-    "painter": "Vittore Carpaccio",
-    "title": "Maria mit dem Kind und den Heiligen Katharina und Hieronymus",
-    "year": "1508",
-    "city": "Karlsruhe",
-    "country": "Germany",
-    "location": "Staatliche Kunsthalle Karlsruhe",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "dimensions": "66.5 × 85.5 cm",
-    "genre": "religious art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vittore%20Carpaccio%20-%20Maria%20mit%20dem%20Kind%20und%20den%20Heiligen%20Katharina%20und%20Hieronymus%20-%20415%20-%20Staatliche%20Kunsthalle%20Karlsruhe.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q104527763",
-    "creation_place": "Venice",
-    "creation_lat": 45.4408,
-    "creation_lon": 12.3155,
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q104527763",
-     "retrieved_at": "2026-10-18"
-    },
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived from start date + Caravaggio's documented itinerary (approximate)"
-     }
-    },
-    "museum_id": "staatliche-kunsthalle-karlsruhe",
-    "location_src": "Staatliche Kunsthalle Karlsruhe",
-    "form": "painting",
-    "_title_was": "Q104527763",
-    "_title_src": "wikidata label (de)"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      11.62106,
      44.84162
     ]
@@ -880,37 +836,6 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     12.33389,
-     45.44056
-    ]
-   },
-   "properties": {
-    "painter": "Vittore Carpaccio",
-    "title": "Annunciation",
-    "city": "Venice",
-    "country": "Italy",
-    "location": "Ca' d'Oro",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "genre": "religious art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ca%20d%20Oro%20Vittore%20Carpaccio%20Annunciazione%20Venezia-edit.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q131450114",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q131450114",
-     "retrieved_at": "2026-10-18"
-    },
-    "museum_id": "ca-d-oro",
-    "location_src": "Galleria Giorgio Franchetti alla Ca' d'Oro",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
      12.33713,
      45.43393
     ]
@@ -1038,46 +963,6 @@
     "museum_id": "san-vidal-venice",
     "location_src": "San Vidal, Venice",
     "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     -118.475,
-     34.0775
-    ]
-   },
-   "properties": {
-    "painter": "Vittore Carpaccio",
-    "title": "Hunting in the Lagoon",
-    "city": "Los Angeles",
-    "country": "United States",
-    "location": "Getty Center",
-    "kind": "museum",
-    "attribution": "attributed",
-    "status": "present",
-    "genre": "genre art",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vittore%20Carpaccio%20-%20Hunting%20on%20the%20Lagoon%20%28recto%29%2C%20Letter%20Rack%20%28verso%29%20-%2079.PB.72%20-%20J.%20Paul%20Getty%20Museum.jpg?width=420",
-    "wikidata": "https://www.wikidata.org/wiki/Q136029825",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q136029825",
-     "retrieved_at": "2026-10-18"
-    },
-    "qid": "Q136029825",
-    "_overrides": {
-     "qid": {
-      "at": "2026-10-18",
-      "source": "Wikidata reconciliation",
-      "note": "matched to Q136029825 by normalised title + year (±8), same creator (merge_wd_extras)"
-     }
-    },
-    "museum_id": "getty-center",
-    "location_src": "Getty Center",
-    "form": "painting",
-    "venue_of": "J. Paul Getty Museum"
    }
   },
   {
@@ -3897,88 +3782,6 @@
     },
     "museum_id": "staatliche-kunsthalle-karlsruhe",
     "location_src": "Staatliche Kunsthalle Karlsruhe",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     13.72813,
-     45.54826
-    ]
-   },
-   "properties": {
-    "painter": "Vittore Carpaccio",
-    "title": "Maria mit Kind und Heiligen",
-    "year": "1516",
-    "location": "Regional Museum of Koper",
-    "city": "Koper",
-    "country": "Slovenia",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vittore%20Carpaccio%20-%20Marija%20z%20otrokom%20in%20svetniki%20%28after%20restoration%29.jpg?width=500",
-    "qid": "Q106105367",
-    "wikidata": "https://www.wikidata.org/wiki/Q106105367",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q106105367",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Venice",
-    "creation_lat": 45.4375,
-    "creation_lon": 12.335833,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "regional-museum-of-koper",
-    "location_src": "Regional Museum of Koper",
-    "kind": "museum",
-    "form": "painting"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     4.80639,
-     43.95264
-    ]
-   },
-   "properties": {
-    "painter": "Vittore Carpaccio",
-    "title": "Sainte Conversation",
-    "year": "1500",
-    "location": "Petit Palais",
-    "city": "Avignon",
-    "country": "France",
-    "attribution": "generally accepted",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Vittore%20Carpaccio%20-%20Sacra%20Conversazione%20-%20Musee%20de%20Petit%20Palais%20-%20Avignone.jpg?width=500",
-    "qid": "Q115668847",
-    "wikidata": "https://www.wikidata.org/wiki/Q115668847",
-    "_source": {
-     "source": "Wikidata",
-     "url": "https://www.wikidata.org/wiki/Q115668847",
-     "note": "harvested: painting by this creator with an image and a documented collection"
-    },
-    "creation_place": "Venice",
-    "creation_lat": 45.4375,
-    "creation_lon": 12.335833,
-    "_overrides": {
-     "creation": {
-      "at": "2026-10-18",
-      "source": "derived",
-      "note": "creation place inferred from the painter's itinerary at this work's date (approximate)"
-     }
-    },
-    "museum_id": "petit-palais",
-    "location_src": "Petit Palais",
     "kind": "museum",
     "form": "painting"
    }

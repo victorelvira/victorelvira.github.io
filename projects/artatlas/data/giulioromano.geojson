@@ -1743,11 +1743,11 @@
       "note": "matched to Q2310025 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
-    "qid": "Q2310025",
     "museum_id": "louvre",
     "location_src": "Department of Paintings of the Louvre",
     "form": "painting",
-    "city": "Paris"
+    "city": "Paris",
+    "qid_shared": "Q2310025"
    }
   },
   {
@@ -1845,10 +1845,10 @@
       "note": "matched to Q2467082 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
-    "qid": "Q2467082",
     "museum_id": "san-silvestro-l-aquila",
     "location_src": "San Silvestro, L'Aquila",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q2467082"
    }
   },
   {
@@ -2262,10 +2262,10 @@
       "note": "matched to Q3399388 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
-    "qid": "Q3399388",
     "museum_id": "louvre-lens",
     "location_src": "Louvre-Lens",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q3399388"
    }
   },
   {
@@ -2710,10 +2710,10 @@
       "note": "matched to Q786196 by normalised title + year (±8), same creator (merge_wd_extras)"
      }
     },
-    "qid": "Q786196",
     "museum_id": "musee-des-beaux-arts-de-strasbourg",
     "location_src": "Musée des Beaux-Arts de Strasbourg",
-    "form": "painting"
+    "form": "painting",
+    "qid_shared": "Q786196"
    }
   },
   {
