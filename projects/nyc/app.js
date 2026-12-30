@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.10.3";
-const BUILD_AT = "2026-12-30 23:55";
+const DATA_V = "1.10.4";
+const BUILD_AT = "2026-12-30 23:59";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -395,7 +395,7 @@ function pieceAside(c, pos) {
   // every other line says which time it is, counting this concert (Víctor, 2026-12-30)
   const nth = ordinal(idx + 1, true);
   const count = ` <span class="tag tag-nth" title="${t("The {nth} time this piece is played at the New Year's Concert", { nth })}">${t("{nth} time", { nth })}</span>`;
-  return count + (gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap })}</span>` : "");
+  return count + (gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap }).replace(/^(back|vuelve) /, '<span class="wide">$1 </span>')}</span>` : "");
 }
 function composerAside(c, name) {
   if (FIRST_YEAR_OF_NAME.get(name) !== c.year) return "";
@@ -405,13 +405,16 @@ function composerAside(c, name) {
   return once && c.year < CONCERTS[N - 1].year ? ` <button type="button" class="chip k k-debut${on}" title="${t("The only concert with music by this composer: see this year's debuts")}">${t("only time")}</button>`
     : ` <button type="button" class="chip k k-debut${on}" title="${t("First concert with music by this composer: see this year's debuts")}">${t("debut")}</button>`;
 }
+// The words a phone leaves out when a line has an arrangement, so that a piece fits in two lines; a tap on the
+// chip gives the whole text. A wide screen shows them.
+const wide = text => esc(text).replace(/(?<=.), arr\. .+$| de Viena$|^Fragmento de (?=ballet)|^Musikalischer (?=Scherz)/, m => `<span class="wide">${m}</span>`);
 // The arrangement is a chip (it can be clicked: it lights the years of the same arrangement); a soloist or
 // a ballet stays a quiet tag.
 function noteAside(c, pos) {
   const note = (PERF[c.year] || {})[pos];
   if (!note) return "";
   const k = state.card, on = k && k.kind === "perf" && k.arr && k.pos === pos && state.year === c.year;
-  const chip = note.version ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${esc(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
+  const chip = note.version ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
   const extra = [note.solista ? t("soloist") : "", note.ballet ? t("ballet") : ""].filter(Boolean);
   return chip + (extra.length ? ` <span class="tag">${extra.join(", ")}</span>` : "");
 }
@@ -568,7 +571,7 @@ function drawConcert() {
     const typeOn = k && k.kind === "type" && k.id === p.type;
     return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}" data-form="${esc(p.type || "")}" data-cids="${namesOf(p).map(n => cidOf(p, n)).join(" ")}">
         <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}${bis && pos > n ? ` <span class="tag tag-bis">${t("encore")}</span>` : ""}</span>
-        <span class="sub">${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
+        <span class="sub">${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${wide(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
       </li>`;
   };
   const all = c.program.piece_id.map((_, x) => x + 1);
