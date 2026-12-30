@@ -1,17 +1,17 @@
 // Sun and Moon: state, the panorama, the map, the year, the inverse search and the address bar.
-import './tips.js?v=0.11.0';
-import { track } from './counts.js?v=0.11.0';
-import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.0';
-import { phase, mod, RAD } from './astro.mjs?v=0.11.0';
-import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.11.0';
-import { zoneAt, known, deviceZone } from './zone.mjs?v=0.11.0';
-import { openHouse, redrawHouse } from './house.js?v=0.11.0';
-import { direction, compass, follow, quarter } from './tilt.mjs?v=0.11.0';
-import { focal, project, unproject, level, pinch } from './camera.mjs?v=0.11.0';
-import { paint, names } from './scene.mjs?v=0.11.0';
-import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.11.0';
+import './tips.js?v=0.11.1';
+import { track } from './counts.js?v=0.11.1';
+import { t, lang, setLang, applyStatic, chosen } from './i18n.js?v=0.11.1';
+import { phase, mod, RAD } from './astro.mjs?v=0.11.1';
+import { MIN, angleDiff, skyline, facing, skyAt, search, spans, inSpan, spread } from './events.mjs?v=0.11.1';
+import { zoneAt, known, deviceZone } from './zone.mjs?v=0.11.1';
+import { openHouse, redrawHouse } from './house.js?v=0.11.1';
+import { direction, compass, follow, quarter } from './tilt.mjs?v=0.11.1';
+import { focal, project, unproject, level, pinch } from './camera.mjs?v=0.11.1';
+import { paint, names } from './scene.mjs?v=0.11.1';
+import { horizon, mosaic, destination, towards, angleTo, mx, my, invLat } from './terrain.js?v=0.11.1';
 
-const DATA_V = '0.11.0', BUILD_AT = '2026-12-30 10:21';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
+const DATA_V = '0.11.1', BUILD_AT = '2026-12-30 10:29';   // BUILD_AT is stamped by scripts/stamp_build.py at deploy, do not edit
 { const b = document.getElementById('build'); if (b) b.textContent = BUILD_AT ? `v${DATA_V} · ${BUILD_AT}` : `v${DATA_V}`; }
 
 // Names of places are data: the same in every language.
@@ -235,7 +235,16 @@ function drawPanorama() {
     g.lineWidth = 1.2; g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,240,200,.75)'; for (const c of S.paths.solstices) { line(g, W, v, c); g.stroke(); } g.setLineDash([]);
     g.lineWidth = 2; g.strokeStyle = MOON; line(g, W, v, S.paths.moon); g.stroke(); g.strokeStyle = SUN; line(g, W, v, S.paths.sun); g.stroke();
   };
-  const bodies = () => { if (S.cmp) return drawSuns(g, W, v); const a = v.at(m.az, m.app), b = v.at(s.az, s.app); if (a) drawMoon(g, ...a, Math.max(ICON, m.r * v.ppd), ms, m); if (b) drawSun(g, ...b, s.r * v.ppd); };
+  // Where both are at this very moment, kept while the slider goes elsewhere.
+  const real = Date.now(), apart = Math.abs(ms - real), stay = apart > 90000 && (S.cam || (!S.cmp && apart < 864e5));
+  const present = () => {
+    if (stay) for (const body of ['moon', 'sun']) {
+      const p = S.sky.pos(body, real), q = v.at(p.az, p.app); if (!q) continue; g.save(); g.globalAlpha *= .8; body === 'sun' ? drawSun(g, ...q, p.r * v.ppd) : drawMoon(g, ...q, Math.max(ICON, p.r * v.ppd), real, p);
+      const R = Math.max(ICON, p.r * v.ppd) + 13; g.globalAlpha /= .8; g.beginPath(); g.arc(...q, R, 0, 7); g.setLineDash([5, 4]); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.setLineDash([]);
+      g.font = `600 12px ${FONT}`; g.textAlign = 'center'; tag(g, t('now'), q[0], q[1] + R + 13); g.restore();
+    }
+  };
+  const bodies = () => { present(); if (S.cmp) return drawSuns(g, W, v); const a = v.at(m.az, m.app), b = v.at(s.az, s.app); if (a) drawMoon(g, ...a, Math.max(ICON, m.r * v.ppd), ms, m); if (b) drawSun(g, ...b, s.r * v.ppd); };
   if (view) { g.save(); g.translate(W / 2, h / 2); g.rotate(S.roll * RAD); drawOver(g, W, h, v, paths, bodies); g.restore(); }
   else drawScene(g, W, h, v, { s, light, paths, bodies });
   $('clock').innerHTML = `${hhmm(ms)}<small>${S.cmp ? '' : human(dateOf(ms))}</small>`; $('time').value = S.minute;
@@ -556,8 +565,9 @@ function face(p) {
 }
 // The sun, or the moon when only the moon is up.
 function leader(sky, ms) { const s = sky.pos('sun', ms), m = sky.pos('moon', ms); return s.app < -1 && m.app > 0 ? m : s; }
+function setNow() { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); }
 function look(what) {
-  if (what === 'now') { const x = Date.now(); if (dateOf(x) !== S.date) setDate(dateOf(x)); S.minute = Math.floor((x - S.d0) / MIN); face(leader(S.sky, x)); }
+  if (what === 'now') { setNow(); face(leader(S.sky, now())); }
   else {
     const [body, side] = what.split('-'), x = S.ev?.[body][side]; if (!x) return;
     S.az = x.az; S.fov = Math.min(S.fov, WIDE()); S.minute = Math.max(0, Math.min(S.last, Math.floor((x.t - S.d0) / MIN) + (side === 'set' ? -4 : 4))); frame(x.alt);
@@ -704,7 +714,7 @@ function match(a, b) {
   S.az = mod(S.az + az, 360); S.alt += alt; led.fix.az += az; led.fix.alt += alt; $('lead-note').hidden = true;
   if (a.gap > 0 && b.gap > 0) { S.lens = pinch(S.lens, a.gap, b.gap); try { localStorage.setItem('sun_and_moon.lens', S.lens.toFixed(1)); } catch {} }
 }
-async function openCamera() {
+async function openCamera(again) {
   if (S.cam) return closeCamera(); if (opening) return; opening = true; let stream = null;
   try {
     if (!led) await lead(); if (!led) return;            // the sensors first: an iPhone only asks for them right after the tap
@@ -713,7 +723,7 @@ async function openCamera() {
     if (led !== mine || document.hidden) return stream.getTracks().forEach(x => x.stop());
     const e = $('eye'); S.cam = stream; S.roll = 0; if (led.quarter) { led.quarter = 0; turnView(0); }
     e.srcObject = stream; e.hidden = false; e.onloadedmetadata = e.onresize = redraw; e.play().catch(() => {}); stream.getVideoTracks()[0].onended = closeCamera;
-    $('view').classList.add('cam'); $('camera').setAttribute('aria-pressed', 'true'); track('camera'); redraw();
+    if (again !== true) setNow(); $('view').classList.add('cam'); $('camera').setAttribute('aria-pressed', 'true'); track('camera'); redraw();
     leadNote((S.me ? '' : t('The lines are those of the place chosen on the map. If you are somewhere else, close this and tap "Here and now".') + ' ') + t('Drag until the white line falls on the hills. Two fingers make it larger or smaller. The picture stays in your phone.'), 14000);
   } finally { opening = false; }
 }
@@ -724,7 +734,9 @@ function closeCamera() {
 $('camera').onclick = openCamera;
 // Nobody is looking: the camera goes off, and comes back with the reader.
 let paused = false;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { paused = !!S.cam; closeCamera(); } else { if (paused && led && !S.cam) openCamera(); paused = false; } });
+// Over the camera the time runs with the clock, until the reader moves it.
+setInterval(() => { if (S.cam && !ticking && Math.abs(now() - Date.now()) < 150000) { setNow(); redraw(); } }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { paused = !!S.cam; closeCamera(); } else { if (paused && led && !S.cam) openCamera(true); paused = false; } });
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && isFull()) history.back(); });
 map.on('click', ev => { const p = ev.latlng.wrap(); (S.tap === 'target' ? aimAt : move)(p.lat, p.lng); });
 map.on('zoomend', () => drawMap()); map.on('moveend', () => { if (map.hasLayer(BASES.relief)) loadRelief(); });

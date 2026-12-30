@@ -24,6 +24,7 @@ const ES = {
   'Moonset': 'Puesta de luna',
   'Moonrise': 'Salida de la luna',
   'Now': 'Ahora',
+  'now': 'ahora',
   'Zoom in': 'Acercar',
   'Zoom out': 'Alejar',
   'Play the day': 'Animar el día',

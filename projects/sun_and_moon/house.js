@@ -1,12 +1,12 @@
 // "My home": how much sun comes in through one window. It has its own place, date and map, apart from the panorama.
 // The home stays in this browser (localStorage): never in the address, which the counters read.
-import { track } from './counts.js?v=0.11.0';
-import { t, lang } from './i18n.js?v=0.11.0';
-import { position, mod, RAD } from './astro.mjs?v=0.11.0';
-import { angleDiff, skyline } from './events.mjs?v=0.11.0';
-import { zoneAt } from './zone.mjs?v=0.11.0';
-import { horizon, breathe, mx, my } from './terrain.js?v=0.11.0';
-import { patch, outlook, state, NIGHT, AWAY, HIDDEN, SUN } from './window.mjs?v=0.11.0';
+import { track } from './counts.js?v=0.11.1';
+import { t, lang } from './i18n.js?v=0.11.1';
+import { position, mod, RAD } from './astro.mjs?v=0.11.1';
+import { angleDiff, skyline } from './events.mjs?v=0.11.1';
+import { zoneAt } from './zone.mjs?v=0.11.1';
+import { horizon, breathe, mx, my } from './terrain.js?v=0.11.1';
+import { patch, outlook, state, NIGHT, AWAY, HIDDEN, SUN } from './window.mjs?v=0.11.1';
 
 const $ = id => document.getElementById(id), KEY = 'sun_and_moon.house', STEP = 5, SLOTS = 1440 / STEP, FONT = 'Inter, system-ui, sans-serif';
 const INK = '#241a12', MUTED = '#6d6256', YELLOW = [255, 190, 20], COLOURS = { [NIGHT]: [38, 44, 74], [AWAY]: [214, 224, 234], [HIDDEN]: [139, 143, 158] };
