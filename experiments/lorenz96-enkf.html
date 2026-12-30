@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lorenz-96 &middot; asimilaci&oacute;n (EnKF) &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 236px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .ess { display: grid; gap: .25rem; }
+  .ess .lab { display: flex; justify-content: space-between; }
+  .ess .lab b { color: #fff; font-variant-numeric: tabular-nums; }
+  .cap { color: #8b95b5; font-size: 11px; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); transition: opacity .6s ease; pointer-events: none; }
+  .hint.gone { opacity: 0; }
+  details.about { margin-top: .5rem; border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Lorenz-96 &middot; EnKF</h3>
+    <div class="ctrl">
+      <div class="lab"><span>N&ordm; de miembros</span><b id="nv">30</b></div>
+      <input id="n" type="range" min="5" max="80" value="30" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Velocidad (pasos/frame)</span><b id="spdv">1</b></div>
+      <input id="spd" type="range" min="1" max="6" value="1" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Asimilar cada (pasos)</span><b id="oev">8</b></div>
+      <input id="oe" type="range" min="1" max="30" value="8" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Observar 1 de cada</span><b id="osv">2</b></div>
+      <input id="os" type="range" min="1" max="8" value="2" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido observaci&oacute;n &sigma;</span><b id="sov">1.0</b></div>
+      <input id="so" type="range" min="0.1" max="3" value="1" step="0.1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Localizaci&oacute;n (radio)</span><b id="locv">4</b></div>
+      <input id="loc" type="range" min="0" max="12" value="4" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Inflaci&oacute;n</span><b id="infv">1.03</b></div>
+      <input id="inf" type="range" min="1" max="1.15" value="1.03" step="0.005">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Forzamiento F</span><b id="fv">8.0</b></div>
+      <input id="f" type="range" min="4" max="12" value="8" step="0.5">
+    </div>
+    <div class="ess">
+      <div class="lab"><span>RMSE del an&aacute;lisis</span><b id="rmsev">&ndash;</b></div>
+      <div class="cap" id="obscap">Observando 20 / 40 variables.</div>
+    </div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p>Lorenz-96 is a ring of <b>K</b> coupled variables &mdash; a cartoon of one latitude circle of the atmosphere &mdash; that is chaotic at forcing F&nbsp;=&nbsp;8. The truth (top strip) is integrated with Runge&ndash;Kutta; each column is a site on the ring, and time flows downward, so the diagonal streaks are weather travelling around the circle. We only measure a <b>sparse, noisy</b> subset of sites every few steps, and estimate the rest with an <b>Ensemble Kalman Filter</b>: a cloud of forecasts whose sample covariance spreads each observation to its neighbours. Two knobs keep a small ensemble honest &mdash; <b>covariance localization</b> (ignore spurious long-range correlations) and <b>inflation</b> (counteract over-confidence). The middle strip is the analysis mean and the bottom strip is its error: watch it collapse at each assimilation and regrow in between, faster where nothing is observed.</p>
+    </details>
+  </div>
+  <div class="hint">Espacio pausa &middot; R reinicia &middot; mueve los deslizadores</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  const K = 40, ROWS = 200;
+  const LO = -8, HI = 13, EHI = 6;   // rangos de color
+  const CMAP = [[0, 18, 24, 54], [0.35, 30, 110, 170], [0.6, 70, 180, 130], [0.82, 240, 205, 80], [1, 240, 90, 55]];
+  const EMAP = [[0, 6, 8, 16], [0.5, 200, 95, 30], [1, 255, 235, 190]];
+
+  let F = 8, dt = 0.01, STEPS = 1, M = 30;
+  let obsEvery = 8, obsStride = 2, s_obs = 1.0, locR = 4, infl = 1.03;
+
+  // verdad + ensemble
+  let truth = new Float32Array(K);
+  let ens = [];                         // M miembros, cada uno Float32Array(K)
+  let mean = new Float32Array(K);
+  let k1 = new Float32Array(K), k2 = new Float32Array(K), k3 = new Float32Array(K), k4 = new Float32Array(K), tmp = new Float32Array(K);
+  let gain = new Float32Array(K);
+  let step = 0, running = true, rmse = NaN;
+  let bufT, bufA, bufE;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  // ---- Lorenz-96 ----
+  function deriv(X, out) {
+    for (let i = 0; i < K; i++) {
+      const ip1 = X[(i + 1) % K], im1 = X[(i - 1 + K) % K], im2 = X[(i - 2 + K) % K];
+      out[i] = (ip1 - im2) * im1 - X[i] + F;
+    }
+  }
+  function rk4(X) {
+    deriv(X, k1);
+    for (let i = 0; i < K; i++) tmp[i] = X[i] + 0.5 * dt * k1[i];
+    deriv(tmp, k2);
+    for (let i = 0; i < K; i++) tmp[i] = X[i] + 0.5 * dt * k2[i];
+    deriv(tmp, k3);
+    for (let i = 0; i < K; i++) tmp[i] = X[i] + dt * k3[i];
+    deriv(tmp, k4);
+    for (let i = 0; i < K; i++) X[i] += dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+  }
+
+  function computeMean() {
+    for (let k = 0; k < K; k++) mean[k] = 0;
+    for (let i = 0; i < M; i++) { const e = ens[i]; for (let k = 0; k < K; k++) mean[k] += e[k]; }
+    for (let k = 0; k < K; k++) mean[k] /= M;
+  }
+  function ringDist(a, b) { const d = Math.abs(a - b); return Math.min(d, K - d); }
+  function loc(a, b) {
+    if (locR <= 0) return 1;
+    const d = ringDist(a, b);
+    return Math.exp(-0.5 * (d / locR) * (d / locR));
+  }
+
+  // EnKF estocástico, asimilación serial por observación, con localización
+  function assimilate() {
+    computeMean();
+    for (let i = 0; i < M; i++) { const e = ens[i]; for (let k = 0; k < K; k++) e[k] = mean[k] + infl * (e[k] - mean[k]); }
+    const R = s_obs * s_obs;
+    for (let p = 0; p < K; p += obsStride) {
+      const y = truth[p] + s_obs * randomGaussian();
+      computeMean();
+      const mp = mean[p];
+      let varp = 0;
+      for (let i = 0; i < M; i++) { const d = ens[i][p] - mp; varp += d * d; }
+      varp /= Math.max(1, M - 1);
+      const s = varp + R;
+      for (let k = 0; k < K; k++) {
+        let cov = 0;
+        for (let i = 0; i < M; i++) cov += (ens[i][k] - mean[k]) * (ens[i][p] - mp);
+        cov /= Math.max(1, M - 1);
+        gain[k] = (cov * loc(k, p)) / s;
+      }
+      for (let i = 0; i < M; i++) {
+        const e = ens[i];
+        const d = (y + s_obs * randomGaussian()) - e[p];
+        for (let k = 0; k < K; k++) e[k] += gain[k] * d;
+      }
+    }
+    computeMean();
+  }
+
+  function simulate() {
+    for (let s = 0; s < STEPS; s++) {
+      step++;
+      rk4(truth);
+      for (let i = 0; i < M; i++) rk4(ens[i]);
+      if (step % obsEvery === 0) assimilate();
+    }
+    computeMean();
+  }
+
+  // ---- color ----
+  function lerpStops(t, stops) {
+    t = Math.max(0, Math.min(1, t));
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i], b = stops[i + 1];
+      if (t <= b[0] || i === stops.length - 2) {
+        const f = (t - a[0]) / (b[0] - a[0]);
+        return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f];
+      }
+    }
+    return [0, 0, 0];
+  }
+  function pushRow(buf, vals, isErr) {
+    buf.drawingContext.drawImage(buf.canvas, 0, 1);   // desplaza todo 1px hacia abajo
+    buf.noStroke();
+    for (let k = 0; k < K; k++) {
+      const c = isErr ? lerpStops(Math.sqrt(Math.min(1, Math.abs(vals[k]) / EHI)), EMAP) : lerpStops((vals[k] - LO) / (HI - LO), CMAP);
+      buf.fill(c[0], c[1], c[2]);
+      buf.rect(k, 0, 1, 1);
+    }
+  }
+
+  function initState() {
+    for (let k = 0; k < K; k++) truth[k] = F + randomGaussian() * 0.1;
+    for (let n = 0; n < 300; n++) rk4(truth);           // spin-up a la atractor
+    ens = [];
+    for (let i = 0; i < M; i++) {
+      const e = new Float32Array(K);
+      for (let k = 0; k < K; k++) e[k] = truth[k] + randomGaussian() * 2.0;
+      ens.push(e);
+    }
+    computeMean();
+    step = 0; rmse = NaN;
+  }
+  function reset() {
+    initState();
+    bufT.background(3, 4, 10); bufA.background(3, 4, 10); bufE.background(3, 4, 10);
+    updateObsCap();
+  }
+  function setM(m) { M = m; initState(); }
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    bufT = createGraphics(K, ROWS); bufA = createGraphics(K, ROWS); bufE = createGraphics(K, ROWS);
+    for (const b of [bufT, bufA, bufE]) { b.pixelDensity(1); b.noSmooth(); b.background(3, 4, 10); }
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function stripRects() {
+    const xL = 14, xR = (embed ? windowWidth : windowWidth - 290) - 14;
+    const pad = embed ? 22 : 30, gap = 34;
+    const w = Math.max(40, xR - xL);
+    const h = (windowHeight - 2 * pad - 2 * gap) / 3;
+    return { xL, w, h, pad, gap };
+  }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) {
+      simulate();
+      pushRow(bufT, truth, false);
+      pushRow(bufA, mean, false);
+      // error con signo para el mapa (usa |.|), guardado en tmp
+      for (let k = 0; k < K; k++) tmp[k] = mean[k] - truth[k];
+      pushRow(bufE, tmp, true);
+      let se = 0; for (let k = 0; k < K; k++) { const d = mean[k] - truth[k]; se += d * d; }
+      const r = Math.sqrt(se / K);
+      rmse = isNaN(rmse) ? r : rmse + 0.05 * (r - rmse);
+    }
+
+    const g = stripRects();
+    const strips = [[bufT, 'Verdad', '#cdd6f0'], [bufA, 'An\u00e1lisis (media del ensemble)', '#9fe8cf'], [bufE, 'Error del an\u00e1lisis', '#f3b16a']];
+    noSmooth();
+    for (let s = 0; s < 3; s++) {
+      const y = g.pad + s * (g.h + g.gap);
+      image(strips[s][0], g.xL, y, g.w, g.h);
+      noFill(); stroke(40, 48, 72, 170); strokeWeight(1); rect(g.xL, y, g.w, g.h);
+      noStroke(); fill(strips[s][2]); textStyle(BOLD); textSize(13); textAlign(CENTER, BOTTOM);
+      text(strips[s][1], g.xL + g.w / 2, y - 6);
+    }
+    // marcas de columnas observadas sobre la franja de la verdad
+    const y0 = g.pad;
+    stroke(120, 200, 255, 200); strokeWeight(2);
+    for (let p = 0; p < K; p += obsStride) {
+      const xx = g.xL + (p + 0.5) / K * g.w;
+      line(xx, y0 - 4, xx, y0);
+    }
+
+    document.getElementById('rmsev').textContent = isNaN(rmse) ? '\u2013' : rmse.toFixed(2);
+  }
+
+  function updateObsCap() {
+    let cnt = 0; for (let p = 0; p < K; p += obsStride) cnt++;
+    const el = document.getElementById('obscap');
+    if (el) el.textContent = 'Observando ' + cnt + ' / ' + K + ' variables.';
+  }
+
+  // --- controles ---
+  const $ = (id) => document.getElementById(id);
+  $('n').addEventListener('input', (e) => { $('nv').textContent = e.target.value; setM(parseInt(e.target.value, 10)); });
+  $('spd').addEventListener('input', (e) => { STEPS = parseInt(e.target.value, 10); $('spdv').textContent = STEPS; });
+  $('oe').addEventListener('input', (e) => { obsEvery = parseInt(e.target.value, 10); $('oev').textContent = obsEvery; });
+  $('os').addEventListener('input', (e) => { obsStride = parseInt(e.target.value, 10); $('osv').textContent = obsStride; updateObsCap(); });
+  $('so').addEventListener('input', (e) => { s_obs = parseFloat(e.target.value); $('sov').textContent = s_obs.toFixed(1); });
+  $('loc').addEventListener('input', (e) => { locR = parseInt(e.target.value, 10); $('locv').textContent = locR === 0 ? 'off' : locR; });
+  $('inf').addEventListener('input', (e) => { infl = parseFloat(e.target.value); $('infv').textContent = infl.toFixed(3); });
+  $('f').addEventListener('input', (e) => { F = parseFloat(e.target.value); $('fv').textContent = F.toFixed(1); });
+  // chasis: botones + espacio/R + teclado
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
