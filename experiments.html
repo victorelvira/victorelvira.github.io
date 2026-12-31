@@ -42,6 +42,15 @@
     </header>
 
     <div class="grid">
+      <a class="card" href="experiments/kf-suavizado.html">
+        <div class="frame">
+          <iframe src="experiments/kf-suavizado.html?embed" loading="lazy" title="Filtrar vs suavizar: el suavizador RTS usa el futuro" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Filtrar vs suavizar</h2>
+          <p>El filtro estima con el pasado (causal) y va con retardo. El suavizador (RTS / FFBS) reprocesa hacia atr&aacute;s usando tambi&eacute;n el <b>futuro</b>: mejor ajuste y menos &sigma; en todo el interior &mdash; salvo en el borde &laquo;ahora&raquo;, donde a&uacute;n no hay futuro.</p>
+        </div>
+      </a>
       <a class="card" href="experiments/pf-parametros.html">
         <div class="frame">
           <iframe src="experiments/pf-parametros.html?embed" loading="lazy" title="Estimar un par&aacute;metro desconocido con un filtro de part&iacute;culas" tabindex="-1" aria-hidden="true"></iframe>
