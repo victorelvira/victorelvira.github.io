@@ -421,6 +421,7 @@ table.cat th:hover { color: var(--ink); }
 table.cat th .dir { font-size: var(--fs-s); margin-left: 4px; }
 table.cat td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: top; }
 table.cat td.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.cat td.y { font-variant-numeric: tabular-nums; }
 table.cat .t { color: var(--c-piece); }
 table.cat tbody tr { cursor: pointer; }
 table.cat tbody tr:nth-child(even) { background: color-mix(in srgb, var(--line) 35%, var(--paper)); }
@@ -515,13 +516,15 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   table.cat, table.cat tbody { display: block; }
   table.cat thead tr { display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 2px solid var(--line); }
   table.cat thead th { border: 0; padding: 4px 6px; }
-  table.cat tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px;
-    grid-template-areas: "t t n" "c f f"; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  table.cat tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 8px;
+    grid-template-areas: "t t n n" "c f a z"; padding: 5px 6px; border-bottom: 1px solid var(--line); }
   table.cat td { border: 0; padding: 0; line-height: 1.3; }
   table.cat td:nth-child(1) { grid-area: t; }
   table.cat td:nth-child(2) { grid-area: f; }
   table.cat td:nth-child(3) { grid-area: c; }
   table.cat td:nth-child(4) { grid-area: n; }
+  table.cat td:nth-child(5) { grid-area: a; }
+  table.cat td:nth-child(6) { grid-area: z; }
   table.cat .chip.k { padding: 0 7px; }
 }
 

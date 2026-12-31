@@ -262,18 +262,18 @@
 
   // 8 · the Blue Danube on the official recordings, concert by concert
   function danube() {
-    const rec = typeof recordings === "object" ? recordings.durations : {}, name = new Map(conductors.map(c => [Number(c.id), c.name]));
+    const all = typeof recordings === "object" ? recordings : { durations: {}, discs: {} }, rec = all.durations, name = new Map(conductors.map(c => [Number(c.id), c.name]));
     const id = catalogue.find(p => /blauen Donau/.test(p.piece)).piece_id, pts = [];
-    byYear.forEach(c => ids(c).forEach((i, k) => { const s = i === id && (rec[c.year] || {})[k + 1]; if (s) pts.push({ x: c.year, y: s / 60, s, who: name.get(Number(c.conductor_id)) }); }));
-    const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`, sorted = [...pts].sort((a, b) => a.s - b.s);
+    byYear.forEach(c => ids(c).forEach((i, k) => { const s = i === id && (rec[c.year] || {})[k + 1]; if (s) pts.push({ dvd: (all.discs[c.year] || {}).format === "DVD", x: c.year, y: s / 60, s, who: name.get(Number(c.conductor_id)) }); }));
+    const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`, sorted = pts.filter(p => !p.dvd).sort((a, b) => a.s - b.s);
     const fast = sorted[0], slow = sorted[sorted.length - 1];
-    document.getElementById("readingDanube").textContent = t("Each dot is an official recording ({n} in all), with its applause. The fastest: {fast}, {fy}, in {ft}. The slowest: {slow}, {sy}, in {st}.",
-      { n: pts.length, fast: fast.who, fy: fast.x, ft: mmss(fast.s), slow: slow.who, sy: slow.x, st: mmss(slow.s) });
+    document.getElementById("readingDanube").innerHTML = t("Each dot is an official recording ({n} in all). The time is that of the whole track, final applause included, and the DVDs leave more of it: that is why they go apart, in grey. Among the audio discs, the shortest is {fast}, {fy} ({ft}), and the longest {slow}, {sy} ({st}). Source: track lengths in {mb}.",
+      { n: pts.length, fast: fast.who, fy: fast.x, ft: mmss(fast.s), slow: slow.who, sy: slow.x, st: mmss(slow.s), mb: '<a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a>' });
     draw("chartDanube", {
       type: "scatter",
-      data: { datasets: [mine({ label: t("Length"), data: pts, backgroundColor: BLUE, pointRadius: 5, pointHoverRadius: 7 })] },
+      data: { datasets: [[t("Audio disc"), false, BLUE], [t("DVD (more applause)"), true, GREY]].map(([label, dvd, colour]) => mine({ label, data: pts.filter(p => p.dvd === dvd), backgroundColor: colour, pointRadius: 5, pointHoverRadius: 7 })) },
       options: { layout: { padding: { top: 6, right: 12 } }, scales: { x: { ...yearAxis(), min: pts[0].x - 1.5, max: LAST + 1.5, afterBuildTicks: a => { a.ticks = a.ticks.filter(k => k.value % 5 === 0); } }, y: { min: 8.5, max: 13, ticks: { stepSize: 1, callback: v => (v % 1 ? "" : `${v} min`) } } },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => `${x.raw.x} · ${x.raw.who} · ${mmss(x.raw.s)}` } } } },
+        plugins: { legend: { labels: { usePointStyle: true, pointStyle: "circle" } }, tooltip: { callbacks: { label: x => `${x.raw.x} · ${x.raw.who} · ${mmss(x.raw.s)}` } } } },
       plugins: [over((ctx, ch) => {
         ctx.font = font();
         [[slow, -15], [fast, 16]].forEach(([p, dy]) => { const a = ch.scales.x.getPixelForValue(p.x); ctx.textAlign = a > ch.width * 0.75 ? "right" : a < ch.width * 0.25 ? "left" : "center";
@@ -386,7 +386,7 @@
     chartDanube(ch, e) {
       const h = near(ch, e, "nearest", { intersect: true });
       if (!h) return null;
-      const year = ch.data.datasets[0].data[h.index].x, c = byYear.find(k => k.year === year);
+      const year = ch.data.datasets[h.datasetIndex].data[h.index].x, c = byYear.find(k => k.year === year);
       return { year, card: { kind: "perf", pos: ids(c).findIndex(i => /blauen Donau/.test(PIECE.get(i).piece)) + 1 } };
     },
   };

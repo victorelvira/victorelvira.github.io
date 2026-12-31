@@ -971,23 +971,28 @@ var recordings = {
   "discs": {
     "1979": {
       "title": "New Year’s Day Concert in Vienna 1979",
-      "url": "https://musicbrainz.org/release/a12c77f3-d9e9-4bfa-aa99-09d60f076678"
+      "url": "https://musicbrainz.org/release/a12c77f3-d9e9-4bfa-aa99-09d60f076678",
+      "format": "CD"
     },
     "1980": {
       "title": "Neujahrskonzert 1980",
-      "url": "https://musicbrainz.org/release/f074056a-312c-484a-aa01-d52e3e17ce56"
+      "url": "https://musicbrainz.org/release/f074056a-312c-484a-aa01-d52e3e17ce56",
+      "format": "CD"
     },
     "1983": {
       "title": "Wiener Bonbons: Neujahrskonzert 1983",
-      "url": "https://musicbrainz.org/release/1ba171fd-eb65-4c2a-b1ab-9cdd71518171"
+      "url": "https://musicbrainz.org/release/1ba171fd-eb65-4c2a-b1ab-9cdd71518171",
+      "format": "CD"
     },
     "1987": {
       "title": "New Year's Concert in Vienna 1987",
-      "url": "https://musicbrainz.org/release/6126b66c-9e0a-4576-a172-61b206a0d2de"
+      "url": "https://musicbrainz.org/release/6126b66c-9e0a-4576-a172-61b206a0d2de",
+      "format": "CD"
     },
     "1989": {
       "title": "New Year's Concert 1989",
-      "url": "https://musicbrainz.org/release/38edd7b5-ca95-4c16-9ff5-8e85f12a47ba"
+      "url": "https://musicbrainz.org/release/38edd7b5-ca95-4c16-9ff5-8e85f12a47ba",
+      "format": "CD"
     },
     "1990": {
       "title": "New Year's Concert 1990",
@@ -995,143 +1000,178 @@ var recordings = {
     },
     "1991": {
       "title": "Neujahrskonzert in Wien 1991: New Year’s Concert in Vienna",
-      "url": "https://musicbrainz.org/release/2cc12160-c816-4b94-871f-4649edf5c490"
+      "url": "https://musicbrainz.org/release/2cc12160-c816-4b94-871f-4649edf5c490",
+      "format": "CD"
     },
     "1992": {
       "title": "New Year’s Concert / Neujahrskonzert 1992",
-      "url": "https://musicbrainz.org/release/9f486d4f-7b40-494c-9e62-f9ccea273b36"
+      "url": "https://musicbrainz.org/release/9f486d4f-7b40-494c-9e62-f9ccea273b36",
+      "format": "DVD"
     },
     "1993": {
       "title": "Neujahrskonzert 1993",
-      "url": "https://musicbrainz.org/release/3979bfc4-e6e7-4b68-ba02-6fbc3cc9608e"
+      "url": "https://musicbrainz.org/release/3979bfc4-e6e7-4b68-ba02-6fbc3cc9608e",
+      "format": "CD"
     },
     "1994": {
       "title": "1994 New Year’s Concert",
-      "url": "https://musicbrainz.org/release/0b80a2c1-2667-4305-9ef2-43b56feeee42"
+      "url": "https://musicbrainz.org/release/0b80a2c1-2667-4305-9ef2-43b56feeee42",
+      "format": "CD"
     },
     "1995": {
       "title": "1995 New Year’s Concert",
-      "url": "https://musicbrainz.org/release/147e8ba3-dd4d-4a14-9d2e-ae4b5f154ca2"
+      "url": "https://musicbrainz.org/release/147e8ba3-dd4d-4a14-9d2e-ae4b5f154ca2",
+      "format": "CD"
     },
     "1996": {
       "title": "Neujahrskonzert 1996",
-      "url": "https://musicbrainz.org/release/79a1614e-7ab2-4755-b67b-8320bc37b7bb"
+      "url": "https://musicbrainz.org/release/79a1614e-7ab2-4755-b67b-8320bc37b7bb",
+      "format": "CD"
     },
     "1998": {
       "title": "Neujahrskonzert 1998",
-      "url": "https://musicbrainz.org/release/c6230133-8ff4-4ad4-a7e2-1bf27aaee55e"
+      "url": "https://musicbrainz.org/release/c6230133-8ff4-4ad4-a7e2-1bf27aaee55e",
+      "format": "CD"
     },
     "1999": {
       "title": "New Year's Concert 1999",
-      "url": "https://musicbrainz.org/release/2f7d8273-81d5-45ed-8b1b-57cdd2af9ae8"
+      "url": "https://musicbrainz.org/release/2f7d8273-81d5-45ed-8b1b-57cdd2af9ae8",
+      "format": "CD"
     },
     "2000": {
       "title": "New Year‘s Concert 2000",
-      "url": "https://musicbrainz.org/release/9c8e0f96-af7f-44d6-890f-9eb03ca7917d"
+      "url": "https://musicbrainz.org/release/9c8e0f96-af7f-44d6-890f-9eb03ca7917d",
+      "format": "CD"
     },
     "2001": {
       "title": "Neujahrskonzert 2001 / New Year's Concert",
-      "url": "https://musicbrainz.org/release/d7c7b916-b582-4b21-9c20-109d9295c060"
+      "url": "https://musicbrainz.org/release/d7c7b916-b582-4b21-9c20-109d9295c060",
+      "format": "DVD"
     },
     "2002": {
       "title": "New Year's Concert 2002",
-      "url": "https://musicbrainz.org/release/eab4736a-9304-4c07-bcda-1476c75d9a93"
+      "url": "https://musicbrainz.org/release/eab4736a-9304-4c07-bcda-1476c75d9a93",
+      "format": "DVD"
     },
     "2003": {
       "title": "Neujahrskonzert 2003",
-      "url": "https://musicbrainz.org/release/e1d07dfb-7d1e-43aa-be81-d1a9ff4050ad"
+      "url": "https://musicbrainz.org/release/e1d07dfb-7d1e-43aa-be81-d1a9ff4050ad",
+      "format": "CD"
     },
     "2004": {
       "title": "New Year’s Concert 2004",
-      "url": "https://musicbrainz.org/release/3575ec7f-a233-429c-acd2-f35909ab1194"
+      "url": "https://musicbrainz.org/release/3575ec7f-a233-429c-acd2-f35909ab1194",
+      "format": "CD"
     },
     "2005": {
       "title": "Neujahrskonzert 2005",
-      "url": "https://musicbrainz.org/release/8efa33e8-b32d-40c6-a03a-de16e539081f"
+      "url": "https://musicbrainz.org/release/8efa33e8-b32d-40c6-a03a-de16e539081f",
+      "format": "CD"
     },
     "2006": {
       "title": "Neujahrskonzert 2006",
-      "url": "https://musicbrainz.org/release/574be46c-daea-4993-bf09-8043cfcba6ba"
+      "url": "https://musicbrainz.org/release/574be46c-daea-4993-bf09-8043cfcba6ba",
+      "format": "DVD"
     },
     "2007": {
       "title": "Neujahrskonzert 2007",
-      "url": "https://musicbrainz.org/release/98a93cff-d0b9-4eff-8562-75deca525af9"
+      "url": "https://musicbrainz.org/release/98a93cff-d0b9-4eff-8562-75deca525af9",
+      "format": "CD"
     },
     "2008": {
       "title": "Neujahrskonzert 2008",
-      "url": "https://musicbrainz.org/release/4a26c985-728c-4885-a5ba-40d017db3801"
+      "url": "https://musicbrainz.org/release/4a26c985-728c-4885-a5ba-40d017db3801",
+      "format": "CD"
     },
     "2009": {
       "title": "Neujahrskonzert 2009",
-      "url": "https://musicbrainz.org/release/462b81f1-76d1-4937-9261-a2caf94119e9"
+      "url": "https://musicbrainz.org/release/462b81f1-76d1-4937-9261-a2caf94119e9",
+      "format": "CD"
     },
     "2010": {
       "title": "Neujahrskonzert 2010",
-      "url": "https://musicbrainz.org/release/6b06f6ec-1aff-4130-a4f8-ca80be585e27"
+      "url": "https://musicbrainz.org/release/6b06f6ec-1aff-4130-a4f8-ca80be585e27",
+      "format": "DVD"
     },
     "2011": {
       "title": "Neujahrskonzert 2011",
-      "url": "https://musicbrainz.org/release/0323f5ef-937b-4f9f-a37e-e11156612393"
+      "url": "https://musicbrainz.org/release/0323f5ef-937b-4f9f-a37e-e11156612393",
+      "format": "DVD"
     },
     "2012": {
       "title": "New Year's Concert 2012",
-      "url": "https://musicbrainz.org/release/c31c0433-1422-44c3-ac42-1d1204957d11"
+      "url": "https://musicbrainz.org/release/c31c0433-1422-44c3-ac42-1d1204957d11",
+      "format": "CD"
     },
     "2013": {
       "title": "Neujahrskonzert 2013",
-      "url": "https://musicbrainz.org/release/6598ed97-b1db-44b3-abba-59fa195331c6"
+      "url": "https://musicbrainz.org/release/6598ed97-b1db-44b3-abba-59fa195331c6",
+      "format": "DVD"
     },
     "2014": {
       "title": "New Year's Concert 2014 / Neujahrskonzert 2014",
-      "url": "https://musicbrainz.org/release/8e40ee80-e368-43ec-b4bb-ade5b321adf7"
+      "url": "https://musicbrainz.org/release/8e40ee80-e368-43ec-b4bb-ade5b321adf7",
+      "format": "CD"
     },
     "2015": {
       "title": "Neujahrskonzert/New Year's Day Concert 2015",
-      "url": "https://musicbrainz.org/release/1468b368-35d0-479f-b9d2-6aa8e1d96ad4"
+      "url": "https://musicbrainz.org/release/1468b368-35d0-479f-b9d2-6aa8e1d96ad4",
+      "format": "CD"
     },
     "2016": {
       "title": "New Year's Concert 2016 / Neujahrskonzert 2016",
-      "url": "https://musicbrainz.org/release/64a383ca-8f0b-43d3-b91c-2e7fc4b8f375"
+      "url": "https://musicbrainz.org/release/64a383ca-8f0b-43d3-b91c-2e7fc4b8f375",
+      "format": "CD"
     },
     "2017": {
       "title": "Neujahrskonzert 2017",
-      "url": "https://musicbrainz.org/release/25a50f19-3781-4fb3-b4fc-f26b3786973b"
+      "url": "https://musicbrainz.org/release/25a50f19-3781-4fb3-b4fc-f26b3786973b",
+      "format": "CD"
     },
     "2018": {
       "title": "Neujahrskonzert 2018",
-      "url": "https://musicbrainz.org/release/8b9114c1-33e4-466a-933b-88f8066a058a"
+      "url": "https://musicbrainz.org/release/8b9114c1-33e4-466a-933b-88f8066a058a",
+      "format": "CD"
     },
     "2019": {
       "title": "Neujahrskonzert 2019",
-      "url": "https://musicbrainz.org/release/670877b2-6362-4d9b-8618-fcac18fe4f64"
+      "url": "https://musicbrainz.org/release/670877b2-6362-4d9b-8618-fcac18fe4f64",
+      "format": "DVD"
     },
     "2020": {
       "title": "Neujahrskonzert 2020",
-      "url": "https://musicbrainz.org/release/6ce463ff-da53-4620-8b57-237963ac218f"
+      "url": "https://musicbrainz.org/release/6ce463ff-da53-4620-8b57-237963ac218f",
+      "format": "CD"
     },
     "2021": {
       "title": "Neujahrskonzert / New Year’s Concert 2021",
-      "url": "https://musicbrainz.org/release/8a8fb5b8-5315-4f7b-a23f-19f6de6b94d9"
+      "url": "https://musicbrainz.org/release/8a8fb5b8-5315-4f7b-a23f-19f6de6b94d9",
+      "format": "DVD"
     },
     "2022": {
       "title": "Neujahrskonzert 2022",
-      "url": "https://musicbrainz.org/release/6475cca2-10a6-4f3e-8848-212731b90bdf"
+      "url": "https://musicbrainz.org/release/6475cca2-10a6-4f3e-8848-212731b90bdf",
+      "format": "CD"
     },
     "2023": {
       "title": "Neujahrskonzert 2023",
-      "url": "https://musicbrainz.org/release/c25a6e23-ca00-4dff-bd52-9d9414dd41dd"
+      "url": "https://musicbrainz.org/release/c25a6e23-ca00-4dff-bd52-9d9414dd41dd",
+      "format": "CD"
     },
     "2024": {
       "title": "Neujahrskonzert 2024",
-      "url": "https://musicbrainz.org/release/740f5633-1127-42eb-ad29-335792fef838"
+      "url": "https://musicbrainz.org/release/740f5633-1127-42eb-ad29-335792fef838",
+      "format": "CD"
     },
     "2025": {
       "title": "New Year's Concert 2025",
-      "url": "https://musicbrainz.org/release/65fd923b-2aa5-482f-a6b4-0f624a89955c"
+      "url": "https://musicbrainz.org/release/65fd923b-2aa5-482f-a6b4-0f624a89955c",
+      "format": "digital"
     },
     "2026": {
       "title": "Neujahrskonzert 2026",
-      "url": "https://musicbrainz.org/release/78ee4f76-91bc-433c-8c01-8036ed52a105"
+      "url": "https://musicbrainz.org/release/78ee4f76-91bc-433c-8c01-8036ed52a105",
+      "format": "digital"
     }
   }
 };

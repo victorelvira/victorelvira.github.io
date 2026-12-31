@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.12.1";
-const BUILD_AT = "2026-12-31 17:06";
+const DATA_V = "1.12.2";
+const BUILD_AT = "2026-12-31 17:18";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -1247,8 +1247,13 @@ const CAT_COLS = [
   { key: "type", label: t("Musical form"), get: r => r.p.type ? shown(r.p.type) : "" },
   { key: "composer", label: t("Composer"), get: r => r.p.composer },
   { key: "concerts", label: t("Concerts"), get: r => r.concerts, num: true },
+  { key: "first", label: t("First year"), get: r => r.first, num: true },
+  { key: "last", label: t("Last year"), get: r => r.last, num: true },
 ];
-const catRows = catalogue.map(p => ({ p, title: p.piece, concerts: new Set((PLAYS.get(p.piece_id) || []).map(x => x.year)).size }));
+const catRows = catalogue.map(p => {
+  const years = [...new Set((PLAYS.get(p.piece_id) || []).map(x => x.year))].sort((a, b) => a - b);
+  return { p, title: p.piece, concerts: years.length, first: years[0], last: years[years.length - 1] };
+});
 const catSort = { key: "piece", dir: 1 };
 // the concert to show alongside: the one on screen if it qualifies, otherwise the latest that does
 function yearWith(test) {
@@ -1261,7 +1266,7 @@ function drawCatalogue() {
   const words = $("cat-search").value.toUpperCase().split(/\s+/).filter(Boolean);
   const col = CAT_COLS.find(c => c.key === catSort.key);
   const rows = catRows
-    .filter(r => { const txt = CAT_COLS.map(c => c.get(r)).join(" ").toUpperCase(); return words.every(w => txt.includes(w)); })
+    .filter(r => { const txt = CAT_COLS.slice(0, 4).map(c => c.get(r)).join(" ").toUpperCase(); return words.every(w => txt.includes(w)); })
     .sort((a, b) => {
       const x = col.get(a), y = col.get(b);
       return catSort.dir * (col.num ? x - y : String(x).localeCompare(String(y)));
@@ -1271,7 +1276,7 @@ function drawCatalogue() {
       <td class="t">${esc(r.title)}</td>
       <td>${r.p.type && r.p.type !== "Unknown" ? `<button type="button" class="chip k k-type" data-type="${esc(r.p.type)}">${esc(shown(r.p.type))}</button>` : ""}</td>
       <td>${namesOf(r.p).map(n => `<button type="button" class="chip k k-comp" data-cid="${NAME2ID.get(n) ?? r.p.composer_id}">${esc(n)}</button>`).join(" ")}</td>
-      <td class="n">${r.concerts}</td></tr>`).join("")}</tbody>`;
+      <td class="n">${r.concerts}</td>${[r.first, r.last].map(y => `<td class="y"><button type="button" class="link" data-year="${y}">${y}</button></td>`).join("")}</tr>`).join("")}</tbody>`;
   $("cat-count").textContent = t("{n} displayed pieces", { n: rows.length });
 }
 function setupCatalogue() {
@@ -1281,11 +1286,13 @@ function setupCatalogue() {
   $("cat-table").addEventListener("click", e => {
     const th = e.target.closest("th");
     if (th) {
-      catSort.dir = catSort.key === th.dataset.key ? -catSort.dir : (th.dataset.key === "concerts" ? -1 : 1);
+      catSort.dir = catSort.key === th.dataset.key ? -catSort.dir : (["concerts", "last"].includes(th.dataset.key) ? -1 : 1);
       catSort.key = th.dataset.key;
       return drawCatalogue();
     }
     const show = (year, card) => { go(year, card); $("concert").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const yr = e.target.closest("[data-year]");       // a year: that concert, with the piece open
+    if (yr) return show(Number(yr.dataset.year), { kind: "piece", id: Number(yr.closest("tr").dataset.pid) });
     const comp = e.target.closest(".k-comp");
     if (comp) {
       const id = Number(comp.dataset.cid);
