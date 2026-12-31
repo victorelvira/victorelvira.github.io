@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Multi-blanco con GM-PHD &middot; n&uacute;mero desconocido + clutter &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 11.5px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on { border-color: #5aa0ff; color: #cfe0ff; background: #15233f; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Multi-blanco (GM-PHD)</h3>
+    <div class="cap">Varios blancos que <b>nacen y mueren</b>, detecciones perdidas y <b>clutter</b> (falsas alarmas). El PHD propaga la <i>intensidad</i> del conjunto: su integral es el n&uacute;mero esperado de blancos y sus picos son las posiciones &mdash; sin resolver asociaciones.</div>
+    <div class="ctrl">
+      <div class="lab"><span>Prob. de detecci&oacute;n p<sub>D</sub></span><b id="pdv">0.92</b></div>
+      <input id="pd" type="range" min="0.5" max="0.99" value="0.92" step="0.01">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Clutter (falsas/paso)</span><b id="clv">6</b></div>
+      <input id="cl" type="range" min="0" max="25" value="6" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso</span><b id="qv">0.14</b></div>
+      <input id="q" type="range" min="0.04" max="0.5" value="0.14" step="0.02">
+    </div>
+    <div class="toggles">
+      <button id="tt" class="on">Ver verdad</button>
+      <button id="tm" class="on">Ver medidas</button>
+    </div>
+    <table class="rd">
+      <tr><td class="nm">blancos reales</td><td id="nt">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">estimados (&Sigma;w)</td><td id="ne">&ndash;</td></tr>
+      <tr><td class="nm">componentes gaussianas</td><td id="nj">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>Tracking an unknown, changing number of targets.</b> Each step some targets are missed (detection prob p<sub>D</sub>&lt;1) and the sensor also reports <b>clutter</b> &mdash; false points scattered uniformly. You never know which measurement came from which target, or whether it is real at all. Classical trackers agonise over this <i>data association</i>; the PHD filter sidesteps it.</p>
+      <p><b>The PHD.</b> Instead of a posterior over every possible set of tracks, it propagates only the first moment &mdash; the <i>intensity</i> D(x) &mdash; whose integral over any region is the expected number of targets there, and whose peaks mark their locations. Here D is a Gaussian mixture (Vo &amp; Ma, 2006): <b>predict</b> moves each component (constant-velocity) and thins its weight by survival p<sub>S</sub>, plus a birth intensity for new arrivals; <b>update</b> corrects every component with a Kalman step against every measurement and reweights by its likelihood, with a missed term (1&minus;p<sub>D</sub>) and a clutter density &kappa; in the denominator that discounts points explained by false alarms. Then components are pruned and merged.</p>
+      <p><b>What you see.</b> White rings are the true targets, grey dots the measurements (real and clutter, indistinguishable), cyan ellipses the extracted estimates (components with weight &gt; &frac12;). The strip below plots &Sigma;w, the filter's estimated count, against the truth: it rises within a step or two of a birth and falls after a death, through heavy clutter, with no association logic at all. Push p<sub>D</sub> down or clutter up to see it strain. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">Blancos que nacen/mueren + clutter + detecciones perdidas &middot; el PHD estima cu&aacute;ntos y d&oacute;nde sin asociar medidas &middot; la tira de abajo: &Sigma;w vs verdad &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- GM-PHD lineal-gaussiano (Vo & Ma 2006), estado CV 4D [x,y,vx,vy], medida posición 2D ---
+  let PD = 0.92, CLUT = 6, SA = 0.14, running = true, showT = true, showM = true;
+  let embed = location.search.indexOf('embed') >= 0;
+  const rg = () => randomGaussian();
+
+  // mundo
+  const AW = 104, AH = 72, PS = 0.99, RMEAS = 1.3;
+  // matrices (arrays de filas)
+  const F = [[1,0,1,0],[0,1,0,1],[0,0,1,0],[0,0,0,1]];
+  const Hm = [[1,0,0,0],[0,1,0,0]];
+  function Qmat() { const q = SA * SA; return [[q/4,0,q/2,0],[0,q/4,0,q/2],[q/2,0,q,0],[0,q/2,0,q]]; }
+  const Rm = [[RMEAS*RMEAS,0],[0,RMEAS*RMEAS]];
+  const mm = (A,B)=>{const r=A.length,c=B[0].length,k=B.length,O=[];for(let i=0;i<r;i++){O[i]=[];for(let j=0;j<c;j++){let s=0;for(let t=0;t<k;t++)s+=A[i][t]*B[t][j];O[i][j]=s;}}return O;};
+  const mt = (A)=>{const r=A.length,c=A[0].length,O=[];for(let j=0;j<c;j++){O[j]=[];for(let i=0;i<r;i++)O[j][i]=A[i][j];}return O;};
+  const mv = (A,v)=>A.map(row=>row.reduce((s,a,i)=>s+a*v[i],0));
+  const madd=(A,B)=>A.map((row,i)=>row.map((a,j)=>a+B[i][j]));
+  const inv2=(S)=>{const d=S[0][0]*S[1][1]-S[0][1]*S[1][0];return [[S[1][1]/d,-S[0][1]/d],[-S[1][0]/d,S[0][0]/d]];};
+  const I4=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  function gauss2(dz,Sinv,det){const e=-0.5*(dz[0]*(Sinv[0][0]*dz[0]+Sinv[0][1]*dz[1])+dz[1]*(Sinv[1][0]*dz[0]+Sinv[1][1]*dz[1]));return Math.exp(e)/(2*Math.PI*Math.sqrt(det));}
+  function poisson(l){if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+
+  // intensidad de nacimiento: rejilla de componentes de poco peso
+  function birthComps() {
+    const out = []; const xs=[0.18,0.5,0.82], ys=[0.25,0.75];
+    for (const fx of xs) for (const fy of ys) out.push({ w: 0.03, m: [fx*AW, fy*AH, 0, 0], P: [[40,0,0,0],[0,40,0,0],[0,0,9,0],[0,0,0,9]] });
+    return out;
+  }
+
+  let targets, comps, kstep, hist;   // verdad, mezcla PHD, tiempo, historia cardinalidad
+  function reset() {
+    targets = []; comps = []; kstep = 0; hist = [];
+    spawn(); spawn();
+  }
+  function spawn() {
+    if (targets.length >= 5) return;
+    const edge = Math.floor(Math.random() * 4); let x, y, vx, vy;
+    const sp = 0.5 + Math.random() * 0.7;
+    if (edge === 0) { x = 2; y = Math.random() * AH; vx = sp; vy = (Math.random() - 0.5) * 1.2; }
+    else if (edge === 1) { x = AW - 2; y = Math.random() * AH; vx = -sp; vy = (Math.random() - 0.5) * 1.2; }
+    else if (edge === 2) { x = Math.random() * AW; y = 2; vx = (Math.random() - 0.5) * 1.2; vy = sp; }
+    else { x = Math.random() * AW; y = AH - 2; vx = (Math.random() - 0.5) * 1.2; vy = -sp; }
+    targets.push({ m: [x, y, vx, vy], age: 0, life: 120 + Math.floor(Math.random() * 160), trail: [] });
+  }
+
+  function stepTruth() {
+    kstep++;
+    for (const t of targets) {
+      t.m[0] += t.m[2] + 0.5 * SA * rg(); t.m[1] += t.m[3] + 0.5 * SA * rg();
+      t.m[2] += SA * rg() * 0.5; t.m[3] += SA * rg() * 0.5;
+      t.age++; t.trail.push([t.m[0], t.m[1]]); if (t.trail.length > 40) t.trail.shift();
+    }
+    // muertes: por edad o por salir del escenario
+    targets = targets.filter(t => t.age < t.life && t.m[0] > -6 && t.m[0] < AW + 6 && t.m[1] > -6 && t.m[1] < AH + 6);
+    // nacimientos ocasionales
+    if (Math.random() < 0.018) spawn();
+    if (targets.length === 0 && Math.random() < 0.08) spawn();
+  }
+
+  function measurements() {
+    const Z = [];
+    for (const t of targets) if (Math.random() < PD) Z.push([t.m[0] + RMEAS * rg(), t.m[1] + RMEAS * rg()]);
+    const nc = poisson(CLUT);
+    for (let i = 0; i < nc; i++) Z.push([Math.random() * AW, Math.random() * AH]);
+    return Z;
+  }
+
+  function phdStep(Z) {
+    const Q = Qmat();
+    // --- predecir ---
+    let pred = comps.map(c => ({ w: PS * c.w, m: mv(F, c.m), P: madd(mm(mm(F, c.P), mt(F)), Q) }));
+    pred = pred.concat(birthComps());
+    // --- precomputar términos de actualización ---
+    const pre = pred.map(c => {
+      const eta = mv(Hm, c.m);
+      const S = madd(mm(mm(Hm, c.P), mt(Hm)), Rm);
+      const det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
+      const Sinv = inv2(S);
+      const K = mm(mm(c.P, mt(Hm)), Sinv);               // 4x2
+      const Pu = mm(madd(I4, mm(K, Hm).map(r => r.map(v => -v))), c.P);  // (I-KH)P
+      return { eta, Sinv, det, K, Pu };
+    });
+    // --- actualizar ---
+    const out = [];
+    // término de no-detección
+    for (const c of pred) out.push({ w: (1 - PD) * c.w, m: c.m, P: c.P });
+    const kappa = CLUT / (AW * AH);                        // densidad de clutter uniforme
+    for (const z of Z) {
+      const upd = []; let wsum = 0;
+      for (let j = 0; j < pred.length; j++) {
+        const p = pre[j], dz = [z[0] - p.eta[0], z[1] - p.eta[1]];
+        const q = gauss2(dz, p.Sinv, p.det);
+        const w = PD * pred[j].w * q;
+        const m = [pred[j].m[0] + p.K[0][0] * dz[0] + p.K[0][1] * dz[1],
+                   pred[j].m[1] + p.K[1][0] * dz[0] + p.K[1][1] * dz[1],
+                   pred[j].m[2] + p.K[2][0] * dz[0] + p.K[2][1] * dz[1],
+                   pred[j].m[3] + p.K[3][0] * dz[0] + p.K[3][1] * dz[1]];
+        upd.push({ w, m, P: p.Pu }); wsum += w;
+      }
+      const den = kappa + wsum;
+      for (const u of upd) { u.w /= den; if (u.w > 1e-5) out.push(u); }
+    }
+    comps = pruneMerge(out);
+  }
+
+  function pruneMerge(list) {
+    let L = list.filter(c => c.w > 2e-3).sort((a, b) => b.w - a.w);
+    const merged = [];
+    const U = 9;
+    while (L.length && merged.length < 60) {
+      const head = L[0];
+      const PinvPos = inv2([[head.P[0][0], head.P[0][1]], [head.P[1][0], head.P[1][1]]]);
+      const group = [], rest = [];
+      for (const c of L) {
+        const dx = c.m[0] - head.m[0], dy = c.m[1] - head.m[1];
+        const d = dx * (PinvPos[0][0] * dx + PinvPos[0][1] * dy) + dy * (PinvPos[1][0] * dx + PinvPos[1][1] * dy);
+        if (d <= U) group.push(c); else rest.push(c);
+      }
+      let W = 0; const m = [0, 0, 0, 0];
+      for (const c of group) { W += c.w; for (let i = 0; i < 4; i++) m[i] += c.w * c.m[i]; }
+      for (let i = 0; i < 4; i++) m[i] /= W;
+      let P = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      for (const c of group) { const d = [m[0]-c.m[0],m[1]-c.m[1],m[2]-c.m[2],m[3]-c.m[3]]; for (let i=0;i<4;i++) for (let j=0;j<4;j++) P[i][j] += c.w * (c.P[i][j] + d[i]*d[j]); }
+      for (let i=0;i<4;i++) for (let j=0;j<4;j++) P[i][j] /= W;
+      merged.push({ w: W, m, P });
+      L = rest;
+    }
+    return merged;
+  }
+
+  function ellipse2(P) { // semiejes y ángulo del bloque posición 2x2
+    const a = P[0][0], b = P[0][1], c = P[1][1];
+    const tr = a + c, deti = a * c - b * b;
+    const disc = Math.sqrt(Math.max(tr * tr / 4 - deti, 0));
+    const l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+    const ang = Math.atan2(l1 - a, b) || 0;
+    return { ra: Math.sqrt(Math.max(l1, 0.01)), rb: Math.sqrt(Math.max(l2, 0.01)), ang: (b === 0 ? 0 : ang) };
+  }
+
+  let ox, oy, sc, stripT, stripB;
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    let Z = [];
+    if (running) { stepTruth(); Z = measurements(); phdStep(Z); lastZ = Z; } else { Z = lastZ || []; }
+
+    const avX = (embed ? windowWidth : windowWidth - 298);
+    const padL = 40, padR = 24, padT = embed ? 20 : 60, padB = 30;
+    const stripH = 104;
+    const arenaW = avX - padL - padR, arenaH = windowHeight - padT - padB - stripH - 20;
+    sc = Math.min(arenaW / AW, arenaH / AH);
+    ox = padL + (arenaW - AW * sc) / 2; oy = padT + (arenaH - AH * sc) / 2;
+    const WX = (x) => ox + x * sc, WY = (y) => oy + y * sc;
+
+    // marco escenario
+    noFill(); stroke(30, 38, 60); strokeWeight(1); rect(ox, oy, AW * sc, AH * sc, 4);
+
+    // medidas (reales + clutter, indistinguibles)
+    if (showM) { noStroke(); fill(140, 150, 178, 150); for (const z of Z) circle(WX(z[0]), WY(z[1]), 3); }
+
+    // verdad
+    if (showT) {
+      for (const t of targets) {
+        noFill(); stroke(230, 236, 250, 60); strokeWeight(1); beginShape(); for (const p of t.trail) vertex(WX(p[0]), WY(p[1])); endShape();
+        stroke(230, 236, 250, 220); strokeWeight(1.6); noFill(); circle(WX(t.m[0]), WY(t.m[1]), 13);
+      }
+    }
+
+    // estimados PHD (componentes con peso > 0.5)
+    let est = 0; const extr = [];
+    for (const c of comps) if (c.w > 0.5) { extr.push(c); est += Math.min(Math.round(c.w), 1); }
+    for (const c of extr) {
+      const e = ellipse2(c.P); push(); translate(WX(c.m[0]), WY(c.m[1])); rotate(e.ang);
+      noFill(); stroke(111, 214, 236, 230); strokeWeight(1.8); ellipse(0, 0, 2 * 2 * e.ra * sc, 2 * 2 * e.rb * sc); pop();
+      stroke(111, 214, 236); strokeWeight(1.6); const d = 4;
+      line(WX(c.m[0]) - d, WY(c.m[1]), WX(c.m[0]) + d, WY(c.m[1])); line(WX(c.m[0]), WY(c.m[1]) - d, WX(c.m[0]), WY(c.m[1]) + d);
+    }
+
+    // título escenario
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM);
+    text('escenario  \u2014  verdad (anillos), medidas (puntos, reales + clutter) y estimados PHD (cruces cian)', ox, oy - 4);
+
+    // cardinalidad Σw
+    let card = 0; for (const c of comps) card += c.w;
+    if (running) { hist.push({ nt: targets.length, card }); if (hist.length > 260) hist.shift(); }
+
+    // ===== TIRA: nº de blancos vs tiempo =====
+    stripT = oy + AH * sc + 22; stripB = stripT + stripH;
+    const sx = ox, sw = AW * sc;
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('n\u00famero de blancos  \u2014  verdad (escalones) vs estimaci\u00f3n del PHD \u03a3w', sx, stripT - 4);
+    const nmaxC = 6; const SY = (v) => stripB - Math.min(v / nmaxC, 1) * (stripB - stripT);
+    stroke(22, 28, 46); strokeWeight(1); for (let v = 0; v <= nmaxC; v += 2) { line(sx, SY(v), sx + sw, SY(v)); }
+    noStroke(); fill(108, 118, 148); textSize(9); textAlign(RIGHT, CENTER); for (let v = 0; v <= nmaxC; v += 2) text(v, sx - 4, SY(v));
+    const nh = hist.length; const HX = (i) => sx + sw * (i / 259);
+    if (nh > 1) {
+      stroke(230, 236, 250, 170); strokeWeight(1.4); noFill(); beginShape(); for (let i = 0; i < nh; i++) { if (i) vertex(HX(i), SY(hist[i - 1].nt)); vertex(HX(i), SY(hist[i].nt)); } endShape();
+      stroke(111, 214, 236); strokeWeight(1.7); noFill(); beginShape(); for (let i = 0; i < nh; i++) vertex(HX(i), SY(hist[i].card)); endShape();
+    }
+
+    document.getElementById('nt').textContent = targets.length;
+    document.getElementById('ne').textContent = card.toFixed(1);
+    document.getElementById('nj').textContent = comps.length;
+  }
+  let lastZ = [];
+
+  const $ = (id) => document.getElementById(id);
+  $('pd').addEventListener('input', (e) => { PD = parseFloat(e.target.value); $('pdv').textContent = PD.toFixed(2); });
+  $('cl').addEventListener('input', (e) => { CLUT = parseInt(e.target.value, 10); $('clv').textContent = CLUT; });
+  $('q').addEventListener('input', (e) => { SA = parseFloat(e.target.value); $('qv').textContent = SA.toFixed(2); });
+  $('tt').addEventListener('click', () => { showT = !showT; $('tt').classList.toggle('on', showT); });
+  $('tm').addEventListener('click', () => { showM = !showM; $('tm').classList.toggle('on', showM); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
