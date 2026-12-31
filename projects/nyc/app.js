@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.11.1";
-const BUILD_AT = "2026-12-31 14:27";
+const DATA_V = "1.12.0";
+const BUILD_AT = "2026-12-31 16:28";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -575,7 +575,8 @@ function drawConcert() {
         ${links.length ? `<dt>${t("Sources")}</dt><dd class="c-links">${links.join(" · ")}</dd>` : ""}
       </dl>
       ${note ? `<p class="c-note">${esc(note)}</p>` : ""}
-      <p class="tap-key">${t('Tap a <span class="e-conductor">conductor</span>, <span class="e-composer">composer</span>, <span class="e-form">form</span> or <span class="e-piece">piece</span> to light up its years.')}</p></div>`;
+      <p class="tap-key">${t('Tap a <span class="e-conductor">conductor</span>, <span class="e-composer">composer</span>, <span class="e-form">form</span> or <span class="e-piece">piece</span> to light up its years.')}</p>
+      <button type="button" class="link c-numbers">${t("This concert in numbers")}</button></div>`;
   const n = Number(c.n_program);
   const cidOf = (p, n) => NAME2ID.get(n) ?? p.composer_id;
   const row = (pos, bis, grouped) => {   // grouped: the composer is already in the group's heading
@@ -607,6 +608,13 @@ function drawConcert() {
 $("concert").addEventListener("click", e => {
   const sh = e.target.closest(".c-head > .share");
   if (sh) return shareUrl(location.origin + location.pathname + "#" + state.year, sh);
+  if (e.target.closest(".c-numbers")) {
+    const y = state.year;
+    showView("analysis");
+    history.replaceState(null, "", `#analysis/numbers-${y}`);
+    window.showConcertNumbers?.(y);
+    return requestAnimationFrame(() => $("concert-pick").closest(".plot-box").scrollIntoView({ block: "start" }));
+  }
   const comp = e.target.closest(".k-comp");
   if (comp) return go(state.year, { kind: "composer", id: Number(comp.dataset.cid) });
   const type = e.target.closest(".k-type");
@@ -775,7 +783,7 @@ function pieceCard(pid, c, pos) {
         ${note.solista ? `<p><b>${t("Soloist")}</b> · ${esc(note.solista)}</p>` : ""}
         ${note.version ? `<p><b>${t("Arrangement")}</b> · ${esc(note.version_label ? shown(note.version_label) : note.version)}${note.version_label && note.version_label !== note.version ? ` <span class="small">(${esc(note.version)})</span>` : ""}</p>${sameArrangementLine(c, pos)}` : ""}
         ${note.ballet ? `<p><b>${t("Ballet")}</b> · ${esc(note.ballet)}</p>` : ""}
-        ${(note.nota || []).filter(x => !/parte empieza/.test(x)).map(x => `<p class="small">${esc(x)}</p>`).join("")}
+        ${(note.nota || []).filter(x => !/parte empieza|regla de nombres/.test(x)).map(x => `<p class="small">${esc(x)}</p>`).join("")}
         <p class="small">${t("Source:")} ${sourceLinks(note.fuente)}${(note.lapiz || []).some(k => ["solista", "version", "ballet"].includes(k)) ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p>
       </div>`;
     }
@@ -1145,16 +1153,18 @@ function setupViews() {
   // short names for each chart inside its section: #analysis/strauss/pct
 var CHART_IDS = {
   chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartPlayedByType: "played",
-  chartCatalogueByType: "catalogue", chartFormsByYearCount: "by-year", chartFormsByYearPctLine: "by-year-pct",
+  chartCatalogueByType: "catalogue", chartFormsByYearCount: "by-year",
   chartStraussVsNonStraussPct: "pct", chartStraussVsNonStrauss: "count", chartComposerPerformancesAll: "performances",
-  chartComposerCatalogueAll: "catalogue", chartComposersByYearCount: "by-year", chartComposersByYearPct: "by-year-pct",
-  chartMostRepeatedPieces: "most-repeated", chartRankAppearances: "rank", chartNewVsRepeatedByYearCount: "count",
-  chartNewVsRepeatedByYearPct: "pct", chartNewVsRepeated: "cumulative",
+  chartComposerCatalogueAll: "catalogue", chartComposersByYearCount: "by-year",
+  chartMostRepeatedPieces: "most-repeated", chartNewVsRepeatedByYearCount: "count",
+  chartReturns: "waits", chartFormsByDecade: "by-decade", chartComposersByDecade: "by-decade", chartRankAppearances: "rank",
+  chartNewVsRepeatedByYearPct: "pct", chartNewVsRepeated: "cumulative", chartDanube: "length", chartConcertHistory: "history",
 };
 // short, fixed names for the sections, so a shared link reads well: #analysis/strauss
   const SECTION_IDS = [[/consist of/i, "programme"], [/conductor/i, "conductors"], [/polkas and waltzes/i, "forms"],
     [/strauss family/i, "strauss"], [/composers have appeared/i, "composers"], [/pieces are often/i, "pieces"],
-    [/new pieces and repetitions/i, "new-pieces"]];
+    [/new pieces and repetitions/i, "new-pieces"], [/came back/i, "returns"],
+    [/one concert in numbers/i, "numbers"], [/blue danube/i, "danube"]];
   // each section gets a readable id from its title ("strauss", "conductor"...), so #analysis/strauss is a link
   const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w.length > 3 && !/^(what|does|consist|about|which|only|have|that|this|from|over|time|year|years|concert|concerts|neujahrskonzert)$/.test(w)).slice(0, 2).join("-");
@@ -1300,4 +1310,4 @@ Object.assign(state, readHash());
 if (!location.hash) history.replaceState(null, "", hashOf(state));
 render();
 // arriving at #analysis/<section>: open that section once the charts have been laid out
-if (state.section) setTimeout(() => { const el = document.getElementById(state.section); if (el) el.scrollIntoView({ block: "start" }); }, 400);
+if (state.section) setTimeout(() => { const el = document.getElementById(state.section) || document.getElementById(state.section.split(/[/-]\d*/)[0]) || document.getElementById(state.section.split("/")[0]); if (el) el.scrollIntoView({ block: "start" }); }, 400);

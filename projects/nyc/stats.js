@@ -1,0 +1,346 @@
+// The charts of the Analysis tab that are built on the data as a whole: conductors in time, musical forms and
+// composers by decade, one square per piece, the most played, the new ones and the ones that came back.
+// One function per chart; colours by what a thing is; every sentence through t() (scripts/i18n.py checks it).
+(function () {
+  if (typeof Chart === "undefined") return;
+  const INK = "#1a1f36", GOLD = "#8f6d2d", NAVY = "#3d4f7a", TEAL = "#3f9a9b", RED = "#b3373a", ORANGE = "#c0650f",
+        GREY = "#b4b8c4", SAND = "#d3bd8a", GREEN = "#2e7d4f", BLUE = "#2b5fa8";
+  const byYear = [...concerts].sort((a, b) => a.year - b.year);
+  const FIRST = byYear[0].year, LAST = byYear[byYear.length - 1].year;
+  const PIECE = new Map(catalogue.map(p => [Number(p.piece_id), p]));
+  const ids = c => c.program.piece_id.map(Number);
+  const narrow = ch => ch.width < 560;
+  const font = (w = 600, s = 13) => `${w} ${s}px ${Chart.defaults.font.family}`;
+  const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+  // a title that fits: whole on a wide screen; on a phone without the opus number and the translation
+  const short = (s, ch) => {
+    s = s.replace(/ Walzer aus der Operette "[^"]*"/, "");
+    if (!narrow(ch)) return cut(s, 54);
+    const ov = /^Overture\b.*"([^"]+)"/.exec(s);
+    return cut(ov ? ov[1] : s.replace(/ \(.*?\)/g, "").replace(/, op\..*$/, ""), 21);
+  };
+  const decadeTicks = axis => { axis.ticks = []; for (let y = Math.ceil(FIRST / 10) * 10; y <= LAST; y += 10) axis.ticks.push({ value: y }); };
+  const yearAxis = () => ({ type: "linear", min: FIRST - 0.5, max: LAST + 0.5, afterBuildTicks: decadeTicks,
+    ticks: { callback: v => String(v), maxRotation: 0, autoSkip: true } });
+  const names = label => ({ grid: { display: false }, ticks: { autoSkip: false, color: INK, callback(v) { return label(this.getLabelForValue(v), this.chart); } } });
+  const mine = ds => ({ _nycTheme: true, borderWidth: 0, borderRadius: 2, ...ds });      // keep the colours given here
+  function draw(id, config) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    if (window._charts?.[id]) window._charts[id].destroy();
+    config.options = { responsive: true, maintainAspectRatio: false, ...config.options };
+    (window._charts = window._charts || {})[id] = new Chart(cv, config);
+  }
+  // text drawn on the chart: fn(ctx, chart) after the bars
+  const over = fn => ({ id: "over", afterDatasetsDraw(ch) { const { ctx } = ch; ctx.save(); ctx.textBaseline = "middle"; ctx.fillStyle = INK; fn(ctx, ch); ctx.restore(); } });
+
+  // a row of small buttons above a chart: [value, text], and what to do when one is chosen
+  function choices(id, options, pick) {
+    const box = document.getElementById(id);
+    if (!box) return pick(options[0][0]);
+    box.innerHTML = options.map(([v, text], k) => `<button type="button" class="cb${k ? "" : " on"}" data-v="${v}" aria-pressed="${!k}">${text}</button>`).join("");
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      box.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+      pick(b.dataset.v);
+    });
+    pick(options[0][0]);
+  }
+
+  // 1 · who conducted, and when: one mark per concert, conductors in order of arrival or by number of concerts
+  function conductorsInTime(order) {
+    const name = new Map(conductors.map(c => [Number(c.id), c.name])), years = new Map();
+    byYear.forEach(c => { const n = name.get(Number(c.conductor_id)); years.set(n, [...(years.get(n) || []), c.year]); });
+    const rows = [...years];
+    if (order === "count") rows.sort((a, b) => b[1].length - a[1].length || a[1][0] - b[1][0]);
+    draw("chartConductors", {
+      type: "bar",
+      data: { labels: rows.map(r => r[0]), datasets: [mine({ label: t("Concerts"), backgroundColor: GREEN, grouped: false, barThickness: 13,
+        data: rows.flatMap(([n, ys]) => ys.map(y => ({ y: n, x: [y - 0.4, y + 0.4] }))) })] },
+      options: { indexAxis: "y", layout: { padding: { right: 30 } },
+        scales: { x: yearAxis(), y: names((n, ch) => (narrow(ch) ? n.split(" ").pop() : n)) },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => i[0].raw.y, label: i => String(Math.round(i.raw.x[0] + 0.4)) } } } },
+      plugins: [over((ctx, ch) => {
+        ctx.font = font(); ctx.textAlign = "right";
+        rows.forEach(([, ys], k) => ctx.fillText(ys.length, ch.width - 4, ch.scales.y.getPixelForValue(k)));
+      })],
+    });
+  }
+
+  // 2 and 4 · how many pieces of each kind in every concert (whole numbers)
+  function perConcert(id, groups, groupOf) {
+    draw(id, {
+      type: "bar",
+      data: { labels: byYear.map(c => c.year), datasets: groups.map(([key, text, colour]) => mine({ label: text, backgroundColor: colour, categoryPercentage: 1, barPercentage: 0.84,
+        data: byYear.map(c => ids(c).filter(i => groupOf(PIECE.get(i)) === key).length) })) },
+      options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { labels: { boxWidth: 14, boxHeight: 14 } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { stepSize: 5 } } } },
+    });
+  }
+
+  // 2 and 4 · shares by decade: 100 % bars, the percentage written on each part that has room for it
+  function byDecade(id, groups, groupOf) {
+    const dec = new Map();
+    byYear.forEach(c => {
+      const d = Math.max(Math.floor(c.year / 10) * 10, Math.ceil(FIRST / 10) * 10);       // the first concert goes with the 1940s
+      const n = dec.get(d) || { total: 0 };
+      ids(c).forEach(i => { const g = groupOf(PIECE.get(i)); n[g] = (n[g] || 0) + 1; n.total++; });
+      dec.set(d, n);
+    });
+    const rows = [...dec], label = (d, k) => `${k ? d : FIRST}-${String(Math.min(d + 9, LAST)).slice(2)}`;
+    draw(id, {
+      type: "bar",
+      data: { labels: rows.map(([d], k) => label(d, k)), datasets: groups.map(([key, text, colour]) => mine({ label: text, backgroundColor: colour,
+        borderColor: "#fff", borderWidth: { right: 2 }, borderSkipped: false, categoryPercentage: 1, barPercentage: 0.84,
+        data: rows.map(([, n]) => 100 * (n[key] || 0) / n.total), counts: rows.map(([, n]) => n[key] || 0) })) },
+      options: { indexAxis: "y", scales: { x: { stacked: true, max: 100, display: false }, y: { ...names(x => x), stacked: true } },
+        plugins: { legend: { labels: { boxWidth: 14, boxHeight: 14 } },
+          tooltip: { callbacks: { label: i => `${i.dataset.label}: ${i.parsed.x.toFixed(1)}% (${i.dataset.counts[i.dataIndex]})` } } } },
+      plugins: [over((ctx, ch) => {
+        ctx.font = font(600, 12); ctx.textAlign = "center";
+        ch.data.datasets.forEach((ds, k) => ch.isDatasetVisible(k) && ch.getDatasetMeta(k).data.forEach((bar, j) => {
+          if (bar.x - bar.base < 31) return;
+          ctx.fillStyle = [GREY, SAND].includes(ds.backgroundColor) ? INK : "#fff";
+          ctx.fillText(`${Math.round(ds.data[j])}%`, (bar.x + bar.base) / 2, bar.y);
+        }));
+      })],
+    });
+  }
+  const FORMS = [["Polka", t("Polka"), ORANGE], ["Waltz", t("Waltz"), NAVY], ["March", t("March"), GOLD], ["Overture", t("Overture"), TEAL],
+    ["Galop", t("Galop"), RED], ["", t("Others"), GREY]];
+  const formOf = p => { const f = (p.type || "").startsWith("Polka") ? "Polka" : p.type; return FORMS.some(([k]) => k === f) ? f : ""; };
+  const FAMILY = [["Johann Strauß II.", GOLD], ["Josef Strauß", NAVY], ["Johann Strauß I.", TEAL], ["Eduard Strauß", RED]];
+  const COMPOSERS = [...FAMILY.map(([n, c]) => [n, n, c]), ["several", t("Two or three brothers"), SAND], ["", t("Other composers"), GREY]];
+  const composerOf = p => (p.composer.split("Strauß").length > 2 ? "several" : FAMILY.some(([n]) => n === p.composer) ? p.composer : "");
+
+  // 3 · one square per piece: stacked bars cut by a line in the colour of the card at every whole number
+  function squares() {
+    const other = byYear.map(c => ids(c).filter(i => !PIECE.get(i).composer.includes("Strauß")).length);
+    const total = byYear.map(c => ids(c).length), family = total.map((n, k) => n - other[k]);
+    const most = Math.max(...other);
+    document.getElementById("readingStraussCounts").textContent =
+      t("Each column is a concert and each square a piece, encores included. {n} concerts had only works by the Strauss family. The one with the most pieces by other composers was {year}, with {count}.",
+        { n: other.filter(x => !x).length, year: byYear[other.indexOf(most)].year, count: most });
+    const set = (label, data, colour) => mine({ label, data, backgroundColor: colour, borderRadius: 0, categoryPercentage: 1, barPercentage: 0.84 });
+    draw("chartStraussVsNonStrauss", {
+      type: "bar",
+      data: { labels: byYear.map(c => c.year), datasets: [set(t("Non Strauss"), other, NAVY), set(t("Strauss"), family, GOLD)] },
+      options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { reverse: true } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: Math.max(...total), grid: { display: false }, ticks: { stepSize: 5 } } } },
+      plugins: [over((ctx, ch) => {
+        const { chartArea: a, scales: { y } } = ch;
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = a.width > 600 ? 2 : 1; ctx.beginPath();
+        for (let k = 1; k < y.max; k++) { const v = y.getPixelForValue(k); ctx.moveTo(a.left, v); ctx.lineTo(a.right, v); }
+        ctx.stroke();
+      })],
+    });
+  }
+
+  // 5 · the most played, by number of concerts
+  function mostPlayed(top = 15) {
+    const n = new Map();
+    byYear.forEach(c => new Set(ids(c)).forEach(i => n.set(i, (n.get(i) || 0) + 1)));
+    const best = [...n].sort((a, b) => b[1] - a[1] || PIECE.get(a[0]).piece.localeCompare(PIECE.get(b[0]).piece)).slice(0, top);
+    draw("chartMostRepeatedPieces", {
+      type: "bar",
+      data: { labels: best.map(([i]) => PIECE.get(i).piece), datasets: [mine({ label: t("Concerts"), data: best.map(x => x[1]), backgroundColor: GOLD, categoryPercentage: 1, barPercentage: 0.72 })] },
+      options: { indexAxis: "y", layout: { padding: { right: 30 } }, scales: { x: { display: false, beginAtZero: true }, y: names(short) }, plugins: { legend: { display: false } } },
+      plugins: [over((ctx, ch) => { ctx.font = font(); ch.getDatasetMeta(0).data.forEach((b, k) => ctx.fillText(best[k][1], b.x + 7, b.y)); })],
+    });
+  }
+
+  // 5b · every piece from the most to the least played. On logarithmic scales a law of the kind 1/rank is a straight line
+  function decay(scale) {
+    const n = new Map();
+    byYear.forEach(c => new Set(ids(c)).forEach(i => n.set(i, (n.get(i) || 0) + 1)));
+    const all = [...n].sort((a, b) => b[1] - a[1]), pts = all.map(([i, y], k) => ({ x: k + 1, y, i })), log = scale === "log";
+    const lx = pts.map(p => Math.log(p.x)), ly = pts.map(p => Math.log(p.y)), mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+    const mx = mean(lx), my = mean(ly), slope = lx.reduce((s, x, k) => s + (x - mx) * (ly[k] - my), 0) / lx.reduce((s, x) => s + (x - mx) ** 2, 0);
+    const fit = x => Math.exp(my + slope * (Math.log(x) - mx));
+    const law = pts.filter(p => fit(p.x) <= pts[0].y * 1.05).map(p => ({ x: p.x, y: fit(p.x) }));
+    document.getElementById("decay-exponent").textContent = (-slope).toFixed(2);
+    [10, 100].forEach(k => { document.getElementById(`decay-${k}`).textContent = pts[k - 1].y; });
+    const axis = title => ({ type: log ? "logarithmic" : "linear", title: { display: true, text: title }, ...(log ? { ticks: { callback: v => ([1, 2, 5, 10, 20, 50, 100, 200, 400].includes(v) ? v : "") } } : {}) });
+    draw("chartRankAppearances", {
+      type: "line",
+      data: { datasets: [
+        mine({ label: t("Concerts"), data: pts, borderColor: GOLD, backgroundColor: GOLD, borderWidth: 2, pointRadius: log ? 2 : 0, pointHoverRadius: 4, stepped: !log, showLine: !log }),
+        mine({ label: t("Decay law"), data: law, borderColor: NAVY, backgroundColor: NAVY, borderWidth: 1.5, borderDash: [6, 5], pointRadius: 0, pointHitRadius: 0 })] },
+      options: { interaction: { mode: "nearest", axis: "x", intersect: false }, scales: { x: { ...axis(t("Pieces, from the most to the least played")), min: 1, max: pts.length }, y: { ...axis(t("Concerts")), min: log ? 0.8 : 0 } },
+        plugins: { legend: { labels: { usePointStyle: true, pointStyle: "line", pointStyleWidth: 34 } }, tooltip: { filter: x => x.datasetIndex === 0, callbacks: { title: x => (x[0] ? `${x[0].raw.x}. ${PIECE.get(x[0].raw.i).piece}` : ""), label: x => t("{n} concerts", { n: x.raw.y }) } } } },
+    });
+  }
+
+  // 6 · new pieces and repetitions, with the concert that brought the most new ones
+  function newPieces() {
+    const seen = new Set(), rows = byYear.map(c => {
+      let fresh = 0;
+      ids(c).forEach(i => { if (!seen.has(i)) { fresh++; seen.add(i); } });
+      return { year: c.year, fresh, total: ids(c).length };
+    });
+    const top = rows.reduce((a, b) => (b.fresh > a.fresh ? b : a)), at = rows.indexOf(top);
+    const played = rows.reduce((s, r) => s + r.total, 0);
+    document.getElementById("readingNewVsRepeatedByYearCount").textContent =
+      t("Each bar is a concert. A piece is new the first time it is played at a New Year’s Concert. The concert with the most new pieces was {year}: {n} of {total}. In all, {pieces} pieces have been played {played} times.",
+        { year: top.year, n: top.fresh, total: top.total, pieces: seen.size, played });
+    const set = (label, data, colour) => mine({ label, data, backgroundColor: colour, categoryPercentage: 1, barPercentage: 0.8 });
+    draw("chartNewVsRepeatedByYearCount", {
+      type: "bar",
+      data: { labels: rows.map(r => r.year), datasets: [set(t("New pieces (first time)"), rows.map(r => r.fresh), GOLD), set(t("Repeated pieces"), rows.map(r => r.total - r.fresh), GREY)] },
+      options: { interaction: { mode: "index", intersect: false }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: 27, ticks: { stepSize: 5, callback: v => (v % 5 ? "" : v) } } } },
+      plugins: [over((ctx, ch) => {
+        const b = ch.getDatasetMeta(1).data[at], y = ch.chartArea.top + 9;
+        if (!b || !ch.isDatasetVisible(0) || !ch.isDatasetVisible(1)) return;
+        ctx.font = font(); ctx.textAlign = "right";
+        ctx.fillText(t("Most new pieces: {year}, {n} of {total}", { year: top.year, n: top.fresh, total: top.total }), ch.chartArea.right, y);
+        ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x, y + 10); ctx.lineTo(b.x, b.y - 3); ctx.stroke();
+      })],
+    });
+  }
+
+  // 6b · the share of new pieces: the concerts as a thin line, the average of each decade as a step on top
+  function newShare() {
+    const seen = new Set(), rows = byYear.map(c => {
+      let fresh = 0;
+      ids(c).forEach(i => { if (!seen.has(i)) { fresh++; seen.add(i); } });
+      return { x: c.year, d: Math.max(Math.floor(c.year / 10) * 10, 1940), y: 100 * fresh / ids(c).length };
+    });
+    const dec = [...new Set(rows.map(r => r.d))].map(d => { const v = rows.filter(r => r.d === d); return { from: v[0].x - 0.5, to: v[v.length - 1].x + 0.5, y: v.reduce((s, r) => s + r.y, 0) / v.length }; });
+    draw("chartNewVsRepeatedByYearPct", {
+      type: "line",
+      data: { datasets: [
+        mine({ label: t("Average of the decade"), data: dec.flatMap(d => [{ x: d.from, y: d.y }, { x: d.to, y: d.y }]), borderColor: GOLD, backgroundColor: GOLD, borderWidth: 4, pointRadius: 0, pointHitRadius: 0 }),
+        mine({ label: t("Each concert"), data: rows, borderColor: GREY, backgroundColor: GREY, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 4 })] },
+      options: { interaction: { mode: "nearest", axis: "x", intersect: false }, scales: { x: yearAxis(), y: { min: 0, max: 100, ticks: { callback: v => v + "%" } } },
+        plugins: { tooltip: { filter: x => x.datasetIndex === 1, callbacks: { title: x => (x[0] ? String(x[0].raw.x) : ""), label: x => `${t("New pieces")}: ${x.raw.y.toFixed(0)}%` } } } },
+      plugins: [over((ctx, ch) => {
+        if (!ch.isDatasetVisible(0)) return;
+        ctx.font = font(); ctx.textAlign = "center";
+        const { x, y } = ch.scales;
+        dec.forEach(d => { const s = `${Math.round(d.y)}%`, a = x.getPixelForValue((d.from + d.to) / 2), b = y.getPixelForValue(d.y) - 13, w = ctx.measureText(s).width + 6;
+          ctx.fillStyle = "#ffffffd9"; ctx.fillRect(a - w / 2, b - 8, w, 16); ctx.fillStyle = INK; ctx.fillText(s, a, b); });
+      })],
+    });
+  }
+
+  // 6c · how the repertoire has grown: different pieces heard so far, and repetitions
+  function growth() {
+    const seen = new Set(); let played = 0;
+    const rows = byYear.map(c => { ids(c).forEach(i => { seen.add(i); played++; }); return { x: c.year, a: seen.size, b: played - seen.size }; });
+    const set = (label, key, colour) => mine({ label, data: rows.map(r => ({ x: r.x, y: r[key] })), borderColor: colour, backgroundColor: colour, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4 });
+    draw("chartNewVsRepeated", {
+      type: "line",
+      data: { datasets: [set(t("Different pieces so far"), "a", GOLD), set(t("Repetitions so far"), "b", GREY)] },
+      options: { interaction: { mode: "index", intersect: false }, scales: { x: yearAxis(), y: { beginAtZero: true } }, plugins: { tooltip: { callbacks: { title: x => String(x[0].raw.x) } } } },
+    });
+  }
+
+  // 7 · the longest waits between two performances of the same piece
+  function cameBack(top = 12) {
+    const last = new Map(), gaps = [];
+    byYear.forEach(c => new Set(ids(c)).forEach(i => { if (last.has(i)) gaps.push({ i, from: last.get(i), to: c.year }); last.set(i, c.year); }));
+    const best = gaps.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).slice(0, top);
+    draw("chartReturns", {
+      type: "bar",
+      data: { labels: best.map(g => PIECE.get(g.i).piece), datasets: [mine({ label: "", data: best.map(g => [g.from, g.to]), backgroundColor: BLUE, barThickness: 2, borderSkipped: false })] },
+      options: { indexAxis: "y", interaction: { mode: "index", axis: "y", intersect: false }, layout: { padding: { right: 8 } }, scales: { x: yearAxis(), y: names(short) },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => `${best[x.dataIndex].from} → ${best[x.dataIndex].to}` } } } },
+      plugins: [over((ctx, ch) => {
+        ctx.font = font(); ctx.textAlign = "center";
+        const { x, y } = ch.scales;
+        best.forEach((g, k) => {
+          const a = x.getPixelForValue(g.from), b = x.getPixelForValue(g.to), v = y.getPixelForValue(k);
+          ctx.fillStyle = BLUE; [a, b].forEach(p => { ctx.beginPath(); ctx.arc(p, v, 4.5, 0, 7); ctx.fill(); });
+          const s = narrow(ch) ? String(g.to - g.from) : t("{n} years", { n: g.to - g.from }), w = ctx.measureText(s).width + 12;
+          ctx.fillStyle = "#fff"; ctx.fillRect((a + b - w) / 2, v - 9, w, 18);
+          ctx.fillStyle = INK; ctx.fillText(s, (a + b) / 2, v);
+        });
+      })],
+    });
+  }
+
+  // 8 · the Blue Danube on the official recordings, concert by concert
+  function danube() {
+    const rec = typeof recordings === "object" ? recordings.durations : {}, name = new Map(conductors.map(c => [Number(c.id), c.name]));
+    const id = catalogue.find(p => /blauen Donau/.test(p.piece)).piece_id, pts = [];
+    byYear.forEach(c => ids(c).forEach((i, k) => { const s = i === id && (rec[c.year] || {})[k + 1]; if (s) pts.push({ x: c.year, y: s / 60, s, who: name.get(Number(c.conductor_id)) }); }));
+    const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`, sorted = [...pts].sort((a, b) => a.s - b.s);
+    const fast = sorted[0], slow = sorted[sorted.length - 1];
+    document.getElementById("readingDanube").textContent = t("Each dot is an official recording ({n} in all), with its applause. The fastest: {fast}, {fy}, in {ft}. The slowest: {slow}, {sy}, in {st}.",
+      { n: pts.length, fast: fast.who, fy: fast.x, ft: mmss(fast.s), slow: slow.who, sy: slow.x, st: mmss(slow.s) });
+    draw("chartDanube", {
+      type: "scatter",
+      data: { datasets: [mine({ label: t("Length"), data: pts, backgroundColor: BLUE, pointRadius: 5, pointHoverRadius: 7 })] },
+      options: { layout: { padding: { top: 6, right: 12 } }, scales: { x: { ...yearAxis(), min: pts[0].x - 1.5, max: LAST + 1.5, afterBuildTicks: a => { a.ticks = a.ticks.filter(k => k.value % 5 === 0); } }, y: { min: 8.5, max: 13, ticks: { stepSize: 1, callback: v => (v % 1 ? "" : `${v} min`) } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => `${x.raw.x} · ${x.raw.who} · ${mmss(x.raw.s)}` } } } },
+      plugins: [over((ctx, ch) => {
+        ctx.font = font();
+        [[slow, -15], [fast, 16]].forEach(([p, dy]) => { const a = ch.scales.x.getPixelForValue(p.x); ctx.textAlign = a > ch.width * 0.75 ? "right" : a < ch.width * 0.25 ? "left" : "center";
+          ctx.fillText(`${p.who.split(" ").pop()} ${p.x}, ${mmss(p.s)}`, a, ch.scales.y.getPixelForValue(p.y) + dy); });
+      })],
+    });
+  }
+
+  // 0 · one concert in numbers: its figures beside those of the ten before, and the past of each of its pieces
+  const people = c => new Set(ids(c).flatMap(i => PIECE.get(i).composer.split(/,\s*/)));
+  const firstYear = new Map();
+  byYear.forEach(c => ids(c).forEach(i => { if (!firstYear.has(i)) firstYear.set(i, c.year); }));
+  const facts = c => { const l = ids(c), u = [...new Set(l)];
+    return { pieces: l.length, people: people(c).size, fresh: u.filter(i => firstYear.get(i) === c.year).length, other: 100 * l.filter(i => !PIECE.get(i).composer.includes("Strauß")).length / l.length }; };
+  const escape = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+  function oneConcert(year) {
+    const at = byYear.findIndex(c => c.year === year), c = byYear[at], before = byYear.slice(Math.max(0, at - 10), at), f = facts(c), past = before.map(facts);
+    const usual = key => past.reduce((s, x) => s + x[key], 0) / past.length;
+    const one = v => v.toLocaleString(window.LANG === "es" ? "es" : "en", { maximumFractionDigits: 1 });
+    const tile = (v, text, u) => `<div><b>${v}</b><span>${text}</span>${before.length === 10 ? `<small>${t("usual: {n}", { n: u })}</small>` : ""}</div>`;
+    document.getElementById("concert-figures").innerHTML = tile(f.pieces, t("pieces"), one(usual("pieces"))) + tile(f.people, t("composers"), one(usual("people")))
+      + tile(f.fresh, t("new pieces"), one(usual("fresh"))) + tile(`${Math.round(f.other)}%`, t("not by the Strauss family"), `${Math.round(usual("other"))}%`);
+    const mineIds = new Set(ids(c)), alike = byYear.slice(0, at).map(b => ({ y: b.year, n: [...new Set(ids(b))].filter(i => mineIds.has(i)).length })).sort((a, b) => b.n - a.n || b.y - a.y)[0];
+    const dated = [...mineIds].map(i => PIECE.get(i)).filter(p => p.year).sort((a, b) => a.year - b.year), say = p => `${escape(p.piece.replace(/, op\..*$/, ""))} (${p.year})`;
+    document.getElementById("concert-more").innerHTML = [
+      alike && alike.n ? t("The most similar concert before it: {year}, with {n} pieces in common.", { year: alike.y, n: alike.n }) : "",
+      dated.length > 1 ? t("The oldest piece with a known year: {old}. The most recent: {recent}.", { old: say(dated[0]), recent: say(dated[dated.length - 1]) }) : "",
+    ].filter(Boolean).join(" ");
+    const rows = ids(c).map((i, k) => ({ i, label: `${k + 1}. ${PIECE.get(i).piece}`, ys: byYear.slice(0, at + 1).filter(b => ids(b).includes(i)).map(b => b.year) }));
+    const cv = document.getElementById("chartConcertHistory");
+    cv.parentNode.style.height = `${rows.length * 21 + 34}px`;
+    draw("chartConcertHistory", {
+      type: "bar",
+      data: { labels: rows.map(r => r.label), datasets: [mine({ label: "", grouped: false, barThickness: 12, data: rows.flatMap(r => r.ys.map(y => ({ y: r.label, x: [y - 0.4, y + 0.4] }))),
+        backgroundColor: x => (x.raw && Math.round(x.raw.x[0] + 0.4) === year ? GOLD : BLUE) })] },
+      options: { indexAxis: "y", layout: { padding: { right: 44 } }, scales: { x: yearAxis(), y: names((s, ch) => { const [, k, name] = /^(\d+\. )(.*)$/.exec(s); return k + (narrow(ch) ? cut(short(name, ch), 15) : short(name, ch)); }) },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: x => x[0].raw.y, label: x => String(Math.round(x.raw.x[0] + 0.4)) } } } },
+      plugins: [over((ctx, ch) => { ctx.font = font(); ctx.textAlign = "right"; rows.forEach((r, k) => { ctx.fillStyle = r.ys.length === 1 ? GOLD : INK; ctx.fillText(r.ys.length === 1 ? t("new") : r.ys.length, ch.width - 4, ch.scales.y.getPixelForValue(k)); }); })],
+    });
+    const pickBox = document.getElementById("concert-pick");
+    if (pickBox.value !== String(year)) pickBox.value = String(year);
+    const share = document.querySelector('.share[data-chart^="numbers"]');
+    if (share) share.dataset.chart = `numbers-${year}`;
+  }
+  function concertPicker() {
+    const box = document.getElementById("concert-pick"), asked = () => Number((/^#analysis\/numbers-(\d{4})$/.exec(location.hash) || [])[1]);
+    const ok = y => byYear.some(c => c.year === y);
+    box.innerHTML = [...byYear].reverse().map(c => `<option value="${c.year}">${c.year}</option>`).join("");
+    box.addEventListener("change", () => { oneConcert(Number(box.value)); history.replaceState(null, "", `#analysis/numbers-${box.value}`); });
+    window.showConcertNumbers = y => ok(y) && oneConcert(y);
+    oneConcert(ok(asked()) ? asked() : LAST);
+  }
+
+  addEventListener("load", () => {
+    concertPicker();
+    choices("conductors-order", [["date", t("by date")], ["count", t("by number of concerts")]], conductorsInTime);
+    perConcert("chartFormsByYearCount", FORMS, formOf);
+    byDecade("chartFormsByDecade", FORMS, formOf);
+    squares();
+    perConcert("chartComposersByYearCount", COMPOSERS, composerOf);
+    byDecade("chartComposersByDecade", COMPOSERS, composerOf);
+    mostPlayed();
+    choices("decay-scale", [["linear", t("normal scale")], ["log", t("logarithmic scale")]], decay);
+    newPieces();
+    newShare();
+    growth();
+    cameBack();
+    danube();
+  });
+})();

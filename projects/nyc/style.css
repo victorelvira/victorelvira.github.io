@@ -369,6 +369,24 @@ sup.unconf { color: var(--lapiz); font-size: var(--fs-s); margin-left: 1px; }
 .plot-title { font-size: var(--fs-m); font-weight: 600; margin: 0 0 6px; }
 #statsPane .plot-box > .plot-title { font-size: var(--fs-l); font-weight: 700; margin: 0 0 10px; }
 .plot-chart { position: relative; height: 240px; }   /* a fixed chart area, not a fixed canvas */
+.chart-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: var(--fs-s); position: relative; }
+.chart-opts > span { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.why summary { list-style: none; cursor: pointer; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--gold); }
+.why summary::-webkit-details-marker { display: none; }
+.why summary:hover, .why summary:focus-visible, .why[open] summary { border-color: var(--gold); outline: none; }
+.why[open] { flex-basis: 100%; }
+.why p { background: var(--gold-soft); border-radius: var(--radius-s); padding: var(--sp-3) var(--sp-4); max-width: 75ch; line-height: 1.5; }
+#statsPane .why p { margin: 8px 0 0; }
+.pick-line { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+#statsPane .pick-line .plot-title { font-size: var(--fs-l); font-weight: 700; }
+#concert-pick { font: 700 var(--fs-l)/1.2 var(--f-body); color: var(--gold); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 3px 8px; }
+.stats.figures { grid-template-columns: repeat(4, 1fr); }
+.stats.figures small { display: block; font-size: var(--fs-s); color: var(--muted); }
+#statsPane .concert-more { margin: 12px 0 14px; line-height: 1.5; }
+.c-numbers { font-size: var(--fs-s); margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .stats.figures { grid-template-columns: repeat(2, 1fr); } .pick-line { flex-wrap: wrap; } }
+.plot-chart.plot-squares { height: 350px; }   /* wide enough for the squares to be square */
+@media (max-width: 760px) { .plot-chart.plot-squares { height: 260px; } }
 .plot-chart canvas { width: 100% !important; height: 100% !important; display: block; }
 .plot-desc, .plot-desc p { font-size: var(--fs-m); color: var(--ink); line-height: 1.55; margin-bottom: 6px; }
 .plot-desc p + p { margin-top: 8px; }

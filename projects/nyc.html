@@ -15,27 +15,28 @@
   <link rel="icon" href="/assets/favicons/main/favicon.ico" type="image/x-icon">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicons/main/favicon-32x32.png">
   <meta name="theme-color" content="#f4eee2">
-  <link rel="stylesheet" href="nyc/style.css?v=1.11.1">
-  <script src="nyc/catalogue.js?v=1.11.1"></script>
-  <script src="nyc/composers.js?v=1.11.1"></script>
-  <script src="nyc/conductors.js?v=1.11.1"></script>
-  <script src="nyc/concerts.js?v=1.11.1"></script>
-  <script src="nyc/performances.js?v=1.11.1"></script>
-  <script src="nyc/announced.js?v=1.11.1"></script>
-  <script src="nyc/concert_meta.js?v=1.11.1"></script>
-  <script src="nyc/portraits.js?v=1.11.1"></script>
-  <script src="nyc/recordings.js?v=1.11.1"></script>
-  <script src="nyc/links.js?v=1.11.1"></script>
+  <link rel="stylesheet" href="nyc/style.css?v=1.12.0">
+  <script src="nyc/catalogue.js?v=1.12.0"></script>
+  <script src="nyc/composers.js?v=1.12.0"></script>
+  <script src="nyc/conductors.js?v=1.12.0"></script>
+  <script src="nyc/concerts.js?v=1.12.0"></script>
+  <script src="nyc/performances.js?v=1.12.0"></script>
+  <script src="nyc/announced.js?v=1.12.0"></script>
+  <script src="nyc/concert_meta.js?v=1.12.0"></script>
+  <script src="nyc/portraits.js?v=1.12.0"></script>
+  <script src="nyc/recordings.js?v=1.12.0"></script>
+  <script src="nyc/links.js?v=1.12.0"></script>
   <!-- the "Analysis and context" tab, as on the published page: Chart.js (pinned) + its own helpers -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="nyc/i18n_es.js?v=1.11.1"></script>
-  <script src="nyc/i18n.js?v=1.11.1"></script>
-  <script src="nyc/chart_theme.js?v=1.11.1"></script>
-  <script src="nyc/legacy_charts.js?v=1.11.1"></script>
+  <script src="nyc/i18n_es.js?v=1.12.0"></script>
+  <script src="nyc/i18n.js?v=1.12.0"></script>
+  <script src="nyc/chart_theme.js?v=1.12.0"></script>
+  <script src="nyc/legacy_charts.js?v=1.12.0"></script>
+  <script src="nyc/stats.js?v=1.12.0" defer></script>
   <script>
     var total_pieces_all_concerts = concerts.reduce((s, c) => s + c.program.piece_id.length, 0);
   </script>
-  <script src="nyc/app.js?v=1.11.1" defer></script>
+  <script src="nyc/app.js?v=1.12.0" defer></script>
 <link rel="canonical" href="https://victorelvira.github.io/projects/nyc.html">
 </head>
 <body>
@@ -114,6 +115,23 @@
 
           <!-- chart containers (Chart.js) -->
           <div class="row g-3">
+
+            <!-- 0 · one concert in numbers (nyc/stats.js) -->
+            <div class="col-12 mb-3">
+              <div class="plot-box">
+                <div class="pick-line"><h6 class="plot-title" data-i18n>One concert in numbers</h6>
+                  <select id="concert-pick" aria-label="Choose a concert" data-i18n-attr="aria-label"></select></div>
+                <div class="stats figures" id="concert-figures"></div>
+                <p class="concert-more" id="concert-more"></p>
+                <div class="plot-chart">
+                  <canvas id="chartConcertHistory"></canvas>
+                </div>
+                <div class="plot-reading" data-i18n>
+                  The programme in order. Each mark is a year in which the piece was played, up to this concert, which is in gold; the number on the right counts them. “Usual” is the average of the ten concerts before.
+                </div>
+              </div>
+            </div>
+
             
             <!-- <div class="col-12 col-lg-6 mb-3">
               <div class="plot-box">
@@ -239,71 +257,16 @@
                     <strong>Recent pattern.</strong> Since then, the podium has alternated between returning and first-time conductors. Some have reappeared intermittently over the years, most notably Riccardo Muti, who has conducted the New Year’s Concert seven times.
                   </p>
                 </div>
-                <div class="plot-chart">
+                <div class="chart-opts" id="conductors-order" role="group" aria-label="Order of the conductors" data-i18n-attr="aria-label"></div>
+                <div class="plot-chart" style="height: 470px">
                   <canvas id="chartConductors"></canvas>
                 </div>
 
 
                 <div class="plot-reading" data-i18n>
-                  This plot shows how many New Year’s Concerts each conductor has led, highlighting the difference from long, uninterrupted tenures (Boskovsky, Krauss, and Maazel) to the modern era of rotating conductors.
+                  Each mark is a concert, and the number on the right is the total. Krauss, Boskovsky and Maazel led long runs of years; since 1987 the conductor changes from one concert to the next.
                 </div>
 
-                <script>
-                  function runConductorsChart() {
-                    console.log('[runConductorsChart] concerts?', Array.isArray(concerts), 'conductors?', Array.isArray(conductors));
-                    if (!Array.isArray(concerts) || !Array.isArray(conductors)) return;
-
-                    // Quick introspection (look at the keys once)
-                    console.log('[runConductorsChart] conductors[0]=', conductors[0]);
-
-                    const top_show = 12;
-
-                    // Try common field names (so you do not need to remember the schema)
-                    function getConductorId(d) {
-                      return Number(d.conductor_id ?? d.id ?? d.conductorId ?? d.conductorID);
-                    }
-                    function getConductorName(d) {
-                      return (d.name ?? d.full_name ?? d.fullName ?? d.conductor ?? d.label ?? '').toString();
-                    }
-
-                    const id2name = new Map();
-                    conductors.forEach(d => {
-                      const id = getConductorId(d);
-                      const name = getConductorName(d);
-                      if (!Number.isNaN(id) && name) id2name.set(id, name);
-                    });
-
-                    console.log('[runConductorsChart] id2name size =', id2name.size);
-
-                    const counts = {};
-                    concerts.forEach(c => {
-                      const id = Number(c.conductor_id);
-                      const name = id2name.get(id) || ('ID ' + id);
-                      counts[name] = (counts[name] || 0) + 1;
-                    });
-
-                    const pairs = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-                    const top = pairs.slice(0, top_show);
-                    const rest = pairs.slice(top_show);
-
-                    const labels = top.map(x => x[0]);
-                    const values = top.map(x => x[1]);
-
-                    const others = rest.reduce((s, x) => s + x[1], 0);
-                    if (others > 0) { labels.push(t('Others')); values.push(others); }
-
-                    // Important: render only when the canvas is visible (tab shown)
-                    renderBarChart('chartConductors', labels, [
-                      { label: t('Number of conducted concerts'), data: values }
-                    ]);
-                  }
-
-                  // If Statistics tab is visible at load, this is enough
-                  window.addEventListener('load', runConductorsChart);
-
-                  // Also render when the Statistics tab becomes visible
-                  document.getElementById('stats-tab')?.addEventListener('shown.bs.tab', runConductorsChart);
-                </script>
               </div>
             </div>
 
@@ -475,205 +438,25 @@
         </script>
       </div>
 
-      <!-- 3) Evolution: new vs repeated, by year -->
+      <!-- 3) By decade (nyc/stats.js) -->
       <div class="col-12">
-        <div class="plot-chart">
+        <div class="plot-chart" style="height: 300px">
           <canvas id="chartFormsByYearCount"></canvas>
         </div>
-
-        <div class="plot-reading" id="readingFormsByYearCount" data-i18n>
-          Each bar is one edition. Pieces are grouped by musical form (Polka, Waltz, March, Galop, Overture, and Others) using the piece type in the dataset, with Polka subtypes merged into 'Polka'.
+        <div class="plot-reading" data-i18n>
+          Each bar is a concert, and its colours say how many pieces of each musical form it had.
         </div>
       </div>
 
+      <div class="col-12">
+        <div class="plot-chart" style="height: 340px">
+          <canvas id="chartFormsByDecade"></canvas>
+        </div>
+        <div class="plot-reading" data-i18n>
+          The share of each musical form, decade by decade; all kinds of polka count as polka. The concert of 1939 is counted with the 1940s.
+        </div>
+      </div>
 
- 
-    <script>
-                  (function () {
-                    if (!Array.isArray(concerts) || !Array.isArray(catalogue)) return;
-
-                    function normalizeType(t) {
-                      if (!t) return null;
-                      return t.includes('Polka') ? 'Polka' : t;
-                    }
-
-                    const KEEP = ['Polka','Waltz','March','Galop','Overture'];
-
-                    // piece_id -> normalized type
-                    const piece2type = new Map(
-                      catalogue.map(p => [Number(p.piece_id), normalizeType(p.type)])
-                    );
-
-                    const labels = concerts.map(c => c.year);
-
-                    const yPolka = [];
-                    const yWaltz = [];
-                    const yMarch = [];
-                    const yGalop = [];
-                    const yOverture = [];
-                    const yOthers = [];
-
-                    concerts.forEach(c => {
-                      const counts = { Polka:0, Waltz:0, March:0, Galop:0, Overture:0, Others:0 };
-
-                      const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                      ids.forEach(pid => {
-                        const t0 = piece2type.get(Number(pid));
-                        if (!t0) { counts.Others += 1; return; }
-
-                        const t = KEEP.includes(t0) ? t0 : 'Others';
-                        counts[t] += 1;
-                      });
-
-                      yPolka.push(counts.Polka);
-                      yWaltz.push(counts.Waltz);
-                      yMarch.push(counts.March);
-                      yGalop.push(counts.Galop);
-                      yOverture.push(counts.Overture);
-                      yOthers.push(counts.Others);
-                    });
-
-                    // local chart
-                    window._charts = window._charts || {};
-                    const canvasId = 'chartFormsByYearCount';
-                    const canvas = document.getElementById(canvasId);
-                    if (!canvas) return;
-                    const ctx = canvas.getContext('2d');
-
-                    if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                    window._charts[canvasId] = new Chart(ctx, {
-                      type: 'bar',
-                      data: {
-                        labels,
-                        datasets: [
-                          { label: t('Polka'),    data: yPolka,    stack: 'stack0' },
-                          { label: t('Waltz'),    data: yWaltz,    stack: 'stack0' },
-                          { label: t('March'),    data: yMarch,    stack: 'stack0' },
-                          { label: t('Galop'),    data: yGalop,    stack: 'stack0' },
-                          { label: t('Overture'), data: yOverture, stack: 'stack0' },
-                          { label: t('Others'),   data: yOthers,   stack: 'stack0' }
-                        ]
-                      },
-                      options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                          x: { stacked: true },
-                          y: { stacked: true, beginAtZero: true }
-                        }
-                      }
-                    });
-                  })();
-                </script>
-
-                <!-- 4) Evolution: forms by year (percentage, line plot) -->
-                <div class="col-12">
-                  <div class="plot-chart">
-                    <canvas id="chartFormsByYearPctLine"></canvas>
-                  </div>
-
-                  <div class="plot-reading" id="readingFormsByYearPctLine" data-i18n>
-                    Same information as the stacked bars, but shown as time series. Each curve represents the percentage share of a musical form within a given edition.
-                  </div>
-                </div>
-
-                <script>
-                  (function () {
-                    if (!Array.isArray(concerts) || !Array.isArray(catalogue)) return;
-
-                    function normalizeType(t) {
-                      if (!t) return null;
-                      const s = String(t).trim();
-                      if (!s) return null;
-                      if (s.includes('Polka')) return 'Polka';
-                      const low = s.toLowerCase();
-                      if (low === 'unknown' || low === 'n/a' || low === 'na') return null;
-                      return s;
-                    }
-
-                    const KEEP = ['Polka','Waltz','March','Galop','Overture'];
-
-                    const piece2type = new Map(
-                      catalogue.map(p => [Number(p.piece_id), normalizeType(p.type)])
-                    );
-
-                    const labels = concerts.map(c => c.year);
-
-                    const yPolka = [];
-                    const yWaltz = [];
-                    const yMarch = [];
-                    const yGalop = [];
-                    const yOverture = [];
-                    const yOthers = [];
-
-                    concerts.forEach(c => {
-                      const counts = { Polka:0, Waltz:0, March:0, Galop:0, Overture:0, Others:0 };
-
-                      const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                      ids.forEach(pid => {
-                        const t0 = piece2type.get(Number(pid));
-                        const t = (t0 && KEEP.includes(t0)) ? t0 : 'Others';
-                        counts[t] += 1;
-                      });
-
-                      const total = ids.length || 1;
-
-                      yPolka.push(100 * counts.Polka / total);
-                      yWaltz.push(100 * counts.Waltz / total);
-                      yMarch.push(100 * counts.March / total);
-                      yGalop.push(100 * counts.Galop / total);
-                      yOverture.push(100 * counts.Overture / total);
-                      yOthers.push(100 * counts.Others / total);
-                    });
-
-                    window._charts = window._charts || {};
-                    const canvasId = 'chartFormsByYearPctLine';
-                    const canvas = document.getElementById(canvasId);
-                    if (!canvas) return;
-                    const ctx = canvas.getContext('2d');
-
-                    if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                    window._charts[canvasId] = new Chart(ctx, {
-                      type: 'line',
-                      data: {
-                        labels,
-                        datasets: [
-                          { label: t('Polka (%)'),    data: yPolka,    fill: false, tension: 0.2 },
-                          { label: t('Waltz (%)'),    data: yWaltz,    fill: false, tension: 0.2 },
-                          { label: t('March (%)'),    data: yMarch,    fill: false, tension: 0.2 },
-                          { label: t('Galop (%)'),    data: yGalop,    fill: false, tension: 0.2 },
-                          { label: t('Overture (%)'), data: yOverture, fill: false, tension: 0.2 },
-                          { label: t('Others (%)'),   data: yOthers,   fill: false, tension: 0.2 }
-                        ]
-                      },
-                      options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                          y: {
-                            beginAtZero: true,
-                            min: 0,
-                            max: 100,
-                            ticks: {
-                              callback: function(value) { return value + '%'; }
-                            }
-                          }
-                        },
-                        plugins: {
-                          tooltip: {
-                            callbacks: {
-                              label: function(ctx) {
-                                return ctx.dataset.label + ': ' + Number(ctx.parsed.y).toFixed(1) + '%';
-                              }
-                            }
-                          }
-                        }
-                      }
-                    });
-                  })();
-                </script>
  </div>
  </div>
 
@@ -696,16 +479,16 @@
       <div class="row g-3">
 
         <!-- Percentages -->
-        <div class="col-12 col-lg-6">
+        <div class="col-12">
           <div class="plot-chart">
             <canvas id="chartStraussVsNonStraussPct"></canvas>
           </div>
           <div class="plot-reading" id="readingStraussPct"></div>
         </div>
 
-        <!-- Counts -->
-        <div class="col-12 col-lg-6">
-          <div class="plot-chart">
+        <!-- Counts: one square per piece -->
+        <div class="col-12">
+          <div class="plot-chart plot-squares">
             <canvas id="chartStraussVsNonStrauss"></canvas>
           </div>
           <div class="plot-reading" id="readingStraussCounts"></div>
@@ -743,30 +526,18 @@
           const y_non_pct     = y_total.map((t,i) => t ? 100*y_non[i]/t : 0);
 
           // trivia
-          const onlyStrauss = y_non.filter(x => x === 0).length;
 
           const minPct = Math.min(...y_strauss_pct);
           const yearMin = concerts[y_strauss_pct.indexOf(minPct)].year;
 
-          const maxNon = Math.max(...y_non);
-          const yearMaxNon = concerts[y_non.indexOf(maxNon)].year;
 
           document.getElementById('readingStraussPct').textContent =
             t('This graph shows the percentage of pieces at each concert (including encores) written by the Strauss family vs everyone else. The least Strauss-heavy edition was {year} ({pct}% Strauss family).',
               { year: yearMin, pct: minPct.toFixed(1) });
 
-          document.getElementById('readingStraussCounts').textContent =
-            t('This graph shows the number of pieces at each concert (including encores) written by the Strauss family vs everyone else. In absolute terms, {n} concerts featured only Strauss family works. The edition with the most non-Strauss pieces was {year} ({count} non-Strauss pieces).',
-              { n: onlyStrauss, year: yearMaxNon, count: maxNon });
-
           renderLineChart('chartStraussVsNonStraussPct', labels, [
             { label: t('Strauss (%)'), data: y_strauss_pct },
             { label: t('Non Strauss (%)'), data: y_non_pct }
-          ]);
-
-          renderLineChart('chartStraussVsNonStrauss', labels, [
-            { label: t('Strauss'), data: y_strauss },
-            { label: t('Non Strauss'), data: y_non }
           ]);
         });
       </script>
@@ -817,23 +588,22 @@
                     </div>
                   </div>
 
-                  <!-- 3) Evolution by year: stacked counts (selected composers + Others) -->
-                  <div class="col-12 col-lg-6">
-                    <div class="plot-chart">
-                      <canvas id="chartComposersByYearCount"></canvas>
-                    </div>
-                    <div class="plot-reading" id="readingComposersByYearCount" data-i18n>
-                      Each bar is one edition. Pieces are grouped by composer (Johann Strauss II., Josef Strauss, Johann Strauss I., Eduard Strauss, Joseph Lanner, Joseph Hellmesberger Jr.), with all remaining composers grouped as Others.
-                    </div>
-                  </div>
+                  <!-- 3) By decade (nyc/stats.js) -->
+                  <div class="col-12">
+        <div class="plot-chart" style="height: 300px">
+          <canvas id="chartComposersByYearCount"></canvas>
+        </div>
+        <div class="plot-reading" data-i18n>
+          Each bar is a concert, and its colours say how many pieces of each composer it had.
+        </div>
+      </div>
 
-                  <!-- 4) Evolution by year: percentages (line plot, same groups) -->
-                  <div class="col-12 col-lg-6">
-                    <div class="plot-chart">
-                      <canvas id="chartComposersByYearPct"></canvas>
+      <div class="col-12">
+                    <div class="plot-chart" style="height: 340px">
+                      <canvas id="chartComposersByDecade"></canvas>
                     </div>
                     <div class="plot-reading" data-i18n>
-                      Same grouping as the stacked chart, but shown as percentages to remove the effect of editions having slightly different program lengths.
+                      The share of each composer, decade by decade. Pieces written by two or three of the brothers together, like the Pizzicato-Polka, are counted apart. The concert of 1939 is counted with the 1940s.
                     </div>
                   </div>
                 </div>
@@ -1031,89 +801,6 @@
                       { label: t('Pieces in repertoire'), data: valuesB }
                     ]);
 
-                    // -------------------------
-                    // 3) By-year stacked counts (selected groups + Others)
-                    // -------------------------
-                    const seriesCount = {};
-                    GROUP_ORDER.forEach(g => seriesCount[g] = []);
-
-                    concerts.forEach(c => {
-                      const countsYear = initCounts();
-                      const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-
-                      ids.forEach(pid => {
-                        const comp = piece2composer.get(Number(pid));
-                        if (!comp) { countsYear['Others'] += 1; return; }
-                        const g = groupComposer(comp);
-                        countsYear[g] += 1;
-                      });
-
-                      GROUP_ORDER.forEach(g => seriesCount[g].push(countsYear[g]));
-                    });
-
-                    window._charts = window._charts || {};
-
-                    // local stacked bar
-                    (function renderStackedCounts() {
-                      const canvasId = 'chartComposersByYearCount';
-                      const canvas = document.getElementById(canvasId);
-                      if (!canvas) return;
-                      const ctx = canvas.getContext('2d');
-                      if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                      window._charts[canvasId] = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                          labels: labelsYears,
-                          datasets: GROUP_ORDER.map(g => ({ label: g === 'Others' ? t('Others') : g, data: seriesCount[g], stack: 'stack0' }))
-                        },
-                        options: {
-                          responsive: true,
-                          maintainAspectRatio: false,
-                          scales: {
-                            x: { stacked: true },
-                            y: { stacked: true, beginAtZero: true }
-                          }
-                        }
-                      });
-                    })();
-
-                    // -------------------------
-                    // 4) By-year percentages (line plot)
-                    // -------------------------
-                    const seriesPct = {};
-                    GROUP_ORDER.forEach(g => seriesPct[g] = []);
-
-                    for (let i = 0; i < labelsYears.length; i++) {
-                      const total = GROUP_ORDER.reduce((s,g)=>s+seriesCount[g][i],0) || 0;
-                      GROUP_ORDER.forEach(g => {
-                        const v = seriesCount[g][i];
-                        seriesPct[g].push(total ? (100 * v / total) : 0);
-                      });
-                    }
-
-                    (function renderPctLines() {
-                      const canvasId = 'chartComposersByYearPct';
-                      const canvas = document.getElementById(canvasId);
-                      if (!canvas) return;
-                      const ctx = canvas.getContext('2d');
-                      if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                      window._charts[canvasId] = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                          labels: labelsYears,
-                          datasets: GROUP_ORDER.map(g => ({ label: g === 'Others' ? t('Others') : g, data: seriesPct[g] }))
-                        },
-                        options: {
-                          responsive: true,
-                          maintainAspectRatio: false,
-                          interaction: { mode: 'nearest', intersect: true },
-                          scales: { y: { beginAtZero: true, max: 100 } }
-                        }
-                      });
-                    })();
-
                   })();
                 </script>
 
@@ -1142,21 +829,24 @@
                 </div>
 
                 <div class="row g-3">
-                  <div class="col-12 col-lg-6">
-                    <div class="plot-chart">
+                  <div class="col-12">
+                    <div class="plot-chart" style="height: 400px">
                       <canvas id="chartMostRepeatedPieces"></canvas>
                     </div>
                     <div class="plot-reading" data-i18n>
-                      This histogram shows the <span id="topShowValue"></span> most repeated pieces.
+                      The number of concerts in which each piece was played. Most pieces are rare: of the <span id="piecesEverPlayed"></span> played so far, <span id="piecesOnce2"></span> (<span id="piecesOncePct_2"></span>%) were played only once.
                     </div>
                   </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="plot-chart">
+                  <div class="col-12">
+                    <div class="chart-opts"><span id="decay-scale" role="group" aria-label="Scale" data-i18n-attr="aria-label"></span>
+                      <details class="why"><summary aria-label="What is this curve?" title="What is this curve?" data-i18n-attr="aria-label,title">?</summary>
+                        <p data-i18n>This is a decay law. A few pieces are played almost every year and the rest fall away very fast: piece number 10 has been in <span id="decay-10"></span> concerts and piece number 100 in only <span id="decay-100"></span>. It is similar to Zipf’s law, the one followed by the words of a language: the count goes down more or less as 1 divided by the rank (here the exponent is <span id="decay-exponent"></span>). On the logarithmic scale a law like this is a straight line. The fit is not perfect: the most played pieces stay below the line and those in the middle go above it.</p>
+                      </details></div>
+                    <div class="plot-chart" style="height: 300px">
                       <canvas id="chartRankAppearances"></canvas>
                     </div>
                     <div class="plot-reading" data-i18n>
-                      This plot shows the full distribution of appearances: each point is one piece, ordered from least played to most played. In total, <span id="piecesEverPlayed"></span> different pieces have appeared at least once in the concert, and <span id="piecesOnce2"></span> out of <span id="piecesEverPlayed2"></span> (<span id="piecesOncePct_2"></span>%) have been played only once.
+                      All the pieces in a row, from the most to the least played. The dashed line is the decay law that fits them best.
                     </div>
                   </div>
                 </div>
@@ -1165,7 +855,6 @@
                   function runRepetitionCharts() {
                     if (!Array.isArray(catalogue) || !Array.isArray(concerts)) return;
 
-                    const top_show = 15;
 
                     // Total pieces in the catalogue (for the text)
                     document.getElementById('catalogueCount').textContent = catalogue.length;
@@ -1192,7 +881,6 @@
                     document.getElementById('piecesOnce').textContent = piecesOnce;
                     document.getElementById('piecesOnce2').textContent = piecesOnce;
                     document.getElementById('piecesEverPlayed').textContent = nPiecesEverPlayed;
-                    document.getElementById('piecesEverPlayed2').textContent = nPiecesEverPlayed;
                     document.getElementById('piecesOncePct').textContent = piecesOncePct.toFixed(1);
                     document.getElementById('piecesOncePct_2').textContent = piecesOncePct.toFixed(1);
 
@@ -1219,41 +907,6 @@
                     document.getElementById('thirdRepeatedPieceConcerts').textContent = pairsDesc[2]?.[2] ?? '';
 
                     document.getElementById('totalConcertsCount').textContent = concerts.length;
-
-                    // Top list chart
-                    const top = pairsDesc.slice(0, top_show);
-                    renderBarChartHorizontal('chartMostRepeatedPieces', top.map(x => x[0]), [
-                      { label: t('Appearances'), data: top.map(x => x[1]) }
-                    ]);
-
-                     // Rank plot (descending): most repeated on the left
-                    // piece_id -> composer
-                    const id2composer = new Map(catalogue.map(p => [Number(p.piece_id), (p.composer || '')]));
-
-                    // Build countsDesc WITH composer (keep it sorted most->least)
-                    const countsDesc = Object.entries(countsById)
-                      .map(([id, cnt]) => ({
-                        id: Number(id),
-                        title: id2title.get(Number(id)) || ('ID ' + id),
-                        composer: id2composer.get(Number(id)) || '',
-                        cnt: cnt
-                      }))
-                      .sort((a, b) => b.cnt - a.cnt);
-
-                    // Arrays used by the tooltip
-                    const titlesRank = countsDesc.map(x => x.title);
-                    const composersRank = countsDesc.map(x => x.composer);
-                    const valuesRank = countsDesc.map(x => x.cnt);
-                    const labelsRank = countsDesc.map((_, i) => String(i + 1));
-
-                      renderLineChart('chartRankAppearances', labelsRank, [
-                        {
-                          label: t('Appearances'),
-                          data: valuesRank,
-                          pointTitles: titlesRank,
-                          pointComposers: composersRank
-                        }
-                      ]);
                   }
 
                   window.addEventListener('load', runRepetitionCharts);
@@ -1262,129 +915,7 @@
               </div>
             </div>
 
-
-                     <!--    <div class="col-12 mb-3">
-                          <div class="plot-box">
-                            <h6 class="plot-title">Most repeated pieces (all years)</h6>
-                            <div class="plot-desc">
-                              Some pieces have become inseparable from the identity of the New Year’s Concert, reappearing year after year as musical landmarks of the event. Their recurrence reflects both tradition and audience expectation, shaping a shared collective memory across generations.<br><br>
-
-                              The most frequently performed piece is <span id="mostRepeatedPieceName"></span>, which has appeared <span id="mostRepeatedPieceCount"></span> times across <span id="totalConcertsCount"></span> editions of the concert.   Out of the entire catalogue, <span id="piecesOnce"></span> pieces have been performed only once.  
-
-                              This shows that the repertoire is dominated by a very small subset of frequently repeated works, while the vast majority of pieces appear only sporadically.<br><br>
-
-
-                              This plot shows the most repeated pieces across all New Year’s Concerts, ranked by total number of appearances (including encores).
-                            </div>
-                            <div class="plot-chart">
-                              <canvas id="chartMostRepeatedPieces"></canvas>
-                            </div>
-
-                            <script>
-                              function runMostRepeatedPiecesChart() {
-                                if (!Array.isArray(catalogue) || !Array.isArray(concerts)) return;
-
-                                const top_show = 20;
-                                document.getElementById('topShowValue').textContent = top_show;
-
-                                // piece_id -> title
-                                const id2title = new Map(catalogue.map(p => [Number(p.piece_id), p.piece]));
-
-                                // piece_id -> appearances across all concerts
-                                const countsById = {};
-                                concerts.forEach(c => {
-                                  const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                                  ids.forEach(pid => {
-                                    const id = Number(pid);
-                                    countsById[id] = (countsById[id] || 0) + 1;
-                                  });
-                                });
-
-                                // --- NEW: simple summary stats ---
-                                const piecesOnce = Object.values(countsById).filter(v => v === 1).length;
-                                // const piecesAtMostTwice = Object.values(countsById).filter(v => v <= 2).length;
-
-                                document.getElementById('piecesOnce').textContent = piecesOnce;
-                                // document.getElementById('piecesAtMostTwice').textContent = piecesAtMostTwice;
-                                // --- END NEW ---
-
-                                const pairs = Object.entries(countsById)
-                                  .map(([id, cnt]) => [id2title.get(Number(id)) || ('ID ' + id), cnt])
-                                  .sort((a, b) => b[1] - a[1])
-                                  .slice(0, top_show);
-
-                                document.getElementById('mostRepeatedPieceName').textContent = pairs[0][0];
-                                document.getElementById('mostRepeatedPieceCount').textContent = pairs[0][1];
-                                document.getElementById('totalConcertsCount').textContent = concerts.length;
-
-                                const labels = pairs.map(x => x[0]);
-                                const values = pairs.map(x => x[1]);
-
-                                renderBarChartHorizontal('chartMostRepeatedPieces', labels, [
-                                  { label: 'Appearances', data: values }
-                                ]);
-                              }
-
-                              window.addEventListener('load', runMostRepeatedPiecesChart);
-                              document.getElementById('stats-tab')?.addEventListener('shown.bs.tab', runMostRepeatedPiecesChart);
-                            </script>
-                          </div>
-                        </div>
-
-
-                        <div class="col-12 mb-3">
-                          <div class="plot-box">
-                            <h6 class="plot-title">Frequency of pieces across the New Year’s Concert repertoire</h6>
-                            <div class="plot-desc">
-                            This plot orders all pieces in the catalogue by the total number of times they have been performed across all New Year’s Concerts. 
-                            The horizontal axis represents the rank of each piece, from the least frequently performed on the left to the most frequently performed on the right, while the vertical axis shows the total number of appearances.
-
-                            The shape of the curve reveals a strong concentration of performances in a very small number of works. 
-                            A handful of iconic pieces, such as <em>An der schönen blauen Donau</em> or the <em>Radetzky March</em>, have been played dozens of times, while the majority of the repertoire appears only once or twice in the entire history of the concert.
-
-             
-                            </div>
-                            <div class="plot-chart">
-                              <canvas id="chartRankAppearances"></canvas>
-                            </div>
-
-                            <script>
-                              function runRankAppearancesChart() {
-                                if (!Array.isArray(catalogue) || !Array.isArray(concerts)) return;
-
-                                // piece_id -> title
-                                const id2title = new Map(catalogue.map(p => [Number(p.piece_id), p.piece]));
-
-                                // piece_id -> appearances
-                                const countsById = {};
-                                concerts.forEach(c => {
-                                  const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                                  ids.forEach(pid => {
-                                    const id = Number(pid);
-                                    countsById[id] = (countsById[id] || 0) + 1;
-                                  });
-                                });
-
-                                // Sorted counts (ascending): many 1s on the left, max on the right
-                                const pairsAsc = Object.entries(countsById)
-                                  .map(([id, cnt]) => ({ id: Number(id), title: id2title.get(Number(id)) || ('ID ' + id), cnt }))
-                                  .sort((a, b) => a.cnt - b.cnt);
-
-                                const labels = pairsAsc.map((_, i) => String(i + 1)); // rank 1..N
-                                const values = pairsAsc.map(x => x.cnt);
-
-                                renderLineChart('chartRankAppearances', labels, [
-                                  { label: 'Appearances', data: values }
-                                ]);
-                              }
-
-                              window.addEventListener('load', runRankAppearancesChart);
-                              document.getElementById('stats-tab')?.addEventListener('shown.bs.tab', runRankAppearancesChart);
-                            </script>
-                          </div>
-                        </div> -->
-
-                        <div class="col-12 mb-3">
+<div class="col-12 mb-3">
                           <div class="plot-box">
                             <h6 class="plot-title" data-i18n>Evolution of the repertoire over time: new pieces and repetitions</h6>
 
@@ -1394,268 +925,59 @@
 
 
                             <div class="row g-3">
-                              <div class="col-12 col-lg-6">
-                                   
-                                    <div class="plot-chart">
-                                      <canvas id="chartNewVsRepeatedByYearCount"></canvas>
-                                    </div>
-                                    <div class="plot-reading" id="readingNewVsRepeatedByYearCount" data-i18n>
-                                        Each bar is one edition. A piece is counted as new in a given year if it had never appeared in any earlier New Year’s Concert; otherwise it is counted as a repeat.
-                                        Across all editions in this dataset, <span id="totalNewPiecesAcrossYears"></span> distinct works enter the concert’s repertoire at least once (i.e., they appear as 'new' in the year of their first appearance), while <span id="totalRepeatPiecesAcrossYears"></span> performances are repeats of works that had already been heard before.
-                                    </div>
-                                  </div>
-             
-                                <script>
-                                  (function () {
-                                    if (!Array.isArray(concerts) || !Array.isArray(catalogue)) return;
-
-                                    const validIds = new Set(catalogue.map(p => Number(p.piece_id)));
-
-                                    const labels = [];
-                                    const yNew = [];
-                                    const yRep = [];
-
-                                    const seen = new Set();
-
-                                    concerts.forEach(c => {
-                                      const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                                      let kNew = 0;
-                                      let kRep = 0;
-
-                                      ids.forEach(pid => {
-                                        const id = Number(pid);
-                                        if (!validIds.has(id)) return;
-
-                                        if (seen.has(id)) kRep += 1;
-                                        else { kNew += 1; seen.add(id); }
-                                      });
-
-                                      labels.push(c.year);
-                                      yNew.push(kNew);
-                                      yRep.push(kRep);
-                                    });
-
-                                    // text stats
-                                    const totalNew = yNew.reduce((a, b) => a + b, 0);
-                                    const totalRep = yRep.reduce((a, b) => a + b, 0);
-                                    document.getElementById('totalNewPiecesAcrossYears').textContent = totalNew;
-                                    document.getElementById('totalRepeatPiecesAcrossYears').textContent = totalRep;
-
-                                    // stacked bar (local chart)
-                                    window._charts = window._charts || {};
-                                    const canvasId = 'chartNewVsRepeatedByYearCount';
-                                    const canvas = document.getElementById(canvasId);
-                                    if (!canvas) return;
-                                    const ctx = canvas.getContext('2d');
-
-                                    if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                                    window._charts[canvasId] = new Chart(ctx, {
-                                      type: 'bar',
-                                      data: {
-                                        labels,
-                                        datasets: [
-                                          { label: t('New pieces (first time)'), data: yNew, stack: 'stack0' },
-                                          { label: t('Repeated pieces'), data: yRep, stack: 'stack0' }
-                                        ]
-                                      },
-                                      options: {
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        scales: {
-                                          x: { stacked: true },
-                                          y: { stacked: true, beginAtZero: true }
-                                        }
-                                      }
-                                    });
-                                  })();
-                                </script>
-
-                                 <div class="col-12 col-lg-6 mb-3">
-                                    <div class="plot-chart">
-                                      <canvas id="chartNewVsRepeatedByYearPct"></canvas>
-                                    </div>
-                                    <div class="plot-reading" id="readingNewVsRepeatedByYearPct" data-i18n>
-                                      Same idea as the count chart, but expressed as percentages so that editions with different program lengths are comparable.
-                                      The most 'novel' edition (highest share of new pieces) is <span id="yearMaxNewPct"></span> with <span id="maxNewPct"></span>% new pieces.
-                                    </div>
-                                  </div>
-             
-                                <script>
-                                  (function () {
-                                    if (!Array.isArray(concerts) || !Array.isArray(catalogue)) return;
-
-                                    const validIds = new Set(catalogue.map(p => Number(p.piece_id)));
-
-                                    const labels = [];
-                                    const yNew = [];
-                                    const yRep = [];
-
-                                    const seen = new Set();
-
-                                    concerts.forEach(c => {
-                                      const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                                      let kNew = 0, kRep = 0;
-
-                                      ids.forEach(pid => {
-                                        const id = Number(pid);
-                                        if (!validIds.has(id)) return;
-
-                                        if (seen.has(id)) kRep += 1;
-                                        else { kNew += 1; seen.add(id); }
-                                      });
-
-                                      labels.push(c.year);
-                                      yNew.push(kNew);
-                                      yRep.push(kRep);
-                                    });
-
-                                    const yTot = yNew.map((v, i) => v + yRep[i]);
-                                    const yNewPct = yTot.map((t, i) => t ? 100 * yNew[i] / t : 0);
-                                    const yRepPct = yTot.map((t, i) => t ? 100 * yRep[i] / t : 0);
-
-                                    // trivia: max new pct
-                                    let maxNewPct = -1, yearMax = null;
-                                    for (let i = 0; i < labels.length; i++) {
-                                      if (yTot[i] === 0) continue;
-                                      if (yNewPct[i] > maxNewPct) { maxNewPct = yNewPct[i]; yearMax = labels[i]; }
-                                    }
-                                    document.getElementById('yearMaxNewPct').textContent = yearMax;
-                                    document.getElementById('maxNewPct').textContent = maxNewPct.toFixed(1);
-
-                                    renderLineChart('chartNewVsRepeatedByYearPct', labels, [
-                                      { label: t('New pieces (%)'), data: yNewPct },
-                                      { label: t('Repeated pieces (%)'), data: yRepPct }
-                                    ]);
-                                  })();
-                                </script>
-                            <div class="plot-chart">
-                              <canvas id="chartNewVsRepeated"></canvas>
-                            </div>
-
-
-                            <div class="plot-reading" id="readingNewVsRepeated" data-i18n>
-                              This plot follows all <span id="totalPiecesPlayed"></span> performed pieces (repeated or not) accumulated across <span id="totalEditions"></span> editions, in chronological order. The horizontal axis counts the total number of pieces performed (including repeats), while the vertical axis shows how many distinct works have appeared so far. The growing gap between the two curves represents the accumulation of repetitions over time. Earlier in the concert’s history, this gap widens rapidly, reflecting the frequent reuse of a small, established repertoire. In more recent decades, the gap expands more slowly, indicating a  tendency to introduce more new pieces.
-                                  </div>
-                                </div>
-                              </div>
-
-
-
-
-                           <script>
-                             (function () {
-                               if (!Array.isArray(concerts) || !Array.isArray(catalogue)) return;
-
-                               const validIds = new Set(catalogue.map(p => Number(p.piece_id)));
-
-                               const xs = [];
-                               const yUnique = [];
-                               const yRepeats = [];
-
-                               const seen = new Set();
-                               let x = 0;
-
-                               const yearCuts = []; // {xEnd, year}
-
-                               concerts.forEach(c => {
-                                 const ids = (c.program && Array.isArray(c.program.piece_id)) ? c.program.piece_id : [];
-                                 ids.forEach(pid => {
-                                   const id = Number(pid);
-                                   if (!validIds.has(id)) return;
-
-                                   x += 1;
-                                   xs.push(x);
-
-                                   seen.add(id);
-                                   const uniqueNow = seen.size;
-
-                                   yUnique.push(uniqueNow);
-                                   yRepeats.push(x - uniqueNow);
-                                 });
-
-                                 yearCuts.push({ xEnd: x, year: c.year });
-                               });
-
-                               const yearCutsPlugin = {
-                                 id: 'yearCutsPluginLocalNewVsRepeated',
-                                 afterDraw(chart) {
-                                   const ca = chart.chartArea;
-                                   const xScale = chart.scales.x;
-                                   if (!ca || !xScale) return;
-
-                                   const ctx = chart.ctx;
-                                   ctx.save();
-                                   ctx.globalAlpha = 0.25;
-                                   ctx.strokeStyle = '#000';
-                                   ctx.fillStyle = '#000';
-                                   ctx.font = '10px sans-serif';
-
-                                   yearCuts.forEach(cut => {
-                                     if (!cut.xEnd) return;
-                                     const idx = cut.xEnd - 1;
-                                     if (idx < 0 || idx >= xs.length) return;
-
-                                     const xPix = xScale.getPixelForValue(xs[idx]);
-
-                                     ctx.beginPath();
-                                     ctx.moveTo(xPix, ca.top);
-                                     ctx.lineTo(xPix, ca.bottom);
-                                     ctx.stroke();
-
-                                     if (cut.year % 10 === 0) {
-                                       ctx.globalAlpha = 0.8;
-                                       ctx.fillText(String(cut.year), xPix + 2, ca.top + 10);
-                                       ctx.globalAlpha = 0.25;
-                                     }
-                                   });
-
-                                   ctx.restore();
-                                 }
-                               };
-
-                               window._charts = window._charts || {};
-                               const canvasId = 'chartNewVsRepeated';
-                               const canvas = document.getElementById(canvasId);
-                               if (!canvas) return;
-                               const ctx = canvas.getContext('2d');
-
-                               if (window._charts[canvasId]) window._charts[canvasId].destroy();
-
-                               window._charts[canvasId] = new Chart(ctx, {
-                                 type: 'line',
-                                 data: {
-                                   labels: xs,
-                                   datasets: [
-                                     { label: t('Unique pieces (cumulative)'), data: yUnique },
-                                     { label: t('Repeated pieces (cumulative)'), data: yRepeats }
-                                   ]
-                                 },
-                                 options: {
-                                   responsive: true,
-                                   maintainAspectRatio: false,
-                                   scales: { y: { beginAtZero: true } }
-                                 },
-                                 plugins: [yearCutsPlugin]
-                               });
-
-                               // ---- INSERTED TEXT VARIABLES (X and Y) ----
-                               document.getElementById('totalPiecesPlayed').textContent = x;
-                               document.getElementById('totalEditions').textContent = concerts.length;
-                               // ------------------------------------------
-
-                             })();
-                           </script>
-                          </div>
-                        </div>
-
-
-              </div>  
-
-               
-
+                              <div class="col-12">
+                <div class="plot-chart" style="height: 320px">
+                  <canvas id="chartNewVsRepeatedByYearCount"></canvas>
+                </div>
+                <div class="plot-reading" id="readingNewVsRepeatedByYearCount"></div>
+              </div>
+              <div class="col-12">
+                <div class="plot-chart" style="height: 280px">
+                  <canvas id="chartNewVsRepeatedByYearPct"></canvas>
+                </div>
+                <div class="plot-reading" data-i18n>
+                  The share of new pieces: the thin line is each concert and the thick one the average of its decade. The first years are high because almost everything was new.
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="plot-chart" style="height: 260px">
+                  <canvas id="chartNewVsRepeated"></canvas>
+                </div>
+                <div class="plot-reading" data-i18n>
+                  How the repertoire has grown: the different pieces heard up to each year, and all the repetitions.
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
 
+        <!-- 7 · pieces that came back (nyc/stats.js) -->
+        <div class="col-12 mb-3">
+          <div class="plot-box">
+            <h6 class="plot-title" data-i18n>Which pieces came back after many years?</h6>
+            <div class="plot-chart" style="height: 400px">
+              <canvas id="chartReturns"></canvas>
+            </div>
+            <div class="plot-reading" data-i18n>
+              The longest waits: each line goes from one performance of a piece to the next one, with the years in between.
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 · the Blue Danube on record (nyc/stats.js) -->
+        <div class="col-12 mb-3">
+          <div class="plot-box">
+            <h6 class="plot-title" data-i18n>How long does The Blue Danube last?</h6>
+            <div class="plot-chart" style="height: 320px">
+              <canvas id="chartDanube"></canvas>
+            </div>
+            <div class="plot-reading" id="readingDanube"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
   </div>
 
   <div class="view" id="view-catalogue">
