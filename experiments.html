@@ -42,6 +42,51 @@
     </header>
 
     <div class="grid">
+      <a class="card" href="experiments/phd-multiblanco.html">
+        <div class="frame">
+          <iframe src="experiments/phd-multiblanco.html?embed" loading="lazy" title="Seguimiento multi-blanco con el filtro GM-PHD" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Multi-blanco (GM-PHD)</h2>
+          <p>Varios blancos que nacen y mueren, detecciones perdidas y <b>clutter</b>. El filtro PHD propaga la <i>intensidad</i> del conjunto &mdash; su integral es el n&uacute;mero esperado de blancos y sus picos las posiciones &mdash; y estima cu&aacute;ntos hay y d&oacute;nde <b>sin resolver asociaciones</b>.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/kf-divergencia.html">
+        <div class="frame">
+          <iframe src="experiments/kf-divergencia.html?embed" loading="lazy" title="Divergencia del filtro de Kalman por Q demasiado peque&ntilde;o" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Divergencia del Kalman</h2>
+          <p>Si le dices al filtro que el estado <b>apenas</b> se mueve (Q demasiado peque&ntilde;o), la ganancia colapsa y deja de hacer caso a las medidas: la estimaci&oacute;n se aleja de la verdad con una &sigma; min&uacute;scula. Sobre-confiado y equivocado; la cura casi siempre es <i>m&aacute;s</i> Q.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/kf-suavizado.html">
+        <div class="frame">
+          <iframe src="experiments/kf-suavizado.html?embed" loading="lazy" title="Filtrar vs suavizar: el suavizador RTS usa el futuro" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Filtrar vs suavizar</h2>
+          <p>El filtro estima con el pasado (causal) y va con retardo. El suavizador (RTS / FFBS) reprocesa hacia atr&aacute;s usando tambi&eacute;n el <b>futuro</b>: mejor ajuste y menos &sigma; en todo el interior &mdash; salvo en el borde &laquo;ahora&raquo;, donde a&uacute;n no hay futuro.</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/pf-parametros.html">
+        <div class="frame">
+          <iframe src="experiments/pf-parametros.html?embed" loading="lazy" title="Estimar un par&aacute;metro desconocido con un filtro de part&iacute;culas" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>Un par&aacute;metro desconocido</h2>
+          <p>Augmentar el estado con un par&aacute;metro <b>est&aacute;tico</b> parece inofensivo, pero el remuestreo mata su diversidad (empobrecimiento) y el PF se queda sobre-confiado en un valor, a veces el equivocado. El arreglo: jitter regularizado (Liu-West).</p>
+        </div>
+      </a>
+      <a class="card" href="experiments/pf-dimension.html">
+        <div class="frame">
+          <iframe src="experiments/pf-dimension.html?embed" loading="lazy" title="La maldición de la dimensión en el filtro de partículas" tabindex="-1" aria-hidden="true"></iframe>
+        </div>
+        <div class="meta">
+          <h2>La maldici&oacute;n de la dimensi&oacute;n</h2>
+          <p>El filtro de part&iacute;culas es muestreo por importancia, y en alta dimensi&oacute;n el peso se concentra en <b>una</b> part&iacute;cula. La dimensi&oacute;n usable crece solo como ln&nbsp;N &rarr; ganar dimensiones cuesta N exponencial.</p>
+        </div>
+      </a>
       <a class="card" href="experiments/pf-escalera.html">
         <div class="frame">
           <iframe src="experiments/pf-escalera.html?embed" loading="lazy" title="La escalera anti-degeneración: bootstrap, APF y óptima" tabindex="-1" aria-hidden="true"></iframe>

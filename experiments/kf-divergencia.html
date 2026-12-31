@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Divergencia del Kalman &middot; Q demasiado peque&ntilde;o &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .verdict { padding: .4rem .6rem; border-radius: 8px; font-size: 11.5px; font-weight: 600; text-align: center; }
+  .verdict.ok { background: #10303a; color: #9fe4d0; border: 1px solid #2a6a5a; }
+  .verdict.bad { background: #3a1414; color: #f0a9a9; border: 1px solid #7a2e2e; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Divergencia del Kalman</h3>
+    <div class="cap">La verdad se mueve, pero le dices al filtro que <b>apenas</b> se mueve (Q peque&ntilde;o). La ganancia colapsa, el filtro deja de hacer caso a las medidas y la estimaci&oacute;n se aleja &mdash; con una &sigma; min&uacute;scula. <b>Sobre-confiado y equivocado</b>: la verdad se sale de la banda.</div>
+    <div class="ctrl">
+      <div class="lab"><span>Q que asume el filtro</span><b id="qv">0.004</b></div>
+      <input id="q" type="range" min="-4" max="1" value="-2.4" step="0.05">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida R</span><b id="rv">4.0</b></div>
+      <input id="r" type="range" min="0.5" max="16" value="4" step="0.5">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Agilidad de la verdad</span><b id="av">0.15</b></div>
+      <input id="a" type="range" min="0.02" max="0.6" value="0.15" step="0.01">
+    </div>
+    <table class="rd">
+      <tr><td class="nm">NEES (&asymp;1 sano)</td><td id="nees">&ndash;</td></tr>
+      <tr><td class="nm">cobertura 2&sigma; (&asymp;95%)</td><td id="cov">&ndash;</td></tr>
+      <tr><td class="nm">ganancia K</td><td id="kk">&ndash;</td></tr>
+    </table>
+    <div id="vd" class="verdict ok">consistente</div>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>Filter divergence from an over-tight model.</b> The hidden truth is a drifting target (constant-velocity with acceleration noise &mdash; it keeps moving). The filter, however, is told the state is a near-static random walk with process-noise variance Q. Observations are y = x + e with known R.</p>
+      <p><b>Why small Q kills the filter.</b> The steady-state gain K = (P+Q)/(P+Q+R) shrinks with Q. With Q tiny, P collapses, K &rarr; 0, and each update barely nudges the estimate toward the measurement: the filter effectively freezes into a long running average. But the truth keeps drifting, so the estimate falls behind and the gap grows without bound &mdash; while the reported &sigma; = &radic;P stays tiny. The filter is <b>confidently wrong</b>: the truth sits many &sigma; outside its own &plusmn;2&sigma; band.</p>
+      <p><b>Reading the consistency.</b> Bottom panel: the error (truth &minus; estimate) against the filter's own &plusmn;2&sigma; envelope. A healthy filter keeps the error inside it ~95% of the time (NEES = error&sup2;/P &asymp; 1). As you lower Q the error bursts out and stays out, NEES explodes into the hundreds, coverage falls to near zero &mdash; textbook divergence. Raise Q (or the measurement trust) until it tracks again. The cure for divergence is almost always <i>more</i> Q, not less. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">Q demasiado peque&ntilde;o &rarr; la ganancia colapsa y el filtro se congela mientras la verdad se va &middot; mira c&oacute;mo el error se sale de su propia banda &plusmn;2&sigma; &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- Verdad = móvil CV (se mueve); filtro = random walk escalar con Q demasiado pequeño ---
+  let Qass = 0.004, R = 4.0, AG = 0.15, T = 240, running = true;
+  let embed = location.search.indexOf('embed') >= 0;
+  const rg = () => randomGaussian();
+
+  let tp, tv, fx, fP, K, buf, warm;
+  function reset() { tp = rg() * 6; tv = rg() * 0.3; fx = tp; fP = 1; K = 0; buf = []; warm = false; }
+
+  function genStep() {
+    // verdad: velocidad constante + ruido de aceleración (se mueve de verdad)
+    const a = AG * rg();
+    tp += tv + 0.5 * a; tv += a;
+    tv *= 0.995;                                   // leve rozamiento, evita derivas enormes
+    const y = tp + Math.sqrt(R) * rg();
+    if (!warm) { fx = y; warm = true; }
+    // filtro de Kalman escalar (modelo random walk) con Q = Qass
+    const Pp = fP + Qass;
+    const S = Pp + R; K = Pp / S;
+    fx = fx + K * (y - fx);
+    fP = (1 - K) * Pp;
+    const err = tp - fx, sg = Math.sqrt(fP);
+    buf.push({ y, tp, fx, sg, nees: err * err / fP, inside: Math.abs(err) <= 2 * sg });
+    if (buf.length > T) buf.shift();
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B;
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) genStep();
+
+    L = 54; Rr = (embed ? windowWidth : windowWidth - 298) - 18;
+    const top = embed ? 16 : 58, bot = windowHeight - 34;
+    const H = bot - top, gap = 26;
+    p1T = top; p1B = top + H * 0.58;
+    p2T = p1B + gap; p2B = bot;
+    const n = buf.length; if (n < 2) return;
+    const CX = (k) => L + (Rr - L) * (k / (T - 1));
+
+    // rango del panel 1
+    let lo = 1e9, hi = -1e9;
+    for (let k = 0; k < n; k++) { lo = Math.min(lo, buf[k].tp, buf[k].y, buf[k].fx); hi = Math.max(hi, buf[k].tp, buf[k].y, buf[k].fx); }
+    const pad = (hi - lo) * 0.1 + 1; lo -= pad; hi += pad;
+    const PY = (v) => p1B - (v - lo) / (hi - lo) * (p1B - p1T);
+
+    // ===== PANEL 1: señal =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('se\u00f1al  \u2014  verdad, medidas y estimaci\u00f3n del filtro con su banda \u00b12\u03c3', L, p1T - 2);
+    // obs
+    noStroke(); fill(120, 132, 160, 130); for (let k = 0; k < n; k++) circle(CX(k), PY(buf[k].y), 2.4);
+    // banda ±2σ del filtro
+    noStroke(); fill(111, 214, 236, 46); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), PY(buf[k].fx + 2 * buf[k].sg)); for (let k = n - 1; k >= 0; k--) vertex(CX(k), PY(buf[k].fx - 2 * buf[k].sg)); endShape(CLOSE);
+    // verdad
+    noFill(); stroke(230, 236, 250, 170); strokeWeight(1.5); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), PY(buf[k].tp)); endShape();
+    // estimación
+    noFill(); stroke(111, 214, 236); strokeWeight(1.8); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), PY(buf[k].fx)); endShape();
+    // leyenda
+    noStroke(); textSize(12); textAlign(LEFT, CENTER); let ly = p1T + 14; const lx0 = L + 6; if (!embed) ly = Math.max(ly, 60);
+    const leg = [[230, 236, 250, 'verdad'], [111, 214, 236, 'estimaci\u00f3n \u00b12\u03c3']];
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx0, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx0 + 22, ly); ly += 17; }
+
+    // ===== PANEL 2: error vs envolvente ±2σ (consistencia) =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('error (verdad \u2212 estimaci\u00f3n) frente a su propia banda \u00b12\u03c3  \u2014  salirse = divergencia', L, p2T - 2);
+    let emax = 1e-6; for (let k = 0; k < n; k++) emax = Math.max(emax, Math.abs(buf[k].tp - buf[k].fx), 2 * buf[k].sg);
+    emax *= 1.1; const mid = (p2T + p2B) / 2;
+    const EY = (e) => mid - (e / emax) * (p2B - p2T) / 2;
+    stroke(20, 26, 44); strokeWeight(1); line(L, mid, Rr, mid);
+    // envolvente ±2σ
+    noStroke(); fill(111, 214, 236, 40); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), EY(2 * buf[k].sg)); for (let k = n - 1; k >= 0; k--) vertex(CX(k), EY(-2 * buf[k].sg)); endShape(CLOSE);
+    // error, rojo cuando se sale
+    strokeWeight(1.8);
+    for (let k = 1; k < n; k++) {
+      const e0 = buf[k - 1].tp - buf[k - 1].fx, e1 = buf[k].tp - buf[k].fx;
+      const out = Math.abs(e1) > 2 * buf[k].sg;
+      stroke(out ? color(240, 110, 110) : color(232, 192, 106)); line(CX(k - 1), EY(e0), CX(k), EY(e1));
+    }
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(RIGHT, CENTER); text('+' + emax.toFixed(0), L - 5, p2T + 4); text('\u2212' + emax.toFixed(0), L - 5, p2B - 4); text('0', L - 5, mid);
+
+    // métricas (sobre la ventana)
+    let neesSum = 0, insideCnt = 0; for (let k = 0; k < n; k++) { neesSum += buf[k].nees; if (buf[k].inside) insideCnt++; }
+    const neesAvg = neesSum / n, cov = 100 * insideCnt / n;
+    document.getElementById('nees').textContent = neesAvg.toFixed(neesAvg < 10 ? 2 : 0);
+    document.getElementById('cov').textContent = cov.toFixed(0) + '%';
+    document.getElementById('kk').textContent = K.toFixed(3);
+    const bad = neesAvg > 4 || cov < 80;
+    const vd = document.getElementById('vd');
+    vd.className = 'verdict ' + (bad ? 'bad' : 'ok');
+    vd.textContent = bad ? 'DIVERGE \u2014 sobre-confiado y equivocado' : 'consistente';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('q').addEventListener('input', (e) => { Qass = Math.pow(10, parseFloat(e.target.value)); $('qv').textContent = Qass < 0.01 ? Qass.toFixed(4) : Qass < 1 ? Qass.toFixed(3) : Qass.toFixed(2); });
+  $('r').addEventListener('input', (e) => { R = parseFloat(e.target.value); $('rv').textContent = R.toFixed(1); });
+  $('a').addEventListener('input', (e) => { AG = parseFloat(e.target.value); $('av').textContent = AG.toFixed(2); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>La maldici&oacute;n de la dimensi&oacute;n &middot; por qu&eacute; el PF necesita N exponencial &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 260px;
+    padding: .9rem 1rem; display: grid; gap: .6rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd td { padding: .14rem .3rem; }
+  table.rd td.nm { color: #8b95b5; font-weight: 500; }
+  table.rd td.v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: #e6eaf6; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Maldici&oacute;n de la dimensi&oacute;n</h3>
+    <div class="cap">Un paso de muestreo por importancia en <b>d</b> dimensiones: N part&iacute;culas del prior, pesadas por la verosimilitud. Al crecer d, el peso se concentra en <b>una</b> part&iacute;cula. La dimensi&oacute;n usable crece solo como <b>ln&nbsp;N</b> &rarr; ganar dimensiones cuesta N <b>exponencial</b>.</div>
+    <div class="ctrl">
+      <div class="lab"><span>Dimensi&oacute;n d</span><b id="dv">10</b></div>
+      <input id="d" type="range" min="1" max="36" value="10" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Part&iacute;culas N</span><b id="nv">1000</b></div>
+      <input id="n" type="range" min="0" max="100" value="50" step="1">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida &sigma;</span><b id="sv">1.0</b></div>
+      <input id="s" type="range" min="0.4" max="3" value="1" step="0.1">
+    </div>
+    <table class="rd">
+      <tr><td class="nm">ESS / N</td><td class="v" id="ess">&ndash;</td></tr>
+      <tr><td class="nm">peso m&aacute;ximo</td><td class="v" id="wm">&ndash;</td></tr>
+      <tr><td class="nm">dim. usable (&asymp;ln&nbsp;N, 50&nbsp;efec.)</td><td class="v" id="du">&ndash;</td></tr>
+      <tr><td class="nm">N para 50 efec. a d actual</td><td class="v" id="nn">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>A particle filter is importance sampling.</b> Each update draws N particles from a proposal and weighs them by the likelihood. This page strips it to a single step in d dimensions: particles x<sub>i</sub> ~ N(0, I<sub>d</sub>) from the prior, a measurement y = x* + &sigma;&middot;noise, and weights w<sub>i</sub> &prop; N(y; x<sub>i</sub>, &sigma;&sup2;I<sub>d</sub>). The effective sample size ESS = 1/&Sigma;w&tilde;<sub>i</sub>&sup2; counts how many particles really matter.</p>
+      <p><b>Why it collapses.</b> The log-weight is a sum of d independent terms, so its variance grows <i>linearly</i> with d. Weights are roughly log-normal, and ESS/N &asymp; e<sup>&minus;&sigma;<sub>&#8467;</sub>&sup2;</sup> where &sigma;<sub>&#8467;</sub>&sup2; = d&middot;(per-dimension variance). So the effective sample size falls <b>exponentially</b> in d &mdash; one particle ends up with almost all the weight. Equivalently, the largest dimension you can handle with N particles is only d* &asymp; ln N / (per-dimension variance): it grows with the <i>logarithm</i> of N.</p>
+      <p><b>Reading it.</b> Top: ESS/N against dimension for the current N (cyan) &mdash; it dives and flattens at the 1/N floor; the white line marks the usable dimension d*. Middle: the particles needed to keep a healthy sample, on a <b>log</b> axis &mdash; a straight line, i.e. exponential growth; the amber dot is where your current N runs out. Bottom: the sorted weights right now &mdash; at low d they share the load, at high d a single spike holds it all. Slide d up and watch one particle swallow the filter; then crank N and see how little it buys you (Bengtsson, Bickel &amp; Snyder, 2008). Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">Un paso de IS en d dimensiones &middot; sube d y el peso se concentra en UNA part&iacute;cula &middot; sube N y mira lo poco que compra (la dim. usable crece como ln N) &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  const DMAX = 36, NMAX_MC = 8000, MTARGET = 50;    // tope de part√≠culas para Monte Carlo
+  // N en escala log v√≠a slider 0..100  ->  10^(2 .. 3.903)  (100 .. 8000)
+  const sliderToN = (s) => Math.round(Math.pow(10, 2 + (s / 100) * (Math.log10(NMAX_MC) - 2)) / 25) * 25;
+  let d = 10, N = 1000, sig = 1.0, running = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  let essByD, essCnt, alpha, probeD;
+  let liveEss, liveWmax, sortedW;
+
+  const rg = () => randomGaussian();
+
+  function reset() {
+    essByD = new Float64Array(DMAX + 1); essCnt = new Float64Array(DMAX + 1);
+    alpha = 0.4; probeD = 1;
+    liveEss = 1; liveWmax = 0; sortedW = null;
+  }
+  function resetCurves() { essByD = new Float64Array(DMAX + 1); essCnt = new Float64Array(DMAX + 1); }
+
+  // tasa efectiva α: ESS/N ≈ e^(−α·d). Se ajusta por mínimos cuadrados sobre la zona
+  // exponencial de la curva medida (NO la varianza cruda de log-peso, que la sobreestima).
+  function fitAlpha() {
+    let sx = 0, sy = 0, sxy = 0, sxx = 0, n = 0; const floor = Math.max(2 / N, 0.008);
+    for (let dd = 1; dd <= DMAX; dd++) { if (essCnt[dd] > 3 && essByD[dd] > floor && essByD[dd] < 0.8) { const x = dd, y = Math.log(essByD[dd]); sx += x; sy += y; sxy += x * y; sxx += x * x; n++; } }
+    if (n >= 3) { const den = n * sxx - sx * sx; if (Math.abs(den) > 1e-9) { const a = -(n * sxy - sx * sy) / den; if (isFinite(a)) alpha += (Math.max(0.05, Math.min(3, a)) - alpha) * 0.2; } }
+  }
+
+  // un paso de IS en dd dims con nn part√≠culas; devuelve pesos normalizados + varianza de log-peso
+  function isStep(dd, nn) {
+    const y = new Float64Array(dd); for (let j = 0; j < dd; j++) y[j] = rg() + sig * rg();  // y = x* + ruido; x*~N(0,1) (como el prior)
+    const lw = new Float64Array(nn); let lm = 0, lm2 = 0;
+    for (let i = 0; i < nn; i++) { let s = 0; for (let j = 0; j < dd; j++) { const x = rg(); const e = y[j] - x; s += -0.5 * e * e / (sig * sig); } lw[i] = s; lm += s; lm2 += s * s; }
+    lm /= nn; const lvar = Math.max(lm2 / nn - lm * lm, 1e-9);
+    let m = -Infinity; for (let i = 0; i < nn; i++) if (lw[i] > m) m = lw[i];
+    let S = 0; for (let i = 0; i < nn; i++) { lw[i] = Math.exp(lw[i] - m); S += lw[i]; }
+    let s2 = 0, wmax = 0; for (let i = 0; i < nn; i++) { lw[i] /= S; s2 += lw[i] * lw[i]; if (lw[i] > wmax) wmax = lw[i]; }
+    return { w: lw, essN: 1 / s2 / nn, wmax, lvar };
+  }
+
+  function sortedDown(w, nn, bins) {
+    const a = Array.from(w.subarray(0, nn)).sort((x, y) => y - x);
+    const out = new Float64Array(bins); const wmax = a[0] || 1;
+    for (let b = 0; b < bins; b++) { const idx = Math.floor(b / (bins - 1) * (nn - 1)); out[b] = a[idx] / wmax; }
+    return out;
+  }
+
+  function measure() {
+    const nmc = Math.min(N, NMAX_MC);
+    // trial en vivo (d actual) -> pesos ordenados + readouts
+    const r = isStep(d, nmc);
+    liveEss = r.essN; liveWmax = r.wmax; sortedW = sortedDown(r.w, nmc, 130);
+    // probe: una dimensi√≥n por frame -> curva ESS(d)
+    const pr = isStep(probeD, nmc);
+    const c = essCnt[probeD]; essByD[probeD] = (essByD[probeD] * c + pr.essN) / (c + 1); essCnt[probeD] = Math.min(c + 1, 40);
+    probeD = probeD % DMAX + 1;
+    fitAlpha();
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B, p3T, p3B;
+  const DX = (dd) => L + (Rr - L) * (dd - 1) / (DMAX - 1);
+
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) measure();
+
+    L = 54; Rr = (embed ? windowWidth : windowWidth - 296) - 18;
+    const top = embed ? 16 : 58, bot = windowHeight - 34;
+    const H = bot - top, gap = 22;
+    p1T = top; p1B = top + H * 0.33;
+    p2T = p1B + gap; p2B = p2T + H * 0.33;
+    p3T = p2B + gap; p3B = bot;
+
+    const dusable = Math.max(0.5, Math.log(N / MTARGET) / alpha);   // dim. con ~MTARGET part√≠culas efectivas (crece como ln N)
+
+    // ===== PANEL 1: ESS/N vs dimensi√≥n =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('ESS / N  vs  dimensi\u00f3n  (se desploma; N = ' + N + ')', L, p1T - 2);
+    const E1 = (f) => p1B - f * (p1B - p1T);
+    stroke(22, 28, 46); strokeWeight(1); for (let f = 0; f <= 1; f += 0.25) line(L, E1(f), Rr, E1(f));
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(RIGHT, CENTER); text('1', L - 5, E1(1)); text('0', L - 5, E1(0)); text('\u00bd', L - 5, E1(0.5));
+    // dim. usable (~MTARGET efectivas)
+    if (dusable <= DMAX) { stroke(230, 236, 250, 150); strokeWeight(1); drawingContext.setLineDash([3, 4]); line(DX(dusable), p1T, DX(dusable), p1B); drawingContext.setLineDash([]); noStroke(); fill(230, 236, 250, 200); textSize(9.5); textAlign(LEFT, TOP); text('dim. usable', DX(dusable) + 3, p1T + 1); }
+    // curva medida
+    noFill(); stroke(111, 214, 236); strokeWeight(2); beginShape();
+    for (let dd = 1; dd <= DMAX; dd++) if (essCnt[dd] > 0) vertex(DX(dd), E1(essByD[dd])); endShape();
+    // marcador d actual
+    stroke(255, 255, 255, 200); strokeWeight(1); line(DX(d), p1T, DX(d), p1B);
+    noStroke(); fill(111, 214, 236); circle(DX(d), E1(essCnt[d] > 0 ? essByD[d] : liveEss), 5);
+
+    // ===== PANEL 2: N necesario vs dimensi√≥n (log) =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('part\u00edculas necesarias  vs  dimensi\u00f3n  (eje log \u2014 recta = exponencial)', L, p2T - 2);
+    const LO = 1, HI = 10;   // 10^1 .. 10^10
+    const NY = (log10) => p2B - (log10 - LO) / (HI - LO) * (p2B - p2T);
+    stroke(22, 28, 46); strokeWeight(1);
+    for (let e = LO; e <= HI; e++) { line(L, NY(e), Rr, NY(e)); }
+    noStroke(); fill(108, 118, 148); textSize(9); textAlign(RIGHT, CENTER);
+    for (let e = LO; e <= HI; e += 2) text('10' + ('' + e).replace(/\d/g, c => '\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079'[c]), L - 4, NY(e));
+    // curva N_necesario(d) = MTARGET*exp(d*s1sq)
+    noFill(); stroke(232, 192, 106); strokeWeight(2); beginShape();
+    for (let dd = 1; dd <= DMAX; dd++) { const log10N = Math.log10(MTARGET) + dd * alpha / Math.LN10; vertex(DX(dd), NY(Math.max(LO, Math.min(HI, log10N)))); } endShape();
+    // l√≠nea del N actual + cruce (dim usable)
+    const l10N = Math.log10(N);
+    stroke(111, 214, 236, 130); strokeWeight(1); drawingContext.setLineDash([3, 4]); line(L, NY(l10N), Rr, NY(l10N)); drawingContext.setLineDash([]);
+    noStroke(); fill(111, 214, 236, 190); textSize(9.5); textAlign(LEFT, BOTTOM); text('tu N', L + 3, NY(l10N) - 2);
+    // cruce: dim. usable con tu N
+    if (dusable <= DMAX && l10N <= HI) { stroke(230, 236, 250, 170); strokeWeight(1); drawingContext.setLineDash([3, 4]); line(DX(dusable), NY(l10N), DX(dusable), p2B); drawingContext.setLineDash([]); noStroke(); fill(230, 236, 250); circle(DX(dusable), NY(l10N), 5); fill(230, 236, 250, 200); textSize(9.5); textAlign(dusable > DMAX * 0.7 ? RIGHT : LEFT, BOTTOM); text('se acaban aqu\u00ed', DX(dusable) + (dusable > DMAX * 0.7 ? -4 : 4), NY(l10N) - 4); }
+    // marcador d actual sobre la curva
+    const log10Nd = Math.log10(MTARGET) + d * alpha / Math.LN10;
+    stroke(255, 255, 255, 200); strokeWeight(1); line(DX(d), p2T, DX(d), p2B);
+    if (log10Nd <= HI) { noStroke(); fill(232, 192, 106); circle(DX(d), NY(log10Nd), 5); }
+    // etiqueta eje x
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(RIGHT, TOP); text('dimensi\u00f3n d \u2192', Rr, p2B + 3);
+
+    // ===== PANEL 3: pesos ahora =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('pesos ahora  (ordenados, d = ' + d + ')  \u2014  ' + (liveWmax > 0.5 ? 'una sola part\u00edcula se lo lleva todo' : liveWmax > 0.2 ? 'casi todo el peso en unas pocas' : 'reparto sano'), L, p3T - 2);
+    const wBase = p3B - 2, wTop = p3T + 6;
+    stroke(22, 28, 46); strokeWeight(1); line(L, wBase, Rr, wBase);
+    if (sortedW) {
+      const nb = sortedW.length; const bw = (Rr - L) / nb;
+      for (let b = 0; b < nb; b++) { const h = sortedW[b] * (wBase - wTop); const x = L + b * bw; const t = b / nb; stroke(lerp(111, 232, t), lerp(214, 120, t), lerp(236, 96, t)); strokeWeight(Math.max(bw - 0.5, 1)); line(x + bw / 2, wBase, x + bw / 2, wBase - h); }
+    }
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(LEFT, TOP); text('part\u00edcula con m\u00e1s peso', L, wTop - 2); textAlign(RIGHT, TOP); text('\u2026 el resto', Rr, wTop - 2);
+
+    // readouts
+    const pc = (v) => (v * 100 < 1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + '%';
+    const fmtN = (v) => v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + 'k' : Math.round(v);
+    document.getElementById('ess').textContent = pc(liveEss);
+    document.getElementById('wm').textContent = pc(liveWmax);
+    document.getElementById('du').textContent = dusable.toFixed(1) + ' dims';
+    document.getElementById('nn').textContent = fmtN(MTARGET * Math.exp(d * alpha));
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('d').addEventListener('input', (e) => { d = parseInt(e.target.value, 10); $('dv').textContent = d; });
+  $('n').addEventListener('input', (e) => { N = sliderToN(parseInt(e.target.value, 10)); $('nv').textContent = N; resetCurves(); });
+  $('s').addEventListener('input', (e) => { sig = parseFloat(e.target.value); $('sv').textContent = sig.toFixed(1); resetCurves(); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>

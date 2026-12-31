@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Filtrar vs suavizar &middot; RTS / FFBS &middot; Experiments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; color: #e0e5f4;
+    font: 14px system-ui; overflow: hidden; }
+  canvas { display: block; }
+  .back { position: fixed; top: 1rem; left: 1rem; z-index: 4; padding: .45rem .9rem;
+    color: #cdd4ea; background: rgba(17,21,36,.65); border: 1px solid #333c56; border-radius: 2rem;
+    text-decoration: none; font: 13px system-ui; backdrop-filter: blur(4px); }
+  .back:hover { background: rgba(17,21,36,.95); }
+  .panel { position: fixed; top: 1rem; right: 1rem; z-index: 4; width: 262px;
+    padding: .9rem 1rem; display: grid; gap: .55rem; font-size: 12.5px; color: #c7cfe8;
+    background: rgba(10,13,24,.62); border: 1px solid #222a40; border-radius: 14px;
+    backdrop-filter: blur(6px); max-height: calc(100dvh - 2rem); overflow: auto; }
+  .panel h3 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8fa0d6; font-weight: 600; }
+  .cap { color: #8b95b5; font-size: 11px; line-height: 1.4; }
+  .ctrl { display: grid; gap: .25rem; }
+  .ctrl .lab { display: flex; justify-content: space-between; }
+  .ctrl .lab b { color: #e6eaf6; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #5aa0ff; }
+  .toggles { display: flex; gap: .4rem; }
+  .toggles button { flex: 1; padding: .4rem .2rem; border-radius: 8px; cursor: pointer; font: 11.5px system-ui;
+    border: 1px solid #2c3652; background: #121829; color: #8893b0; }
+  .toggles button.on.fi { border-color: #e8c06a; color: #f0dcb0; background: #332a12; }
+  .toggles button.on.sm { border-color: #6fd6ec; color: #bdeaf4; background: #10303a; }
+  table.rd { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rd th { text-align: right; color: #8b95b5; font-weight: 500; padding: .12rem .3rem; }
+  table.rd td { text-align: right; font-variant-numeric: tabular-nums; padding: .12rem .3rem; font-weight: 600; }
+  table.rd td.nm { text-align: left; font-weight: 500; }
+  .row { display: flex; gap: .5rem; }
+  .row button { flex: 1; padding: .45rem .5rem; color: #dfe5f6; background: #141a2c;
+    border: 1px solid #2c3652; border-radius: 9px; cursor: pointer; font: inherit; }
+  .row button:hover { background: #1b2238; }
+  .hint { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); z-index: 4;
+    padding: .4rem .9rem; font: 12.5px system-ui; color: #aeb7d6;
+    background: rgba(17,21,36,.55); border: 1px solid #2a3550; border-radius: 2rem;
+    backdrop-filter: blur(4px); pointer-events: none; }
+  details.about { border-top: 1px solid #222a40; padding-top: .5rem; }
+  details.about summary { cursor: pointer; color: #8fa0d6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; list-style: none; }
+  details.about summary::-webkit-details-marker { display: none; }
+  details.about summary::before { content: '\25B8\00a0'; }
+  details.about[open] summary::before { content: '\25BE\00a0'; }
+  details.about p { margin: .5rem 0 0; color: #aeb7d6; font-size: 11.5px; line-height: 1.5; }
+  .embed .back, .embed .panel, .embed .hint { display: none !important; }
+</style>
+<script>if (location.search.indexOf('embed') >= 0) document.documentElement.className = 'embed';</script>
+</head>
+<body>
+  <a class="back" href="../experiments.html">&larr; Lab</a>
+  <div class="panel">
+    <h3>Filtrar vs suavizar</h3>
+    <div class="cap">Un m&oacute;vil con ruido, medido con ruido. El <b>filtro</b> estima con el pasado (causal). El <b>suavizador</b> (RTS / FFBS) reprocesa hacia atr&aacute;s usando tambi&eacute;n el <b>futuro</b> &rarr; m&aacute;s ajustado y sin retardo, salvo en el borde &laquo;ahora&raquo; donde a&uacute;n no hay futuro.</div>
+    <div class="toggles">
+      <button id="tfi" class="on fi">Filtro</button>
+      <button id="tsm" class="on sm">Suavizador</button>
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de medida R</span><b id="rv">6.0</b></div>
+      <input id="r" type="range" min="0.5" max="20" value="6" step="0.5">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ruido de proceso (&sigma;&#8336;)</span><b id="qv">0.30</b></div>
+      <input id="q" type="range" min="0.05" max="1.2" value="0.3" step="0.05">
+    </div>
+    <div class="ctrl">
+      <div class="lab"><span>Ventana T (pasos)</span><b id="wv">110</b></div>
+      <input id="w" type="range" min="40" max="220" value="110" step="10">
+    </div>
+    <table class="rd">
+      <tr><th></th><th>RMSE</th><th>&sigma; &laquo;ahora&raquo;</th></tr>
+      <tr><td class="nm" style="color:#e8c06a">Filtro</td><td id="rmf">&ndash;</td><td id="sgf">&ndash;</td></tr>
+      <tr><td class="nm" style="color:#6fd6ec">Suavizador</td><td id="rms">&ndash;</td><td id="sgs">&ndash;</td></tr>
+    </table>
+    <div class="row">
+      <button id="reset">Reiniciar</button>
+      <button id="pause">Pausa</button>
+    </div>
+    <details class="about">
+      <summary>How it works</summary>
+      <p><b>Filtering vs smoothing.</b> The hidden truth is a constant-velocity target, state (position, velocity), driven by acceleration noise and observed as a noisy position. The <b>filter</b> (Kalman) gives p(x<sub>k</sub> | y<sub>1:k</sub>): the best estimate using measurements <i>up to now</i>. Because it is causal, it lags at turns and its recent estimates are the least certain.</p>
+      <p><b>The smoother uses the future.</b> Once a stretch of data is in hand, the Rauch-Tung-Striebel recursion sweeps <i>backward</i> to give p(x<sub>k</sub> | y<sub>1:T</sub>) &mdash; every point conditioned on the <i>whole</i> window, future included. The backward gain C = P<sup>f</sup><sub>k</sub> F&#7488; (P<sup>pred</sup><sub>k+1</sub>)<sup>&minus;1</sup> folds information from ahead into each past estimate: x<sup>s</sup><sub>k</sub> = x<sup>f</sup><sub>k</sub> + C(x<sup>s</sup><sub>k+1</sub> &minus; x<sup>pred</sup><sub>k+1</sub>). For a particle filter the same idea is <b>FFBS</b> (forward-filter backward-sample); in the linear-Gaussian case RTS is its exact mean.</p>
+      <p><b>What to watch.</b> Top: the cyan smoother hugs the truth and cuts the lag; the amber filter trails at every turn. Bottom: the position standard deviation &mdash; the smoother's (cyan) is well below the filter's (amber) almost everywhere, the payoff of using the future. Both curves meet at the right edge: there is no future yet at &laquo;now&raquo;, so the smoother there <i>is</i> the filter. That edge is why smoothing is an offline, after-the-fact gain. Raise R to widen the gap. Space pauses, R resets.</p>
+    </details>
+  </div>
+  <div class="hint">M&oacute;vil con ruido &middot; el filtro (causal) va con retardo; el suavizador usa el futuro y ajusta mejor con menos &sigma; &middot; salvo en el borde &laquo;ahora&raquo; &middot; espacio pausa</div>
+  <script src="vendor/p5.min.js"></script>
+  <script src="lab-core.js"></script>
+  <script>
+  // --- Modelo lineal-gaussiano CV (posición, velocidad); filtro Kalman + suavizador RTS sobre ventana ---
+  let R = 6.0, SA = 0.30, T = 110, running = true;
+  let showF = true, showS = true;
+  let embed = location.search.indexOf('embed') >= 0;
+
+  // F = [[1,1],[0,1]] fila-mayor [a,b,c,d]; H = [1,0]; Q = SA^2 * [[1/4,1/2],[1/2,1]]
+  const F = [1, 1, 0, 1], FT = [1, 0, 1, 1];
+  const mul2 = (A, B) => [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3]];
+  const mv2 = (A, v) => [A[0] * v[0] + A[1] * v[1], A[2] * v[0] + A[3] * v[1]];
+  const inv2 = (A) => { const d = A[0] * A[3] - A[1] * A[2]; return [A[3] / d, -A[1] / d, -A[2] / d, A[0] / d]; };
+  const Qm = () => { const q = SA * SA; return [q * 0.25, q * 0.5, q * 0.5, q]; };
+  const rg = () => randomGaussian();
+
+  let truth, tv, buf, fx, fP, warm;   // verdad [p,v]; filtro PERSISTENTE (fx,fP); buffer
+  function reset() { truth = rg() * 8; tv = rg() * 0.6; buf = []; fx = [0, 0]; fP = [50, 0, 0, 50]; warm = false; }
+
+  function genStep() {
+    // avanza la verdad (CV con ruido de aceleración) y produce una obs
+    const a = SA * rg();
+    truth += tv + 0.5 * a; tv += a;
+    const y = truth + Math.sqrt(R) * rg();
+    if (!warm) { fx = [y, 0]; warm = true; }
+    // --- un paso del filtro de Kalman PERSISTENTE (nunca se reinicia dentro del flujo) ---
+    const Q = Qm();
+    const xp = mv2(F, fx);
+    const Pp = [].concat(mul2(mul2(F, fP), FT)); for (let i = 0; i < 4; i++) Pp[i] += Q[i];
+    const S = Pp[0] + R, K = [Pp[0] / S, Pp[2] / S], inn = y - xp[0];
+    fx = [xp[0] + K[0] * inn, xp[1] + K[1] * inn];
+    fP = [(1 - K[0]) * Pp[0], (1 - K[0]) * Pp[1], -K[1] * Pp[0] + Pp[2], -K[1] * Pp[1] + Pp[3]];
+    buf.push({ y, truth, xf: fx.slice(), Pf: fP.slice(), xp, Pp });
+    if (buf.length > T) buf.shift();
+  }
+
+  function filterSmooth() {
+    const n = buf.length; if (n < 2) return null;
+    // solo la pasada RTS hacia atrás sobre la ventana; el filtro ya viene «caliente»
+    const xs = new Array(n), Ps = new Array(n);
+    xs[n - 1] = buf[n - 1].xf; Ps[n - 1] = buf[n - 1].Pf;
+    for (let k = n - 2; k >= 0; k--) {
+      const C = mul2(mul2(buf[k].Pf, FT), inv2(buf[k + 1].Pp));
+      const dx = [xs[k + 1][0] - buf[k + 1].xp[0], xs[k + 1][1] - buf[k + 1].xp[1]];
+      xs[k] = [buf[k].xf[0] + C[0] * dx[0] + C[1] * dx[1], buf[k].xf[1] + C[2] * dx[0] + C[3] * dx[1]];
+      const dP = [Ps[k + 1][0] - buf[k + 1].Pp[0], Ps[k + 1][1] - buf[k + 1].Pp[1], Ps[k + 1][2] - buf[k + 1].Pp[2], Ps[k + 1][3] - buf[k + 1].Pp[3]];
+      const CT = [C[0], C[2], C[1], C[3]];
+      Ps[k] = [].concat(mul2(mul2(C, dP), CT)); for (let i = 0; i < 4; i++) Ps[k][i] += buf[k].Pf[i];
+    }
+    const xf = buf.map((b) => b.xf), Pf = buf.map((b) => b.Pf);
+    return { xf, Pf, xs, Ps, n };
+  }
+
+  let L, Rr, p1T, p1B, p2T, p2B, est;
+  function setup() {
+    const c = createCanvas(windowWidth, windowHeight);
+    c.elt.style.position = 'fixed'; c.elt.style.inset = '0'; c.elt.style.zIndex = '1';
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    reset();
+  }
+  function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+  function draw() {
+    background(3, 4, 10);
+    if (running) { genStep(); }
+    est = filterSmooth();
+
+    L = 54; Rr = (embed ? windowWidth : windowWidth - 298) - 18;
+    const top = embed ? 16 : 58, bot = windowHeight - 34;
+    const H = bot - top, gap = 26;
+    p1T = top; p1B = top + H * 0.6;
+    p2T = p1B + gap; p2B = bot;
+    if (!est) return;
+    const n = est.n;
+    const CX = (k) => L + (Rr - L) * (k / (T - 1));
+
+    // rango vertical del panel 1 a partir de verdad+obs
+    let lo = 1e9, hi = -1e9;
+    for (let k = 0; k < n; k++) { const t = buf[k].truth, y = buf[k].y; lo = Math.min(lo, t, y); hi = Math.max(hi, t, y); }
+    const pad = (hi - lo) * 0.12 + 1; lo -= pad; hi += pad;
+    const PY = (v) => p1B - (v - lo) / (hi - lo) * (p1B - p1T);
+
+    // ===== PANEL 1: posición en la ventana =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('posici\u00f3n en la ventana  \u2014  verdad, medidas, filtro (causal) y suavizador', L, p1T - 2);
+    stroke(20, 26, 44); strokeWeight(1); line(L, p1B, Rr, p1B);
+    // obs
+    noStroke(); fill(120, 132, 160, 140); for (let k = 0; k < n; k++) circle(CX(k), PY(buf[k].y), 2.6);
+    // verdad
+    noFill(); stroke(230, 236, 250, 150); strokeWeight(1.4); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), PY(buf[k].truth)); endShape();
+    // bandas ±σ
+    const band = (arrX, arrP, r, g, b) => { noStroke(); fill(r, g, b, 42); beginShape(); for (let k = 0; k < n; k++) { const s = Math.sqrt(Math.max(arrP[k][0], 0)); vertex(CX(k), PY(arrX[k][0] + s)); } for (let k = n - 1; k >= 0; k--) { const s = Math.sqrt(Math.max(arrP[k][0], 0)); vertex(CX(k), PY(arrX[k][0] - s)); } endShape(CLOSE); };
+    if (showF) band(est.xf, est.Pf, 232, 192, 106);
+    if (showS) band(est.xs, est.Ps, 111, 214, 236);
+    const meanLine = (arrX, r, g, b) => { noFill(); stroke(r, g, b); strokeWeight(1.7); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), PY(arrX[k][0])); endShape(); };
+    if (showF) meanLine(est.xf, 232, 192, 106);
+    if (showS) meanLine(est.xs, 111, 214, 236);
+    // marca del borde «ahora»
+    stroke(230, 236, 250, 90); strokeWeight(1); drawingContext.setLineDash([2, 4]); line(CX(n - 1), p1T, CX(n - 1), p1B); drawingContext.setLineDash([]);
+    noStroke(); fill(210, 218, 236, 200); textSize(9.5); textAlign(RIGHT, TOP); text('ahora', CX(n - 1) - 3, p1T + 1);
+    // leyenda
+    textSize(12); textAlign(LEFT, CENTER); let ly = p1T + 14; const lx0 = L + 6; if (!embed) ly = Math.max(ly, 60);
+    const leg = []; leg.push([230, 236, 250, 'verdad']); if (showF) leg.push([232, 192, 106, 'filtro']); if (showS) leg.push([111, 214, 236, 'suavizador']);
+    for (const Lg of leg) { fill(Lg[0], Lg[1], Lg[2]); rect(lx0, ly - 2, 14, 4, 2); fill(210, 218, 236); text(Lg[3], lx0 + 22, ly); ly += 17; }
+
+    // ===== PANEL 2: σ de posición en la ventana =====
+    noStroke(); fill(150, 160, 185); textSize(11); textAlign(LEFT, BOTTOM); text('incertidumbre \u03c3 (posici\u00f3n)  \u2014  el suavizador baja salvo en el borde \u00abahora\u00bb', L, p2T - 2);
+    let smax = 1e-6; for (let k = 0; k < n; k++) { smax = Math.max(smax, Math.sqrt(est.Pf[k][0])); }
+    smax *= 1.1;
+    const SY = (s) => p2B - Math.min(s / smax, 1) * (p2B - p2T);
+    stroke(20, 26, 44); strokeWeight(1); line(L, p2B, Rr, p2B);
+    const sigLine = (arrP, r, g, b) => { noFill(); stroke(r, g, b); strokeWeight(1.7); beginShape(); for (let k = 0; k < n; k++) vertex(CX(k), SY(Math.sqrt(Math.max(arrP[k][0], 0)))); endShape(); };
+    if (showF) sigLine(est.Pf, 232, 192, 106);
+    if (showS) sigLine(est.Ps, 111, 214, 236);
+    stroke(230, 236, 250, 90); strokeWeight(1); drawingContext.setLineDash([2, 4]); line(CX(n - 1), p2T, CX(n - 1), p2B); drawingContext.setLineDash([]);
+    noStroke(); fill(108, 118, 148); textSize(9.5); textAlign(LEFT, TOP); text('0', L - 10, p2B - 4); textAlign(RIGHT, TOP); text(smax.toFixed(1), L - 6, p2T);
+
+    // RMSE (sobre la ventana, excluyendo el borde reciente sin futuro)
+    let ef = 0, es = 0, cnt = 0; const edge = Math.min(10, Math.floor(n * 0.15));
+    for (let k = 0; k < n - edge; k++) { ef += (est.xf[k][0] - buf[k].truth) ** 2; es += (est.xs[k][0] - buf[k].truth) ** 2; cnt++; }
+    const rmf = cnt ? Math.sqrt(ef / cnt) : 0, rms = cnt ? Math.sqrt(es / cnt) : 0;
+    document.getElementById('rmf').textContent = showF ? rmf.toFixed(2) : '\u2013';
+    document.getElementById('rms').textContent = showS ? rms.toFixed(2) : '\u2013';
+    document.getElementById('sgf').textContent = showF ? Math.sqrt(est.Pf[n - 1][0]).toFixed(2) : '\u2013';
+    document.getElementById('sgs').textContent = showS ? Math.sqrt(est.Ps[n - 1][0]).toFixed(2) : '\u2013';
+  }
+
+  const $ = (id) => document.getElementById(id);
+  $('r').addEventListener('input', (e) => { R = parseFloat(e.target.value); $('rv').textContent = R.toFixed(1); });
+  $('q').addEventListener('input', (e) => { SA = parseFloat(e.target.value); $('qv').textContent = SA.toFixed(2); });
+  $('w').addEventListener('input', (e) => { T = parseInt(e.target.value, 10); $('wv').textContent = T; if (buf.length > T) buf = buf.slice(buf.length - T); });
+  $('tfi').addEventListener('click', () => { showF = !showF; $('tfi').classList.toggle('on', showF); });
+  $('tsm').addEventListener('click', () => { showS = !showS; $('tsm').classList.toggle('on', showS); });
+  const input = Lab.input({ pause: () => (running = !running), reset: reset });
+  </script>
+</body>
+</html>
