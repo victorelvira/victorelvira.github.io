@@ -293,13 +293,13 @@
     const at = byYear.findIndex(c => c.year === year), c = byYear[at], before = byYear.slice(Math.max(0, at - 10), at), f = facts(c), past = before.map(facts);
     const usual = key => past.reduce((s, x) => s + x[key], 0) / past.length;
     const one = v => v.toLocaleString(window.LANG === "es" ? "es" : "en", { maximumFractionDigits: 1 });
-    const tile = (v, text, u) => `<div><b>${v}</b><span>${text}</span>${before.length === 10 ? `<small>${t("usual: {n}", { n: u })}</small>` : ""}</div>`;
-    document.getElementById("concert-figures").innerHTML = tile(f.pieces, t("pieces"), one(usual("pieces"))) + tile(f.people, t("composers"), one(usual("people")))
-      + tile(f.fresh, t("new pieces"), one(usual("fresh"))) + tile(`${Math.round(f.other)}%`, t("not by the Strauss family"), `${Math.round(usual("other"))}%`);
+    const tile = (v, text, u) => `<div><b>${v}</b><span>${text}</span>${before.length === 10 ? `<small>${t("average of the 10 before: {n}", { n: u })}</small>` : ""}</div>`;
+    document.getElementById("concert-figures").innerHTML = tile(opens({ year }, f.pieces), t("pieces"), one(usual("pieces"))) + tile(f.people, t("composers"), one(usual("people")))
+      + tile(f.fresh ? opens({ year, card: { kind: "fresh" } }, f.fresh) : 0, t("new pieces"), one(usual("fresh"))) + tile(`${Math.round(f.other)}%`, t("not by the Strauss family"), `${Math.round(usual("other"))}%`);
     const mineIds = new Set(ids(c)), alike = byYear.slice(0, at).map(b => ({ y: b.year, n: [...new Set(ids(b))].filter(i => mineIds.has(i)).length })).sort((a, b) => b.n - a.n || b.y - a.y)[0];
-    const dated = [...mineIds].map(i => PIECE.get(i)).filter(p => p.year).sort((a, b) => a.year - b.year), say = p => `${escape(p.piece.replace(/, op\..*$/, ""))} (${p.year})`;
+    const dated = [...mineIds].map(i => PIECE.get(i)).filter(p => p.year).sort((a, b) => a.year - b.year), say = p => `${opens({ year, card: { kind: "perf", pos: ids(c).indexOf(Number(p.piece_id)) + 1 } }, escape(p.piece.replace(/, op\..*$/, "")))} (${p.year})`;
     document.getElementById("concert-more").innerHTML = [
-      alike && alike.n ? t("The most similar concert before it: {year}, with {n} pieces in common.", { year: alike.y, n: alike.n }) : "",
+      alike && alike.n ? t("The most similar concert before it: {year}, with {n} pieces in common.", { year: opens({ year: alike.y }, alike.y), n: alike.n }) : "",
       dated.length > 1 ? t("The oldest piece with a known year: {old}. The most recent: {recent}.", { old: say(dated[0]), recent: say(dated[dated.length - 1]) }) : "",
     ].filter(Boolean).join(" ");
     const rows = ids(c).map((i, k) => ({ i, label: `${k + 1}. ${PIECE.get(i).piece}`, ys: byYear.slice(0, at + 1).filter(b => ids(b).includes(i)).map(b => b.year) }));
@@ -327,7 +327,91 @@
     oneConcert(ok(asked()) ? asked() : LAST);
   }
 
+  // Everything opens: a bar, a mark, a name on the axis. Each chart says what is under the pointer:
+  // { year, card } or { search } for app.js openFromChart(), or null when there is nothing to open.
+  const pieceTarget = i => ({ year: yearWith(c => c.program.piece_id.includes(i)), card: { kind: "piece", id: i } });
+  const byTitle = new Map(byYear.flatMap(ids).map(i => [PIECE.get(i).piece, i]));
+  const personId = new Map(composers.map(c => [c.name, Number(c.id)])), conductorId = new Map(conductors.map(c => [c.name, Number(c.id)]));
+  function composerTarget(name) {
+    if (/,/.test(name || "")) return { search: name.replace(/,/g, " ") };       // written together: the catalogue lists them
+    const id = personId.get(name);
+    return id ? { year: yearWith(c => c.program.piece_id.some(i => byComposer(PIECE.get(i), id))), card: { kind: "composer", id } } : null;
+  }
+  const typeOf = new Map(catalogue.filter(p => p.type).map(p => [t(p.type), p.type]));
+  function formTarget(label) {
+    const type = typeOf.get(label);
+    if (!type) return null;                                                     // "Others" is not one form
+    if (type === "Polka") return { search: label };                             // here every kind of polka: four forms, so the catalogue
+    return { year: yearWith(c => c.program.piece_id.some(i => PIECE.get(i).type === type)), card: { kind: "type", id: type } };
+  }
+  const near = (ch, e, mode, opts) => ch.getElementsAtEventForMode(e, mode, opts, true)[0];
+  const row = (ch, y) => { const a = ch.chartArea; return y >= a.top && y <= a.bottom ? ch.data.labels[ch.scales.y.getValueForPixel(y)] : undefined; };
+  const yearAt = (ch, x) => {
+    const a = ch.chartArea, s = ch.scales.x;
+    if (x < a.left || x > a.right) return null;
+    const y = s.type === "category" ? Number(ch.data.labels[s.getValueForPixel(x)]) : Math.round(s.getValueForPixel(x));
+    return byYear.some(c => c.year === y) ? y : null;
+  };
+  const concertAt = (ch, e, x, y) => { const v = y >= ch.chartArea.top && yearAt(ch, x); return v ? { year: v } : null; };
+  const freshAt = (ch, e, x, y) => { const v = concertAt(ch, e, x, y); return v && facts(byYear.find(c => c.year === v.year)).fresh ? { ...v, card: { kind: "fresh" } } : v; };
+  const rowOf = target => (ch, e, x, y) => { const l = row(ch, y); return l === undefined ? null : target(l); };
+  const titled = rowOf(l => (byTitle.has(l) ? pieceTarget(byTitle.get(l)) : null));
+  const segment = target => (ch, e) => { const h = near(ch, e, "nearest", { intersect: true }); return h ? target(ch.data.datasets[h.datasetIndex].label) : null; };
+  const markYear = (ch, h) => Math.round(ch.data.datasets[h.datasetIndex].data[h.index].x[0] + 0.4);
+  const OPENS = {
+    chartPiecesPerConcert_bar: concertAt, chartFormsByYearCount: concertAt, chartComposersByYearCount: concertAt,
+    chartStraussVsNonStraussPct: concertAt, chartStraussVsNonStrauss: concertAt, chartNewVsRepeated: concertAt,
+    chartNewVsRepeatedByYearCount: freshAt, chartNewVsRepeatedByYearPct: freshAt,
+    chartPlayedByType: rowOf(formTarget), chartCatalogueByType: rowOf(formTarget), chartFormsByDecade: segment(formTarget),
+    chartComposerPerformancesAll: rowOf(composerTarget), chartComposerCatalogueAll: rowOf(composerTarget), chartComposersByDecade: segment(composerTarget),
+    chartMostRepeatedPieces: titled, chartReturns: titled,
+    chartConductors(ch, e, x, y) {
+      const name = row(ch, y), id = conductorId.get(name), h = near(ch, e, "nearest", { intersect: true });
+      if (!id) return null;
+      const year = h ? markYear(ch, h) : byYear.filter(c => Number(c.conductor_id) === id).pop().year;
+      return { year, card: { kind: "conductor", id } };
+    },
+    chartConcertHistory(ch, e, x, y) {
+      const label = row(ch, y);
+      if (label === undefined) return null;
+      const h = near(ch, e, "nearest", { intersect: true }), shown = Number(document.getElementById("concert-pick").value);
+      const here = byYear.find(c => c.year === shown), i = ids(here)[ch.data.labels.indexOf(label)];
+      const year = h ? markYear(ch, h) : shown;
+      return { year, card: { kind: "perf", pos: ids(byYear.find(c => c.year === year)).indexOf(i) + 1 } };
+    },
+    chartRankAppearances(ch, e, x, y) {
+      const a = ch.chartArea, h = x >= a.left && x <= a.right && y >= a.top && y <= a.bottom && ch.getElementsAtEventForMode(e, "nearest", { axis: "x", intersect: false }, true).find(k => k.datasetIndex === 0);
+      return h ? pieceTarget(ch.data.datasets[0].data[h.index].i) : null;
+    },
+    chartDanube(ch, e) {
+      const h = near(ch, e, "nearest", { intersect: true });
+      if (!h) return null;
+      const year = ch.data.datasets[0].data[h.index].x, c = byYear.find(k => k.year === year);
+      return { year, card: { kind: "perf", pos: ids(c).findIndex(i => /blauen Donau/.test(PIECE.get(i).piece)) + 1 } };
+    },
+  };
+  function everythingOpens() {
+    Object.entries(OPENS).forEach(([id, find]) => {
+      const cv = document.getElementById(id);
+      if (!cv) return;
+      const at = e => { const ch = window._charts[id]; return ch ? find(ch, e, e.offsetX, e.offsetY) : null; };
+      cv.addEventListener("mousemove", e => { cv.style.cursor = at(e) ? "pointer" : ""; });
+      cv.addEventListener("click", e => {
+        const ch = window._charts[id], legend = ch && ch.legend;                 // a tap on the legend hides a series, as always
+        if (legend && legend.options.display && e.offsetY >= legend.top && e.offsetY <= legend.bottom) return;
+        const target = at(e);
+        if (target) openFromChart(target);
+      });
+    });
+    document.getElementById("concert-more").parentNode.addEventListener("click", e => {
+      const b = e.target.closest("[data-open]");
+      if (b) openFromChart(JSON.parse(b.dataset.open));
+    });
+  }
+  const opens = (target, text) => `<button type="button" class="link" data-open="${escape(JSON.stringify(target))}">${text}</button>`;
+
   addEventListener("load", () => {
+    everythingOpens();
     concertPicker();
     choices("conductors-order", [["date", t("by date")], ["count", t("by number of concerts")]], conductorsInTime);
     perConcert("chartFormsByYearCount", FORMS, formOf);

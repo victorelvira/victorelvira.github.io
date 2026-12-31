@@ -345,7 +345,7 @@ sup.unconf { color: var(--lapiz); font-size: var(--fs-s); margin-left: 1px; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 #view-analysis .toc { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .toc a { font-size: var(--fs-s); text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--paper);
-  border-radius: var(--pill); padding: 4px 11px; }
+  border-radius: var(--pill); padding: 4px 10px; }
 .toc a:hover, .toc a:focus-visible { border-color: var(--gold); outline: none; }
 /* no outer card: every section is one full-width card, one reading column */
 #statsPane { padding: 0; }
@@ -383,6 +383,7 @@ sup.unconf { color: var(--lapiz); font-size: var(--fs-s); margin-left: 1px; }
 .stats.figures { grid-template-columns: repeat(4, 1fr); }
 .stats.figures small { display: block; font-size: var(--fs-s); color: var(--muted); }
 #statsPane .concert-more { margin: 12px 0 14px; line-height: 1.5; }
+.figures .link, .concert-more .link { font: inherit; color: var(--gold); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .c-numbers { font-size: var(--fs-s); margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .stats.figures { grid-template-columns: repeat(2, 1fr); } .pick-line { flex-wrap: wrap; } }
 .plot-chart.plot-squares { height: 350px; }   /* wide enough for the squares to be square */

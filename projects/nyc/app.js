@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.12.0";
-const BUILD_AT = "2026-12-31 16:28";
+const DATA_V = "1.12.1";
+const BUILD_AT = "2026-12-31 17:06";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -195,7 +195,23 @@ function closeCard() {
   if (state.pushedCard) { state.pushedCard = false; history.back(); return; }
   go(state.year, null, "replace");
 }
-window.addEventListener("popstate", () => { Object.assign(state, readHash()); render(); });
+window.addEventListener("popstate", () => {
+  Object.assign(state, readHash());
+  render();
+  // back from something opened in a chart: the same place of the analysis
+  if (state.view === "analysis" && analysisScroll !== null) { const y = analysisScroll; analysisScroll = null; setTimeout(() => window.scrollTo({ top: y, behavior: "instant" }), 60); }
+});
+// Opened from a chart (stats.js): a concert, a card, or the catalogue already searched. Going back returns to the chart.
+let analysisScroll = null;
+function openFromChart(target) {
+  analysisScroll = window.scrollY;
+  if (target.search) {
+    $("cat-search").value = target.search;
+    $("cat-search").dispatchEvent(new Event("input"));
+    showView("catalogue");
+  } else go(target.year, target.card || null);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 
 // --- the years: a grid to choose (one row per decade) and, on wide screens, the bars above it ------
 const textOn = hex => {          // dark ink on light colours, white on dark ones
@@ -1161,27 +1177,31 @@ var CHART_IDS = {
   chartNewVsRepeatedByYearPct: "pct", chartNewVsRepeated: "cumulative", chartDanube: "length", chartConcertHistory: "history",
 };
 // short, fixed names for the sections, so a shared link reads well: #analysis/strauss
-  const SECTION_IDS = [[/consist of/i, "programme"], [/conductor/i, "conductors"], [/polkas and waltzes/i, "forms"],
-    [/strauss family/i, "strauss"], [/composers have appeared/i, "composers"], [/pieces are often/i, "pieces"],
-    [/new pieces and repetitions/i, "new-pieces"], [/came back/i, "returns"],
-    [/one concert in numbers/i, "numbers"], [/blue danube/i, "danube"]];
+  const SECTION_IDS = [[/consist of/i, "programme", t("Programme")], [/conductor/i, "conductors", t("Conductors")], [/polkas and waltzes/i, "forms", t("Polkas and waltzes")],
+    [/strauss family/i, "strauss", t("Strauss")], [/composers have appeared/i, "composers", t("Composers")], [/pieces are often/i, "pieces", t("Most played")],
+    [/new pieces and repetitions/i, "new-pieces", t("New pieces")], [/came back/i, "returns", t("Comebacks")],
+    [/one concert in numbers/i, "numbers", t("One concert")], [/blue danube/i, "danube", t("The Blue Danube")]];
   // each section gets a readable id from its title ("strauss", "conductor"...), so #analysis/strauss is a link
   const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w.length > 3 && !/^(what|does|consist|about|which|only|have|that|this|from|over|time|year|years|concert|concerts|neujahrskonzert)$/.test(w)).slice(0, 2).join("-");
   const boxes = [...document.querySelectorAll("#statsPane .catalogue-panel > .row > * > .plot-box")];
   const used = new Set();
   $("analysis-toc").innerHTML = boxes.map((b, i) => {
+    let short = "";
     if (!b.id) {
       // by the English title (data-en once the page is translated), so the address is the same in every language
       const h = b.querySelector(".plot-title"), en = h && (h.dataset.en || h.textContent);
       const named = h && SECTION_IDS.find(([re]) => re.test(en));
+      short = named ? named[2] : "";
       let id = named ? named[1] : (h && slug(en)) || "section-" + (i + 1);
       while (used.has(id)) id += "-" + (i + 1);
       used.add(id);
       b.id = id;
     }
     const title = b.querySelector(".plot-title");
-    return title ? `<a href="#${b.id}" data-target="${b.id}">${esc(t((title.dataset.en || title.textContent).trim()))}</a>` : "";
+    if (!title) return "";
+    const full = t((title.dataset.en || title.textContent).trim());      // a short name in the index, the whole question on hover
+    return `<a href="#${b.id}" data-target="${b.id}" title="${esc(full)}">${esc(short || full)}</a>`;
   }).join("");
   // The introductions fold away by default, so the charts come first; one button opens each again.
   document.querySelectorAll("#statsPane .plot-desc").forEach(d => {
