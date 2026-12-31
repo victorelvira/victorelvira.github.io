@@ -147,6 +147,13 @@
   let gridTimes = [], gridDown = [], m2a = null;   // tiempos de rejilla (linea activa) y mapa MIDI->audio
   // colores por voz (canal MIDI): 0 = preludio; 1-4 = las cuatro voces de la fuga
   const VOICECOL = ['120,170,255', '120,220,160', '255,170,90', '225,130,235', '240,205,90', '255,110,140'];
+  // El preludio viene en un solo canal (voz 0). Lo partimos por manos con el Do central (60):
+  // grave = mano izquierda (cian), agudo = mano derecha (azul). El resto, color por voz.
+  const PRE_LH = '95,205,225', PRE_RH = '120,170,255', HAND_SPLIT = 60;
+  function voiceColor(v, pitch) {
+    if ((v || 0) === 0) return pitch >= HAND_SPLIT ? PRE_RH : PRE_LH;
+    return VOICECOL[v % VOICECOL.length];
+  }
   let BARS = [];                 // tiempos de inicio de cada compas (s)
   let BEATS = 4;                 // tiempos por compas
   let scrubMode = 'angle';       // como arrastrar segun la vista: 'angle' | 'x' | 'none'
@@ -375,7 +382,7 @@
       // color: por voz (canal) o azul proporcional a la altura (grave=oscuro, agudo=claro)
       const bgt = 0.3 + 0.7 * Math.min(1, Math.max(0, (p - MINP) / ((MAXP - MINP) || 1)));
       const FUT = wheelColor === 'voz'
-        ? VOICECOL[(NOTES[i].v || 0) % VOICECOL.length]
+        ? voiceColor(NOTES[i].v, p)
         : Math.round(120 * bgt) + ',' + Math.round(165 * bgt) + ',' + Math.round(255 * bgt);
       const PAST = '120,128,142';   // ya sonado: gris apagado ("agotado"), en ambos modos de color
       let r, col, rx, ry, alpha, glow = false;   // elipses verticales, mas pequenas
@@ -522,7 +529,7 @@
       const x = xOf(nt);
       const yC = yOf(p);
       const sounding = nt <= playT && playT < nt + d;
-      const hue = sounding ? '255,255,255' : VOICECOL[(NOTES[i].v || 0) % VOICECOL.length];  // color por voz
+      const hue = sounding ? '255,255,255' : voiceColor(NOTES[i].v, p);  // color por voz (preludio: por manos)
       // cola de sostenido: fina y tenue, recortada al area (evita barras kilometricas)
       const xs = Math.max(padL, x), xe = Math.min(padL + plotW, xOf(nt + d));
       if (xe > xs + 0.5) {
