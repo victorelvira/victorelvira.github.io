@@ -327,6 +327,65 @@
     oneConcert(ok(asked()) ? asked() : LAST);
   }
 
+  // 1b · the pieces of each conductor: how many, how many that nobody else has conducted here, and which ones they repeated
+  const nameOf = new Map(conductors.map(c => [Number(c.id), c.name])), who = c => nameOf.get(Number(c.conductor_id));
+  const conductedBy = new Map();                                                // piece -> the conductors who played it
+  byYear.forEach(c => ids(c).forEach(i => conductedBy.set(i, (conductedBy.get(i) || new Set()).add(who(c)))));
+  const repertoire = new Map();                                                 // conductor -> their concerts and pieces
+  byYear.forEach(c => { const r = repertoire.get(who(c)) || { years: [], times: new Map() }; repertoire.set(who(c), r); r.years.push(c.year);
+    new Set(ids(c)).forEach(i => r.times.set(i, (r.times.get(i) || 0) + 1)); });
+  const onlyOf = n => [...repertoire.get(n).times.keys()].filter(i => conductedBy.get(i).size === 1);
+  function conductorPieces() {
+    const rows = [...repertoire].map(([n, r]) => ({ n, all: r.times.size, only: onlyOf(n).length })).sort((a, b) => b.all - a.all);
+    draw("chartConductorPieces", {
+      type: "bar",
+      data: { labels: rows.map(r => r.n), datasets: [mine({ label: t("Nobody else has conducted them here"), data: rows.map(r => r.only), backgroundColor: GOLD, barPercentage: 0.8 }),
+        mine({ label: t("Others have too"), data: rows.map(r => r.all - r.only), backgroundColor: GREY, barPercentage: 0.8 })] },
+      options: { indexAxis: "y", layout: { padding: { right: 34 } }, interaction: { mode: "index", axis: "y", intersect: false },
+        scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true, ...names((n, ch) => (narrow(ch) ? n.split(" ").pop() : n)) } } },
+      plugins: [over((ctx, ch) => {
+        ctx.font = font(); ctx.textAlign = "left";
+        rows.forEach((r, k) => { if (ch.isDatasetVisible(0) && ch.isDatasetVisible(1)) ctx.fillText(r.all, ch.scales.x.getPixelForValue(r.all) + 6, ch.scales.y.getPixelForValue(k)); });
+      })],
+    });
+  }
+  const MOST = 15;
+  function oneConductor(name) {
+    const r = repertoire.get(name), only = onlyOf(name), repeated = [...r.times].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || PIECE.get(a[0]).piece.localeCompare(PIECE.get(b[0]).piece));
+    const box = document.getElementById("conductor-pick");
+    if (box.value !== name) box.value = name;
+    document.getElementById("conductor-figures").innerHTML = [[r.years.length, r.years.length === 1 ? t("concert") : t("concerts")], [r.times.size, t("different pieces")], [repeated.length, t("played more than once")], [only.length, t("only with this conductor")]]
+      .map(([v, text]) => `<div><b>${v}</b><span>${text}</span></div>`).join("");
+    const top = repeated.slice(0, MOST), rows = top.map(([i, n]) => ({ i, n, label: PIECE.get(i).piece }));
+    const cv = document.getElementById("chartConductorRepeats"), marks = mineToo => rows.flatMap(k => byYear.filter(c => (who(c) === name) === mineToo && ids(c).includes(k.i)).map(c => ({ y: k.label, x: [c.year - 0.4, c.year + 0.4] })));
+    cv.parentNode.hidden = !rows.length;
+    const share = document.querySelector('.share[data-chart="conductors/repeats"]');
+    if (share) share.parentNode.hidden = !rows.length;
+    cv.parentNode.style.height = `${rows.length * 22 + 70}px`;
+    const text = document.getElementById("readingConductorRepeats");
+    text.textContent = rows.length ? t(repeated.length > MOST ? "The {m} pieces {name} repeated most, of {n}. In green, the years with {name}; in grey, with the others. The number on the right counts the green ones." : "The pieces {name} conducted at more than one concert. In green, the years with {name}; in grey, with the others. The number on the right counts the green ones.", { name, m: MOST, n: repeated.length })
+      : r.years.length === 1 ? t("{name} has conducted one concert, {year}, so there is nothing repeated yet.", { name, year: r.years[0] }) : t("{name} has not repeated any piece.", { name });
+    if (rows.length) draw("chartConductorRepeats", {
+      type: "bar",
+      data: { labels: rows.map(k => k.label), datasets: [mine({ label: name, grouped: false, barThickness: 13, data: marks(true), backgroundColor: GREEN }), mine({ label: t("Others"), grouped: false, barThickness: 13, data: marks(false), backgroundColor: "#d9dbe2" })] },
+      options: { indexAxis: "y", layout: { padding: { right: 30 } }, scales: { x: yearAxis(), y: names(short) },
+        plugins: { tooltip: { callbacks: { title: x => (x[0] ? x[0].raw.y : ""), label: x => { const y = Math.round(x.raw.x[0] + 0.4); return `${y} · ${who(byYear.find(c => c.year === y))}`; } } } } },
+      plugins: [over((ctx, ch) => { ctx.font = font(); ctx.textAlign = "right"; rows.forEach((k, j) => ctx.fillText(k.n, ch.width - 4, ch.scales.y.getPixelForValue(j))); })],
+    });
+    const list = document.getElementById("conductor-only");
+    list.hidden = !only.length;
+    list.innerHTML = `<summary>${t("Only with {name}: {n}", { name: escape(name), n: only.length })}</summary><p>${only.sort((a, b) => PIECE.get(a).piece.localeCompare(PIECE.get(b).piece)).map(i => {
+      const y = r.years.find(k => ids(byYear.find(c => c.year === k)).includes(i));
+      return `${opens({ year: y, card: { kind: "perf", pos: ids(byYear.find(c => c.year === y)).indexOf(i) + 1 } }, escape(PIECE.get(i).piece))} (${y})`; }).join(" · ")}</p>`;
+  }
+  function conductorPicker() {
+    const box = document.getElementById("conductor-pick"), byCount = [...repertoire].sort((a, b) => b[1].years.length - a[1].years.length);
+    box.innerHTML = [...repertoire.keys()].sort((a, b) => a.split(" ").pop().localeCompare(b.split(" ").pop())).map(n => `<option>${escape(n)}</option>`).join("");
+    box.addEventListener("change", () => oneConductor(box.value));
+    document.getElementById("conductor-card").addEventListener("click", () => openFromChart({ year: repertoire.get(box.value).years.slice(-1)[0], card: { kind: "conductor", id: conductorId.get(box.value) } }));
+    oneConductor(byCount[0][0]);
+  }
+
   // Everything opens: a bar, a mark, a name on the axis. Each chart says what is under the pointer:
   // { year, card } or { search } for app.js openFromChart(), or null when there is nothing to open.
   const pieceTarget = i => ({ year: yearWith(c => c.program.piece_id.includes(i)), card: { kind: "piece", id: i } });
@@ -371,6 +430,15 @@
       const year = h ? markYear(ch, h) : byYear.filter(c => Number(c.conductor_id) === id).pop().year;
       return { year, card: { kind: "conductor", id } };
     },
+    chartConductorPieces: rowOf(name => ({ pick: name })),
+    chartConductorRepeats(ch, e, x, y) {
+      const label = row(ch, y);
+      if (label === undefined) return null;
+      const i = byTitle.get(label), h = near(ch, e, "nearest", { intersect: true });
+      if (!h) return pieceTarget(i);
+      const year = markYear(ch, h);
+      return { year, card: { kind: "perf", pos: ids(byYear.find(c => c.year === year)).indexOf(i) + 1 } };
+    },
     chartConcertHistory(ch, e, x, y) {
       const label = row(ch, y);
       if (label === undefined) return null;
@@ -400,10 +468,13 @@
         const ch = window._charts[id], legend = ch && ch.legend;                 // a tap on the legend hides a series, as always
         if (legend && legend.options.display && e.offsetY >= legend.top && e.offsetY <= legend.bottom) return;
         const target = at(e);
-        if (target) openFromChart(target);
+        if (target && target.pick) {
+          oneConductor(target.pick);
+          document.getElementById("conductor-pick").scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (target) openFromChart(target);
       });
     });
-    document.getElementById("concert-more").parentNode.addEventListener("click", e => {
+    document.getElementById("statsPane").addEventListener("click", e => {
       const b = e.target.closest("[data-open]");
       if (b) openFromChart(JSON.parse(b.dataset.open));
     });
@@ -414,6 +485,8 @@
     everythingOpens();
     concertPicker();
     choices("conductors-order", [["date", t("by date")], ["count", t("by number of concerts")]], conductorsInTime);
+    conductorPieces();
+    conductorPicker();
     perConcert("chartFormsByYearCount", FORMS, formOf);
     byDecade("chartFormsByDecade", FORMS, formOf);
     squares();

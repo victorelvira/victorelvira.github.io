@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.12.3";
-const BUILD_AT = "2026-12-31 17:31";
+const DATA_V = "1.13.0";
+const BUILD_AT = "2026-12-31 17:38";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -1172,7 +1172,7 @@ function setupViews() {
   // the index of the analysis: one link per section, built from the section titles
   // short names for each chart inside its section: #analysis/strauss/pct
 var CHART_IDS = {
-  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartPlayedByType: "played",
+  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartConductorPieces: "repertoire", chartConductorRepeats: "repeats", chartPlayedByType: "played",
   chartCatalogueByType: "catalogue", chartFormsByYearCount: "by-year",
   chartStraussVsNonStraussPct: "pct", chartStraussVsNonStrauss: "count", chartComposerPerformancesAll: "performances",
   chartComposerCatalogueAll: "catalogue", chartComposersByYearCount: "by-year",

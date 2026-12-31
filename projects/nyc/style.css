@@ -379,7 +379,14 @@ sup.unconf { color: var(--lapiz); font-size: var(--fs-s); margin-left: 1px; }
 #statsPane .why p { margin: 8px 0 0; }
 .pick-line { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 #statsPane .pick-line .plot-title { font-size: var(--fs-l); font-weight: 700; }
-#concert-pick { font: 700 var(--fs-l)/1.2 var(--f-body); color: var(--gold); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 3px 8px; }
+#concert-pick, #conductor-pick { font: 700 var(--fs-l)/1.2 var(--f-body); color: var(--gold); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 3px 8px; }
+#statsPane .plot-title.sub { margin: 30px 0 10px; }
+#statsPane .plot-title.sub ~ .pick-line { margin-top: 26px; }
+#conductor-pick { max-width: 100%; }
+#conductor-figures { margin-bottom: 14px; }
+.only-theirs { margin-top: 12px; font-size: var(--fs-m); }
+.only-theirs summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+.only-theirs p { line-height: 1.7; }
 .stats.figures { grid-template-columns: repeat(4, 1fr); }
 .stats.figures small { display: block; font-size: var(--fs-s); color: var(--muted); }
 #statsPane .concert-more { margin: 12px 0 14px; line-height: 1.5; }
