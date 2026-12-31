@@ -225,7 +225,7 @@ var i18n_es = {
   "Vienna Boys' Choir": "Niños Cantores de Viena",
   "Vienna Philharmonic": "Filarmónica de Viena",
   "Vienna Philharmonic page": "página de la Filarmónica de Viena",
-  "Vienna Philharmonic · every concert since 1939": "Filarmónica de Viena · todos los conciertos desde 1939",
+  "Vienna Philharmonic · every concert, every piece": "Filarmónica de Viena · todos los conciertos, todas las obras",
   "Vienna version": "Versión de Viena",
   "Views": "Vistas",
   "Waltz": "Vals",
