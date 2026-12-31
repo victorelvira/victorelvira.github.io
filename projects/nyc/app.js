@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.12.2";
-const BUILD_AT = "2026-12-31 17:18";
+const DATA_V = "1.12.3";
+const BUILD_AT = "2026-12-31 17:31";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -76,12 +76,15 @@ const METRICS = {
   beyond: { label: t("Beyond Strauss"), kind: "seq", unit: t("% by composers outside the Strauss family"),
     value: c => Math.round(100 * c.program.piece_id.filter(p => !/Strau(ß|ss)/.test(PIECE.get(p).composer)).length / c.program.piece_id.length) },
   // minutes of music on the official disc, only where the disc has every piece of that concert
-  duration: { label: t("Duration"), kind: "seq", unit: t("minutes on the official recording (applause included)"),
+  duration: { label: t("Duration"), kind: "seq", unit: t("minutes on the audio disc (applause included)"),
     value: c => concertMinutes(c) },
 };
-// The whole concert's length, from the track lengths of the confirmed disc; null when the disc lacks any piece.
+// The whole concert's length, from the track lengths of the confirmed disc; null when the disc lacks any piece
+// or is a DVD: those leave more applause in every track (same concert of 2019: 11:23 on DVD, 10:38 on CD).
 // (recordings.js is loaded before this file; REC is defined further down, so it is read here directly.)
+const onDvd = year => typeof recordings === "object" && (recordings.discs[year] || {}).format === "DVD";
 function concertMinutes(c) {
+  if (onDvd(c.year)) return null;
   const d = ((typeof recordings === "object" ? recordings.durations : {}) || {})[c.year];
   if (!d) return null;
   const n = c.program.piece_id.length;
@@ -120,7 +123,7 @@ function colourOf(c) {
 function tipOf(c) {
   const m = METRICS[colourBy];
   const d = (META[c.year] || {}).date;
-  return `${c.year}${d && !d.endsWith("-01-01") ? ` (${dateOf(c.year)})` : ""} · ${conductorOf(c).name}` + (m.kind === "seq" ? (m.value(c) === null ? " · " + t("no complete recording")
+  return `${c.year}${d && !d.endsWith("-01-01") ? ` (${dateOf(c.year)})` : ""} · ${conductorOf(c).name}` + (m.kind === "seq" ? (m.value(c) === null ? " · " + (onDvd(c.year) ? t("only on DVD, with more applause: not compared") : t("no complete recording"))
     : ` · ${m.value(c)}${colourBy === "beyond" ? "%" : colourBy === "duration" ? " min" : ""} ${colourBy === "duration" ? t("on the official disc") : m.label.toLowerCase()}`) : "");
 }
 
@@ -276,7 +279,7 @@ function drawLegend() {
     $("strip-legend").innerHTML = `<span class="ramp-l">${lo}${pct}</span>
       <span class="ramp" style="background:linear-gradient(90deg,${RAMP.join(",")})"></span>
       <span class="ramp-l">${hi}${pct}</span><span>${esc(t("{unit} per concert, encores included", { unit: m.unit }))}</span>
-      ${colourBy === "duration" ? `<span><b style="background:${NO_VALUE}"></b>${t("no complete recording ({n} concerts)", { n: CONCERTS.filter(c => concertMinutes(c) === null).length })}</span>` : ""}`;
+      ${colourBy === "duration" ? `<span><b style="background:${NO_VALUE}"></b>${t("incomplete, DVD or no recording ({n} concerts)", { n: CONCERTS.filter(c => concertMinutes(c) === null).length })}</span>` : ""}`;
   }
 }
 const WIDE = matchMedia("(min-width: 1180px)");
@@ -810,7 +813,7 @@ function pieceCard(pid, c, pos) {
         <dt>${t("Place")}</dt><dd>${where}</dd>
         <dt>${t("Source")}</dt><dd>${lineSource(c, pos)}</dd>
         <dt>${t("History")}</dt><dd>${idx === 0 ? t("first time at the New Year's Concert") : t("{nth} time; previously {year}", { nth: ordinal(idx + 1, true), year: prev }) + (c.year - prev >= BACK_AFTER ? t(", {n} years before", { n: c.year - prev }) : "")}</dd>
-        ${durationOf(c.year, pos) ? `<dt>${t("Recording")}</dt><dd>${mmss(durationOf(c.year, pos))} · <a href="${esc(REC.discs[c.year].url)}" target="_blank" rel="noopener">${esc(REC.discs[c.year].title)}</a></dd>` : ""}
+        ${durationOf(c.year, pos) ? `<dt>${t("Recording")}</dt><dd>${mmss(durationOf(c.year, pos))}${onDvd(c.year) ? " (DVD)" : ""} · <a href="${esc(REC.discs[c.year].url)}" target="_blank" rel="noopener">${esc(REC.discs[c.year].title)}</a></dd>` : ""}
       </dl>
       ${disagreementHtml(c.year, pos)}
 `;
@@ -827,10 +830,11 @@ function pieceCard(pid, c, pos) {
     <div class="stats"><div><b>${years.length}</b><span>${t("concerts")}</span></div><div><b>${years[0]}</b><span>${t("first played")}</span></div><div><b>${gap.n || "–"}</b><span>${gap.n ? t("years away, {a}–{b}", { a: gap.a, b: gap.b }) : t("longest absence")}</span></div></div>
     ${repeatsNote(plays)}
     ${(() => {
-      const ds = plays.map(x => durationOf(x.year, x.pos)).filter(Boolean).sort((a, b) => a - b);
+      const timed = plays.filter(x => durationOf(x.year, x.pos)), audio = timed.filter(x => !onDvd(x.year));   // DVDs only when there is nothing else
+      const ds = (audio.length ? audio : timed).map(x => durationOf(x.year, x.pos)).sort((a, b) => a - b);
       if (!ds.length) return "";
       const med = ds[Math.floor(ds.length / 2)];
-      return `<p class="repeat-note">${t(ds.length > 1 ? "Typical length {len} (median of {n} recorded performances, from {lo} to {hi}). Track length on the official disc, applause included." : "Typical length {len} (one recorded performance). Track length on the official disc, applause included.", { len: mmss(med), n: ds.length, lo: mmss(ds[0]), hi: mmss(ds[ds.length - 1]) })}</p>`;
+      return `<p class="repeat-note">${t(ds.length > 1 ? "Typical length {len} (median of {n} recorded performances, from {lo} to {hi}). Track length on the official disc, applause included." : "Typical length {len} (one recorded performance). Track length on the official disc, applause included.", { len: mmss(med), n: ds.length, lo: mmss(ds[0]), hi: mmss(ds[ds.length - 1]) })}${timed.some(x => onDvd(x.year)) ? " " + (audio.length ? t("The DVDs leave more applause and are not counted here.") : t("It is from a DVD, which leaves more applause.")) : ""}</p>`;
     })()}
     <h3>${t("Every performance")} ${orderButton()}</h3>
     <table class="ctable"><thead><tr><th>${t("Year")}</th><th>${t("Conductor")}</th><th title="${t("Its place in that year's programme")}">${t("Position")}</th><th class="n">${t("Length")}</th></tr></thead><tbody>${ordered(plays).map(x => {
@@ -842,7 +846,7 @@ function pieceCard(pid, c, pos) {
       return `<tr${isHere ? ' class="here"' : ""}><td><button type="button" class="link" data-year="${x.year}" data-pos="${x.pos}">${x.year}</button></td>
         <td>${esc(conductorOf(cc).name)}${extra ? `<span class="sub">${extra}</span>` : ""}</td>
         <td>${enc ? t("encore {i} of {n}", { i: x.pos - n, n: cc.program.piece_id.length - n }) : t("{i} of {n}", { i: x.pos, n })}</td>
-        <td class="n">${durationOf(x.year, x.pos) ? mmss(durationOf(x.year, x.pos)) : "–"}</td></tr>`;
+        <td class="n">${durationOf(x.year, x.pos) ? (onDvd(x.year) ? `<small class="dvd">DVD</small> ` : "") + mmss(durationOf(x.year, x.pos)) : "–"}</td></tr>`;
     }).join("")}</tbody></table>
     ${video}
     ${ext.length ? `<div class="ext">${ext.join("")}</div>` : ""}
