@@ -178,6 +178,9 @@ body.resizing { user-select: none; cursor: col-resize; }
 .prog-order:hover, .prog-order:focus-within { color: var(--gold); }
 .prog-order select { position: absolute; inset: -8px 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }   /* 16px: a phone does not zoom in */
 .part h3.by-comp { margin: var(--sp-4) 0 var(--sp-1); font: 600 var(--fs-m)/1.3 var(--f-body); color: var(--c-composer); }
+.order-note { margin: var(--sp-2) 0 0; font-size: var(--fs-s); line-height: 1.35; color: var(--muted); }
+.part h3.no-year { margin: var(--sp-4) 0 var(--sp-1); font: 600 var(--fs-m)/1.3 var(--f-body); color: var(--muted); }
+.prog .row .p-year { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .part h3.by-comp .part-src { font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
 .part h3.by-comp .amp { color: var(--muted); font-weight: 400; }
 .part h3.by-comp .k-comp:hover, .part h3.by-comp .k-comp:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }

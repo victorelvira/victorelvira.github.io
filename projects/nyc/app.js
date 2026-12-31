@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.10.6";
-const BUILD_AT = "2026-12-31 00:04";
+const DATA_V = "1.11.0";
+const BUILD_AT = "2026-12-31 13:04";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -480,13 +480,26 @@ function partSource(c, part) {
   return bits.length ? ` <span class="part-src">· ${esc(bits.join(" · "))}</span>` : "";
 }
 // The programme can be read in another order: as played (always the first view), by how many times each piece
-// has been played, or by composer. It lasts while the page is open; it is not part of the link.
+// has been played, by composer, or by the year of the music. It lasts while the page is open; it is not part of the link.
 let progOrder = "programme";
 // One quiet phrase at the right of the heading; the list opens on it (a real select, invisible on top).
 function orderPicker() {
-  const options = { programme: t("in concert order"), most: t("most played first"), least: t("rarest first"), composer: t("by composer") };
+  const options = { programme: t("in concert order"), most: t("most played first"), least: t("rarest first"), composer: t("by composer"), year: t("oldest first") };
   return `<label class="prog-order"><span>${options[progOrder]}</span><select aria-label="${t("Order of the programme")}">${Object.entries(options).map(([k, v]) =>
     `<option value="${k}"${k === progOrder ? " selected" : ""}>${v}</option>`).join("")}</select></label>`;
+}
+// The year of a piece, with what that year is when the source says so (data/ids/pieces_years.csv)
+function yearOf(p) {
+  const what = { composed: t("Composed in {year}", { year: p.year }), premiere: t("First performed in {year}", { year: p.year }),
+    published: t("Published in {year}", { year: p.year }) }[p.year_kind] || t("Dated {year}; the source does not say if composed, performed or published", { year: p.year });
+  return `<span class="p-year" title="${esc(what)}">${p.year}</span>`;
+}
+// Oldest first; the pieces whose year is not known go last, under a heading of their own
+function byYear(c, positions, rows) {
+  const y = pos => PIECE.get(c.program.piece_id[pos - 1]).year;
+  const known = positions.filter(y).sort((a, b) => y(a) - y(b) || a - b), rest = positions.filter(pos => !y(pos));
+  return `<p class="order-note">${t("Year of composition or, when it is not known, of the first performance or publication.")}</p>${rows(known, true)}`
+    + (rest.length ? `<h3 class="no-year">${t("Year not known")}</h3>${rows(rest, true)}` : "");
 }
 // "Johann Strauß II." -> "strauss johann ii": by surname, then first name, then I. / II. / Jr. / Sr.
 function surnameKey(name) {
@@ -571,7 +584,7 @@ function drawConcert() {
     const typeOn = k && k.kind === "type" && k.id === p.type;
     return `<li class="row${rowMatches(k, pos, p) ? " hl" : ""}" tabindex="0" data-pos="${pos}" data-form="${esc(p.type || "")}" data-cids="${namesOf(p).map(n => cidOf(p, n)).join(" ")}">
         <span class="n">${pos}</span><span class="t">${esc(title)}${op ? ` <span class="op">${esc(op)}</span>` : ""}${pieceAside(c, pos)}${bis && pos > n ? ` <span class="tag tag-bis">${t("encore")}</span>` : ""}</span>
-        <span class="sub">${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${wide(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
+        <span class="sub">${progOrder === "year" && p.year ? yearOf(p) : ""}${grouped ? "" : namesOf(p).map(n => { const id = NAME2ID.get(n) ?? p.composer_id; return `<button type="button" class="chip k k-comp${k && k.kind === "composer" && k.id === id ? " on" : ""}" data-cid="${id}">${esc(n)}</button>${composerAside(c, n)}`; }).join(" ")}${p.type && p.type !== "Unknown" ? `<button type="button" class="chip k k-type${typeOn ? " on" : ""}" data-type="${esc(p.type)}">${wide(shown(p.type))}</button>` : ""}${noteAside(c, pos)}</span>
       </li>`;
   };
   const all = c.program.piece_id.map((_, x) => x + 1);
@@ -586,6 +599,7 @@ function drawConcert() {
     const dir = progOrder === "most" ? -1 : 1;
     html += `<section class="part">${head(t("Programme"), true)}${progOrder === "composer"
       ? composerGroups(c, all).map(g => `<h3 class="by-comp">${groupHead(g, c)}</h3>${rows(g.list, true, true)}`).join("")
+      : progOrder === "year" ? byYear(c, all, rows)
       : rows([...all].sort((x, y) => dir * (count(x) - count(y)) || x - y), true)}</section>`;
   }
   $("concert").innerHTML = html;

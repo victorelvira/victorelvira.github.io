@@ -16,7 +16,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Abschieds-Rufe_Walzer,_Op.179_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1856,
+    "year_kind": ""
   },
   {
     "piece": "Accelerationen, op. 234",
@@ -34,7 +36,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Accellerationen_Walzer,_Op.234_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1860,
+    "year_kind": ""
   },
   {
     "piece": "Albion-Polka, op. 102",
@@ -52,7 +56,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Albion-Polka,_Op.102_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1851,
+    "year_kind": ""
   },
   {
     "piece": "Alexandrinen-Polka, op. 198",
@@ -70,7 +76,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Alexandrinen-Polka,_Op.198_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1857,
+    "year_kind": ""
   },
   {
     "piece": "Alice-Polka, op. 238",
@@ -124,7 +132,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Amazonen-Polka, op. 9",
@@ -142,7 +152,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Amazonen-Polka,_Op.9_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1845,
+    "year_kind": ""
   },
   {
     "piece": "An der Elbe, op. 477",
@@ -160,7 +172,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/An_der_Elbe,_Op.477_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1897,
+    "year_kind": "composed"
   },
   {
     "piece": "An der schönen blauen Donau (The Blue Danube), op. 314",
@@ -178,7 +192,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/An_der_sch%C3%B6nen_blauen_Donau%2C_Op.314_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Angelica-Polka, op. 123",
@@ -196,7 +212,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Annen-Polka, op. 117",
@@ -214,7 +232,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Annen-Polka%2C_Op.117_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1852,
+    "year_kind": ""
   },
   {
     "piece": "Aquarellen, op. 258",
@@ -232,7 +252,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aquarellen,_Op.258_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1869,
+    "year_kind": "premiere"
   },
   {
     "piece": "Arm in Arm, op. 215",
@@ -250,7 +272,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Arm_in_Arm,_Op.215_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Auf Ferienreisen, op. 133",
@@ -268,7 +292,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Auf_Ferienreisen,_Op.133_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1863,
+    "year_kind": ""
   },
   {
     "piece": "Auf der Jagd, op. 373",
@@ -286,7 +312,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Auf_der_Jagd,_Op.373_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1875,
+    "year_kind": "composed"
   },
   {
     "piece": "Auf und davon, op. 73",
@@ -322,7 +350,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Auf_zum_Tanze%21,_Op.436_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1888,
+    "year_kind": "premiere"
   },
   {
     "piece": "Auf's Korn! Bundes-Schützenmarsch, op. 478",
@@ -340,7 +370,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aufs_Korn%21,_Op.478_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1898,
+    "year_kind": "composed"
   },
   {
     "piece": "Aufforderung zum Tanz, op. 65, orch. Berlioz",
@@ -358,7 +390,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aufforderung_zum_Tanze,_Op.65_(Weber,_Carl_Maria_von)"
     },
     "composer_id": 3,
-    "type": "Rondo"
+    "type": "Rondo",
+    "year": 1819,
+    "year_kind": "composed"
   },
   {
     "piece": "Augensprache, op. 119",
@@ -376,7 +410,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Augensprache,_Op.119_(Strauss,_Eduard)"
     },
     "composer_id": 7,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1875,
+    "year_kind": "published"
   },
   {
     "piece": "Aurora-Polka, op. 165",
@@ -394,7 +430,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aurora-Polka,_Op.165_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1855,
+    "year_kind": ""
   },
   {
     "piece": "Aus Wiener Art",
@@ -430,7 +468,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aus_den_Bergen_Walzer,_Op.292_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1864,
+    "year_kind": ""
   },
   {
     "piece": "Aus der Ferne, op. 270",
@@ -448,7 +488,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Aus_der_Ferne,_Op.270_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Ausser Rand und Band, op. 168",
@@ -466,7 +508,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ausser_Rand_und_Band,_Op.168_(Strauss,_Eduard)"
     },
     "composer_id": 7,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1878,
+    "year_kind": "published"
   },
   {
     "piece": "Bad’ner Mad’ln (Girls of Baden), op. 257",
@@ -484,7 +528,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Bad'ner_Mad'ln_Walzer,_Op.257_(Komz%C3%A1k_II,_Karel)"
     },
     "composer_id": 29,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1898,
+    "year_kind": "published"
   },
   {
     "piece": "Bahn frei! (Clear the Track!), op. 45",
@@ -538,7 +584,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Banditen-Galopp,_Op.378_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1877,
+    "year_kind": "composed"
   },
   {
     "piece": "Bauern-Polka, op. 276",
@@ -556,7 +604,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Bauern-Polka,_Op.276_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1863,
+    "year_kind": "premiere"
   },
   {
     "piece": "Bei uns z'Haus (f. Männerchor u. Orch. ) , op. 361",
@@ -574,7 +624,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Bei_uns_z'Haus,_Op.361_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1873,
+    "year_kind": ""
   },
   {
     "piece": "Beliebte Annen-Polka, op. 137",
@@ -592,7 +644,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Annen-Polka,_Op.137_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1842,
+    "year_kind": "composed"
   },
   {
     "piece": "Bitte schön! Polka française, op. 372",
@@ -610,7 +664,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Bitte_sch%C3%B6n,_Op.372_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1875,
+    "year_kind": ""
   },
   {
     "piece": "Bluette, op. 271",
@@ -628,7 +684,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Bluette-Polka,_Op.271_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Blumenfest (Flower Festival) Polka, op. 111",
@@ -646,7 +704,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Blumenfest-Polka,_Op.111_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1852,
+    "year_kind": ""
   },
   {
     "piece": "Bouquet Polka, op. 188",
@@ -682,7 +742,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Brautschau,_Op.417_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1885,
+    "year_kind": "premiere"
   },
   {
     "piece": "Brennende Liebe, op. 129",
@@ -700,7 +762,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Brennende_Liebe,_Op.129_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Buchstaben, op. 252",
@@ -718,7 +782,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Cachucha - Galopp, op. 97",
@@ -736,7 +802,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Cachucha-Galopp,_Op.97_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1837,
+    "year_kind": "published"
   },
   {
     "piece": "Carmen-Quadrille, op. 134",
@@ -772,7 +840,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Carnevals-Botschafter_Walzer,_Op.270_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1862,
+    "year_kind": "composed"
   },
   {
     "piece": "Caroline Gallop, op. 21",
@@ -808,7 +878,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Caroussel-Marsch,_Op.133_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Carrière, op. 200",
@@ -826,7 +898,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Champagner-Galopp, op. 14",
@@ -844,7 +918,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Champagne_Galop,_Op.14_(Lumbye,_Hans_Christian)"
     },
     "composer_id": 16,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1845,
+    "year_kind": "composed"
   },
   {
     "piece": "Champagner-Polka, op. 211",
@@ -862,7 +938,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Champagner-Polka,_Op.211_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Chineser-Galopp, op. 20",
@@ -880,7 +958,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Chineser-Galoppe,_Op.20_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1829,
+    "year_kind": "published"
   },
   {
     "piece": "Csárdás aus \"Ritter Pásmán\", op. 441",
@@ -898,7 +978,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ritter_P%C3%A1sm%C3%A1n,_Op.441_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Csárdás"
+    "type": "Csárdás",
+    "year": 1892,
+    "year_kind": "premiere"
   },
   {
     "piece": "Cupido, op. 81",
@@ -952,7 +1034,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Debut-Quadrille,_Op.2_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1844,
+    "year_kind": ""
   },
   {
     "piece": "Delirien (Deliriums), op. 212",
@@ -970,7 +1054,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Deliren,_Op.212_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Demolirer-Polka (Demolition Men's Polka), op. 269",
@@ -988,7 +1074,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Demolierer-Polka%2C_Op.269_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Der Carneval in Paris, op. 100",
@@ -1006,7 +1094,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Der_Carneval_in_Paris,_Op.100_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1838,
+    "year_kind": "published"
   },
   {
     "piece": "Der Kobold, op. 226",
@@ -1024,7 +1114,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Der_Kobold,_Op.226_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Deutsche Grüsse, op. 191",
@@ -1042,7 +1134,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Deutscher Tanz C-Dur, KV 605 Nr. 3, \"Die Schlittenfahrt\"",
@@ -1078,7 +1172,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Bajadere,_Op.351_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1871,
+    "year_kind": ""
   },
   {
     "piece": "Die Emancipirte, op. 282",
@@ -1096,7 +1192,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1870,
+    "year_kind": ""
   },
   {
     "piece": "Die Extravaganten, op. 205",
@@ -1114,7 +1212,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Extravaganten_Walzer,_Op.205_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Die Fledermaus, \"Klänge der Heimat\" (Csárdás)",
@@ -1132,7 +1232,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Csárdás"
+    "type": "Csárdás",
+    "year": 1874,
+    "year_kind": "premiere"
   },
   {
     "piece": "Die Hochquelle, op. 114",
@@ -1168,7 +1270,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Libelle,_Op.204_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Die Mozartisten, op.196",
@@ -1204,7 +1308,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Die Pariserin, op. 238",
@@ -1222,7 +1328,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Pariserin,_Op.238_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1860,
+    "year_kind": "premiere"
   },
   {
     "piece": "Die Perle von Iberien, Zigeunertanz",
@@ -1240,7 +1348,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 26,
-    "type": "Other dances"
+    "type": "Other dances",
+    "year": 1902,
+    "year_kind": ""
   },
   {
     "piece": "Die Publizisten, op. 321",
@@ -1258,7 +1368,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Publicisten,_Op.321_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Die Schwebende, op. 110",
@@ -1276,7 +1388,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Die Schwätzerin, op. 144",
@@ -1294,7 +1408,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1863,
+    "year_kind": ""
   },
   {
     "piece": "Die Schönbrunner, op. 200",
@@ -1330,7 +1446,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Die Soubrette, op. 109",
@@ -1348,7 +1466,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Soubrette,_Op.109_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1861,
+    "year_kind": "composed"
   },
   {
     "piece": "Die Spinnerin, op. 192",
@@ -1366,7 +1486,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Die Tänzerin (The Dancer), op. 227",
@@ -1420,7 +1542,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 32,
-    "type": "Opera excerpt"
+    "type": "Opera excerpt",
+    "year": 1849,
+    "year_kind": "premiere"
   },
   {
     "piece": "Die tanzende Muse, op. 266",
@@ -1438,7 +1562,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_tanzende_Muse,_Op.266_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1869,
+    "year_kind": "premiere"
   },
   {
     "piece": "Diplomaten-Polka, op. 448",
@@ -1456,7 +1582,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1893,
+    "year_kind": "premiere"
   },
   {
     "piece": "Donauweibchen, op. 427",
@@ -1474,7 +1602,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Donauweibchen,_Op.427_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1888,
+    "year_kind": "composed"
   },
   {
     "piece": "Dorfschwalben aus Österreich (Village Swallows from Austria), op. 164",
@@ -1492,7 +1622,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Dorfschwalben_aus_%C3%96sterreich,_Op.164_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1864,
+    "year_kind": ""
   },
   {
     "piece": "Du und Du, op. 367",
@@ -1510,7 +1642,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Du_und_Du,_Op.367_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1874,
+    "year_kind": ""
   },
   {
     "piece": "Dynamiden, op. 173",
@@ -1528,7 +1662,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Geheime_Anziehungskr%C3%A4fte,_Op.173_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1865,
+    "year_kind": "premiere"
   },
   {
     "piece": "Egyptischer Marsch (Egyptian March), op. 335",
@@ -1546,7 +1682,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/%C3%84gyptischer_Marsch,_Op.335_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Ein Herz, ein Sinn, op. 323",
@@ -1564,7 +1702,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ein_Herz_und_ein_Sinn,_Op.323_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Eingesendet (Letters to the Editor), op. 240",
@@ -1582,7 +1722,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Einleitung zum III. Akt Lohengrin",
@@ -1600,7 +1742,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 35,
-    "type": "Prelude"
+    "type": "Prelude",
+    "year": 1850,
+    "year_kind": "premiere"
   },
   {
     "piece": "Einzugs-Galopp, op. 35",
@@ -1618,7 +1762,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Einzugs-Galopp,_Op.35_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1831,
+    "year_kind": "published"
   },
   {
     "piece": "Eisblume (Ice Flower), op. 55 (Arr. W. Dörner)",
@@ -1672,7 +1818,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Electrisch",
@@ -1708,7 +1856,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Electrophor-Polka,_Op.297_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Elektro-magnetische Polka, op. 110",
@@ -1726,7 +1876,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Elektro-magnetische_Polka,_Op.110_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1852,
+    "year_kind": ""
   },
   {
     "piece": "Elfenreigen (Dance of the Elves)",
@@ -1762,7 +1914,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Elisen-Polka,_Op.151_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1854,
+    "year_kind": ""
   },
   {
     "piece": "Emperor Waltz, op. 437",
@@ -1780,7 +1934,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Kaiser-Walzer,_Op.437_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1889,
+    "year_kind": "composed"
   },
   {
     "piece": "Entr'acte Valse",
@@ -1816,7 +1972,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1885,
+    "year_kind": "premiere"
   },
   {
     "piece": "Entweder - oder!, op. 403",
@@ -1834,7 +1992,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Entweder-Oder!,_Op.403_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1882,
+    "year_kind": "premiere"
   },
   {
     "piece": "Erinnerungen an Ernst oder: Der Carneval in Venedig, Fantasie, op. 126",
@@ -1888,7 +2048,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Es_war_so_wundersch%C3%B6n,_Op.467_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1896,
+    "year_kind": "premiere"
   },
   {
     "piece": "Espana, op. 236",
@@ -1906,7 +2068,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Espa%C3%B1a,_Op.236_(Waldteufel,_Emile)"
     },
     "composer_id": 38,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1886,
+    "year_kind": "published"
   },
   {
     "piece": "Estudiantina-Polka aus dem Ballett \"Die Perle von Iberien\"",
@@ -1924,7 +2088,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Perle_von_Iberien_(Hellmesberger_Jr.%2C_Joseph)"
     },
     "composer_id": 26,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1902,
+    "year_kind": ""
   },
   {
     "piece": "Etwas Kleines, op. 190",
@@ -1942,7 +2108,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Etwas_Kleines,_Op.190_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1857,
+    "year_kind": ""
   },
   {
     "piece": "Eva-Walzer (Eva Waltz), nach Motiven aus \"Ritter Pásmán\"",
@@ -1960,7 +2128,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1892,
+    "year_kind": "premiere"
   },
   {
     "piece": "Explosions-Polka, op. 43",
@@ -1978,7 +2148,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Explosions-Polka,_Op.43_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1847,
+    "year_kind": "composed"
   },
   {
     "piece": "Express, op. 311",
@@ -1996,7 +2168,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Express-Polka,_Op.311_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Extempore, op. 241",
@@ -2050,7 +2224,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fata_Morgana,_Op.330_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Fatinitza March",
@@ -2068,7 +2244,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fatinitza_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "March"
+    "type": "March",
+    "year": 1876,
+    "year_kind": "premiere"
   },
   {
     "piece": "Favorit-Polka, op. 201",
@@ -2104,7 +2282,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fesche_Geister,_Op.75_(Strauss,_Eduard)"
     },
     "composer_id": 7,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1871,
+    "year_kind": "composed"
   },
   {
     "piece": "Fest-Marsch (Festival March), op. 452",
@@ -2122,7 +2302,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fest-Marsch,_Op.452_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1893,
+    "year_kind": ""
   },
   {
     "piece": "Feuerfest!, op. 269",
@@ -2140,7 +2322,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Feuerfest%21,_Op.269_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Figaro-Polka, op. 320",
@@ -2158,7 +2342,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Figaro-Polka%2C_Op.320_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Flattergeister, op. 62",
@@ -2176,7 +2362,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Fledermaus-Quadrille, op. 363",
@@ -2194,7 +2382,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fledermaus-Quadrille,_Op.363_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1874,
+    "year_kind": "composed"
   },
   {
     "piece": "For ever, op. 193",
@@ -2212,7 +2402,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/For_Ever,_Op.193_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Frauenherz, op.166",
@@ -2230,7 +2422,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Frauenherz,_Op.166_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1864,
+    "year_kind": "premiere"
   },
   {
     "piece": "Frauenwürde, op. 277",
@@ -2248,7 +2442,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Frauenw%C3%BCrde,_Op.277_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1870,
+    "year_kind": "premiere"
   },
   {
     "piece": "Frederica-Polka, op. 239",
@@ -2302,7 +2498,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Freikugeln,_Op.326_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Freuden-Grüsse, op. 128",
@@ -2320,7 +2518,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Freudengr%C3%BCsse_Walzer,_Op.128_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Freuet euch des Lebens (Enjoy Life), op.340",
@@ -2338,7 +2538,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Freut_euch_des_Lebens,_Op.340_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1870,
+    "year_kind": ""
   },
   {
     "piece": "Frisch heran!, op. 386",
@@ -2356,7 +2558,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Frisch_Heran%21,_Op.386_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1880,
+    "year_kind": "premiere"
   },
   {
     "piece": "Frühlingsstimmen (Voices of Spring), op. 410",
@@ -2374,7 +2578,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Fr%C3%BChlingsstimmen%2C_Op.410_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1883,
+    "year_kind": ""
   },
   {
     "piece": "Furioso Polka, op. 260",
@@ -2392,7 +2598,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Furioso-Polka,_Op.260_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Furioso-Galopp nach Liszts Motiven, op. 114",
@@ -2410,7 +2618,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Furioso-Galopp,_Op.114_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1840,
+    "year_kind": "published"
   },
   {
     "piece": "Für die ganze Welt",
@@ -2446,7 +2656,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Entr'acte"
+    "type": "Entr'acte",
+    "year": 1893,
+    "year_kind": "premiere"
   },
   {
     "piece": "Galopp und 8 Ecossaises aus op. 49, D735",
@@ -2482,7 +2694,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Gavotte",
@@ -2518,7 +2732,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Gedankenflug_Walzer,_Op.215_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Gitana-Galopp, op. 108, instr. v. Max Schönherr",
@@ -2536,7 +2752,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Gitana-Galopp,_Op.108_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1839,
+    "year_kind": "published"
   },
   {
     "piece": "Glocken-Polka mit Galopp aus dem Ballett Excelsior",
@@ -2644,7 +2862,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Harlekin-Polka,_Op.48_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Haute-volée-Polka, op. 155",
@@ -2662,7 +2882,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Haute_vol%C3%A9e-Polka,_Op.155_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1854,
+    "year_kind": ""
   },
   {
     "piece": "Heinzelmännchen",
@@ -2698,7 +2920,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1870,
+    "year_kind": ""
   },
   {
     "piece": "Heldengedichte, op. 87",
@@ -2716,7 +2940,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Heldengedichte,_Op.87_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1860,
+    "year_kind": ""
   },
   {
     "piece": "Helena Quadrille, op. 14",
@@ -2752,7 +2978,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Hellenen-Polka,_Op.203_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Hereinspaziert! Walzer aus der Operette \"Der Schätzmeister\", op. 518",
@@ -2770,7 +2998,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Herrreinspaziert%21,_Op.518_(Ziehrer,_Karl_Michael)"
     },
     "composer_id": 4,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1904,
+    "year_kind": "published"
   },
   {
     "piece": "Herzenskönigin, op. 445",
@@ -2788,7 +3018,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Herzensk%C3%B6nigin,_Op.445_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1893,
+    "year_kind": ""
   },
   {
     "piece": "Hesperusbahnen, op. 279",
@@ -2806,7 +3038,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Hesperusbahnen,_Op.279_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1870,
+    "year_kind": "composed"
   },
   {
     "piece": "Hofball-Tänze, op. 298",
@@ -2824,7 +3058,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Hofballt%C3%A4nze_Walzer,_Op.298_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Hofballtänze, op. 161",
@@ -2878,7 +3114,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/I_Tipferl-Polka,_Op.377_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1877,
+    "year_kind": "premiere"
   },
   {
     "piece": "Im Fluge (In a Trice), op. 230",
@@ -2914,7 +3152,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Im_Sturmschritt,_Op.348_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1871,
+    "year_kind": ""
   },
   {
     "piece": "In Saus und Braus (Living It Up)",
@@ -2950,7 +3190,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/In_der_Heimat,_Op.231_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "In lauschiger Nacht, op. 488",
@@ -2986,7 +3228,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Im_Krapfenwald'l,_Op.336_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Indgio-Marsch, op. 349",
@@ -3004,7 +3248,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Indigo-Marsch,_Op.349_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1871,
+    "year_kind": ""
   },
   {
     "piece": "Indianer-Galopp, op. 111",
@@ -3022,7 +3268,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Indianer-Galopp,_Op.111_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1839,
+    "year_kind": "published"
   },
   {
     "piece": "Irenen-Polka, op. 113",
@@ -3058,7 +3306,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ischler_Walzer_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1900,
+    "year_kind": "premiere"
   },
   {
     "piece": "Jocus-Polka, op. 216",
@@ -3076,7 +3326,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Jocus-Polka,_Op.216_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1867,
+    "year_kind": "premiere"
   },
   {
     "piece": "Jokey-Polka, op. 278",
@@ -3094,7 +3346,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Jokey-Polka,_Op.278_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1870,
+    "year_kind": "composed"
   },
   {
     "piece": "Jägers Lust, Jagd-Galoppe, op. 82",
@@ -3130,7 +3384,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Rettungs-Jubel-Marsch,_Op.126_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Kaiser Franz Joseph Marsch, op. 67, instr. v. Max Schönherr",
@@ -3148,7 +3404,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Kaiser_Franz_Josef_Marsch,_Op.67_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1849,
+    "year_kind": ""
   },
   {
     "piece": "Klangfiguren, op. 251",
@@ -3166,7 +3424,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Klangfiguren_Walzer,_Op.251_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Kleine Chronik, op. 128",
@@ -3184,7 +3444,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Kleine_Chronik,_Op.128_(Strauss,_Eduard)"
     },
     "composer_id": 7,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1875,
+    "year_kind": "published"
   },
   {
     "piece": "Kleiner Anzeiger, op. 4",
@@ -3220,7 +3482,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Klipp-Klapp-Galopp,_Op.466_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1896,
+    "year_kind": "premiere"
   },
   {
     "piece": "Knall und Fall (Without Delay), op. 132",
@@ -3238,7 +3502,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Knall_und_Fall,_Op.132_(Strauss,_Eduard)"
     },
     "composer_id": 7,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1876,
+    "year_kind": "published"
   },
   {
     "piece": "Kontretänze KV 609, Nr. 1 und Nr. 3",
@@ -3274,7 +3540,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Kr%C3%B6nungslieder_Walzer,_Op.184_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1856,
+    "year_kind": ""
   },
   {
     "piece": "Kuss-Walzer, op. 400",
@@ -3292,7 +3560,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Kuss-Walzer,_Op.400_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1882,
+    "year_kind": ""
   },
   {
     "piece": "København Jernbane Damp Galop",
@@ -3328,7 +3598,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/K%C3%BCnstler-Gru%C3%9F,_Op.274_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1870,
+    "year_kind": "composed"
   },
   {
     "piece": "Künstler-Quadrille, op. 201",
@@ -3346,7 +3618,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/K%C3%BCnstler-Quadrille,_Op.201_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Künstlerleben (An Artist’s Life), op. 316",
@@ -3364,7 +3638,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/K%C3%BCnstlerleben,_Op.316_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1866,
+    "year_kind": "composed"
   },
   {
     "piece": "L'Enfantillage (Zäpperl-Polka), op. 202",
@@ -3382,7 +3658,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/L'enfantillage,_Op.202_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Lagunen-Walzer, op. 411",
@@ -3400,7 +3678,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Lagunen-Walzer,_Op.411_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1883,
+    "year_kind": ""
   },
   {
     "piece": "Laxenburger Polka, op. 60",
@@ -3418,7 +3698,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Le carnaval romain. Ouvertüre caractéristique, op. 9",
@@ -3436,7 +3718,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 17,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1843,
+    "year_kind": "composed"
   },
   {
     "piece": "Leichtes Blut (Light of Heart), op. 319",
@@ -3454,7 +3738,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Leichtes_Blut,_Op.319_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1867,
+    "year_kind": "composed"
   },
   {
     "piece": "Leichtfüßig",
@@ -3490,7 +3776,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Les_patineurs,_Op.183_(Waldteufel,_Emile)"
     },
     "composer_id": 38,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1882,
+    "year_kind": "composed"
   },
   {
     "piece": "Liebesbotschaft",
@@ -3526,7 +3814,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Liebeslieder-Walzer, op. 114",
@@ -3544,7 +3834,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Liebes-Lieder_Walzer,_Op.114_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1852,
+    "year_kind": "composed"
   },
   {
     "piece": "Liechtenstein March, op. 36",
@@ -3562,7 +3854,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "March"
+    "type": "March",
+    "year": 1857,
+    "year_kind": ""
   },
   {
     "piece": "Lieder-Quadrille, op. 275",
@@ -3580,7 +3874,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Lieder-Quadrille,_Op.275_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1863,
+    "year_kind": ""
   },
   {
     "piece": "Light Cavalry Overture",
@@ -3598,7 +3894,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Lob der Frauen (In Praise of Women), op. 315",
@@ -3616,7 +3914,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Lob_der_Frauen,_Op.315_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Loreley-Rheinklänge op. 154",
@@ -3634,7 +3934,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Loreley-Rheinkl%C3%A4nge_Walzer,_Op.154_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1843,
+    "year_kind": "composed"
   },
   {
     "piece": "Loslassen!, op. 386",
@@ -3652,7 +3954,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 4,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1887,
+    "year_kind": ""
   },
   {
     "piece": "Louischen-Polka française, op. 339",
@@ -3670,7 +3974,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Louischen,_Op.339_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Lucifer-Polka, op. 266",
@@ -3688,7 +3994,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Luzifer-Polka,_Op.266_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1862,
+    "year_kind": "published"
   },
   {
     "piece": "Luftig und duftig, op. 206",
@@ -3724,7 +4032,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1856,
+    "year_kind": ""
   },
   {
     "piece": "Lustschwärmer, op. 91",
@@ -3742,7 +4052,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1860,
+    "year_kind": ""
   },
   {
     "piece": "Mailust, op. 182",
@@ -3778,7 +4090,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Margherita-Polka,_Op.244_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1868,
+    "year_kind": "composed"
   },
   {
     "piece": "Marianka- Polka, op. 173",
@@ -3814,7 +4128,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Marienwalzer (Maria Waltz), op. 212",
@@ -3868,7 +4184,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Mein_Lebenslauf_ist_Lieb'_und_Lust%21,_Op.263_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Melodien-Quadrille",
@@ -3886,7 +4204,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Melodien-Quadrille,_Op.112_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1852,
+    "year_kind": "published"
   },
   {
     "piece": "Mephisto-Walzer Nr. 1",
@@ -3922,7 +4242,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Mephistos_H%C3%B6llenrufe_Walzer,_Op.101_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1851,
+    "year_kind": ""
   },
   {
     "piece": "Mit Chic, op. 221",
@@ -4012,7 +4334,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 34,
-    "type": "Opera excerpt"
+    "type": "Opera excerpt",
+    "year": 1942,
+    "year_kind": "premiere"
   },
   {
     "piece": "Morgenblätter, op. 279",
@@ -4030,7 +4354,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Morgenbl%C3%A4tter,_Op.279_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1863,
+    "year_kind": "composed"
   },
   {
     "piece": "Motoren, op.265",
@@ -4048,7 +4374,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Motoren_Walzer,_Op.265_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Moulinet-Polka, op. 57",
@@ -4066,7 +4394,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Muthig voran!, op. 432",
@@ -4084,7 +4414,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Mutig_voran%21,_Op.432_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1888,
+    "year_kind": "premiere"
   },
   {
     "piece": "Myrthenblüten (Myrtle Blossoms), op. 395",
@@ -4102,7 +4434,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Myrtenbl%C3%BCten,_Op.395_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1881,
+    "year_kind": ""
   },
   {
     "piece": "Märchen aus dem Orient, op. 444",
@@ -4120,7 +4454,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/M%C3%A4rchen_aus_dem_Orient,_Op.444_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1892,
+    "year_kind": "composed"
   },
   {
     "piece": "Nachtfalter, op. 157",
@@ -4138,7 +4474,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nachtfalter_Walzer,_Op.157_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1855,
+    "year_kind": ""
   },
   {
     "piece": "Nachtigall-Polka, op. 222",
@@ -4156,7 +4494,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nachtigall-Polka,_Op.222_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Nachtschwärmer, op. 466",
@@ -4174,7 +4514,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nachtschw%C3%A4rmer,_Op.466_(Ziehrer,_Karl_Michael)"
     },
     "composer_id": 4,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1894,
+    "year_kind": "published"
   },
   {
     "piece": "Napoleon, op. 156",
@@ -4192,7 +4534,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Napoleon-Marsch,_Op.156_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1854,
+    "year_kind": ""
   },
   {
     "piece": "Nechledil Marsch aus der Operette Wiener Frauen",
@@ -4228,7 +4572,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Neu-Wien,_Op.342_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1870,
+    "year_kind": ""
   },
   {
     "piece": "Neue Pizzicato-Polka, op. 449",
@@ -4246,7 +4592,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Neue_Pizzicato-Polka%2C_Op.449_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1893,
+    "year_kind": ""
   },
   {
     "piece": "New Melodies Quadrille, op. 254",
@@ -4264,7 +4612,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Neue_Melodien-Quadrille,_Op.254_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Niko Polka, op. 228",
@@ -4282,7 +4632,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Niko-Polka,_Op.228_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Nordseebilder (North Sea Pictures), op. 390",
@@ -4300,7 +4652,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nordseebilder,_Op.390_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1880,
+    "year_kind": ""
   },
   {
     "piece": "Nur fort!, op. 383",
@@ -4318,7 +4672,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nur_fort%21,_Op.383_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1879,
+    "year_kind": "composed"
   },
   {
     "piece": "Nymphen-Polka, op. 50",
@@ -4336,7 +4692,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Nymphen,_Op.50_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "O schöner Mai aus \"Prinz Methusalem\", op. 375",
@@ -4354,7 +4712,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/O_sch%C3%B6ner_Mai%21,_Op.375_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1877,
+    "year_kind": ""
   },
   {
     "piece": "Ohne Aufenthalt, op. 112",
@@ -4408,7 +4768,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ohne_Sorgen%21,_Op.271_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Olive Branch Waltz, op. 207",
@@ -4426,7 +4788,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Opern-Soiree (Opera Soirée), op. 162",
@@ -4462,7 +4826,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Orpheus-Quadrille,_Op.236_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1860,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture \"Das Spitzentuch der Königin\"",
@@ -4480,7 +4846,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Das_Spitzentuch_der_K%C3%B6nigin_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1880,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture \"Die Göttin der Vernunft\"",
@@ -4498,7 +4866,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1897,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture \"Donna Diana\"",
@@ -4516,7 +4886,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Donna_Diana_(Reznicek,_Emil_von)"
     },
     "composer_id": 9,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1894,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture in C-Dur, op post. 170, D 591, (\"im italienischen Stil\")",
@@ -4552,7 +4924,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Banditenstreiche_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1867,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Boccaccio\"",
@@ -4570,7 +4944,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Boccaccio_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1879,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Cagliostro in Wien\"",
@@ -4588,7 +4964,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Cagliostro_in_Wien_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1875,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Carneval in Rom\"",
@@ -4606,7 +4984,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Der_Carneval_in_Rom_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1873,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Die Blindekuh\"",
@@ -4624,7 +5004,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Blindekuh_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1878,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Die Landstreicher\" (\"The Vagabonds\")",
@@ -4642,7 +5024,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Landstreicher_(Ziehrer,_Karl_Michael)"
     },
     "composer_id": 4,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1899,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Die Rheinnixen\"",
@@ -4660,7 +5044,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 18,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1864,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Die schöne Galathée\"",
@@ -4678,7 +5064,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_sch%C3%B6ne_Galath%C3%A9e_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1865,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to \"Ein Morgen, ein Mittag, ein Abend in Wien\"",
@@ -4696,7 +5084,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ein_Morgen,_ein_Mittag_und_ein_Abend_in_Wien_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1844,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to \"Prinz Methusalem\"",
@@ -4714,7 +5104,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Prinz_Methusalem_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1877,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the \"Der lustige Krieg\"",
@@ -4732,7 +5124,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1881,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the \"Eine Nacht in Venedig\"",
@@ -4750,7 +5144,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Eine_Nacht_in_Venedig_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1883,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the \"La gazza ladra\"",
@@ -4768,7 +5164,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/La_gazza_ladra_(Rossini,_Gioachino)"
     },
     "composer_id": 14,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1817,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the Comedy \"Dichter und Bauer\" (\"Poet and Peasant\")",
@@ -4786,7 +5184,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1846,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the opera \"Die lustigen Weiber von Windsor\" (\"The Merry Wives of Windsor\")",
@@ -4804,7 +5204,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_lustigen_Weiber_von_Windsor_(Nicolai,_Otto)"
     },
     "composer_id": 32,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1849,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the opera \"Eine Nacht in Venedig\" (Berliner Fassung)",
@@ -4822,7 +5224,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Eine_Nacht_in_Venedig_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1883,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the opera \"Eine Nacht in Venedig\" (Wiener Fassung)",
@@ -4840,7 +5244,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Eine_Nacht_in_Venedig_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1883,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the opera \"Le Nozze di Figaro\" KV 492",
@@ -4858,7 +5264,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Le_nozze_di_Figaro,_K.492_(Mozart,_Wolfgang_Amadeus)"
     },
     "composer_id": 37,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1786,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the opera \"Orpheus in der Unterwelt\"",
@@ -4876,7 +5284,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 18,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1858,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the opera \"Pique Dame\" (\"The Queen of Spades\")",
@@ -4894,7 +5304,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1864,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the operetta \"Der Zigeunerbaron (The Gypsy Baron)\"",
@@ -4912,7 +5324,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Der_Zigeunerbaron_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1885,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the operetta \"Dichter und Bauer\" (\"Poet and Peasant\")",
@@ -4930,7 +5344,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Dichter_und_Bauer_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1846,
+    "year_kind": "composed"
   },
   {
     "piece": "Overture to the operetta \"Die Fledermaus\"",
@@ -4948,7 +5364,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1874,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the operetta \"Indigo and the Forty Thieves\"",
@@ -4966,7 +5384,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1871,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the operetta \"Waldmeister\"",
@@ -4984,7 +5404,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Waldmeister_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1895,
+    "year_kind": "premiere"
   },
   {
     "piece": "Overture to the operette \"Isabella\"",
@@ -5002,7 +5424,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Isabella_(Supp%C3%A9,_Franz_von)"
     },
     "composer_id": 13,
-    "type": "Overture"
+    "type": "Overture",
+    "year": 1869,
+    "year_kind": "premiere"
   },
   {
     "piece": "Panorama aus dem Ballett \"Dornröschen\", op. 66",
@@ -5020,7 +5444,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 33,
-    "type": "Ballet excerpt"
+    "type": "Ballet excerpt",
+    "year": 1889,
+    "year_kind": "composed"
   },
   {
     "piece": "Par force!, op. 308",
@@ -5038,7 +5464,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Par_force-Polka,_Op.308_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Paris, op. 101",
@@ -5056,7 +5484,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Paris,_Op.101_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1838,
+    "year_kind": ""
   },
   {
     "piece": "Patronessen-Polka, op. 286",
@@ -5074,7 +5504,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Patronessen-Polka,_Op.286_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1864,
+    "year_kind": ""
   },
   {
     "piece": "Pepita-Polka, op. 138",
@@ -5092,7 +5524,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Pepita-Polka,_Op.138_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Perlen der Liebe (Pearls of Love), op. 39",
@@ -5110,7 +5544,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Perlen_der_Liebe_Walzer,_Op.39_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1857,
+    "year_kind": ""
   },
   {
     "piece": "Perpetuum mobile, op. 257",
@@ -5128,7 +5564,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ischler_Walzer_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Musikalischer Scherz"
+    "type": "Musikalischer Scherz",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Persischer Marsch, op. 289",
@@ -5146,7 +5584,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Persischer-Marsch,_Op.289_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1864,
+    "year_kind": "composed"
   },
   {
     "piece": "Philomenen-Walzer, op. 82",
@@ -5164,7 +5604,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Philomelen-Walzer,_Op.82_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1835,
+    "year_kind": "composed"
   },
   {
     "piece": "Phönix-Marsch, op. 105",
@@ -5200,7 +5642,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Ph%C3%B6nix-Schwingen_Walzer,_Op.125_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Piefke und Pufke, op. 235",
@@ -5236,7 +5680,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Pizzicato_Polka_(Strauss,_Josef)"
     },
     "composer_id": 21,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Plappermäulchen, op. 245",
@@ -5254,7 +5700,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Plapperm%C3%A4ulchen,_Op.245_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Postillon Galop, op. 16/2 (Arr. W. Dörner)",
@@ -5290,7 +5738,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 15,
-    "type": "Ballet excerpt"
+    "type": "Ballet excerpt",
+    "year": 1867,
+    "year_kind": "premiere"
   },
   {
     "piece": "Process-Polka, op. 294",
@@ -5308,7 +5758,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Process-Polka,_Op.294_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Pêle-mêle-Polka, op. 161",
@@ -5326,7 +5778,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/P%C3%AAle-m%C3%AAle,_Op.161_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1864,
+    "year_kind": ""
   },
   {
     "piece": "Quadrille, WAB 121 (Orchestr. W. Dörner)",
@@ -5362,7 +5816,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Radetzky-Marsch%2C_Op.228_(Strauss_Sr.%2C_Johann)"
     },
     "composer_id": 19,
-    "type": "March"
+    "type": "March",
+    "year": 1848,
+    "year_kind": ""
   },
   {
     "piece": "Rasch in der That, op. 409",
@@ -5380,7 +5836,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Rasch_in_der_Tat%21,_Op.409_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1883,
+    "year_kind": ""
   },
   {
     "piece": "Rathhaus-Ball-Tänze, op. 438",
@@ -5398,7 +5856,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Rathhaus-Ball-T%C3%A4nze,_Op.438_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1890,
+    "year_kind": "composed"
   },
   {
     "piece": "Reitermarsch, op. 428",
@@ -5416,7 +5876,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Reitermarsch,_Op.428_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1887,
+    "year_kind": ""
   },
   {
     "piece": "Rosen aus dem Süden (Roses from the South), op. 388",
@@ -5434,7 +5896,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Rosen_aus_dem_S%C3%BCden,_Op.388_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1880,
+    "year_kind": "composed"
   },
   {
     "piece": "Rotunde-Quadrille, op. 360",
@@ -5452,7 +5916,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Rotunde-Quadrille,_Op.360_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1873,
+    "year_kind": ""
   },
   {
     "piece": "Rudolfsheimer-Polka, op. 152",
@@ -5488,7 +5954,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Russische_Marsch-Fantasie,_Op.353_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1872,
+    "year_kind": ""
   },
   {
     "piece": "Russischer Marsch, op. 426",
@@ -5506,7 +5974,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Russischer_Marsch,_Op.426_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1886,
+    "year_kind": ""
   },
   {
     "piece": "S' gibt nur a Kaiserstadt,s' gibt nur a Wien, op. 291",
@@ -5524,7 +5994,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/S_gibt_nur_a_Kaiserstadt,_'s_gibt_nur_a_Wien%21,_Op.291_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1864,
+    "year_kind": "composed"
   },
   {
     "piece": "Satanella-Polka, op. 124",
@@ -5542,7 +6014,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Satanella-Polka,_Op.124_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Schallwellen (Sound Waves), op. 148",
@@ -5560,7 +6034,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Schallwellen_Walzer,_Op.148_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1854,
+    "year_kind": ""
   },
   {
     "piece": "Schatz-Walzer, op. 418",
@@ -5578,7 +6054,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Schatz-Walzer,_Op.418_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1885,
+    "year_kind": ""
   },
   {
     "piece": "Scherz- Polka, op. 72",
@@ -5596,7 +6074,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Scherz-Polka,_Op.72_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1849,
+    "year_kind": ""
   },
   {
     "piece": "Schnellpost-Polka, op. 159",
@@ -5614,7 +6094,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Schnellpost-Polka,_Op.159_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1854,
+    "year_kind": ""
   },
   {
     "piece": "Schwert und Leyer, op. 71",
@@ -5632,7 +6114,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Schönfeld March, op. 422",
@@ -5650,7 +6134,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 4,
-    "type": "March"
+    "type": "March",
+    "year": 1890,
+    "year_kind": ""
   },
   {
     "piece": "Schützen-Quadrille",
@@ -5668,7 +6154,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sch%C3%BCtzen-Quadrille_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 8,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1866,
+    "year_kind": "composed"
   },
   {
     "piece": "Secunden-Polka, op. 258",
@@ -5686,7 +6174,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Secunden-Polka,_Op.258_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1861,
+    "year_kind": ""
   },
   {
     "piece": "Seid umschlungen, Millionen (Be Embraced, You Millions), op. 443",
@@ -5704,7 +6194,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Seid_umschlungen,_Millionen,_Op.443_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1892,
+    "year_kind": "composed"
   },
   {
     "piece": "Seufzer-Galopp, op. 9",
@@ -5758,7 +6250,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sinngedichte_Walzer,_Op.1_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1844,
+    "year_kind": ""
   },
   {
     "piece": "So ängstlich sind wir nicht!, op. 413",
@@ -5776,7 +6270,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/So_%C3%A4ngstlich_sind_wir_nicht,_Op.413_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1883,
+    "year_kind": ""
   },
   {
     "piece": "Spanischer Marsch, op. 433",
@@ -5794,7 +6290,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Spanischer_Marsch,_Op.433_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1888,
+    "year_kind": ""
   },
   {
     "piece": "Sperl-Galopp, op. 42",
@@ -5812,7 +6310,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sperl-Galopp,_Op.42_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1831,
+    "year_kind": "published"
   },
   {
     "piece": "Sperl-Polka, op. 133",
@@ -5830,7 +6330,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sperl-Polka,_Op.133_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1842,
+    "year_kind": "composed"
   },
   {
     "piece": "Sphärenklänge (Music of the Spheres), op. 235",
@@ -5848,7 +6350,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sph%C3%A4renkl%C3%A4nge_Walzer,_Op.235_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1868,
+    "year_kind": "composed"
   },
   {
     "piece": "Spleen, op. 197",
@@ -5866,7 +6370,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Spleen,_Op.197_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1857,
+    "year_kind": ""
   },
   {
     "piece": "Sport-Polka, op. 170",
@@ -5884,7 +6390,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Sport-polka,_Op.170_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1864,
+    "year_kind": ""
   },
   {
     "piece": "Stadt und Land (Town and Country), op. 322",
@@ -5902,7 +6410,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Stadt_und_Land,_Op.322_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Stephanie Gavotte, op. 312",
@@ -5920,7 +6430,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Stephanie-Gavotte,_Op.312_(Czibulka,_Alphons)"
     },
     "composer_id": 1,
-    "type": "Gavotte"
+    "type": "Gavotte",
+    "year": 1880,
+    "year_kind": "published"
   },
   {
     "piece": "Steyrische Tänze (Styrian Dances), op. 165",
@@ -5938,7 +6450,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Steyrische_T%C3%A4nze,_Op.165_(Lanner,_Joseph)"
     },
     "composer_id": 28,
-    "type": "Other dances"
+    "type": "Other dances",
+    "year": 1841,
+    "year_kind": "published"
   },
   {
     "piece": "Stiefmütterchen, op. 183",
@@ -5956,7 +6470,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Studenten-Polka, op. 263",
@@ -5974,7 +6490,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Studenten-Polka,_Op.263_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Sympathie, op. 73",
@@ -5992,7 +6510,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1859,
+    "year_kind": ""
   },
   {
     "piece": "Symphonie Nr. 45 in fis-Moll, Hob. I:45 (\"Abschieds-Symphonie\"), 4. Satz",
@@ -6010,7 +6530,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 25,
-    "type": "Symphonic movement"
+    "type": "Symphonic movement",
+    "year": 1772,
+    "year_kind": "composed"
   },
   {
     "piece": "Sängerslust, op. 328",
@@ -6028,7 +6550,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/S%C3%A4ngerslust,_Op.328_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Tag und Nacht, op. 93",
@@ -6046,7 +6570,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1860,
+    "year_kind": ""
   },
   {
     "piece": "Tales from the Vienna Woods, op. 325",
@@ -6064,7 +6590,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/G'schichten_aus_dem_Wienerwald,_Op.325_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1868,
+    "year_kind": "composed"
   },
   {
     "piece": "Tarantel-Galopp, op. 125",
@@ -6100,7 +6628,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Tausend_und_eine_Nacht,_Op.346_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1871,
+    "year_kind": ""
   },
   {
     "piece": "Teasing, op. 262",
@@ -6118,7 +6648,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Telegramme, op. 318",
@@ -6136,7 +6668,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Telegramme_Walzer,_Op.318_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Telephon, op. 165",
@@ -6172,7 +6706,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/St%C3%BCrmisch_in_Lieb'_und_Tanz,_Op.393_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1881,
+    "year_kind": ""
   },
   {
     "piece": "Thalia.Polka mazurka, op. 195",
@@ -6190,7 +6726,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "The Romantics, op. 167",
@@ -6208,7 +6746,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Die_Romantiker,_Op.167_(Lanner,_Joseph)"
     },
     "composer_id": 28,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1841,
+    "year_kind": "published"
   },
   {
     "piece": "Theater-Quadrille, op. 213",
@@ -6226,7 +6766,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1867,
+    "year_kind": ""
   },
   {
     "piece": "Tik-Tak, op. 365",
@@ -6244,7 +6786,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Tik-Tak,_Op.365_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1874,
+    "year_kind": ""
   },
   {
     "piece": "Transactionen (Transactions), op.184",
@@ -6262,7 +6806,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Transactionen%2C_Op.184_(Strauss%2C_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Tritsch-Tratsch, op. 214",
@@ -6280,7 +6826,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Tritsch-Tratsch-Polka,_Op.214_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Twelve Contredanses, WoO 14 (Excerpts)",
@@ -6316,7 +6864,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Un_ballo_in_Maschera_Quadrille,_Op.272_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Ungarische Tänze Nr. 5 u. 6 WoO 1/5-6",
@@ -6334,7 +6884,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 22,
-    "type": "Other dances"
+    "type": "Other dances",
+    "year": 1869,
+    "year_kind": "published"
   },
   {
     "piece": "Uno-Marsch",
@@ -6370,7 +6922,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Unter_Donner_und_Blitz,_Op.324_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1868,
+    "year_kind": "composed"
   },
   {
     "piece": "Unter vier Augen",
@@ -6388,7 +6942,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Unter_vier_Augen,_Op.15_(Hellmesberger_Jr.,_Joseph)"
     },
     "composer_id": 26,
-    "type": "Polka mazurka"
+    "type": "Polka mazurka",
+    "year": 1905,
+    "year_kind": "published"
   },
   {
     "piece": "Valse espagnole",
@@ -6424,7 +6980,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 30,
-    "type": "Ballet excerpt"
+    "type": "Ballet excerpt",
+    "year": 1876,
+    "year_kind": "premiere"
   },
   {
     "piece": "Vaterländischer Marsch",
@@ -6442,7 +7000,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Vaterl%C3%A4ndischer_Marsch_(Strauss,_Josef)"
     },
     "composer_id": 24,
-    "type": "March"
+    "type": "March",
+    "year": 1859,
+    "year_kind": "published"
   },
   {
     "piece": "Veilchen- Polka, op. 132",
@@ -6460,7 +7020,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Veilchen-Polka,_Op.132_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka"
+    "type": "Polka",
+    "year": 1853,
+    "year_kind": ""
   },
   {
     "piece": "Venetian Galop, op. 74",
@@ -6478,7 +7040,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Venetianer-Galopp,_Op.74_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1834,
+    "year_kind": "composed"
   },
   {
     "piece": "Vergnügungszug, op. 281",
@@ -6496,7 +7060,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Vergn%C3%BCgungszug_Polka,_Op.281_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1864,
+    "year_kind": "composed"
   },
   {
     "piece": "Verliebte Augen, op. 185",
@@ -6514,7 +7080,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1865,
+    "year_kind": ""
   },
   {
     "piece": "Versailler Galopp, op. 107",
@@ -6532,7 +7100,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Versailler_Galopp,_Op.107_(Strauss_Sr.,_Johann)"
     },
     "composer_id": 19,
-    "type": "Galop"
+    "type": "Galop",
+    "year": 1839,
+    "year_kind": "published"
   },
   {
     "piece": "Vielliebchen, op. 1",
@@ -6568,7 +7138,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Violetta,_Op.404_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1882,
+    "year_kind": "premiere"
   },
   {
     "piece": "Vom Donaustrande, op. 356",
@@ -6586,7 +7158,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Vom_Donaustrande,_Op.356_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1873,
+    "year_kind": ""
   },
   {
     "piece": "Vorwärts!, op. 127",
@@ -6622,7 +7196,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/V%C3%A9locip%C3%A8de,_Op.259_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1869,
+    "year_kind": "premiere"
   },
   {
     "piece": "Walzer aus dem Ballett \"Dornröschen\", op. 66a",
@@ -6640,7 +7216,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 33,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1889,
+    "year_kind": "composed"
   },
   {
     "piece": "Walzer à la Paganini",
@@ -6676,7 +7254,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Weaner_Mad'ln,_Op.388_(Ziehrer,_Karl_Michael)"
     },
     "composer_id": 4,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1887,
+    "year_kind": "premiere"
   },
   {
     "piece": "Wein, Weib und Gesang (Wine, Women and Song), op. 333",
@@ -6694,7 +7274,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wein,_Weib_und_Gesang,_Op.333_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1869,
+    "year_kind": ""
   },
   {
     "piece": "Wer tanzt mit?, op. 251",
@@ -6748,7 +7330,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_Blut,_Op.354_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1873,
+    "year_kind": ""
   },
   {
     "piece": "Wiener Bonbons, op. 307",
@@ -6766,7 +7350,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_Bonbons_Walzer%2C_Op.307_(Strauss_Jr.%2C_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1866,
+    "year_kind": ""
   },
   {
     "piece": "Wiener Bürger, op. 419",
@@ -6784,7 +7370,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_B%C3%BCrger%2C_Op.419_(Ziehrer%2C_Karl_Michael)"
     },
     "composer_id": 4,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1890,
+    "year_kind": ""
   },
   {
     "piece": "Wiener Fresken (Viennese Frescos), op. 249",
@@ -6802,7 +7390,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_Fresken_Walzer,_Op.249_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1868,
+    "year_kind": ""
   },
   {
     "piece": "Wiener Kinder, op. 61",
@@ -6820,7 +7410,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_Kinder_Walzer,_Op.61_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1858,
+    "year_kind": ""
   },
   {
     "piece": "Wiener Leben, op. 218",
@@ -6838,7 +7430,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wiener_Leben,_Op.218_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka française"
+    "type": "Polka française",
+    "year": 1867,
+    "year_kind": "composed"
   },
   {
     "piece": "William Tell Galop, op. 29b",
@@ -6874,7 +7468,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Winterlust,_Op.121_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1862,
+    "year_kind": ""
   },
   {
     "piece": "Wo die Citronen blüh'n (Where the Lemons Blossom), op. 364",
@@ -6892,7 +7488,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wo_die_Citronen_bl%C3%BCh'n%21,_Op.364_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1874,
+    "year_kind": "composed"
   },
   {
     "piece": "Wo man lacht und lebt, op. 108",
@@ -6928,7 +7526,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Wo_uns're_Fahne_weht,_Op.473_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1897,
+    "year_kind": "premiere"
   },
   {
     "piece": "Zampa Galopp, op. 62",
@@ -6964,7 +7564,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Zeisserln_Walzer,_Op.114_(Strauss,_Josef)"
     },
     "composer_id": 23,
-    "type": "Waltz"
+    "type": "Waltz",
+    "year": 1861,
+    "year_kind": "composed"
   },
   {
     "piece": "Zigeuner-Quadrille, op. 24",
@@ -6982,7 +7584,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Zigeunerin-Quadrille,_Op.24_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1846,
+    "year_kind": ""
   },
   {
     "piece": "Zigeunerbaron-Quadrille, op. 422",
@@ -7000,7 +7604,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Zigeunerbaron-Quadrille,_Op.422_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1886,
+    "year_kind": ""
   },
   {
     "piece": "Zivio! Marsch, op. 456",
@@ -7018,7 +7624,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/Zivio%21,_Op.456_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "March"
+    "type": "March",
+    "year": 1894,
+    "year_kind": ""
   },
   {
     "piece": "Éljen a Magyár!, op. 332",
@@ -7036,7 +7644,9 @@ var catalogue = [
       "imslp": "https://imslp.org/wiki/%C3%89ljen_a_Magyar%21,_Op.332_(Strauss_Jr.,_Johann)"
     },
     "composer_id": 20,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1869,
+    "year_kind": "composed"
   },
   {
     "piece": "Fidele Brüder (Merry Brothers), Marsch aus der Operette \"Das Veilchenmädchen (The Violet Girl)\"",
@@ -7054,7 +7664,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 26,
-    "type": "March"
+    "type": "March",
+    "year": 1904,
+    "year_kind": ""
   },
   {
     "piece": "Ferdinandus-Walzer, op. 10 [Arr. W. Dörner]",
@@ -7198,7 +7810,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 7,
-    "type": "Polka schnell"
+    "type": "Polka schnell",
+    "year": 1878,
+    "year_kind": "published"
   },
   {
     "piece": "Callirhoë, op. 37/Nr. 4",
@@ -7216,7 +7830,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 43,
-    "type": "Ballet excerpt"
+    "type": "Ballet excerpt",
+    "year": 1887,
+    "year_kind": "composed"
   },
   {
     "piece": "Sophien-Quadrille, op. 75",
@@ -7234,7 +7850,9 @@ var catalogue = [
       "imslp": ""
     },
     "composer_id": 20,
-    "type": "Quadrille"
+    "type": "Quadrille",
+    "year": 1850,
+    "year_kind": ""
   },
   {
     "piece": "Storchschnäbel, op. 149",
