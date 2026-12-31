@@ -809,7 +809,8 @@
     if (version === 'mp3') {
       // durante el arrastre manda el scrub; con grabacion lista, el reloj lo gobierna el audio; sin ella, corre solo
       if (scrubbing) { /* playT lo fija scrubBy */ }
-      else if (audioEl && mp3Ready) { playT = audioEl.currentTime || 0; running = !audioEl.paused; }
+      else if (audioEl && mp3Ready && !audioEl.paused) { playT = audioEl.currentTime || 0; running = true; }
+      else if (audioEl && mp3Ready) { running = false; /* en pausa: el reloj lo fijan seek/scrub, no el audio */ }
       else if (running) { playT += dt * speed; if (playT >= DUR) playT -= DUR; }
     } else if (running) {
       playT += dt * speed;
@@ -1083,7 +1084,7 @@
     document.getElementById('pause').addEventListener('click', () => {
       if (version === 'mp3') {
         if (!audioEl) return;
-        if (audioEl.paused) { audioEl.muted = false; audioOn = true; audioEl.play().catch(() => {}); }
+        if (audioEl.paused) { audioEl.muted = false; audioOn = true; if (Math.abs((audioEl.currentTime || 0) - playT) > 0.25) { try { audioEl.currentTime = playT; } catch (_) {} } audioEl.play().catch(() => {}); }
         else audioEl.pause();
         setSoundLabel();
       } else { running = !running; }
@@ -1098,7 +1099,7 @@
         if (!audioEl || !mp3Ready) return;          // sin grabacion local (web publica): solo visual
         audioEl.muted = !audioEl.muted;
         audioOn = !audioEl.muted;
-        if (!audioEl.muted && audioEl.paused) audioEl.play().catch(() => {});
+        if (!audioEl.muted && audioEl.paused) { if (Math.abs((audioEl.currentTime || 0) - playT) > 0.25) { try { audioEl.currentTime = playT; } catch (_) {} } audioEl.play().catch(() => {}); }
         setSoundLabel(); updatePauseIcon(); return;
       }
       audioOn = !audioOn;
