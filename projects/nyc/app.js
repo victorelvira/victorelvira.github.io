@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.14.12";
-const BUILD_AT = "2027-01-01 12:41";
+const DATA_V = "1.15.0";
+const BUILD_AT = "2027-01-01 13:49";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -185,7 +185,30 @@ function readHash() {
   }
   return { year, card, view: "concerts" };
 }
+// A card opened from a chart stays over the analysis: at the right on a wide screen, a sheet on a phone, as in the
+// index (Víctor, 2027-01-01). The address stays #analysis; the card travels in the history entry, so back closes it.
+function openOver(year, card) {
+  const from = state.over || { year: state.year, depth: 0 };
+  state.over = { year: from.year, depth: from.depth + 1 };
+  state.year = year; state.card = card;
+  history.pushState({ over: state.over, year, card }, "", location.hash);
+  keepPlace(render);
+}
+function leaveOver() {       // the concert that was chosen before, with no card
+  if (!state.over) return;
+  state.year = state.over.year; state.card = null; state.over = null;
+}
+// The charts get narrower to make room for the card: what the reader was looking at stays at the same height.
+function keepPlace(change) {
+  const el = [...document.querySelectorAll("#statsPane canvas, #statsPane h5, #statsPane p")].find(x => x.offsetParent && x.getBoundingClientRect().bottom > 60);
+  const top = el && el.getBoundingClientRect().top;
+  const back = () => { if (el) window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: "instant" }); };
+  change(); back();
+  if (!isNarrow()) { requestAnimationFrame(back); setTimeout(back, 120); }
+}
 function go(year, card, how = "push") {
+  if (state.view === "analysis" && card) return openOver(year, card);
+  state.over = null;
   state.year = year;
   state.card = card;
   state.view = "concerts";
@@ -195,11 +218,16 @@ function go(year, card, how = "push") {
   render();
 }
 function closeCard() {
+  if (state.over) return history.go(-state.over.depth);
   if (state.pushedCard) { state.pushedCard = false; history.back(); return; }
   go(state.year, null, "replace");
 }
-window.addEventListener("popstate", () => {
+window.addEventListener("popstate", e => {
+  const was = state.over, now = e.state && e.state.over ? e.state : null;
+  if (now) { Object.assign(state, { view: "analysis", over: now.over, year: now.year, card: now.card }); return keepPlace(render); }
+  leaveOver();
   Object.assign(state, readHash());
+  if (was && state.view === "analysis") return keepPlace(render);
   render();
   // back from something opened in a chart: the same place of the analysis
   if (state.view === "analysis" && analysisScroll !== null) { const y = analysisScroll; analysisScroll = null; setTimeout(() => window.scrollTo({ top: y, behavior: "instant" }), 60); }
@@ -207,6 +235,7 @@ window.addEventListener("popstate", () => {
 // Opened from a chart (stats.js): a concert, a card, or the catalogue already searched. Going back returns to the chart.
 let analysisScroll = null;
 function openFromChart(target) {
+  if (target.card) return openOver(target.year, target.card);
   analysisScroll = window.scrollY;
   if (target.search) {
     $("cat-search").value = target.search;
@@ -930,7 +959,22 @@ function conductorCard(id) {
       return `<tr><td><button type="button" class="link" data-year="${c.year}">${c.year}</button></td>
         <td class="n">${c.program.piece_id.length}</td><td class="n">${fresh || "–"}</td></tr>`;
     }).join("")}</tbody></table>
+    ${conductorPieces(list, cond.name)}
     ${photoCredit("conductor", id)}`;
+}
+// What they have conducted: the pieces they repeated, and the ones nobody else has conducted at these concerts.
+function conductorPieces(list, name) {
+  const times = new Map(), mine = new Set(list.map(c => c.year));
+  list.forEach(c => new Set(c.program.piece_id).forEach(i => times.set(i, (times.get(i) || 0) + 1)));
+  const title = i => PIECE.get(i).piece, link = i => `<button type="button" class="link" data-go="piece-${i}">${esc(title(i))}</button>`;
+  const repeated = [...times].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || title(a[0]).localeCompare(title(b[0])));
+  const only = [...times.keys()].filter(i => PLAYS.get(i).every(x => mine.has(x.year))).sort((a, b) => title(a).localeCompare(title(b)));
+  const rows = repeated.map(([i, n]) => `<tr><td class="n">${n}</td><td>${link(i)}</td></tr>`), MOST = 10;
+  const table = r => `<table class="ctable"><tbody>${r.join("")}</tbody></table>`;
+  return `<h3>${t("Pieces")}</h3><p class="small">${t("{n} different pieces, {m} at more than one concert.", { n: times.size, m: repeated.length })}</p>
+    ${rows.length ? table(rows.slice(0, MOST)) : ""}
+    ${rows.length > MOST ? `<details class="only-theirs"><summary>${t("The other {n}", { n: rows.length - MOST })}</summary>${table(rows.slice(MOST))}</details>` : ""}
+    ${only.length ? `<details class="only-theirs"><summary>${t("Only with {name}: {n}", { name: esc(name), n: only.length })}</summary><p>${only.map(link).join(" · ")}</p></details>` : ""}`;
 }
 function typeCard(name) {
   const pieces = catalogue.filter(p => p.type === name)
@@ -1001,7 +1045,11 @@ function drawCard() {
   const body = $("card-body");
   const c = BY_YEAR.get(state.year);
   const k = state.card;
-  document.body.classList.toggle("card-open", !!k);
+  // one card, in the view that is showing it
+  const home = state.over ? $("view-analysis") : $("layout");
+  if ($("card").parentNode !== home) home.append($("card"));
+  document.body.classList.toggle("card-over", !!state.over);
+  document.body.classList.toggle("card-open", !!k && (state.view === "concerts" || !!state.over));
   const family = !k ? "" : { perf: "piece", piece: "piece", composer: "composer", type: "form", conductor: "conductor", fresh: "piece", debuts: "composer", cdebuts: "conductor" }[k.kind];
   if (family) document.body.dataset.kind = family; else delete document.body.dataset.kind;
   if (!k) {
@@ -1109,6 +1157,7 @@ function setupSheet() {
 
 // --- the two tabs: "Analysis and context" (verbatim from the published page) and the catalogue ------
 function showView(view, how = "push") {
+  leaveOver();
   state.view = view;
   if (view !== "concerts") {
     const h = "#" + view;
@@ -1166,14 +1215,14 @@ function setupViews() {
   $("views").addEventListener("click", e => {
     const b = e.target.closest(".view-tab");
     if (!b) return;
-    if (b.dataset.view === "concerts") go(state.year, null);
+    if (b.dataset.view === "concerts") { leaveOver(); go(state.year, null); }
     else showView(b.dataset.view);
     window.scrollTo({ top: 0 });
   });
   // the index of the analysis: one link per section, built from the section titles
   // short names for each chart inside its section: #analysis/strauss/pct
 var CHART_IDS = {
-  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartConductorPieces: "repertoire", chartConductorRepeats: "repeats", chartPlayedByType: "played",
+  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartConductorPieces: "repertoire", chartPlayedByType: "played",
   chartCatalogueByType: "catalogue", chartFormsByYearCount: "by-year",
   chartStraussVsNonStraussPct: "pct", chartStraussVsNonStrauss: "count", chartComposerPerformancesAll: "performances",
   chartComposerCatalogueAll: "catalogue", chartComposersByYearCount: "by-year",

@@ -15,31 +15,31 @@
   <link rel="icon" href="/assets/favicons/main/favicon.ico" type="image/x-icon">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicons/main/favicon-32x32.png">
   <meta name="theme-color" content="#f4eee2">
-  <link rel="stylesheet" href="nyc/style.css?v=1.14.12">
-  <script src="nyc/catalogue.js?v=1.14.12"></script>
-  <script src="nyc/composers.js?v=1.14.12"></script>
-  <script src="nyc/conductors.js?v=1.14.12"></script>
-  <script src="nyc/concerts.js?v=1.14.12"></script>
-  <script src="nyc/performances.js?v=1.14.12"></script>
-  <script src="nyc/announced.js?v=1.14.12"></script>
-  <script src="nyc/concert_meta.js?v=1.14.12"></script>
-  <script src="nyc/portraits.js?v=1.14.12"></script>
-  <script src="nyc/live.js?v=1.14.12"></script>
-  <script src="nyc/live_config.js?v=1.14.12"></script>
-  <script src="nyc/recordings.js?v=1.14.12"></script>
-  <script src="nyc/links.js?v=1.14.12"></script>
+  <link rel="stylesheet" href="nyc/style.css?v=1.15.0">
+  <script src="nyc/catalogue.js?v=1.15.0"></script>
+  <script src="nyc/composers.js?v=1.15.0"></script>
+  <script src="nyc/conductors.js?v=1.15.0"></script>
+  <script src="nyc/concerts.js?v=1.15.0"></script>
+  <script src="nyc/performances.js?v=1.15.0"></script>
+  <script src="nyc/announced.js?v=1.15.0"></script>
+  <script src="nyc/concert_meta.js?v=1.15.0"></script>
+  <script src="nyc/portraits.js?v=1.15.0"></script>
+  <script src="nyc/live.js?v=1.15.0"></script>
+  <script src="nyc/live_config.js?v=1.15.0"></script>
+  <script src="nyc/recordings.js?v=1.15.0"></script>
+  <script src="nyc/links.js?v=1.15.0"></script>
   <!-- the "Analysis and context" tab, as on the published page: Chart.js (pinned) + its own helpers -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="nyc/i18n_es.js?v=1.14.12"></script>
-  <script src="nyc/i18n.js?v=1.14.12"></script>
-  <script src="nyc/chart_theme.js?v=1.14.12"></script>
-  <script src="nyc/legacy_charts.js?v=1.14.12"></script>
-  <script src="nyc/stats.js?v=1.14.12" defer></script>
+  <script src="nyc/i18n_es.js?v=1.15.0"></script>
+  <script src="nyc/i18n.js?v=1.15.0"></script>
+  <script src="nyc/chart_theme.js?v=1.15.0"></script>
+  <script src="nyc/legacy_charts.js?v=1.15.0"></script>
+  <script src="nyc/stats.js?v=1.15.0" defer></script>
   <script>
     var total_pieces_all_concerts = concerts.reduce((s, c) => s + c.program.piece_id.length, 0);
   </script>
-  <script src="nyc/app.js?v=1.14.12" defer></script>
-  <script src="nyc/now.js?v=1.14.12" defer></script>
+  <script src="nyc/app.js?v=1.15.0" defer></script>
+  <script src="nyc/now.js?v=1.15.0" defer></script>
 <link rel="canonical" href="https://victorelvira.github.io/projects/nyc.html">
 </head>
 <body>
@@ -276,20 +276,11 @@
 
                 <!-- the pieces of each conductor (nyc/stats.js) -->
                 <h6 class="plot-title sub" data-i18n>What does each conductor play?</h6>
+                <div class="chart-opts" id="conductor-pieces-how" role="group" aria-label="What counts as new" data-i18n-attr="aria-label"></div>
                 <div class="plot-chart" style="height: 500px">
                   <canvas id="chartConductorPieces"></canvas>
                 </div>
-                <div class="plot-reading" data-i18n>
-                  How many different pieces each one has conducted at these concerts, and how many of them nobody else has. Click a conductor to see their pieces below. The recent ones have an advantage: there has been less time for others to repeat their pieces.
-                </div>
-                <div class="pick-line"><select id="conductor-pick" aria-label="Choose a conductor" data-i18n-attr="aria-label"></select>
-                  <button type="button" class="link" id="conductor-card" data-i18n>See the card</button></div>
-                <div class="stats figures" id="conductor-figures"></div>
-                <div class="plot-chart">
-                  <canvas id="chartConductorRepeats"></canvas>
-                </div>
-                <div class="plot-reading" id="readingConductorRepeats"></div>
-                <details class="only-theirs" id="conductor-only"></details>
+                <div class="plot-reading" id="readingConductorPieces"></div>
 
               </div>
             </div>

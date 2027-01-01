@@ -15,7 +15,7 @@
   const fake = new URL(location.href).searchParams.get("now");
   const shift = fake ? Date.parse(fake + (fake.length === 16 ? ":00" : "") + "+01:00") - Date.now() : 0;
   const clock = () => Date.now() + (shift || 0);
-  const FROM = at("00:00:00"), UNTIL = FROM + 54 * 3600e3;              // until the last delayed broadcasts are over
+  const FROM = at("00:00:00"), UNTIL = at("15:00:00");              // and off by itself as soon as the concert ends
   const ids = c.program.piece_id;
 
   // the usual length of each piece: the median of its audio discs, or of those of its form
@@ -73,7 +73,7 @@
   // the switch goes inside the heading of the concert, which is redrawn at every tap; the light, on the rows
   let lit = 0, pause = false, ready = false;
   function draw() {
-    const panel = $("concert"), on = clock() >= FROM && clock() < UNTIL && state.year === YEAR && !(remote && remote.mode === "off");
+    const panel = $("concert"), on = clock() >= FROM && clock() < UNTIL && state.year === YEAR && official().state !== "after" && !(remote && remote.mode === "off");
     const m = modeNow(), plan4 = !on || m === "off" ? null : m === "est" ? timetable() : mine ? [starts({ [mine.pos]: mine.at }), {}] : null;
     const w = plan4 && where(...plan4);
     lit = w && w.state === "playing" ? w.pos : 0;
@@ -169,10 +169,10 @@
     asking = false;
   }
   // While the concert lasts and the reader is somewhere else (another year, the analysis, another card, further down),
-  // a small pill stays at the top and takes them back to the piece being played.
+  // a quiet line in the bar of the tabs, always at the top, takes them back to the piece being played.
   const pill = document.createElement("button");
   pill.type = "button"; pill.id = "back-live"; pill.hidden = true;
-  document.body.append(pill);
+  $("views").append(pill);
   function offer() {
     const on = ready && clock() >= FROM && clock() < UNTIL && !(remote && remote.mode === "off") && modeNow() === "est";
     const w = on ? official() : null, playing = w && w.state === "playing";
@@ -185,8 +185,7 @@
     }
     pill.hidden = !away;
     if (!away) return;
-    pill.style.top = Math.max(0, pinnedTo()) + 8 + "px";
-    const html = `<i aria-hidden="true"></i><b>${t("Back to live")}</b> <span>${playing ? `♪ ${w.pos} · ${esc(splitOp(PIECE.get(ids[w.pos - 1]).piece).t.replace(/ \([^)]*\)$/, ""))}` : t("Interval")}</span>`;
+    const html = `<i aria-hidden="true"></i><b class="long">${t("Back to live")}</b><b class="short">${t("Live")}</b> <span>${playing ? `♪ ${w.pos} · ${esc(splitOp(PIECE.get(ids[w.pos - 1]).piece).t.replace(/ \([^)]*\)$/, ""))}` : t("Interval")}</span>`;
     if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
   }
   // the lower edge of what is pinned at the top right now

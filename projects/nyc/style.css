@@ -590,15 +590,14 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   #view-concerts.on ~ footer { padding-right: calc(var(--ficha-w) + 32px); }
 }
 
-/* during the concert, away from the piece being played: a pill that goes back to it */
-#back-live { position: fixed; left: 50%; transform: translateX(-50%); z-index: 48; display: flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px);
-  padding: 7px 14px 7px 12px; border: 1px solid #a87a24; border-radius: 999px; background: #fffaf0; color: var(--ink); font: inherit; font-size: var(--fs-s); line-height: 1.2; cursor: pointer; box-shadow: 0 3px 14px #1a1f3333; }
-#back-live[hidden] { display: none; }
-#back-live:hover { background: #f6e9cb; }
-#back-live b { white-space: nowrap; }
-#back-live span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); max-width: 26ch; }
-@media (max-width: 760px) { #back-live span { max-width: 13ch; } }
-#back-live i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #d02c2c; animation: live-dot 1.4s ease-in-out infinite; }
+/* during the concert, away from the piece being played: in the bar of the tabs, the way back to it */
+#back-live { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; padding: 4px 8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-s); white-space: nowrap; cursor: pointer; }
+#back-live[hidden], #back-live .short { display: none; }
+#back-live:hover { color: var(--ink); }
+#back-live b { font-weight: 600; color: var(--ink); }
+#back-live span { overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
+#back-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #d02c2c; animation: live-dot 1.8s ease-in-out infinite; }
+@media (max-width: 760px) { #back-live { padding: 4px 6px; } #back-live .long, #back-live span { display: none; } #back-live .short { display: inline; } }
 @keyframes live-dot { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { #back-live i { animation: none; } }
 
