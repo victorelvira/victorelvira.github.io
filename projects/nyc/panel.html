@@ -13,6 +13,7 @@ button:disabled { opacity: .4; } input { width: 100%; padding: 11px; border: 1px
 .two { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .modes button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
 ol { list-style: none; margin: 0; padding: 0; } li button { width: 100%; text-align: left; margin-bottom: 5px; display: flex; gap: 10px; } li b { width: 1.6em; color: var(--gold); } li span { flex: 1; } li i { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+li.web span::after { content: " ♪ ahora en la web"; color: var(--gold); font-size: 13px; font-weight: 600; } li i.est { opacity: .75; }
 li.on button { background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); border-color: #a87a24; font-weight: 700; } .small { font-size: 14px; color: var(--muted); }
 </style></head><body>
 <h1>Mando del concierto</h1>
@@ -28,7 +29,7 @@ li.on button { background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888
   <ol id="list"></ol>
   <div class="two"><button id="copy">Copiar las horas</button><span></span><button id="out">Salir</button></div>
 </main>
-<script src="catalogue.js"></script><script src="concerts.js"></script><script src="performances.js"></script><script src="live_config.js?v=1.14.1"></script>
+<script src="catalogue.js"></script><script src="concerts.js"></script><script src="performances.js"></script><script src="recordings.js"></script><script src="live.js"></script><script src="live_config.js?v=1.14.1"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), R = live_remote, KEY = "nyc.panel";
@@ -38,6 +39,29 @@ li.on button { background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888
   // the order of the clicks: the pieces, with the interval before part 2 and the end after the last
   const STEPS = []; ids.forEach((_, i) => { if (i + 1 === part2) STEPS.push("pause"); STEPS.push(String(i + 1)); }); STEPS.push("end");
   const label = k => (k === "pause" ? "Descanso" : k === "end" ? "Fin del concierto" : `${k} · ${name(Number(k))}`);
+  // the same estimate the page makes (now.js): the usual length of each piece and the gaps of live.csv
+  const plan = live[YEAR], at = h => Date.parse(`${YEAR}-01-01T${h}+01:00`), PIECE = new Map(catalogue.map(x => [x.piece_id, x]));
+  const own = {}, form = {}, every = [];
+  Object.entries(recordings.durations).forEach(([y, d]) => {
+    const q = concerts.find(x => x.year === Number(y)); if (!q || (recordings.discs[y] || {}).format === "DVD") return;
+    Object.entries(d).forEach(([pos, v]) => { const id = q.program.piece_id[pos - 1], k = PIECE.get(id); if (!k) return; (own[id] = own[id] || []).push(v); (form[k.type] = form[k.type] || []).push(v); every.push(v); });
+  });
+  const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+  const LENGTH = ids.map(id => 1000 * median(own[id] || form[PIECE.get(id).type] || every)), gap = p => 1000 * (plan.gaps[p] ?? plan.gap);
+  function forecast() {      // {step: ms} for everything after the last click (or for all of it, in "est")
+    if (S.mode === "off") return {};
+    const manual = S.mode === "manual" && current(), seen = {}, f = {};
+    if (manual) STEPS.forEach(k => { if (S.seen[k]) seen[k] = S.seen[k]; }); else Object.entries(plan.seen).forEach(([k, h]) => { seen[k] = at(h); });
+    let t = Math.min(at(plan.start), ...(manual ? Object.values(seen) : []));
+    ids.forEach((_, i) => {
+      const p = i + 1;
+      if (i) { if (p === part2) { f.pause = seen.pause || t; t = f.pause; } t += gap(p); }
+      t = seen[p] || t; f[p] = t; t += LENGTH[i];
+    });
+    f.end = seen.end || t;
+    if (manual) STEPS.slice(0, STEPS.indexOf(manual) + 1).forEach(k => { if (S.seen[k]) f[k] = S.seen[k]; else delete f[k]; });
+    return f;
+  }
   const hms = ms => new Date(ms).toLocaleTimeString("es-ES", { timeZone: "Europe/Vienna", hour12: false });
   let S = { mode: "est", seen: {} }, past = [], refreshTok = "", idTok = "", until = 0, pending = false, busy = false;
   try { refreshTok = localStorage.getItem(KEY) || ""; } catch { /* private window */ }
@@ -77,10 +101,15 @@ li.on button { background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888
     $("next").textContent = nx ? (nx === "pause" || nx === "end" ? label(nx) : "Empieza " + label(nx)) : "Concierto terminado"; $("next").disabled = !nx; $("next").dataset.k = nx || "";
     document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
     document.querySelectorAll("[data-nudge]").forEach(b => { b.disabled = !cur; }); $("undo").disabled = !past.length;
-    $("list").innerHTML = STEPS.map(k => `<li class="${k === cur ? "on" : ""}"><button data-k="${k}"><b>${Number(k) ? k : ""}</b><span>${Number(k) ? name(Number(k)) : label(k)}</span><i>${S.seen[k] ? hms(S.seen[k]) : ""}</i></button></li>`).join("");
+    const f = forecast(), manual = S.mode === "manual";
+    $("list").innerHTML = STEPS.map(k => { const sure = S.seen[k] && (manual || S.mode === "off"), ms = sure ? S.seen[k] : f[k];
+      return `<li class="${k === cur && manual ? "on" : ""}" data-at="${f[k] || ""}"><button data-k="${k}"><b>${Number(k) ? k : ""}</b><span>${Number(k) ? name(Number(k)) : label(k)}</span><i class="${sure ? "" : "est"}">${ms ? (sure ? "" : "≈ ") + hms(ms) : ""}</i></button></li>`; }).join("");
     tick();
   }
-  function tick() { const c = current(); if (!c) { $("time").textContent = "En Viena son las " + hms(Date.now()); return; } const s = Math.max(0, Math.round((Date.now() - S.seen[c]) / 1000)); $("time").textContent = `Empezó a las ${hms(S.seen[c])} · lleva ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+  function tick() {
+    const begun = [...document.querySelectorAll("#list li")].filter(x => x.dataset.at && Number(x.dataset.at) <= Date.now()).pop();
+    document.querySelectorAll("#list li").forEach(x => x.classList.toggle("web", x === begun));
+    const c = current(); if (!c) { $("time").textContent = "En Viena son las " + hms(Date.now()); return; } const s = Math.max(0, Math.round((Date.now() - S.seen[c]) / 1000)); $("time").textContent = `Empezó a las ${hms(S.seen[c])} · lleva ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
   async function enter() {
     await token();
     const a = await fetch(`${R.db}/live/${YEAR}.json`, { cache: "no-store" }); if (!a.ok) throw new Error("no puedo leer la base de datos");
