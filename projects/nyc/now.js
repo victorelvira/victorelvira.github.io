@@ -67,11 +67,13 @@
   const hhmm = (ms, zone) => new Date(ms).toLocaleTimeString(LANG === "es" ? "es-ES" : "en-GB", { hour: "2-digit", minute: "2-digit", ...(zone ? { timeZone: zone } : {}) });
 
   // the switch goes inside the heading of the concert, which is redrawn at every tap; the light, on the rows
-  let lit = 0;
+  let lit = 0, pause = false, ready = false;
   function draw() {
     const panel = $("concert"), on = clock() >= FROM && clock() < UNTIL && state.year === YEAR && !(remote && remote.mode === "off");
     const m = modeNow(), w = !on || m === "off" ? null : m === "est" ? official() : mine ? where(starts({ [mine.pos]: mine.at })) : null;
     lit = w && w.state === "playing" ? w.pos : 0;
+    pause = !!w && w.state === "interval";
+    const film = panel.querySelector(".interval"); if (film) film.classList.toggle("lit", pause);
     panel.classList.toggle("now-own", on && m === "own");
     panel.querySelectorAll(".row").forEach(r => {
       const yes = Number(r.dataset.pos) === lit;
@@ -93,12 +95,24 @@
     const html = `<span class="now-title">${t("Now playing")}</span>${here}
       <span class="now-modes" role="group" aria-label="${t("Now playing")}">${[["off", t("Off")], ["est", led() ? t("Live") : t("Estimated")], ["own", t("Set it yourself")]].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === m}">${l}</button>`).join("")}</span>${note ? `<span class="now-line">${note}</span>` : ""}`;
     if (!box) { box = document.createElement("div"); box.className = "now"; head.querySelector("h1").after(box); }
+    if (ready) follow();
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }   // only when something changes
   }
-  const show = () => { const r = document.querySelector("#concert .row.now"); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); };
+// The page opens with the piece being played just under the pinned years, the one before it above, and follows
+  // the concert from one to the next, until the reader touches anything; the line of the heading goes back to it.
+  let moved = false, shown = 0;
+  ["wheel", "touchmove", "pointerdown", "keydown"].forEach(k => window.addEventListener(k, () => { moved = true; }, { passive: true, capture: true }));
+  function show(how = "smooth") {
+    const row = pos => document.querySelector(`#concert .row[data-pos="${pos}"]`), r = pause ? row(PART2 - 1) : row(lit - 1) || row(lit);
+    if (!(lit || pause) || !r || !r.offsetParent) return;
+    const pinned = [".views", ".years-pane", ".bars-wrap"].reduce((h, q) => { const e = document.querySelector(q); return h + (e && getComputedStyle(e).position === "sticky" ? e.offsetHeight : 0); }, 0);
+    shown = lit || "pause";
+    window.scrollTo({ top: r.getBoundingClientRect().top + window.scrollY - pinned - 10, behavior: how });
+  }
+  const follow = () => { if (!moved && (lit || pause) && (lit || "pause") !== shown && !state.card) show(shown ? "smooth" : "instant"); };
   $("concert").addEventListener("click", e => {
     const m = e.target.closest("[data-mode]"), n = e.target.closest(".now-own .row .n");
-    if (e.target.closest("[data-show]")) show();
+    if (e.target.closest("[data-show]")) { show(); moved = false; }
     else if (m) { mode = m.dataset.mode; save(); draw(); show(); }
     else if (n) { mine = { pos: Number(n.closest(".row").dataset.pos), at: clock() }; save(); draw(); }
     else return;
@@ -128,6 +142,7 @@
     asking = false;
   }
   draw();
+  window.addEventListener("load", () => setTimeout(() => { ready = true; draw(); }, 250));
   ask();
   setInterval(ask, 5e3);
   setInterval(draw, 5000);

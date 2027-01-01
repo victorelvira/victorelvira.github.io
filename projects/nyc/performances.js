@@ -2299,7 +2299,9 @@ var performances = {
     },
     "6": {
       "fuente": [
-        "vienna_at https://www.vienna.at/the-programme-for-the-2027-new-years-concert-in-vienna/11708699"
+        "vienna_at https://www.vienna.at/the-programme-for-the-2027-new-years-concert-in-vienna/11708699",
+        "orf https://tv.orf.at/program/orf2/neujahrsko1728.html",
+        "science_orf https://science.orf.at/stories/3238852/"
       ],
       "estado": "lápiz",
       "parte_desde": "2",
@@ -2307,28 +2309,40 @@ var performances = {
         "la parte 2 empieza aquí: el descanso va después de Auf Ferienreisen"
       ],
       "lapiz": [
-        "parte_desde"
-      ]
+        "parte_desde",
+        "descanso_en",
+        "descanso_es"
+      ],
+      "descanso_en": "Depending on the channel, the interval film is *The Sound of Science* (ORF, by Alex Wieser): the discoveries of Newton, Marie Curie, Einstein, Doppler and Marietta Blau, with chamber music by members of the Vienna Philharmonic.",
+      "descanso_es": "Según la cadena, en el descanso se emite el documental *El sonido de la ciencia* (ORF, de Alex Wieser): los descubrimientos de Newton, Marie Curie, Einstein, Doppler y Marietta Blau, con música de cámara de miembros de la Filarmónica."
     },
     "7": {
       "fuente": [
         "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
       ],
       "estado": "lápiz",
-      "ballet": "Wiener Staatsballett · Andrey Kaydanovskiy · Österreichische Akademie der Wissenschaften",
+      "ballet": "Vienna State Ballet · choreography: Andrey Kaydanovskiy · costumes: Flora Miranda",
       "lapiz": [
-        "ballet"
-      ]
+        "ballet",
+        "ballet_en",
+        "ballet_es"
+      ],
+      "ballet_en": "Eight scientists dance through the Austrian Academy of Sciences, starting in its library. Filmed in the summer, for television. Dancers: Kiyoka Hashimoto, Eszter Ledán, Sveva Gargiulo, Marie Breuilles, Davide Dato, Masayu Kimoto, Arne Vandervelde and Godwin Merano.",
+      "ballet_es": "Ocho científicos bailan por la Academia Austriaca de Ciencias, empezando por su biblioteca. Grabado en verano, para la televisión. Bailan: Kiyoka Hashimoto, Eszter Ledán, Sveva Gargiulo, Marie Breuilles, Davide Dato, Masayu Kimoto, Arne Vandervelde y Godwin Merano."
     },
     "12": {
       "fuente": [
         "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
       ],
       "estado": "lápiz",
-      "ballet": "Wiener Staatsballett · Andrey Kaydanovskiy · Amalienbad · Anna-Maria + Eirini-Marina + Vasiliki Alexandri",
+      "ballet": "Vienna State Ballet · choreography: Andrey Kaydanovskiy · costumes: Flora Miranda",
       "lapiz": [
-        "ballet"
-      ]
+        "ballet",
+        "ballet_en",
+        "ballet_es"
+      ],
+      "ballet_en": "In a swimming pool, the Amalienbad in Vienna, with the synchronised swimmers Anna-Maria, Eirini-Marina and Vasiliki Alexandri. Filmed in the summer, for television. Dancers: Sinthia Liz, Sveva Gargiulo, Giorgio Fourés and Lars Philipp Gramlich.",
+      "ballet_es": "En una piscina, el Amalienbad de Viena, con las nadadoras de sincronizada Anna-Maria, Eirini-Marina y Vasiliki Alexandri. Grabado en verano, para la televisión. Bailan: Sinthia Liz, Sveva Gargiulo, Giorgio Fourés y Lars Philipp Gramlich."
     }
   }
 };

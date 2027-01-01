@@ -571,7 +571,11 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .prog .row.now { position: relative; z-index: 1; margin-inline: -7px; padding-inline: 7px; border-radius: var(--radius-s); border-bottom-color: transparent;
   background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
 @keyframes now-glow { 50% { box-shadow: 0 0 0 2px #a87a24, 0 0 30px 9px #b88a2f99; } }
-@media (prefers-reduced-motion: reduce) { .prog .row.now { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .prog .row.now, .interval.lit { animation: none; } }
 /* set by the reader: the numbers become buttons */
 .now-own .prog .row .n { cursor: pointer; text-align: center; border: 1px solid var(--gold); border-radius: var(--radius-s); background: var(--paper); }
 .now-own .prog .row.now .n { background: var(--gold); color: #fff; }
+/* what television shows in the interval, between the two parts; and the ballets */
+.interval { margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-s); background: #ecebe7; color: #4d5263; font-size: var(--fs-s); line-height: 1.4; }
+.interval.lit { color: var(--ink); background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
+.tag.tag-ballet { color: #a8446f; font-weight: 600; } .tag.tag-ballet::before { content: none; }

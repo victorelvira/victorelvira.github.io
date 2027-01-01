@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.14.5";
-const BUILD_AT = "2027-01-01 11:44";
+const DATA_V = "1.14.6";
+const BUILD_AT = "2027-01-01 11:51";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -434,8 +434,7 @@ function noteAside(c, pos) {
   if (!note) return "";
   const k = state.card, on = k && k.kind === "perf" && k.arr && k.pos === pos && state.year === c.year;
   const chip = note.version ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
-  const extra = [note.solista ? t("soloist") : "", note.ballet ? t("ballet") : ""].filter(Boolean);
-  return chip + (extra.length ? ` <span class="tag">${extra.join(", ")}</span>` : "");
+  return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (note.ballet ? ` <span class="tag tag-ballet">🩰 ${t("ballet")}</span>` : "");
 }
 // What the open card points at: the years to light, and which rows of the concert on screen match.
 function yearsOf(k) {
@@ -612,6 +611,8 @@ function drawConcert() {
   const head = (title, first) => `<div class="part-head"><h2>${title}</h2>${first ? orderPicker() : ""}</div>`;
   if (progOrder === "programme") {
     partsOf(c).forEach((part, x) => {
+      const film = ((PERF[c.year] || {})[part.from] || {})["descanso_" + LANG];      // what fills the interval before this part
+      if (film) html += `<aside class="interval"><b>${t("Interval")}</b> · ${esc(film).replace(/\*(.+?)\*/, "<i>$1</i>")}</aside>`;
       html += `<section class="part${part.enc ? " zugaben" : ""}">${head(part.name + partSource(c, part), x === 0)}${rows(all.slice(part.from - 1, part.to), false)}</section>`;
     });
   } else {
@@ -774,7 +775,7 @@ const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function disagreementHtml(year, pos) {
   const list = (REC.disagreements[year] || {})[pos] || [];
   if (!list.length) return "";
-  const label = { wph: t("Vienna Philharmonic page"), wikipedia_de: "Wikipedia (de)", musicbrainz: t("disc"), orf: "ORF", vienna_at: "vienna.at" };
+  const label = { wph: t("Vienna Philharmonic page"), wikipedia_de: "Wikipedia (de)", musicbrainz: t("disc"), orf: "ORF", science_orf: "science.ORF.at", vienna_at: "vienna.at" };
   return list.map(d => `<div class="sources-differ"><p>${d.campo === "opus" ? t("<b>Sources disagree</b> on the opus number:") : t("<b>Sources disagree</b> on the encore:")}</p>
       <ul>${["wph", "wikipedia_de", "musicbrainz"].filter(k => d[k]).map(k => `<li>${label[k]}: ${esc(d[k])}</li>`).join("")}</ul>
       <p class="small">${esc(d.result_en)}</p></div>`).join("");
@@ -801,7 +802,7 @@ function pieceCard(pid, c, pos) {
       notes = `<div class="notes">
         ${note.solista ? `<p><b>${t("Soloist")}</b> · ${esc(note.solista)}</p>` : ""}
         ${note.version ? `<p><b>${t("Arrangement")}</b> · ${esc(note.version_label ? shown(note.version_label) : note.version)}${note.version_label && note.version_label !== note.version ? ` <span class="small">(${esc(note.version)})</span>` : ""}</p>${sameArrangementLine(c, pos)}` : ""}
-        ${note.ballet ? `<p><b>${t("Ballet")}</b> · ${esc(note.ballet)}</p>` : ""}
+        ${note.ballet ? `<p>🩰 <b>${t("Ballet")}</b> · ${esc(LANG === "es" ? note.ballet.replace("Vienna State Ballet", "Ballet Estatal de Viena").replace("choreography:", "coreografía:").replace("costumes:", "vestuario:") : note.ballet)}</p>${note["ballet_" + LANG] ? `<p>${esc(note["ballet_" + LANG])}</p>` : ""}` : ""}
         ${(note.nota || []).filter(x => !/parte empieza|regla de nombres/.test(x)).map(x => `<p class="small">${esc(x)}</p>`).join("")}
         <p class="small">${t("Source:")} ${sourceLinks(note.fuente)}${(note.lapiz || []).some(k => ["solista", "version", "ballet"].includes(k)) ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p>
       </div>`;
