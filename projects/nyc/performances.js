@@ -27,32 +27,6 @@ var performances = {
         "parte_desde"
       ]
     },
-    "6": {
-      "fuente": [
-        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233359077"
-      ],
-      "estado": "lápiz",
-      "ballet": "Spanische Hofreitschule",
-      "nota": [
-        "solo en la retransmisión de televisión; la música se transmitió en directo desde la sala"
-      ],
-      "lapiz": [
-        "ballet"
-      ]
-    },
-    "8": {
-      "fuente": [
-        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233359077"
-      ],
-      "estado": "lápiz",
-      "ballet": "Wiener Staatsopernballett · coreografía Gerlinde Dill",
-      "nota": [
-        "solo en la retransmisión de televisión"
-      ],
-      "lapiz": [
-        "ballet"
-      ]
-    },
     "12": {
       "fuente": [
         "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233359077"
@@ -1772,6 +1746,18 @@ var performances = {
       "version": "mit den Wiener Sängerknaben",
       "version_label": "Vienna Boys' Choir",
       "version_group": "boys-choir"
+    },
+    "11": {
+      "fuente": [
+        "orf https://wien.orf.at/v2/news/stories/2749914/"
+      ],
+      "estado": "lápiz",
+      "version": "mit den Wiener Sängerknaben",
+      "version_label": "Vienna Boys' Choir",
+      "version_group": "boys-choir",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "2017": {
@@ -2008,15 +1994,6 @@ var performances = {
       "nota": [
         "Wikipedia (de): mit den Wiener Sängerknaben"
       ]
-    },
-    "11": {
-      "fuente": [
-        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=239499674"
-      ],
-      "estado": "boli",
-      "version": "mit den Wiener Sängerknaben",
-      "version_label": "Vienna Boys' Choir",
-      "version_group": "boys-choir"
     }
   },
   "2024": {
@@ -2315,34 +2292,6 @@ var performances = {
       ],
       "descanso_en": "Depending on the channel, the interval film is *The Sound of Science* (ORF, by Alex Wieser): the discoveries of Newton, Marie Curie, Einstein, Doppler and Marietta Blau, with chamber music by members of the Vienna Philharmonic.",
       "descanso_es": "Según la cadena, en el descanso se emite el documental *El sonido de la ciencia* (ORF, de Alex Wieser): los descubrimientos de Newton, Marie Curie, Einstein, Doppler y Marietta Blau, con música de cámara de miembros de la Filarmónica."
-    },
-    "7": {
-      "fuente": [
-        "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
-      ],
-      "estado": "lápiz",
-      "ballet": "Vienna State Ballet · choreography: Andrey Kaydanovskiy · costumes: Flora Miranda",
-      "lapiz": [
-        "ballet",
-        "ballet_en",
-        "ballet_es"
-      ],
-      "ballet_en": "Eight scientists dance through the Austrian Academy of Sciences, starting in its library. Filmed in the summer, for television. Dancers: Kiyoka Hashimoto, Eszter Ledán, Sveva Gargiulo, Marie Breuilles, Davide Dato, Masayu Kimoto, Arne Vandervelde and Godwin Merano.",
-      "ballet_es": "Ocho científicos bailan por la Academia Austriaca de Ciencias, empezando por su biblioteca. Grabado en verano, para la televisión. Bailan: Kiyoka Hashimoto, Eszter Ledán, Sveva Gargiulo, Marie Breuilles, Davide Dato, Masayu Kimoto, Arne Vandervelde y Godwin Merano."
-    },
-    "12": {
-      "fuente": [
-        "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
-      ],
-      "estado": "lápiz",
-      "ballet": "Vienna State Ballet · choreography: Andrey Kaydanovskiy · costumes: Flora Miranda",
-      "lapiz": [
-        "ballet",
-        "ballet_en",
-        "ballet_es"
-      ],
-      "ballet_en": "In a swimming pool, the Amalienbad in Vienna, with the synchronised swimmers Anna-Maria, Eirini-Marina and Vasiliki Alexandri. Filmed in the summer, for television. Dancers: Sinthia Liz, Sveva Gargiulo, Giorgio Fourés and Lars Philipp Gramlich.",
-      "ballet_es": "En una piscina, el Amalienbad de Viena, con las nadadoras de sincronizada Anna-Maria, Eirini-Marina y Vasiliki Alexandri. Grabado en verano, para la televisión. Bailan: Sinthia Liz, Sveva Gargiulo, Giorgio Fourés y Lars Philipp Gramlich."
     }
   }
 };

@@ -2917,8 +2917,8 @@ var links = {
         "estado": "boli"
       },
       "imslp": {
-        "url": "https://imslp.org/wiki/Category:Wei%C3%9F,_Johann_Baptist",
-        "estado": "boli"
+        "url": "https://imslp.org/wiki/Category:Bruckner,_Anton",
+        "estado": "lápiz"
       }
     },
     "3": {

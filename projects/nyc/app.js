@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.15.0";
-const BUILD_AT = "2027-01-01 13:49";
+const DATA_V = "1.16.0";
+const BUILD_AT = "2027-01-01 19:42";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -14,6 +14,11 @@ const PIECE = new Map(catalogue.map(p => [p.piece_id, p]));
 const COMPOSER = new Map(composers.map(c => [c.id, c]));
 const CONDUCTOR = new Map(conductors.map(c => [c.id, c]));
 const PERF = typeof performances === "object" ? performances : {};
+// What television showed over the music (nyc/ballets.js): by year, and the years with dancing or horses. Plain
+// pictures (a landscape, a museum) are told in the piece's card, with no chip.
+const BALLETS = typeof ballets === "object" ? ballets : [];
+const DANCED = BALLETS.filter(b => b.kind !== "pictures");
+const KIND = { ballet: ["🩰", () => t("Ballet")], horses: ["🐎", () => t("Horses")], skating: ["⛸️", () => t("Ice skating")], ballroom: ["💃", () => t("Ballroom dancing")], pictures: ["🎞️", () => t("On television")] };
 // concerts announced but not yet played (data/ids/announced.csv): only the conductor is known
 // 31 December 1939: kept and coloured like any concert, shown apart because the orchestra's numbered series
 // starts on 1 January 1941 ("1st New Year's Concert" on its concert archive page)
@@ -152,7 +157,7 @@ function hashOf(s) {
   if (s.view !== "concerts") return "#" + s.view;
   if (!s.card) return "#" + s.year;
   const c = s.card;
-  return "#" + s.year + "/" + (c.kind === "perf" ? c.pos + (c.arr ? "/arr" : "") : c.kind === "conductor" ? "conductor" : c.kind === "fresh" ? "new" : c.kind === "debuts" ? "debuts" : c.kind === "cdebuts" ? "conductor-debuts" : `${c.kind}-${encodeURIComponent(c.id)}`);
+  return "#" + s.year + "/" + (c.kind === "perf" ? c.pos + (c.arr ? "/arr" : "") : c.kind === "conductor" ? "conductor" : c.kind === "fresh" ? "new" : c.kind === "debuts" ? "debuts" : c.kind === "cdebuts" ? "conductor-debuts" : c.kind === "ballets" ? "ballets" : `${c.kind}-${encodeURIComponent(c.id)}`);
 }
 function readHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
@@ -176,6 +181,7 @@ function readHash() {
     else if (sel === "new") card = { kind: "fresh" };
     else if (sel === "debuts") card = { kind: "debuts" };
     else if (sel === "conductor-debuts") card = { kind: "cdebuts" };
+    else if (sel === "ballets") card = { kind: "ballets" };
     else {
       const m = sel.match(/^(piece|composer)-(\d+)$/);
       const t = sel.match(/^type-(.+)$/);
@@ -456,14 +462,16 @@ function composerAside(c, name) {
 // The words a phone leaves out when a line has an arrangement, so that a piece fits in two lines; a tap on the
 // chip gives the whole text. A wide screen shows them.
 const wide = text => esc(text).replace(/(?<=.), arr\. .+$| de Viena$|^Fragmento de (?=ballet)|^Musikalischer (?=Scherz)/, m => `<span class="wide">${m}</span>`);
-// The arrangement is a chip (it can be clicked: it lights the years of the same arrangement); a soloist or
-// a ballet stays a quiet tag.
+// The arrangement is a chip (it lights the years of the same arrangement) and so is the ballet (it lights the years
+// with one and opens their list); a soloist stays a quiet tag.
+const balletOn = () => state.card && state.card.kind === "ballets" ? " on" : "";
+const balletChip = b => `<button type="button" class="chip k k-ballet${balletOn()}" title="${t("Danced on television: see every year with a ballet")}">${KIND[b.kind][0]} ${KIND[b.kind][1]()}</button>`;
 function noteAside(c, pos) {
-  const note = (PERF[c.year] || {})[pos];
-  if (!note) return "";
+  const note = (PERF[c.year] || {})[pos] || {};
+  const danced = DANCED.find(b => b.year === c.year && b.pos === pos);
   const k = state.card, on = k && k.kind === "perf" && k.arr && k.pos === pos && state.year === c.year;
   const chip = note.version ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
-  return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (note.ballet ? `<button type="button" class="chip k k-ballet" title="${esc(note["ballet_" + LANG] || note.ballet)}">🩰 ${t("Ballet")}</button>` : "");
+  return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (danced ? balletChip(danced) : "");
 }
 // What the open card points at: the years to light, and which rows of the concert on screen match.
 function yearsOf(k) {
@@ -474,6 +482,7 @@ function yearsOf(k) {
   if (k.kind === "composer") return fromPieces(p => byComposer(p, k.id));
   if (k.kind === "type") return fromPieces(p => p.type === k.id);
   if (k.kind === "cdebuts") return new Set(firstYearOfConductor.values());
+  if (k.kind === "ballets") return new Set(DANCED.map(b => b.year));
   if (k.kind === "conductor") return new Set([...CONCERTS.filter(x => x.conductor_id === k.id).map(x => x.year),
     ...[...ANNOUNCED.values()].filter(a => a.conductor_id === k.id).map(a => a.year)]);
   return null;
@@ -484,6 +493,7 @@ function rowMatches(k, pos, p) {
   if (k.kind === "piece") return p.piece_id === k.id;
   if (k.kind === "composer") return byComposer(p, k.id);
   if (k.kind === "type") return p.type === k.id;
+  if (k.kind === "ballets") return DANCED.some(b => b.year === state.year && b.pos === pos);
   if (k.kind === "fresh") return firstYearOf.get(p.piece_id) === state.year;
   if (k.kind === "debuts") return namesOf(p).some(n => firstYearOfName.get(n) === state.year);
   return false;
@@ -624,6 +634,9 @@ function drawConcert() {
       ${note ? `<p class="c-note">${esc(note)}</p>` : ""}
       <p class="tap-key">${t('Tap a <span class="e-conductor">conductor</span>, <span class="e-composer">composer</span>, <span class="e-form">form</span> or <span class="e-piece">piece</span> to light up its years.')}</p>
       <button type="button" class="link c-numbers">${t("This concert in numbers")}</button></div>`;
+  // ballet on television, and no source says over which pieces: one line for the whole concert
+  const loose = DANCED.filter(b => b.year === c.year && !b.pos);
+  if (loose.length && !DANCED.some(b => b.year === c.year && b.pos)) html += `<p class="c-ballet">${balletChip(loose[0])} ${t("on television, we do not know yet over which pieces")}</p>`;
   const n = Number(c.n_program);
   const cidOf = (p, n) => NAME2ID.get(n) ?? p.composer_id;
   const row = (pos, bis, grouped) => {   // grouped: the composer is already in the group's heading
@@ -673,6 +686,7 @@ $("concert").addEventListener("click", e => {
   if (e.target.closest(".k-new")) { setColourBy("fresh"); return go(state.year, { kind: "fresh" }); }
   if (e.target.closest(".k-debut")) { setColourBy("debuts"); return go(state.year, { kind: "debuts" }); }
   if (e.target.closest(".k-cdebut")) { setColourBy("conductor"); return go(state.year, { kind: "cdebuts" }); }
+  if (e.target.closest(".k-ballet")) return go(state.year, { kind: "ballets" });
   const row = e.target.closest(".row");
   if (row) return go(state.year, { kind: "perf", pos: Number(row.dataset.pos) });
   if (e.target.closest('[data-card="conductor"]')) go(state.year, { kind: "conductor", id: conductorIdOf(state.year) });
@@ -810,6 +824,32 @@ function disagreementHtml(year, pos) {
       <p class="small">${esc(d.result_en)}</p></div>`).join("");
 }
 
+// One ballet: who, where, and what was special about it
+function balletDetail(b, piece = "") {
+  const v = k => b[k] ? esc(b[k][LANG] || b[k].en) : "";
+  const line = (label, k) => v(k) ? `<dt>${label}</dt><dd>${v(k)}</dd>` : "";
+  const how = b.live === 1 ? t("Live") : b.live === 0 ? t("Filmed beforehand") : "";
+  return `<p>${KIND[b.kind][0]} <b>${KIND[b.kind][1]()}</b>${piece ? " · " + piece : ""}${how ? ` · ${how}` : ""}</p>
+    ${v("special") ? `<p>${v("special")}</p>` : ""}
+    <dl class="facts">${b.place ? `<dt>${t("Where")}</dt><dd>${v("place")}${v("region") ? `, ${v("region")}` : ""}</dd>` : ""}${line(t("Company"), "company")}${line(t("Choreography"), "choreography")}${line(t("Costumes"), "costumes")}${line(t("Dancers"), "dancers")}</dl>
+    <p class="small">${t("Source:")} ${b.src.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`).join(" · ")}${b.lapiz ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p>`;
+}
+// Every year with dancing on television: the year on screen in full, then the list
+function balletsCard(c) {
+  const years = [...new Set(DANCED.map(b => b.year))], year = c ? c.year : state.year;
+  const pieceOf = b => b.pos ? splitOp(PIECE.get(BY_YEAR.get(b.year).program.piece_id[b.pos - 1]).piece).t : "";
+  const link = b => `<button type="button" class="link" data-year="${b.year}" data-pos="${b.pos}">${esc(pieceOf(b))}</button>`;
+  const here = DANCED.filter(b => b.year === year);
+  const item = b => [b.kind === "ballet" ? "" : KIND[b.kind][0], b.pos ? link(b) : `<span class="small">${t("piece not known yet")}</span>`, b.place ? `<span class="small">${esc(b.place[LANG] || b.place.en)}</span>` : ""].filter(Boolean).join(" ");
+  return `<p class="k-eyebrow">${t("On television")}</p><h2>${t("The ballets")}</h2>
+    <p class="small">${t("{n} concerts with dancing on television, the first in {year}. The lit years are the ones we have a source for; the list is still growing.", { n: years.length, year: years[0] })}</p>
+    ${mini(new Set(years), year)}
+    <h3>${t("In {year}", { year })}</h3>
+    ${here.length ? here.map(b => `<div class="notes">${balletDetail(b, b.pos ? link(b) : "")}</div>`).join("") : `<p class="small">${t("No ballet that we know of.")}</p>`}
+    <h3>${t("Every year")} ${orderButton()}</h3>
+    <ul class="fresh-list by-year">${ordered(years).map(y => `<li><button type="button" class="link" data-year="${y}" data-ballets>${y}</button> <span>${DANCED.filter(b => b.year === y).map(item).join("<br>")}</span></li>`).join("")}</ul>`;
+}
+
 // One card per piece, in two parts: the piece in the concert on screen (place, part, soloist,
 // what came before and after) and the piece across all concerts (years, numbers, every performance).
 // From the catalogue the concert is the one where it was played, so the first part is always there.
@@ -827,17 +867,17 @@ function pieceCard(pid, c, pos) {
     const idx = plays.findIndex(x => x.year === c.year && x.pos === pos);
     const prev = idx > 0 ? plays[idx - 1].year : null;
     let notes = "";
-    if (note && (note.solista || note.version || note.ballet)) {
+    if (note && (note.solista || note.version)) {
       notes = `<div class="notes">
         ${note.solista ? `<p><b>${t("Soloist")}</b> · ${esc(note.solista)}</p>` : ""}
         ${note.version ? `<p><b>${t("Arrangement")}</b> · ${esc(note.version_label ? shown(note.version_label) : note.version)}${note.version_label && note.version_label !== note.version ? ` <span class="small">(${esc(note.version)})</span>` : ""}</p>${sameArrangementLine(c, pos)}` : ""}
-        ${note.ballet ? `<p>🩰 <b>${t("Ballet")}</b> · ${esc(LANG === "es" ? note.ballet.replace("Vienna State Ballet", "Ballet Estatal de Viena").replace("choreography:", "coreografía:").replace("costumes:", "vestuario:") : note.ballet)}</p>${note["ballet_" + LANG] ? `<p>${esc(note["ballet_" + LANG])}</p>` : ""}` : ""}
         ${(note.nota || []).filter(x => !/parte empieza|regla de nombres/.test(x)).map(x => `<p class="small">${esc(x)}</p>`).join("")}
-        <p class="small">${t("Source:")} ${sourceLinks(note.fuente)}${(note.lapiz || []).some(k => ["solista", "version", "ballet"].includes(k)) ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p>
+        <p class="small">${t("Source:")} ${sourceLinks(note.fuente)}${(note.lapiz || []).some(k => ["solista", "version"].includes(k)) ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p>
       </div>`;
     }
     here = `<h3>${t("In {year}", { year: c.year })}</h3>
       ${notes}
+      ${BALLETS.filter(b => b.year === c.year && b.pos === pos).map(b => `<div class="notes">${balletDetail(b)}</div>`).join("")}
       <dl class="facts">
         <dt>${t("Conductor")}</dt><dd><button type="button" class="link" data-go="conductor">${esc(conductorOf(c).name)}</button></dd>
         <dt>${t("Place")}</dt><dd>${where}</dd>
@@ -1050,7 +1090,7 @@ function drawCard() {
   if ($("card").parentNode !== home) home.append($("card"));
   document.body.classList.toggle("card-over", !!state.over);
   document.body.classList.toggle("card-open", !!k && (state.view === "concerts" || !!state.over));
-  const family = !k ? "" : { perf: "piece", piece: "piece", composer: "composer", type: "form", conductor: "conductor", fresh: "piece", debuts: "composer", cdebuts: "conductor" }[k.kind];
+  const family = !k ? "" : { perf: "piece", piece: "piece", composer: "composer", type: "form", conductor: "conductor", fresh: "piece", debuts: "composer", cdebuts: "conductor", ballets: "ballet" }[k.kind];
   if (family) document.body.dataset.kind = family; else delete document.body.dataset.kind;
   if (!k) {
     body.innerHTML = `<p class="hint">${t("Tap a piece to see it as it was played that year, and across all the concerts.")}</p>`;
@@ -1064,6 +1104,7 @@ function drawCard() {
   else if (k.kind === "fresh") body.innerHTML = freshCard(c);
   else if (k.kind === "debuts") body.innerHTML = debutsCard(c);
   else if (k.kind === "cdebuts") body.innerHTML = conductorDebutsCard(c);
+  else if (k.kind === "ballets") body.innerHTML = balletsCard(c);
   body.insertAdjacentHTML("afterbegin", shareButton(t("Share this card")));
   paintStrip(yearsOf(k), sameArrangement(k));
   $("card").scrollTop = 0;
@@ -1085,7 +1126,7 @@ $("card").addEventListener("click", e => {
     return go(state.year, { kind, id: Number(id) });
   }
   const year = b.dataset.year ? Number(b.dataset.year) : state.year;
-  go(year, b.dataset.pos ? { kind: "perf", pos: Number(b.dataset.pos) } : "debuts" in b.dataset ? { kind: "debuts" } : null);
+  go(year, b.dataset.pos ? { kind: "perf", pos: Number(b.dataset.pos) } : "debuts" in b.dataset ? { kind: "debuts" } : "ballets" in b.dataset ? { kind: "ballets" } : null);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && state.card) closeCard(); });
 

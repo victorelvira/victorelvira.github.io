@@ -273,6 +273,7 @@ body[data-kind="conductor"] { --e: var(--c-conductor); }
 body[data-kind="composer"] { --e: var(--c-composer); }
 body[data-kind="form"] { --e: var(--c-form); }
 body[data-kind="piece"] { --e: var(--c-piece); }
+body[data-kind="ballet"] { --e: #7b3fa0; }
 body[data-kind] .years.lit .yr.on, body[data-kind] .bars.lit .tile.on { background: var(--e); color: #fff; opacity: 1; }
 body[data-kind] .years.lit .yr.on2, body[data-kind] .bars.lit .tile.on2 { background: var(--c-piece-deep); color: #fff; }
 body[data-kind] .prog .row.hl { background: color-mix(in srgb, var(--e) 13%, var(--paper)); }
@@ -579,6 +580,9 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .interval { margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-s); background: #ecebe7; color: #4d5263; font-size: var(--fs-s); line-height: 1.4; }
 .interval.lit { color: var(--ink); background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
 .chip.k.k-ballet { color: #fff; background: #7b3fa0; font-weight: 600; white-space: nowrap; }
+.notes dl.facts + .small { margin-top: 8px; }
+.c-ballet { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-s); }
+.chip.k.k-ballet.on { background: #4c2569; }
 .chip.k.k-ballet:hover, .chip.k.k-ballet:focus-visible { background: #64308a; }
 /* the estimated hour of each piece, on the day of the concert */
 .prog .row .when { float: right; margin-left: var(--sp-2); font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
