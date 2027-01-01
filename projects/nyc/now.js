@@ -4,7 +4,7 @@
 //   own        the reader taps the number of the piece they hear, and it runs from there: for a delayed broadcast
 // What is being played is not written anywhere apart: its own box in the programme lights up (Víctor, 2027-01-01).
 // Víctor can lead it from nyc/panel.html (live_config.js): "manual" puts his times over the estimate, "est" goes
-// back to the estimate, "off" takes the whole thing away. The page asks for it every 20 seconds.
+// back to the estimate, "off" takes the whole thing away. The page asks for it every 5 seconds.
 // The page asks for live.js again every two minutes, so a correction made during the concert arrives by itself.
 // For testing: ?now=2027-01-01T12:20 (Vienna time) makes the page's clock start there.
 (function () {
@@ -110,8 +110,10 @@
       if (fresh && fresh.start) { plan = fresh; draw(); }
     } catch { /* offline: the timetable already here goes on */ }
   }
+  let asking = false;
   async function ask() {
-    if (typeof live_remote !== "object" || !live_remote.db || document.hidden || clock() < FROM || clock() > UNTIL) return;
+    if (asking || typeof live_remote !== "object" || !live_remote.db || document.hidden || clock() < FROM || clock() > UNTIL) return;
+    asking = true;
     try {
       const a = await fetch(`${live_remote.db}/live/${YEAR}.json`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
       if (!a.ok) return;
@@ -120,10 +122,11 @@
       remote = ok ? { mode: x.mode, seen } : null;
       draw();
     } catch { /* no answer: what was known goes on */ }
+    asking = false;
   }
   draw();
   ask();
-  setInterval(ask, 20e3);
+  setInterval(ask, 5e3);
   setInterval(draw, 5000);
   setInterval(refresh, 120e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { draw(); ask(); refresh(); } });
