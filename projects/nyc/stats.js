@@ -293,9 +293,9 @@
     const at = byYear.findIndex(c => c.year === year), c = byYear[at], before = byYear.slice(Math.max(0, at - 10), at), f = facts(c), past = before.map(facts);
     const usual = key => past.reduce((s, x) => s + x[key], 0) / past.length;
     const one = v => v.toLocaleString(window.LANG === "es" ? "es" : "en", { maximumFractionDigits: 1 });
-    const tile = (v, text, u) => `<div><b>${v}</b><span>${text}</span>${before.length === 10 ? `<small>${t("average of the 10 before: {n}", { n: u })}</small>` : ""}</div>`;
+    const tile = (v, text, u) => `<div title="${escape(t("the average is that of the 10 concerts before"))}"><b>${v}</b> <span>${text}</span>${before.length === 10 ? `<small>${t("average: {n}", { n: u })}</small>` : ""}</div>`;
     document.getElementById("concert-figures").innerHTML = tile(opens({ year }, f.pieces), t("pieces"), one(usual("pieces"))) + tile(f.people, t("composers"), one(usual("people")))
-      + tile(f.fresh ? opens({ year, card: { kind: "fresh" } }, f.fresh) : 0, t("new pieces"), one(usual("fresh"))) + tile(`${Math.round(f.other)}%`, t("not by the Strauss family"), `${Math.round(usual("other"))}%`);
+      + tile(f.fresh ? opens({ year, card: { kind: "fresh" } }, f.fresh) : 0, t("new pieces"), one(usual("fresh"))) + tile(`${Math.round(f.other)}%`, t("not Strauss"), `${Math.round(usual("other"))}%`);
     const mineIds = new Set(ids(c)), alike = byYear.slice(0, at).map(b => ({ y: b.year, n: [...new Set(ids(b))].filter(i => mineIds.has(i)).length })).sort((a, b) => b.n - a.n || b.y - a.y)[0];
     const dated = [...mineIds].map(i => PIECE.get(i)).filter(p => p.year).sort((a, b) => a.year - b.year), say = p => `${opens({ year, card: { kind: "perf", pos: ids(c).indexOf(Number(p.piece_id)) + 1 } }, escape(p.piece.replace(/, op\..*$/, "")))} (${p.year})`;
     document.getElementById("concert-more").innerHTML = [
@@ -354,8 +354,8 @@
     const r = repertoire.get(name), only = onlyOf(name), repeated = [...r.times].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || PIECE.get(a[0]).piece.localeCompare(PIECE.get(b[0]).piece));
     const box = document.getElementById("conductor-pick");
     if (box.value !== name) box.value = name;
-    document.getElementById("conductor-figures").innerHTML = [[r.years.length, r.years.length === 1 ? t("concert") : t("concerts")], [r.times.size, t("different pieces")], [repeated.length, t("played more than once")], [only.length, t("only with this conductor")]]
-      .map(([v, text]) => `<div><b>${v}</b><span>${text}</span></div>`).join("");
+    document.getElementById("conductor-figures").innerHTML = [[r.years.length, r.years.length === 1 ? t("concert") : t("concerts")], [r.times.size, t("different pieces")], [repeated.length, t("repeated")], [only.length, t("nobody else’s")]]
+      .map(([v, text]) => `<div><b>${v}</b> <span>${text}</span></div>`).join("");
     const top = repeated.slice(0, MOST), rows = top.map(([i, n]) => ({ i, n, label: PIECE.get(i).piece }));
     const cv = document.getElementById("chartConductorRepeats"), marks = mineToo => rows.flatMap(k => byYear.filter(c => (who(c) === name) === mineToo && ids(c).includes(k.i)).map(c => ({ y: k.label, x: [c.year - 0.4, c.year + 0.4] })));
     cv.parentNode.hidden = !rows.length;

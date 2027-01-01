@@ -1,0 +1,129 @@
+// "Now playing": on the day of the concert, which piece is being played. Three ways, the reader chooses:
+//   off        nothing but the switch
+//   estimated  from the timetable of data/live.csv (live.js) and the length of each piece on the discs
+//   own        the reader taps the number of the piece they hear, and it runs from there: for a delayed broadcast
+// What is being played is not written anywhere apart: its own box in the programme lights up (Víctor, 2027-01-01).
+// Víctor can lead it from nyc/panel.html (live_config.js): "manual" puts his times over the estimate, "est" goes
+// back to the estimate, "off" takes the whole thing away. The page asks for it every 20 seconds.
+// The page asks for live.js again every two minutes, so a correction made during the concert arrives by itself.
+// For testing: ?now=2027-01-01T12:20 (Vienna time) makes the page's clock start there.
+(function () {
+  const YEAR = CONCERTS[N - 1].year, c = BY_YEAR.get(YEAR);
+  if (typeof live !== "object" || !live[YEAR]) return;
+  let plan = live[YEAR];
+  const at = hms => Date.parse(`${YEAR}-01-01T${hms}+01:00`);          // Vienna is on winter time on 1 January
+  const fake = new URL(location.href).searchParams.get("now");
+  const shift = fake ? Date.parse(fake + (fake.length === 16 ? ":00" : "") + "+01:00") - Date.now() : 0;
+  const clock = () => Date.now() + (shift || 0);
+  const FROM = at("00:00:00"), UNTIL = FROM + 54 * 3600e3;              // until the last delayed broadcasts are over
+  const ids = c.program.piece_id;
+
+  // the usual length of each piece: the median of its audio discs, or of those of its form
+  const own = {}, form = {}, every = [];
+  Object.entries(recordings.durations).forEach(([y, d]) => {
+    if (onDvd(Number(y)) || !BY_YEAR.has(Number(y))) return;
+    Object.entries(d).forEach(([pos, s]) => {
+      const id = BY_YEAR.get(Number(y)).program.piece_id[pos - 1];
+      if (!PIECE.has(id)) return;
+      (own[id] = own[id] || []).push(s); (form[PIECE.get(id).type] = form[PIECE.get(id).type] || []).push(s); every.push(s);
+    });
+  });
+  const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+  const LENGTH = ids.map(id => 1000 * median(own[id] || form[PIECE.get(id).type] || every));
+  const gapBefore = pos => 1000 * (plan.gaps[pos] ?? plan.gap);
+  const PART2 = (partsOf(c).filter(p => p.part)[1] || {}).from || 0;
+
+  // when each piece starts, given the times that are known: {position: time}
+  function starts(known, extra = {}) {
+    const first = Math.min(...Object.keys(known).map(Number)), s = [];
+    for (let p = first; p <= ids.length; p++) s[p] = known[p] ?? (p === PART2 && extra.pause ? extra.pause + gapBefore(p) : s[p - 1] + LENGTH[p - 2] + gapBefore(p));
+    return s;
+  }
+  function where(s, extra = {}) {
+    const now = clock(), last = ids.length, first = s.findIndex(x => x !== undefined);
+    if (now < s[first]) return { state: "before", next: first, when: s[first] };
+    if (extra.end ? now >= extra.end : now > s[last] + LENGTH[last - 1] + 60e3) return { state: "after" };
+    let p = last; while (p > first && s[p] > now) p--;      // the last one begun: a known time may overtake an estimated one
+    if (extra.pause && p < PART2 && now >= extra.pause) return { state: "interval", next: PART2, when: s[PART2] };
+    if (p + 1 === PART2 && now > s[p] + LENGTH[p - 1] + 45e3) return { state: "interval", next: PART2, when: s[PART2] };
+    return { state: "playing", pos: p, next: p < last ? p + 1 : 0 };
+  }
+
+  const KEY = "nyc.now." + YEAR;
+  let mode = null, mine = null;      // mine: {pos, at}, the piece the reader hears and when they said so
+  try { const k = JSON.parse(localStorage.getItem(KEY) || "{}"); mode = k.mode || null; if (k.mine && k.mine.pos >= 1 && k.mine.pos <= ids.length) mine = k.mine; } catch { /* private window */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ mode, mine })); } catch { /* ignore */ } };
+  let remote = null;                 // {mode: "manual" | "est" | "off", seen: {"7": ms, pause: ms, end: ms}}
+  const led = () => remote && remote.mode === "manual" && Object.keys(remote.seen || {}).length > 0;
+  const planned = () => starts(Object.assign({ 1: at(plan.start) }, Object.fromEntries(Object.entries(plan.seen).map(([p, v]) => [p, at(v)]))));
+  function official() {
+    if (!led()) return where(planned());
+    const { pause, end, ...seen } = remote.seen;
+    return where(starts({ 1: at(plan.start), ...seen }, { pause, end }), { pause, end });
+  }
+  // nothing chosen yet: estimated while the concert lasts, off once it is over
+  const modeNow = () => mode || (official().state === "after" ? "off" : "est");
+  const hhmm = (ms, zone) => new Date(ms).toLocaleTimeString(LANG === "es" ? "es-ES" : "en-GB", { hour: "2-digit", minute: "2-digit", ...(zone ? { timeZone: zone } : {}) });
+
+  // the switch goes inside the heading of the concert, which is redrawn at every tap; the light, on the rows
+  let lit = 0;
+  function draw() {
+    const panel = $("concert"), on = clock() >= FROM && clock() < UNTIL && state.year === YEAR && !(remote && remote.mode === "off");
+    const m = modeNow(), w = !on || m === "off" ? null : m === "est" ? official() : mine ? where(starts({ [mine.pos]: mine.at })) : null;
+    lit = w && w.state === "playing" ? w.pos : 0;
+    panel.classList.toggle("now-own", on && m === "own");
+    panel.querySelectorAll(".row").forEach(r => {
+      const yes = Number(r.dataset.pos) === lit;
+      r.classList.toggle("now", yes);
+      if (yes) r.setAttribute("aria-current", "true"); else r.removeAttribute("aria-current");
+    });
+    const head = panel.querySelector(".c-head"); if (!head) return;
+    let box = head.querySelector(".now");
+    if (!on) { if (box) box.remove(); return; }
+    let note = "";
+    if (m === "own" && !w) note = t("Tap the number of the piece you are hearing.");
+    else if (w && w.state === "before") {
+      const min = Math.ceil((w.when - clock()) / 60e3), here = hhmm(at("11:15:00")), there = hhmm(at("11:15:00"), "Europe/Vienna");
+      note = t("Starts at {time} in Vienna", { time: there }) + (here !== there ? " · " + t("{time} for you", { time: here }) : "") + (min <= 90 ? " · " + t("in {n} min", { n: min }) : "");
+    } else if (w && w.state === "interval") note = m === "est" ? t("Interval, until about {time}", { time: hhmm(w.when) }) : t("Interval");
+    else if (w && w.state === "after") note = t("The concert is over.");
+    const html = `<span class="now-title">${t("Now playing")}</span>
+      <span class="now-modes" role="group" aria-label="${t("Now playing")}">${[["off", t("Off")], ["est", led() ? t("Live") : t("Estimated")], ["own", t("Set it yourself")]].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === m}">${l}</button>`).join("")}</span>${note ? `<span class="now-line">${note}</span>` : ""}`;
+    if (!box) { box = document.createElement("div"); box.className = "now"; head.append(box); }
+    if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }   // only when something changes
+  }
+  const show = () => { const r = document.querySelector("#concert .row.now"); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); };
+  $("concert").addEventListener("click", e => {
+    const m = e.target.closest("[data-mode]"), n = e.target.closest(".now-own .row .n");
+    if (m) { mode = m.dataset.mode; save(); draw(); show(); }
+    else if (n) { mine = { pos: Number(n.closest(".row").dataset.pos), at: clock() }; save(); draw(); }
+    else return;
+    e.stopPropagation();                                                // the number does not open the piece's card
+  }, true);
+  new MutationObserver(draw).observe($("concert"), { childList: true });
+  async function refresh() {
+    if (document.hidden || clock() < FROM || clock() > at("15:00:00") || modeNow() !== "est") return;
+    try {
+      const txt = await (await fetch("nyc/live.js?t=" + Date.now(), { cache: "no-store" })).text();
+      const fresh = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1))[YEAR];
+      if (fresh && fresh.start) { plan = fresh; draw(); }
+    } catch { /* offline: the timetable already here goes on */ }
+  }
+  async function ask() {
+    if (typeof live_remote !== "object" || !live_remote.db || document.hidden || clock() < FROM || clock() > UNTIL) return;
+    try {
+      const a = await fetch(`${live_remote.db}/live/${YEAR}.json`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+      if (!a.ok) return;
+      const x = await a.json(), ok = x && ["manual", "est", "off"].includes(x.mode), seen = {};
+      if (ok) Object.entries(x.seen || {}).forEach(([k, v]) => { if (Number.isFinite(v) && (k === "pause" || k === "end" || (Number(k) >= 1 && Number(k) <= ids.length))) seen[k] = v; });
+      remote = ok ? { mode: x.mode, seen } : null;
+      draw();
+    } catch { /* no answer: what was known goes on */ }
+  }
+  draw();
+  ask();
+  setInterval(ask, 20e3);
+  setInterval(draw, 5000);
+  setInterval(refresh, 120e3);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { draw(); ask(); refresh(); } });
+})();

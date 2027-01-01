@@ -1044,6 +1044,7 @@ var concert_meta = {
         "url": "https://www.zdf.de/konzerte/neujahrskonzert-der-wiener-philharmoniker-2027-movie-100",
         "disc": false
       }
-    }
+    },
+    "parts_source": "vienna_at https://www.vienna.at/the-programme-for-the-2027-new-years-concert-in-vienna/11708699"
   }
 };

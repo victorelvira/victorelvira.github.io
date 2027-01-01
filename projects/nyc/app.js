@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.13.0";
-const BUILD_AT = "2026-12-31 17:38";
+const DATA_V = "1.14.0";
+const BUILD_AT = "2027-01-01 10:29";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -1328,8 +1328,8 @@ drawYears();
 (() => {
   const numbered = CONCERTS.filter(c => c.year !== FORERUNNER), last = CONCERTS[N - 1].year;
   $("analysis-count").textContent = t(upcoming(last)
-    ? "{n} concerts in the data: the {numbered} numbered New Year’s Concerts ({first} to {last}) and their forerunner of 31 December 1939. All charts include the 1939 concert, and the {last} programme, published but not yet played."
-    : "{n} concerts in the data: the {numbered} numbered New Year’s Concerts ({first} to {last}) and their forerunner of 31 December 1939. All charts include the 1939 concert.",
+    ? "{n} concerts: the {numbered} New Year’s Concerts from {first} to {last} and the one of 31 December 1939. The {last} programme is published but not yet played."
+    : "{n} concerts: the {numbered} New Year’s Concerts from {first} to {last} and the one of 31 December 1939.",
     { n: N, numbered: numbered.length, first: numbered[0].year, last });
 })();
 wireYears();

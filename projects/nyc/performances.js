@@ -2283,6 +2283,32 @@ var performances = {
       "lapiz": [
         "version"
       ]
+    },
+    "1": {
+      "fuente": [
+        "vienna_at https://www.vienna.at/the-programme-for-the-2027-new-years-concert-in-vienna/11708699"
+      ],
+      "estado": "lápiz",
+      "parte_desde": "1",
+      "nota": [
+        "la primera parte empieza aquí"
+      ],
+      "lapiz": [
+        "parte_desde"
+      ]
+    },
+    "6": {
+      "fuente": [
+        "vienna_at https://www.vienna.at/the-programme-for-the-2027-new-years-concert-in-vienna/11708699"
+      ],
+      "estado": "lápiz",
+      "parte_desde": "2",
+      "nota": [
+        "la parte 2 empieza aquí: el descanso va después de Auf Ferienreisen"
+      ],
+      "lapiz": [
+        "parte_desde"
+      ]
     }
   }
 };
