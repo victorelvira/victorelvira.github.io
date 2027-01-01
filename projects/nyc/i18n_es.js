@@ -294,7 +294,6 @@ var i18n_es = {
   "announcement, wienerphilharmoniker.at": "anuncio, wienerphilharmoniker.at",
   "average: {n}": "media: {n}",
   "back after {n} years": "vuelve tras {n} años",
-  "ballet": "ballet",
   "before the numbered series": "antes de la serie numerada",
   "by composer": "por compositor",
   "by date": "por fecha",

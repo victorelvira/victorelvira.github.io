@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.14.7";
-const BUILD_AT = "2027-01-01 11:53";
+const DATA_V = "1.14.8";
+const BUILD_AT = "2027-01-01 12:24";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -434,7 +434,7 @@ function noteAside(c, pos) {
   if (!note) return "";
   const k = state.card, on = k && k.kind === "perf" && k.arr && k.pos === pos && state.year === c.year;
   const chip = note.version ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
-  return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (note.ballet ? ` <span class="tag tag-ballet">🩰 ${t("ballet")}</span>` : "");
+  return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (note.ballet ? `<button type="button" class="chip k k-ballet" title="${esc(note["ballet_" + LANG] || note.ballet)}">🩰 ${t("Ballet")}</button>` : "");
 }
 // What the open card points at: the years to light, and which rows of the concert on screen match.
 function yearsOf(k) {
