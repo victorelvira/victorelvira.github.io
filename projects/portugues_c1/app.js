@@ -1,10 +1,10 @@
 // Português C1: the pages, the exercise session and what the reader's browser remembers.
 // Content lives in data/*.json, the rules in core.mjs. Every screen is an address after the #.
-import './tips.js?v=0.2.0';
-import { judge, grade, due, layers, words, shuffle } from './core.mjs?v=0.2.0';
+import './tips.js?v=0.3.0';
+import { judge, grade, due, layers, words, shuffle } from './core.mjs?v=0.3.0';
 
-const DATA_V = '0.2.0';
-const BUILD_AT = '2027-01-01 19:33';
+const DATA_V = '0.3.0';
+const BUILD_AT = '2027-01-01 21:55';
 const KEY = 'portugues_c1';
 const page = document.querySelector('#page');
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -115,6 +115,8 @@ Avalia estes quatro critérios: adequação, organização e coesão, gramática
 Texto:
 ${text}`;
 
+const AI = 'https://www.google.com/ai';   // free and, in most countries, with no account: nothing is sent from here
+
 function deskHtml(w, chosen = 0) {
   return `<section class="desk" id="desk"><h2>Agora tu</h2>
       <fieldset><legend>Escolhe uma proposta</legend>${w.tasks.map((t, i) => `<label class="task"><input type="radio" name="task" value="${i}"${i === chosen ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</fieldset>
@@ -122,8 +124,9 @@ function deskHtml(w, chosen = 0) {
       <textarea id="draft" lang="pt-PT" rows="14" spellcheck="false" autocomplete="off" placeholder="Escreve aqui. O texto guarda-se sozinho neste navegador."></textarea>
       <p class="count"><output id="count"></output></p>
       <fieldset class="checks"><legend>Antes de o dares por terminado</legend>${CHECKS.map(c => `<label><input type="checkbox"> ${c}</label>`).join('')}</fieldset>
-      <p class="acts"><button type="button" class="go" id="copy-ask">Copiar com pedido de correção</button> <button type="button" class="ghost" id="copy">Copiar só o texto</button> <span role="status" id="copied"></span></p>
-      <p class="aside">Esta página não corrige textos livres. O primeiro botão junta ao teu texto os critérios do exame: cola-o numa mensagem a um professor ou num assistente de inteligência artificial.</p>
+      <p class="acts"><button type="button" class="go" id="ask-ai">Corrigir com IA</button> <button type="button" class="ghost" id="copy-ask">Copiar com pedido de correção</button> <button type="button" class="ghost" id="copy">Copiar só o texto</button> <span role="status" id="copied"></span></p>
+      <p class="aside">«Corrigir com IA» copia o teu texto com a proposta e os critérios, e abre a IA da Google noutro separador: só tens de colar e enviar. Se preferires outro assistente ou um professor, usa o segundo botão. Não incluas dados pessoais.</p>
+      <p class="aside">A IA pode enganar-se, inventar regras ou dar por boa uma forma brasileira. Confirma o que te surpreender.</p>
     </section>`;
 }
 function wireDesk(w, chosen = 0) {
@@ -142,11 +145,18 @@ function wireDesk(w, chosen = 0) {
   });
   page.querySelectorAll('[name=task]').forEach(r => r.addEventListener('change', () => open(+r.value)));
   const copy = async text => {
-    if (!area.value.trim()) { said.textContent = 'Ainda não há texto.'; area.focus(); return; }
-    try { await navigator.clipboard.writeText(text); said.textContent = 'Copiado.'; }
-    catch { area.focus(); area.select(); said.textContent = 'Não foi possível copiar. O teu texto ficou selecionado.'; }
+    if (!area.value.trim()) { said.textContent = 'Ainda não há texto.'; area.focus(); return false; }
+    try { await navigator.clipboard.writeText(text); said.textContent = 'Copiado.'; return true; }
+    catch { area.focus(); area.select(); said.textContent = 'Não foi possível copiar. O teu texto ficou selecionado.'; return false; }
   };
   $('#copy').onclick = () => copy(area.value);
+  // Copy first and open after: a tab that loses the focus may not write to the clipboard. The link stays
+  // in the message in case the browser blocks the new tab.
+  $('#ask-ai').onclick = async () => {
+    if (!await copy(request(w, w.tasks[now], area.value))) return;
+    said.innerHTML = `Copiado. Cola o texto na IA e envia. <a href="${AI}" target="_blank" rel="noopener">Abrir a IA</a>`;
+    window.open(AI, '_blank', 'noopener');
+  };
   $('#copy-ask').onclick = () => copy(request(w, w.tasks[now], area.value));
   open(chosen);
 }
