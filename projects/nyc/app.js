@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.14.6";
-const BUILD_AT = "2027-01-01 11:51";
+const DATA_V = "1.14.7";
+const BUILD_AT = "2027-01-01 11:53";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -746,7 +746,7 @@ function mini(years, here) {
 function sourceLinks(list) {
   return (list || []).map(s => {
     const [kind, url] = s.split(" ");
-    const label = kind === "wikipedia_de" ? t("Wikipedia (de), revision read") : kind === "wph" ? t("Vienna Philharmonic page") : kind;
+    const label = kind === "wikipedia_de" ? t("Wikipedia (de), revision read") : kind === "wph" ? t("Vienna Philharmonic page") : kind === "orf" ? "ORF" : kind;
     return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   }).join(" · ");
 }

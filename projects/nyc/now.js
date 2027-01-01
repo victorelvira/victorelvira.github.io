@@ -56,12 +56,14 @@
   let remote = null;                 // {mode: "manual" | "est" | "off", seen: {"7": ms, pause: ms, end: ms}}
   const led = () => remote && remote.mode === "manual" && Object.keys(remote.seen || {}).length > 0;
   const planned = () => starts(Object.assign({ 1: at(plan.start) }, Object.fromEntries(Object.entries(plan.seen).map(([p, v]) => [p, at(v)]))));
-  function official() {
-    if (!led()) return where(planned());
+  // the timetable of the page: [when each piece starts, {pause, end}]
+  function timetable() {
+    if (!led()) return [planned(), {}];
     const { pause, end, ...seen } = remote.seen;
     const start = Math.min(at(plan.start), ...Object.values(remote.seen));      // a click before the hour counts: it has begun
-    return where(starts({ 1: start, ...seen }, { pause, end }), { pause, end });
+    return [starts({ 1: start, ...seen }, { pause, end }), { pause, end }];
   }
+  const official = () => where(...timetable());
   // nothing chosen yet: estimated while the concert lasts, off once it is over
   const modeNow = () => mode || (official().state === "after" ? "off" : "est");
   const hhmm = (ms, zone) => new Date(ms).toLocaleTimeString(LANG === "es" ? "es-ES" : "en-GB", { hour: "2-digit", minute: "2-digit", ...(zone ? { timeZone: zone } : {}) });
@@ -70,7 +72,8 @@
   let lit = 0, pause = false, ready = false;
   function draw() {
     const panel = $("concert"), on = clock() >= FROM && clock() < UNTIL && state.year === YEAR && !(remote && remote.mode === "off");
-    const m = modeNow(), w = !on || m === "off" ? null : m === "est" ? official() : mine ? where(starts({ [mine.pos]: mine.at })) : null;
+    const m = modeNow(), plan4 = !on || m === "off" ? null : m === "est" ? timetable() : mine ? [starts({ [mine.pos]: mine.at }), {}] : null;
+    const w = plan4 && where(...plan4);
     lit = w && w.state === "playing" ? w.pos : 0;
     pause = !!w && w.state === "interval";
     const film = panel.querySelector(".interval"); if (film) film.classList.toggle("lit", pause);
@@ -80,6 +83,17 @@
       r.classList.toggle("now", yes);
       if (yes) r.setAttribute("aria-current", "true"); else r.removeAttribute("aria-current");
     });
+    // the hour of what is still to come, in the reader's own time
+    const time = (host, ms) => {
+      let x = host.querySelector(".when");
+      const soon = ms && w.state !== "after" && ms > clock() ? "≈ " + hhmm(ms) : "";
+      if (!soon) { if (x) x.remove(); return; }
+      if (!x) { x = document.createElement("span"); x.className = "when"; host.prepend(x); }
+      if (x.textContent !== soon) x.textContent = soon;
+    };
+    panel.querySelectorAll(".row").forEach(r => time(r.querySelector(".t"), plan4 && plan4[0][Number(r.dataset.pos)]));
+    const two = panel.querySelector(`.row[data-pos="${PART2}"]`), sec = two && two.closest(".part");
+    if (sec && sec.querySelector(".row") === two) time(sec.querySelector(".part-head"), plan4 && plan4[0][PART2]);
     const head = panel.querySelector(".c-head"); if (!head) return;
     let box = head.querySelector(".now");
     if (!on) { if (box) box.remove(); return; }

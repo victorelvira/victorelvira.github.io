@@ -579,3 +579,6 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .interval { margin: var(--sp-4) 0 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-s); background: #ecebe7; color: #4d5263; font-size: var(--fs-s); line-height: 1.4; }
 .interval.lit { color: var(--ink); background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
 .tag.tag-ballet { color: #a8446f; font-weight: 600; } .tag.tag-ballet::before { content: none; }
+/* the estimated hour of each piece, on the day of the concert */
+.prog .row .when { float: right; margin-left: var(--sp-2); font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+.part-head > .when { order: 2; font-size: var(--fs-s); line-height: 1; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
