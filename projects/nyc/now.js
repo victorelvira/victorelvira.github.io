@@ -111,7 +111,7 @@
     const html = `<span class="now-title">${t("Now playing")}</span>${here}
       <span class="now-modes" role="group" aria-label="${t("Now playing")}">${[["off", t("Off")], ["est", led() ? t("Live") : t("Estimated")], ["own", t("Set it yourself")]].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === m}">${l}</button>`).join("")}</span>${note ? `<span class="now-line">${note}</span>` : ""}`;
     if (!box) { box = document.createElement("div"); box.className = "now"; head.querySelector("h1").after(box); }
-    if (ready) follow();
+    if (ready) { follow_card(); follow(); }
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }   // only when something changes
   }
 // The page opens with the piece being played just under the pinned years, the one before it above, and follows
@@ -125,7 +125,18 @@
     shown = lit || "pause";
     window.scrollTo({ top: r.getBoundingClientRect().top + window.scrollY - pinned - 10, behavior: how });
   }
-  const follow = () => { if (!moved && (lit || pause) && (lit || "pause") !== shown && !state.card) show(shown ? "smooth" : "instant"); };
+  const follow = () => { if (!moved && (lit || pause) && (lit || "pause") !== shown && (!state.card || state.card === auto)) show(shown ? "smooth" : "instant"); };
+  // On a wide screen the card of the piece being played opens at the right by itself (Víctor, 2027-01-01), unless
+  // the reader has a card of their own open or has closed this one. The address does not change; a phone is left alone.
+  let auto = null, carded = 0, closed = false;
+  function follow_card() {
+    if (isNarrow() || state.view !== "concerts" || state.year !== YEAR || !lit || lit === carded) return;
+    if (auto && !state.card) closed = true;
+    carded = lit;
+    if (closed || (state.card && state.card !== auto)) return;
+    state.card = auto = { kind: "perf", pos: lit };
+    render();
+  }
   $("concert").addEventListener("click", e => {
     const m = e.target.closest("[data-mode]"), n = e.target.closest(".now-own .row .n");
     if (e.target.closest("[data-show]")) { show(); moved = false; }

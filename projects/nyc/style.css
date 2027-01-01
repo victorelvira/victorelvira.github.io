@@ -569,7 +569,7 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .now-modes button[aria-pressed="true"] { background: var(--gold); color: #fff; }
 .now-line { font-size: var(--fs-s); color: var(--muted); }
 .prog .row.now { position: relative; z-index: 1; margin-inline: -7px; padding-inline: 7px; border-radius: var(--radius-s); border-bottom-color: transparent;
-  background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888); box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
+  background: linear-gradient(100deg, #dcbc74, #f0dfb4 55%, #e3c888) !important;   /* also with its card open */ box-shadow: 0 0 0 2px #a87a24, 0 0 20px 3px #b88a2f80; animation: now-glow 3.2s ease-in-out infinite; }
 @keyframes now-glow { 50% { box-shadow: 0 0 0 2px #a87a24, 0 0 30px 9px #b88a2f99; } }
 @media (prefers-reduced-motion: reduce) { .prog .row.now, .interval.lit { animation: none; } }
 /* set by the reader: the numbers become buttons */
