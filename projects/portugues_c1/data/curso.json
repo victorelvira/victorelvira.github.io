@@ -1,0 +1,764 @@
+{
+ "modules": [
+  {
+   "title": "O verbo e a pessoa",
+   "level": "B2 a C1",
+   "theme": "Atualidade e vida em sociedade",
+   "units": [
+    {
+     "title": "Infinitivo pessoal ou conjuntivo",
+     "level": "B2 a C2",
+     "trap": "«para que vocês saibam» e «para vocês saberem»: porque é que o português tem as duas?",
+     "open": "infinitivo-conjuntivo"
+    },
+    {
+     "title": "Futuro do conjuntivo",
+     "level": "B2",
+     "trap": "«quando venhas», decalcado de «cando veñas» e «cuando vengas»",
+     "see": "futuro-conjuntivo"
+    },
+    {
+     "title": "Conjuntivo ou indicativo",
+     "level": "B2 a C1",
+     "trap": "«talvez é», «acho que seja», «o facto de que seja»"
+    },
+    {
+     "title": "Perfeito simples e perfeito composto",
+     "level": "B2",
+     "trap": "«hoje tenho comido», decalcado de «hoy he comido»"
+    }
+   ]
+  },
+  {
+   "title": "O pronome e o seu lugar",
+   "level": "B2 a C1",
+   "theme": "Meios de comunicação e redes sociais",
+   "units": [
+    {
+     "title": "Ênclise, próclise e mesóclise",
+     "level": "B2 a C1",
+     "trap": "«não disse-me» e «me disse»: uma ênclise generalizada e um decalque do espanhol",
+     "see": "pronomes"
+    },
+    {
+     "title": "O pronome com infinitivo e a subida de clítico",
+     "level": "C1",
+     "trap": "«quero-te dizer», «quero dizer-te», «não te quero dizer»"
+    },
+    {
+     "title": "Contrações: mo, to, lho",
+     "level": "B2 a C1",
+     "trap": "«lho» não distingue singular e plural; o galego distingue «llo» e «llelo»"
+    },
+    {
+     "title": "Os valores de «se»",
+     "level": "C1",
+     "trap": "«vende-se casas» e «vendem-se casas»: norma e uso"
+    }
+   ]
+  },
+  {
+   "title": "Tempo, modo e aspeto",
+   "level": "C1",
+   "theme": "Passado e presente de Portugal",
+   "units": [
+    {
+     "title": "Conjuntivo composto",
+     "level": "C1",
+     "trap": "«quando tenhas acabado» por «quando tiveres acabado»",
+     "see": "conjuntivo-composto"
+    },
+    {
+     "title": "Futuro e condicional compostos",
+     "level": "C1",
+     "trap": "«terá chegado»: futuro na forma, suposição no sentido",
+     "see": "hipotese"
+    },
+    {
+     "title": "Gerúndio e particípios duplos",
+     "level": "B2 a C2",
+     "trap": "«tinha aceite» ou «tinha aceitado»?",
+     "see": "gerundio-participio"
+    },
+    {
+     "title": "Perífrases verbais",
+     "level": "B2 a C1",
+     "trap": "«vou a fazer», «volto a dizer», «hei de ir»",
+     "see": "ser-estar-ficar"
+    }
+   ]
+  },
+  {
+   "title": "A frase complexa",
+   "level": "C1",
+   "theme": "Ciência, inovação e tecnologia",
+   "units": [
+    {
+     "title": "Relativas com preposição e «cujo»",
+     "level": "C1",
+     "trap": "«a pessoa que falei com ela»: comum na fala, evitada na escrita",
+     "see": "relativas"
+    },
+    {
+     "title": "Concessão e condição",
+     "level": "C1",
+     "trap": "«embora que», «mesmo que» e «ainda que»",
+     "see": "concessivas"
+    },
+    {
+     "title": "Regência verbal e nominal",
+     "level": "C1",
+     "trap": "«gosto que» e «gosto de que»: quando pode cair a preposição?",
+     "see": "regencia"
+    },
+    {
+     "title": "Conectores e progressão do texto",
+     "level": "B2 a C2",
+     "trap": "«no entanto» não é «entretanto»",
+     "see": "conectores"
+    }
+   ]
+  },
+  {
+   "title": "Informação, norma e estilo",
+   "level": "C1 a C2",
+   "theme": "Arte, literatura e cultura",
+   "units": [
+    {
+     "title": "Ordem das palavras e frases clivadas",
+     "level": "C1 a C2",
+     "trap": "«foi ele quem», «ele é que», «foi ele que»",
+     "see": "enfase"
+    },
+    {
+     "title": "Passivas e discurso indireto",
+     "level": "C1",
+     "trap": "«foi-me dito» e «disseram-me»: quem desaparece?",
+     "see": "passiva-indireto"
+    },
+    {
+     "title": "Concordâncias difíceis",
+     "level": "C1 a C2",
+     "trap": "«a maioria dos alunos votou» ou «votaram»?"
+    },
+    {
+     "title": "Construções do registo formal e literário",
+     "level": "C2",
+     "trap": "«em chegando», «finda a sessão», «dir-se-ia», «fizera»",
+     "see": "mais-que-perfeito"
+    }
+   ]
+  },
+  {
+   "title": "Galego, espanhol e português, lado a lado",
+   "level": "C1 a C2",
+   "theme": "Norma e variação",
+   "units": [
+    {
+     "title": "Falsos amigos entre galego e português",
+     "level": "B2 a C2",
+     "trap": "Os pares mais traiçoeiros são os que quase coincidem",
+     "see": "lexico"
+    },
+    {
+     "title": "Calcos sintáticos",
+     "level": "C1 a C2",
+     "trap": "O erro que o aluno não ouve, porque em galego está certo"
+    },
+    {
+     "title": "Sons e grafia",
+     "level": "B2 a C1",
+     "trap": "Vogais átonas, sibilantes sonoras e ditongos nasais"
+    },
+    {
+     "title": "Tratamento, registo e variação",
+     "level": "C1 a C2",
+     "trap": "«tu», «você», «o senhor» e o nome próprio como tratamento"
+    },
+    {
+     "title": "Mediar e avaliar",
+     "level": "C1 a C2",
+     "trap": "Como se transmite um texto sem o copiar, e como se avalia isso"
+    }
+   ]
+  }
+ ],
+ "units": [
+  {
+   "id": "infinitivo-conjuntivo",
+   "title": "Infinitivo pessoal ou conjuntivo",
+   "sub": "Para saberem, para que saibam, quando souberem. Três formas, e uma escolha que o galego e o espanhol não preparam por igual.",
+   "level": "B2 a C2",
+   "ref": "Referencial Camões PLE: infinitivo pessoal simples em B1, futuro do conjuntivo em B2, infinitivo pessoal composto em C1, e completivas de infinitivo com inversão em C2",
+   "diagnosis": 6,
+   "ex": [
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "Só uma destas frases é aceite na norma. Qual?",
+     "o": [
+      "Queremos rever os critérios.",
+      "Queremos revermos os critérios.",
+      "Queremos que revermos os critérios."
+     ],
+     "e": "«Querer» e o infinitivo têm aqui o mesmo sujeito: a pessoa já está marcada em «queremos» e não se repete."
+    },
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "Deixei aqui os exames para vocês os ___.",
+     "o": [
+      "corrigirem",
+      "corrijam",
+      "corrigir"
+     ],
+     "e": "Depois de «para» sem «que» não pode vir conjuntivo. Como «vocês» é sujeito próprio do infinitivo, a flexão é obrigatória."
+    },
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "Quando vocês ___ a nota, avisem-me.",
+     "o": [
+      "souberem",
+      "saberem",
+      "saibam"
+     ],
+     "e": "«Quando» com valor de futuro pede futuro do conjuntivo. «Saberem» é infinitivo pessoal; «saibam» decalca o galego «cando saiban» e o espanhol «cuando sepan»."
+    },
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "Não saio daqui sem ___ a verdade.",
+     "o": [
+      "me dizeres",
+      "me digas",
+      "me disseres"
+     ],
+     "e": "«Sem» pede infinitivo; «sem que» pede conjuntivo: sem me dizeres, ou sem que me digas."
+    },
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "Qual é a forma que a norma recomenda? O diretor mandou-os ___ no corredor.",
+     "o": [
+      "esperar",
+      "esperarem",
+      "esperassem"
+     ],
+     "e": "O sujeito do infinitivo é o pronome átono «os». Nesse caso usa-se, em regra, a forma não flexionada."
+    },
+    {
+     "n": "Diagnóstico",
+     "t": "c",
+     "q": "É pena tu não ___ à reunião de ontem.",
+     "o": [
+      "teres vindo",
+      "tiveres vindo",
+      "vieres"
+     ],
+     "e": "A expressão «é pena», sem «que», leva infinitivo. O facto é anterior: infinitivo pessoal composto. «Tiveres vindo» e «vieres» são futuro do conjuntivo."
+    },
+    {
+     "n": "B2",
+     "t": "g",
+     "q": "Comprei os bilhetes ontem para vocês não ___ (ter) de esperar na fila.",
+     "a": [
+      "terem"
+     ],
+     "e": "Sujeito próprio («vocês») depois de «para»: infinitivo pessoal."
+    },
+    {
+     "n": "B2",
+     "t": "r",
+     "q": "Fechei a janela para que os miúdos não tivessem frio.",
+     "s": "Sem «que»: Fechei a janela para os miúdos…",
+     "a": [
+      "Fechei a janela para os miúdos não terem frio"
+     ],
+     "e": "Repara no que se perdeu: «tivessem» mostra o passado, «terem» não. O tempo passa a ler-se só em «fechei»."
+    },
+    {
+     "n": "B2",
+     "t": "c",
+     "q": "Se vocês ___ mais cedo, ainda apanham a exposição aberta.",
+     "o": [
+      "vierem",
+      "virem",
+      "venham"
+     ],
+     "e": "Futuro do conjuntivo de «vir»: vierem. «Virem» pode ser infinitivo pessoal de «vir» ou futuro do conjuntivo de «ver», e nenhum serve aqui."
+    },
+    {
+     "n": "B2",
+     "t": "r",
+     "q": "É preciso que tu fales com a secretaria.",
+     "s": "É preciso tu…",
+     "a": [
+      "É preciso tu falares com a secretaria"
+     ],
+     "e": "Cai o «que», cai o conjuntivo. O sujeito fica, e o infinitivo concorda com ele."
+    },
+    {
+     "n": "C1",
+     "t": "r",
+     "q": "Não nos avisaram e, por isso, perdemos o comboio.",
+     "s": "Perdemos o comboio por…",
+     "a": [
+      "Perdemos o comboio por não nos terem avisado",
+      "Perdemos o comboio por não nos avisarem",
+      "Perdemos o comboio por eles não nos terem avisado",
+      "Perdemos o comboio por eles não nos avisarem",
+      "Perdemos o comboio por não termos sido avisados",
+      "Perdemos o comboio por não termos sido avisadas",
+      "Perdemos o comboio por ninguém nos ter avisado",
+      "Perdemos o comboio por ninguém nos avisar"
+     ],
+     "e": "A terceira pessoa do plural sem sujeito expresso dá um sujeito indeterminado. O composto sublinha a anterioridade. A negação atrai o pronome."
+    },
+    {
+     "n": "C1",
+     "t": "c",
+     "q": "Qual destas frases foge à norma escrita?",
+     "o": [
+      "O facto dos preços subirem preocupa toda a gente.",
+      "Apesar de os preços subirem, compramos o mesmo.",
+      "A subida dos preços preocupa toda a gente."
+     ],
+     "e": "«Os preços» é sujeito de «subirem», não complemento de «facto»: escreve-se «o facto de os preços subirem». Em «a subida dos preços» não há infinitivo e a contração é obrigatória."
+    },
+    {
+     "n": "C1",
+     "t": "g",
+     "q": "Completa com a forma que a norma recomenda: Ouvi-os ___ (discutir) a noite inteira.",
+     "a": [
+      "discutir",
+      "a discutir"
+     ],
+     "e": "Com verbo percetivo e pronome átono, o infinitivo não se flexiona em regra. Com um nome, as duas formas são possíveis: «ouvi os vizinhos discutir» ou «discutirem»."
+    },
+    {
+     "n": "C1",
+     "t": "r",
+     "q": "Os alunos chegaram atrasados e lamentaram isso.",
+     "s": "Com infinitivo composto: Os alunos lamentaram…",
+     "a": [
+      "Os alunos lamentaram ter chegado atrasados",
+      "Os alunos lamentaram terem chegado atrasados"
+     ],
+     "e": "O sujeito é o mesmo, mas «lamentar» não forma bloco com o infinitivo, como faz «querer». Por isso as duas formas são possíveis."
+    },
+    {
+     "n": "C2",
+     "t": "c",
+     "q": "Qual destas frases se presta melhor a um aviso em tom de ameaça?",
+     "o": [
+      "É bom que chegues a horas.",
+      "É bom chegares a horas.",
+      "É bom chegar a horas."
+     ],
+     "e": "Com conjuntivo, «é bom que» usa-se muitas vezes para pressionar. Com infinitivo lê-se mais facilmente como uma simples apreciação. É uma tendência, e a entoação pesa muito."
+    },
+    {
+     "n": "C2",
+     "t": "r",
+     "q": "A comissão afirma que os candidatos cumpriram todos os requisitos.",
+     "s": "Registo formal, infinitivo composto, sujeito depois do auxiliar: A comissão afirma…",
+     "a": [
+      "A comissão afirma terem os candidatos cumprido todos os requisitos"
+     ],
+     "e": "Com verbos declarativos, o infinitivo flexionado é próprio do registo formal e o sujeito vem depois do auxiliar. Na conversa diz-se «afirma que cumpriram»."
+    },
+    {
+     "n": "C2",
+     "t": "c",
+     "q": "Qual é a forma adequada a uma circular? Solicita-se aos encarregados de educação que ___ o formulário até sexta-feira.",
+     "o": [
+      "entreguem",
+      "entregarem",
+      "entregarão"
+     ],
+     "e": "Há «que» e o verbo é de pedido: conjuntivo. Na conversa também se ouve «pediram-nos para entregarmos», construção que parte da tradição normativa desaconselha."
+    },
+    {
+     "n": "C2",
+     "t": "r",
+     "q": "Se não chegássemos a acordo, o processo seguiria para tribunal.",
+     "s": "No caso de não…",
+     "a": [
+      "No caso de não chegarmos a acordo, o processo seguiria para tribunal"
+     ],
+     "e": "O infinitivo não diz se a hipótese é provável ou remota. Essa informação fica toda em «seguiria»."
+    }
+   ],
+   "theory": [
+    {
+     "h": "A ideia de partida",
+     "p": "O infinitivo pessoal tem *pessoa*, mas não tem tempo nem modo. O conjuntivo tem as três coisas e costuma precisar de uma conjunção que o introduza. Quase tudo nesta unidade se deduz daqui."
+    },
+    {
+     "tab": [
+      [
+       "Com «que»: conjuntivo",
+       "Sem «que»: infinitivo"
+      ],
+      [
+       "Falo devagar *para que entendam*.",
+       "Falo devagar *para entenderem*."
+      ],
+      [
+       "Saiu *sem que déssemos* por isso.",
+       "Saiu *sem darmos* por isso."
+      ],
+      [
+       "Arruma tudo *antes que cheguem*.",
+       "Arruma tudo *antes de chegarem*."
+      ],
+      [
+       "Espera *até que te chamem*.",
+       "Espera *até te chamarem*."
+      ],
+      [
+       "*É melhor que fiques*.",
+       "*É melhor ficares*."
+      ],
+      [
+       "*Caso precisem* de ajuda, liguem.",
+       "*No caso de precisarem* de ajuda, liguem."
+      ]
+     ]
+    },
+    {
+     "h": "Porque é que existe",
+     "p": "Numa frase com verbo finito, a terminação diz quem é o sujeito. O infinitivo comum não o pode fazer, e por isso o seu sujeito tem de se adivinhar pelo contexto. A flexão resolve o problema: permite que o infinitivo tenha *um sujeito só seu*. É por isso que se diz *para eu ler*, com a forma de sujeito, e não «para mim ler»."
+    },
+    {
+     "p": "Há um preço. Como o infinitivo não marca tempo, a mesma forma serve para tudo: *peço silêncio para ouvirem* e *pedi silêncio para ouvirem*. Com «que» é preciso escolher: *para que ouçam*, *para que ouvissem*. Para o aluno é uma boa notícia: o infinitivo pessoal poupa-lhe a correlação dos tempos."
+    },
+    {
+     "h": "Três zonas: obrigatória, livre, excluída"
+    },
+    {
+     "tab": [
+      [
+       "Zona",
+       "Quando",
+       "Exemplo"
+      ],
+      [
+       "Obrigatória",
+       "O infinitivo tem sujeito expresso, ou um sujeito diferente que sem a flexão não se identificaria",
+       "É melhor *eles saírem* já. Trouxe isto para *provares*."
+      ],
+      [
+       "Livre",
+       "O sujeito é o mesmo da oração principal e o infinitivo está numa oração adverbial (para, sem, por, antes de) ou depois de verbos como «lamentar»",
+       "Saímos sem *fazer* barulho. Saímos sem *fazermos* barulho."
+      ],
+      [
+       "Excluída",
+       "O infinitivo completa um verbo com o mesmo sujeito: «poder», «ir», «começar a», «querer», «tentar», «gostar de»",
+       "Podemos *sair*. ✗ Podemos sairmos."
+      ]
+     ]
+    },
+    {
+     "p": "Na zona livre não há erro, há estilo. Cunha e Cintra tratam-na como uma questão de tendência. A flexão é mais provável quando o infinitivo vem antes do verbo principal ou longe dele, porque aí ajuda o leitor: *Para chegarmos a horas, tivemos de sair às seis*."
+    },
+    {
+     "h": "Nem todos os verbos deixam escolher"
+    },
+    {
+     "tab": [
+      [
+       "Tipo de verbo",
+       "O que aceita, com sujeitos diferentes",
+       "Exemplo"
+      ],
+      [
+       "Vontade: querer, desejar",
+       "Só «que» com conjuntivo",
+       "Quero *que venhas*. ✗ Quero vires."
+      ],
+      [
+       "Apreciação de um facto: lamentar, é pena",
+       "As duas construções",
+       "Lamento *que tenhas esperado*. Lamento *teres esperado*."
+      ],
+      [
+       "Necessidade ou juízo: é preciso, convém, basta",
+       "As duas construções",
+       "Convém *que leias* isto. Convém *leres* isto."
+      ],
+      [
+       "Declaração: afirmar, dizer",
+       "«Que» com indicativo. Em registo formal, infinitivo com o sujeito depois do verbo",
+       "Afirma *que os dados estão* certos. Afirma *estarem os dados* certos."
+      ]
+     ]
+    },
+    {
+     "h": "Mandar, deixar, fazer, ver, ouvir",
+     "p": "Estes verbos têm um comportamento próprio. Com um nome entre os dois verbos, a flexão é facultativa. Com um pronome átono, evita-se: o sujeito do infinitivo já tem forma de complemento e deixa de comandar a concordância."
+    },
+    {
+     "ex": [
+      "Mandei os alunos *sair*. Mandei os alunos *saírem*.",
+      "Mandei-os *sair*.",
+      "Mandei *que saíssem*. (mais formal)"
+     ]
+    },
+    {
+     "h": "O falso gémeo: o futuro do conjuntivo",
+     "p": "Nos verbos regulares, e em alguns irregulares, as duas formas são iguais: *ao falarem*, *quando falarem*. O aluno só descobre que não as distingue quando chega a um verbo de perfeito irregular."
+    },
+    {
+     "tab": [
+      [
+       "Verbo",
+       "Infinitivo pessoal (eles)",
+       "Futuro do conjuntivo (eles)"
+      ],
+      [
+       "fazer",
+       "para *fazerem*",
+       "se *fizerem*"
+      ],
+      [
+       "saber",
+       "para *saberem*",
+       "se *souberem*"
+      ],
+      [
+       "ser, ir",
+       "para *serem*, para *irem*",
+       "se *forem*"
+      ],
+      [
+       "ver",
+       "para *verem*",
+       "se *virem*"
+      ],
+      [
+       "vir",
+       "para *virem*",
+       "se *vierem*"
+      ]
+     ]
+    },
+    {
+     "p": "*A prova do «fazer»*: substitui o verbo duvidoso por «fazer». Se sai «fazerem», é infinitivo; se sai «fizerem», é futuro do conjuntivo."
+    },
+    {
+     "h": "Ao lado do galego e do espanhol"
+    },
+    {
+     "tab": [
+      [
+       "Português",
+       "Galego",
+       "Espanhol",
+       "O que se passa"
+      ],
+      [
+       "para *sairmos*",
+       "para *sairmos*",
+       "para que *salgamos*",
+       "O galego tem infinitivo conxugado. O espanhol não: usa «para que» com conjuntivo ou, se o sujeito é o mesmo, «para salir»."
+      ],
+      [
+       "para *saberem* (vocês)",
+       "para *saberdes* (vós)",
+       "para que *sepáis*",
+       "O galego usa «vós» e a terminação -des. No português padrão atual, o plural de «tu» é «vocês», com -em."
+      ],
+      [
+       "para *saberem* (eles)",
+       "para *saberen*",
+       "para que *sepan*",
+       "A forma é a mesma. Mudam a grafia e a pronúncia: -em é ditongo nasal, -en não."
+      ],
+      [
+       "quando *souberem*",
+       "cando *saiban*",
+       "cuando *sepan*",
+       "Português isolado: futuro do conjuntivo vivo na fala de todos os dias."
+      ]
+     ]
+    },
+    {
+     "p": "Segundo as normas da Real Academia Galega, o futuro de subxuntivo desapareceu da fala viva e sobrevive em provérbios e fórmulas, embora a Academia defenda o seu uso em registos como o jurídico. Quanto ao infinitivo, um estudo de Vázquez Diéguez (2012) nota que o galego usa a forma invariável, em contextos onde caberia a flexionada, com mais frequência do que o português, e aponta a pressão do espanhol como explicação possível."
+    },
+    {
+     "p": "Daqui sai uma previsão útil para a aula. Quem fala galego *reconhece* a forma, mas tende a *usá-la menos* do que um português. Quem só fala espanhol foge para «para que» com conjuntivo: fica correto, mas soa pesado quando se repete."
+    },
+    {
+     "h": "Na escrita: duas coisas a vigiar",
+     "p": "*A preposição não se contrai com o sujeito do infinitivo*: «apesar de o João saber», «o facto de eles virem». Na fala ouve-se a contração; na escrita cuidada evita-se. E *o pronome átono* vem antes do infinitivo flexionado depois de preposição como «para», «sem» ou «por», e depois de negação: «para me dizeres», «por não nos avisarem»."
+    },
+    {
+     "h": "Como o explico numa aula?",
+     "p": "Com três perguntas, sempre por esta ordem:",
+     "ol": [
+      "Há um «que» a abrir a oração (não o de «ter que» ou «há que»)? Então o infinitivo não entra: conjuntivo ou indicativo, conforme o verbo ou a conjunção.",
+      "Não há «que». O infinitivo completa o verbo anterior e tem o mesmo sujeito (podemos, queremos, vamos, tentamos, gostamos de)? Então, em regra, não leva terminação. «Lamentar» e verbos afins são exceção.",
+      "Não é esse o caso. Tem sujeito próprio? Leva terminação. O sujeito é o mesmo? Podes escolher: pergunta-te se a terminação ajuda quem lê."
+     ]
+    }
+   ],
+   "task": {
+    "id": "curso-infinitivo-mediacao",
+    "title": "Mediação escrita",
+    "reg": "informal",
+    "min": 80,
+    "max": 100,
+    "exam": "C1",
+    "source": [
+     "Texto de partida (criado para este exercício)",
+     "HORTAS URBANAS: ABERTURA DE CANDIDATURAS",
+     "A autarquia disponibiliza quarenta talhões para que os residentes possam cultivar produtos destinados ao consumo próprio. As candidaturas decorrem até 31 de março, sendo necessário que os interessados apresentem comprovativo de morada.",
+     "Caso o número de candidatos exceda o de talhões, proceder-se-á a sorteio público. Os selecionados deverão frequentar uma formação gratuita em agricultura biológica antes que lhes seja atribuído o talhão.",
+     "É interdita a utilização de pesticidas de síntese, bem como a venda dos produtos. A falta de cultivo por um período superior a três meses, sem que seja apresentada justificação, determina a perda do direito de utilização."
+    ],
+    "tasks": [
+     "Um casal amigo, que acabou de se mudar para esta cidade, quer cultivar legumes, mas não entende a linguagem da câmara. Escreve-lhes uma mensagem em que expliques, por palavras tuas, o que têm de fazer para conseguir um talhão e a que se comprometem. Dirige-te aos dois (vocês)."
+    ],
+    "model": [
+     "Olá aos dois!",
+     "Encontrei uma coisa boa para vocês: a câmara tem quarenta talhões para quem mora na cidade cultivar legumes para casa. Para concorrerem, basta entregarem um comprovativo de morada até 31 de março. Se houver gente a mais, fazem um sorteio.",
+     "Se forem escolhidos, têm de fazer uma formação gratuita em agricultura biológica antes de receberem o talhão. Depois, há três regras: não usarem pesticidas químicos, não venderem o que colherem e não deixarem a terra parada mais de três meses sem justificação, senão perdem o talhão.",
+     "Querem que vos ajude com os papéis?",
+     "Um abraço"
+    ]
+   },
+   "oral": "Mediação oral, 1 a 2 minutos, com o mesmo texto de partida: explica as condições das hortas a um colega de trabalho que pensa concorrer com a companheira. Prepara-te durante 2 minutos, só com palavras soltas. Grava-te e conta quantas vezes usaste «para que» e quantas «para» com infinitivo.",
+   "criteria": [
+    [
+     "O que o guia manda avaliar",
+     "O que procurar nesta tarefa"
+    ],
+    [
+     "Cumprir o propósito comunicativo",
+     "O casal fica a saber o prazo, o documento, o sorteio, a formação e as três obrigações"
+    ],
+    [
+     "Adaptar-se a quem recebe o texto",
+     "Desaparecem «proceder-se-á», «é interdita» e «determina a perda»; aparece «vocês» do princípio ao fim"
+    ],
+    [
+     "Transmitir a informação com linguagem apropriada",
+     "As orações com «que» do edital passam, quando convém, a infinitivo pessoal: «antes de receberem», «para concorrerem»"
+    ]
+   ],
+   "notes": [
+    "O infinitivo pessoal não é obrigatório para a tarefa ficar bem feita. Se o texto cumpre a função sem ele, a mediação é boa: o que pode faltar é variedade gramatical.",
+    "Copiar frases do edital é o erro mais caro: mostra compreensão, mas não mostra mediação."
+   ],
+   "teacher": [
+    {
+     "h": "Imagens que ajudam",
+     "p": "*A mochila e a mala*. O conjuntivo viaja com mala: leva pessoa, tempo e modo, e precisa de alguém que lhe abra a porta, o «que». O infinitivo pessoal leva só uma mochila com a pessoa, e entra logo depois da preposição."
+    },
+    {
+     "p": "*A etiqueta com o nome*. Em «podemos sair» os dois verbos partilham a mesma etiqueta. Em «trouxe isto para provares» há duas pessoas, e cada verbo precisa da sua."
+    },
+    {
+     "h": "Erros que vais ouvir"
+    },
+    {
+     "tab": [
+      [
+       "O aluno diz",
+       "Porque o diz",
+       "O que lhe perguntar"
+      ],
+      [
+       "✗ Quando saberem, avisem",
+       "Confunde os dois gémeos, porque em «falarem» coincidem",
+       "Como ficaria com «fazer»?"
+      ],
+      [
+       "✗ Quando saibam, avisem",
+       "Traduz do galego ou do espanhol",
+       "Já aconteceu ou está por acontecer?"
+      ],
+      [
+       "✗ Podemos irmos",
+       "Sobregeneralização: acabou de aprender a forma e quer usá-la em todo o lado",
+       "Quantas pessoas há nesta frase?"
+      ],
+      [
+       "✗ Para que saberem",
+       "Mistura as duas construções",
+       "Há «que»? Então quem manda é ele."
+      ],
+      [
+       "Para que possas, para que saibas, para que vejas…",
+       "Evita a forma que não tem em espanhol. Não é erro",
+       "Consegues dizer o mesmo sem «que»?"
+      ],
+      [
+       "✗ Para mim fazer",
+       "Trata o pronome como complemento da preposição",
+       "Quem faz?"
+      ]
+     ]
+    },
+    {
+     "h": "Uma atividade de dez minutos",
+     "p": "Dá a um grupo as frases com «que» e ao outro as mesmas frases sem «que». Cada aluno procura o par da sua frase. No fim, a turma decide que pares mudam de tom e quais significam o mesmo. A regra sai dos alunos, e tu só a escreves no quadro."
+    },
+    {
+     "h": "Uma nota sobre a avaliação",
+     "p": "Não penalizes da mesma maneira «saímos sem fazer barulho», que é correto, e «é melhor eles sair», que não é. Muitos alunos ouvem «tens de flexionar» e aprendem uma regra que não existe."
+    }
+   ]
+  }
+ ],
+ "sources": [
+  [
+   "Referencial Camões PLE",
+   "https://www.instituto-camoes.pt/activity/centro-virtual/referencial-camoes-ple",
+   "gramática de B1, B2, C1 e C2"
+  ],
+  [
+   "Curso B2 de autoaprendizagem do Camões",
+   "https://www.instituto-camoes.pt/es/atividad-camoes/servicios-online/ensenanza-a-distancia/cursos-generales-de-portugues/autoaprendizaje/portugues-para-extranjeros-nivel-b2-autoaprendizaje",
+   "só a apresentação pública; os módulos exigem inscrição"
+  ],
+  [
+   "Programas dos cursos de português da NOVA FCSH",
+   "https://www.fcsh.unl.pt/static/documentos/laboratorio_lp/curso_semestral/Programas.pdf",
+   "conteúdos gramaticais e temas culturais de B2 e C1"
+  ],
+  [
+   "Programação do Departamento de Português da EOI de Vilagarcía, 2026-2027",
+   "https://www.edu.xunta.gal/centros/eoivilagarcia/?q=node/430",
+   "consulta parcial dos conteúdos gramaticais"
+  ],
+  [
+   "Modelos das provas de certificação das EOI da Galiza",
+   "https://www.edu.xunta.gal/portal/node/4322",
+   "mediação em português, C1 e C2"
+  ],
+  [
+   "Guias das provas de B2, C1 e C2, 2024-2025",
+   "https://www.edu.xunta.gal/portal/sites/web/files/c1_guia_informativa_e_de_especificacions_2024-2025.pdf",
+   "tarefas, extensões e critérios"
+  ],
+  [
+   "Normas ortográficas e morfolóxicas do idioma galego, RAG e ILG",
+   "https://publicacions.academia.gal/index.php/rag/catalog/book/252",
+   "infinitivo conxugado e futuro de subxuntivo"
+  ],
+  [
+   "I. Vázquez Diéguez, Estudos de Lingüística Galega 4 (2012)",
+   "https://revistas.usc.gal/index.php/elg/article/view/406/403",
+   "o infinitivo em galego, português e espanhol"
+  ],
+  [
+   "Ciberdúvidas da Língua Portuguesa",
+   "https://ciberduvidas.iscte-iul.pt/consultorio/perguntas/mandar-e-outros-verbos-com-infinitivo/18174",
+   "verbos causativos, flexão obrigatória e contração; é por aqui que se cita Cunha e Cintra"
+  ]
+ ]
+}

@@ -45,7 +45,7 @@ article p, article li, .lead { max-width: 66ch; }
 .aside { color: var(--muted); font-size: 14px; }
 .back { font-size: 14px; margin-bottom: 14px; }
 .back a { display: inline-block; padding: 4px 0; text-decoration: none; }
-em { font-style: normal; font-weight: 600; color: var(--deep); }
+em { hyphens: none; font-style: normal; font-weight: 600; color: var(--deep); }
 li { margin: 3px 0; }
 .hero { padding-bottom: 6px; } .hero h1 { font-size: 40px; } .hero p { max-width: 52ch; font-size: 18px; }
 
@@ -78,6 +78,10 @@ table { width: 100%; border-collapse: collapse; background: var(--paper); font-s
 th { text-align: left; font-weight: 600; font-size: 13.5px; color: var(--muted); border-bottom: 2px solid var(--accent); }
 th, td { padding: 8px 12px; vertical-align: top; } td { border-bottom: 1px solid var(--line); }
 dl { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 6px 18px; margin: 0; } dt { font-weight: 600; } dd { margin: 0; color: var(--muted); }
+
+/* the course for teachers */
+.module ol { padding-left: 30px; margin: 8px 0; } .module li { margin: 10px 0; } .module li p { margin: 0; color: var(--muted); font-size: 15px; } .module small { color: var(--muted); }
+.part { margin: 26px 0; border-block: 1px solid var(--line); } .part summary { cursor: pointer; padding: 10px 0; } .part summary :is(h2, h3) { display: inline; margin: 0; }
 
 .letter, blockquote { margin: 0 0 8px; padding: 22px 26px; background: var(--paper); border: 1px solid var(--line); }
 .letter p { font: 400 18px/1.6 var(--font-title); } .letter p:last-child, blockquote p:last-child { margin: 0; }

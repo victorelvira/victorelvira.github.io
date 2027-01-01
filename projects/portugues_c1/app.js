@@ -1,10 +1,10 @@
 // Português C1: the pages, the exercise session and what the reader's browser remembers.
 // Content lives in data/*.json, the rules in core.mjs. Every screen is an address after the #.
-import './tips.js?v=0.1.0';
-import { judge, grade, due, layers, words, shuffle } from './core.mjs?v=0.1.0';
+import './tips.js?v=0.2.0';
+import { judge, grade, due, layers, words, shuffle } from './core.mjs?v=0.2.0';
 
-const DATA_V = '0.1.0';
-const BUILD_AT = '2027-01-01 14:50';
+const DATA_V = '0.2.0';
+const BUILD_AT = '2027-01-01 19:33';
 const KEY = 'portugues_c1';
 const page = document.querySelector('#page');
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -25,12 +25,13 @@ addEventListener('storage', e => { if (e.key === KEY) memory = load(); });
 const DATA = {};
 const BANK = new Map();                         // exercise id -> exercise, with the unit it belongs to
 async function fetchAll() {
-  await Promise.all(['gramatica', 'escrita', 'cultura', 'exames'].map(async name => {
+  await Promise.all(['curso', 'gramatica', 'escrita', 'cultura', 'exames'].map(async name => {
     const r = await fetch(`portugues_c1/data/${name}.json?v=${DATA_V}`);
     if (!r.ok) throw new Error(name);
     DATA[name] = await r.json();
   }));
-  for (const section of ['gramatica', 'cultura'])
+  DATA.plan = DATA.curso; DATA.curso = DATA.plan.units;   // the index of the course apart, its written units like any other list
+  for (const section of ['curso', 'gramatica', 'cultura'])
     for (const unit of DATA[section])
       unit.ex = unit.ex.map((ex, i) => { const full = { ...ex, id: `${section}/${unit.id}/${i + 1}`, unit, section }; BANK.set(full.id, full); return full; });
 }
@@ -71,6 +72,8 @@ function home() {
     : `<a class="go" href="#/gramatica/${next.id}">${started ? 'Continuar' : 'Começar'}: ${esc(next.title)}</a>`;
   page.innerHTML = `<section class="hero"><h1>${started ? 'Bom trabalho. Mais um azulejo?' : 'Um painel por pintar'}</h1>
     <p>Cada azulejo é um tema. Ganha cor à medida que acertas nos exercícios ou escreves os textos.</p><p class="acts">${main}</p></section>
+    <section><h2><a href="#/curso">Curso de aprofundamento, B2 a C2</a></h2><p>Para quem ensina, ou quer saber o porquê de cada regra. Primeiro o diagnóstico, depois a explicação.</p>
+      <p class="acts"><a class="ghost" href="#/curso">Ver o índice</a> <a class="ghost" href="#/curso/${DATA.curso[0].id}">Abrir a unidade 1</a></p></section>
     ${LISTS.map((l, i) => `<section><h2><a href="#/${l.name}">${l.title}</a></h2>${panel(l, i)}</section>`).join('')}`;
 }
 
@@ -79,7 +82,7 @@ function index(list) {
 }
 
 const table = rows => `<div class="scroll"><table><thead><tr>${rows[0].map(c => `<th scope="col">${rich(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const block = b => (b.h ? `<h2>${esc(b.h)}</h2>` : '') + (b.p ? `<p>${rich(b.p)}</p>` : '') + (b.tab ? table(b.tab) : '') + (b.ex ? `<ul class="examples">${b.ex.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : '');
+const block = b => (b.h ? `<h2>${esc(b.h)}</h2>` : '') + (b.p ? `<p>${rich(b.p)}</p>` : '') + (b.tab ? table(b.tab) : '') + (b.ex ? `<ul class="examples">${b.ex.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : '') + (b.ol ? `<ol>${b.ol.map(x => `<li>${rich(x)}</li>`).join('')}</ol>` : '');
 const back = (name, title) => `<p class="back"><a href="#/${name}">← ${title}</a></p>`;
 function neighbour(name, id) {
   const all = DATA[name], n = all[all.findIndex(u => u.id === id) + 1];
@@ -112,16 +115,8 @@ Avalia estes quatro critérios: adequação, organização e coesão, gramática
 Texto:
 ${text}`;
 
-function writing(w, chosen = 0) {
-  const draft = i => memory.text[draftKey(w, i)] || '';
-  page.innerHTML = `${back('escrita', 'Escrita')}<h1>${esc(w.title)}</h1><p class="lead">Registo ${esc(w.reg)}, ${w.min} a ${w.max} palavras. ${esc(w.exam)}.</p>
-    <article><p>${esc(w.intro)}</p>
-    <h2>Estrutura</h2><ol>${w.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
-    <h2>Frases úteis</h2>${table([['Para…', 'Podes escrever'], ...w.phrases])}
-    ${w.source ? `<h2>${esc(w.source[0])}</h2><blockquote>${w.source.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>` : ''}
-    <h2>Um modelo</h2><div class="letter">${w.model.map(p => `<p>${esc(p)}</p>`).join('')}</div><p class="aside">${words(w.model.filter(p => !p.startsWith('Assunto:')).join(' '))} palavras, sem contar o assunto.</p>
-    <h3>Repara</h3><ul>${w.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></article>
-    <section class="desk" id="desk"><h2>Agora tu</h2>
+function deskHtml(w, chosen = 0) {
+  return `<section class="desk" id="desk"><h2>Agora tu</h2>
       <fieldset><legend>Escolhe uma proposta</legend>${w.tasks.map((t, i) => `<label class="task"><input type="radio" name="task" value="${i}"${i === chosen ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</fieldset>
       <label for="draft" class="sr">O teu texto</label>
       <textarea id="draft" lang="pt-PT" rows="14" spellcheck="false" autocomplete="off" placeholder="Escreve aqui. O texto guarda-se sozinho neste navegador."></textarea>
@@ -130,6 +125,9 @@ function writing(w, chosen = 0) {
       <p class="acts"><button type="button" class="go" id="copy-ask">Copiar com pedido de correção</button> <button type="button" class="ghost" id="copy">Copiar só o texto</button> <span role="status" id="copied"></span></p>
       <p class="aside">Esta página não corrige textos livres. O primeiro botão junta ao teu texto os critérios do exame: cola-o numa mensagem a um professor ou num assistente de inteligência artificial.</p>
     </section>`;
+}
+function wireDesk(w, chosen = 0) {
+  const draft = i => memory.text[draftKey(w, i)] || '';
   const area = $('#draft'), count = $('#count'), said = $('#copied');
   let now = chosen;
   const tally = stored => {
@@ -153,6 +151,48 @@ function writing(w, chosen = 0) {
   open(chosen);
 }
 
+function writing(w, chosen = 0) {
+  page.innerHTML = `${back('escrita', 'Escrita')}<h1>${esc(w.title)}</h1><p class="lead">Registo ${esc(w.reg)}, ${w.min} a ${w.max} palavras. ${esc(w.exam)}.</p>
+    <article><p>${esc(w.intro)}</p>
+    <h2>Estrutura</h2><ol>${w.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+    <h2>Frases úteis</h2>${table([['Para…', 'Podes escrever'], ...w.phrases])}
+    ${w.source ? `<h2>${esc(w.source[0])}</h2><blockquote>${w.source.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>` : ''}
+    <h2>Um modelo</h2><div class="letter">${w.model.map(p => `<p>${esc(p)}</p>`).join('')}</div><p class="aside">${words(w.model.filter(p => !p.startsWith('Assunto:')).join(' '))} palavras, sem contar o assunto.</p>
+    <h3>Repara</h3><ul>${w.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></article>
+    ${deskHtml(w, chosen)}`;
+  wireDesk(w, chosen);
+}
+
+// --- the course for teachers: an index, and units in five parts -----------------------------
+function courseIndex() {
+  const d = DATA.plan;
+  let n = 0;
+  page.innerHTML = `<h1>Curso de aprofundamento, B2 a C2</h1>
+    <p class="lead">Para quem ensina português e quer voltar a ser aluno: primeiro tropeçar, depois perceber porquê, e por fim saber explicá-lo.</p>
+    <article><p>Cada unidade tem cinco partes: diagnóstico, explicação, prática de B2 a C2, tarefa de mediação ou produção, e rincão do docente. Só a unidade 1 está desenvolvida. As outras são uma proposta, e as que já têm um tema resumido na Gramática levam lá.</p></article>
+    ${d.modules.map((m, i) => `<section class="module"><h2>${i + 1}. ${esc(m.title)}</h2><p class="aside">Nível ${esc(m.level)}. Tema dos textos: ${esc(m.theme)}.</p>
+      <ol start="${n + 1}">${m.units.map(u => { n++; return `<li><b>${u.open ? `<a href="#/curso/${u.open}">${esc(u.title)}</a>` : esc(u.title)}</b> <small>${esc(u.level)}</small><p>${esc(u.trap)}${u.see ? ` <a href="#/gramatica/${u.see}">Resumo na Gramática</a>` : ''}</p></li>`; }).join('')}</ol></section>`).join('')}
+    <article><h2>Em que se apoia</h2><ul>${d.sources.map(([t, u, w]) => `<li><a href="${esc(u)}">${esc(t)}</a>: ${esc(w)}.</li>`).join('')}</ul>
+      <p>Não foram consultadas diretamente as gramáticas impressas (Gulbenkian, Mira Mateus, Cunha e Cintra, Peres e Móia), nem os programas de Coimbra e do ICLP de Lisboa. Convém conferir com elas antes de levar uma regra para a aula.</p></article>`;
+}
+function courseUnit(u) {
+  const practice = u.ex.length - u.diagnosis, tried = u.ex.slice(0, u.diagnosis).some(x => memory.ex[x.id]);
+  page.innerHTML = `${back('curso', 'Curso')}<h1>${esc(u.title)}</h1><p class="lead">${esc(u.sub)}</p>
+    <section><h2>1. Diagnóstico</h2><p>${u.diagnosis} perguntas com armadilha. Responde por intuição, antes de ler a explicação, e repara em qual das tuas línguas te puxou.</p>
+      <p class="acts"><a class="go" href="#/curso/${u.id}/diagnostico">${tried ? 'Repetir o diagnóstico' : 'Começar o diagnóstico'}</a></p></section>
+    <details class="part" id="porque"${tried ? ' open' : ''}><summary><h2>2. O porquê</h2></summary><article>${u.theory.map(block).join('').replaceAll('<h2>', '<h3>').replaceAll('</h2>', '</h3>')}</article></details>
+    <section><h2>3. Prática, de B2 a C2</h2><p>${practice} exercícios, do mais fácil ao mais difícil: completar, transformar, detetar o desvio e escolher o matiz. A reescrita de frases segue o tipo de tarefa dos exames do CAPLE.</p>
+      <p class="acts"><a class="go" href="#/curso/${u.id}/treino">Praticar: ${practice} exercícios</a></p></section>
+    <section><h2>4. Mediação</h2><p>Nível C1, ${u.task.min} a ${u.task.max} palavras e 20 minutos, como no guia das EOI da Galiza de 2024-2025.</p>
+      <h3>${esc(u.task.source[0])}</h3><blockquote>${u.task.source.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>
+      ${table(u.criteria)}${deskHtml(u.task)}
+      <details class="part"><summary><h3>Uma resposta possível</h3></summary><div class="letter">${u.task.model.map(p => `<p>${esc(p)}</p>`).join('')}</div><p class="aside">${words(u.task.model.join(' '))} palavras.</p><ul>${u.notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>
+      <h3>Variante oral</h3><p>${esc(u.oral)}</p></section>
+    <section><h2>5. Rincão do docente</h2><article>${u.teacher.map(block).join('').replaceAll('<h2>', '<h3>').replaceAll('</h2>', '</h3>')}</article></section>
+    <p class="acts"><a class="ghost" href="#/curso">Voltar ao índice</a></p><p class="aside">Ponto do programa: ${esc(u.ref)}.</p>`;
+  wireDesk(u.task);
+}
+
 function exams() {
   const d = DATA.exames;
   page.innerHTML = `<h1>Exames</h1><p class="lead">Os dois exames de C1 mais acessíveis para quem vive na Galiza, e o que pede cada um.</p>
@@ -173,7 +213,7 @@ function session(items, title, exit, again) {
     const prompt = x.t === 'r' ? `<p class="quote">${esc(x.q)}</p><p class="order">${esc(x.s)}</p>` : `<p class="quote">${esc(x.q).replace('___', '<span class="blank" role="img" aria-label="espaço em branco"></span>')}</p>`;
     page.innerHTML = `<p class="back"><a href="${exit}">← ${esc(title)}</a></p>
       <div class="steps" role="img" aria-label="Pergunta ${at + 1} de ${items.length}">${items.map((_, i) => `<i class="${i < at ? 'past' : i === at ? 'now' : ''}"></i>`).join('')}</div>
-      <form class="ask"><h1>${x.t === 'r' ? 'Reescreve a frase' : x.t === 'g' ? 'Completa' : 'Escolhe'}</h1>${prompt}
+      <form class="ask"><h1>${x.t === 'r' ? 'Reescreve a frase' : x.t === 'g' ? 'Completa' : 'Escolhe'}${x.n ? ` · ${esc(x.n)}` : ''}</h1>${prompt}
       ${typed ? `<label class="sr" for="answer">A tua resposta</label><input id="answer" name="resposta" type="text" lang="pt-PT" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore>
         <div class="letters" role="group" aria-label="Letras com acento">${LETTERS.map(l => `<button type="button" tabindex="-1">${l}</button>`).join('')}</div>
         <p class="acts"><button class="go" id="check">Verificar</button> <button type="button" class="ghost" id="skip">Não sei</button></p>`
@@ -239,12 +279,19 @@ function route() {
   const list = listOf(section), unit = id && list && DATA[section].find(u => u.id === id);
   if (section === 'revisao') review();
   else if (section === 'exames') exams();
+  else if (section === 'curso') {
+    const u = DATA.curso.find(x => x.id === id), home = `#/curso/${id}`;
+    if (!u) courseIndex();
+    else if (mode === 'diagnostico') session(u.ex.slice(0, u.diagnosis), u.title, home, `<a class="go" href="${home}">Ler o porquê</a>`);
+    else if (mode === 'treino') session(u.ex.slice(u.diagnosis), u.title, home, `<a class="ghost" href="${home}">Voltar à unidade</a>`);
+    else courseUnit(u);
+  }
   else if (unit && section === 'escrita') writing(unit);
   else if (unit && mode === 'treino') session(unit.ex, unit.title, `#/${section}/${id}`, neighbour(section, id));
   else if (unit) (section === 'gramatica' ? grammar : culture)(unit);
   else if (list) index(list);
   else home();
-  const name = unit?.title || list?.title || { exames: 'Exames', revisao: 'Revisão' }[section];
+  const name = unit?.title || list?.title || (section === 'curso' && DATA.curso.find(u => u.id === id)?.title) || { curso: 'Curso B2 a C2', exames: 'Exames', revisao: 'Revisão' }[section];
   document.title = name ? `${name} · Português C1` : 'Português C1';
   scrollTo(0, 0);
 }
@@ -252,7 +299,7 @@ function route() {
 $('#build').textContent = `v${DATA_V} · ${BUILD_AT}`;
 $('#about-version').textContent = `Versão ${DATA_V}, ${BUILD_AT}`;
 $('#about-open').onclick = () => $('#about').showModal();
-$('#about').addEventListener('click', e => { if (e.target.id === 'about' || e.target.id === 'about-close') $('#about').close(); });
+$('#about').addEventListener('click', e => { if (e.target.id === 'about' || e.target.id === 'about-close' || e.target.matches('a[href^="#"]')) $('#about').close(); });
 $('.brand').addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', location.pathname); location.reload(); });
 
 fetchAll().then(() => { addEventListener('hashchange', () => { route(); page.focus({ preventScroll: true }); if ($('#answer')) $('#answer').focus({ preventScroll: true }); }); route(); })
