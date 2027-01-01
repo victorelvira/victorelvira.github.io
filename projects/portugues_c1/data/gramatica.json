@@ -1,0 +1,243 @@
+[
+{"id":"conjuntivo-composto","title":"Conjuntivo composto","sub":"tenha feito, tivesse feito, tiver feito","ref":"Referencial Camões C1, A.3.1",
+"theory":[
+{"h":"Três tempos, três pontos de vista","p":"Os tempos compostos do conjuntivo formam-se com *ter* e o particípio passado, que não varia."},
+{"tab":[["Tempo","Forma","Situa a ação…"],["Pretérito perfeito","tenha feito","antes do presente ou de um momento futuro"],["Mais-que-perfeito","tivesse feito","antes de outro momento passado, ou num passado irreal"],["Futuro composto","tiver feito","como concluída antes de outra ação futura"]]},
+{"ex":["Duvido que o Rui *tenha lido* o contrato.","Espero que já *tenhas jantado* quando eu chegar.","Se *tivesses avisado*, eu teria ido buscar-te.","Assim que *tiveres acabado*, liga-me."]},
+{"h":"Para quem fala espanhol","p":"O futuro composto do conjuntivo está vivo em português. Onde o espanhol diz «cuando hayas terminado», o português diz *quando tiveres terminado*, e não «quando tenhas terminado»."}],
+"ex":[
+{"t":"g","q":"Duvido que eles já ___ (chegar) a casa: ainda agora saíram daqui.","a":["tenham chegado"],"e":"A dúvida é presente e a ação é anterior: pretérito perfeito do conjuntivo."},
+{"t":"g","q":"Se nós ___ (saber) da greve, teríamos ido de carro.","a":["tivéssemos sabido"],"e":"Condição irreal no passado: mais-que-perfeito do conjuntivo. Atenção ao acento em tivéssemos."},
+{"t":"g","q":"Só podes sair quando ___ (arrumar, tu, tempo composto) o quarto.","a":["tiveres arrumado"],"e":"Ação futura concluída antes de outra também futura: futuro composto do conjuntivo."},
+{"t":"c","q":"Lamento que ontem não ___ à reunião.","o":["tenhas vindo","venhas","tiveres vindo"],"e":"Lamenta-se agora um facto já passado: tenhas vindo."},
+{"t":"c","q":"Assim que ___ de ler o relatório, dou-te a minha opinião.","o":["tiver acabado","tenha acabado","tivesse acabado"],"e":"Depois de «assim que» com valor de futuro usa-se o futuro do conjuntivo, simples ou composto."},
+{"t":"c","q":"Embora ___ muito para o exame, não passou.","o":["tivesse estudado","tinha estudado","tiver estudado"],"e":"«Embora» pede conjuntivo, e o estudo é anterior a um facto passado."},
+{"t":"r","q":"A Marta já recebeu a carta.","s":"É possível que…","a":["É possível que a Marta já tenha recebido a carta","É possível que a Marta tenha já recebido a carta"],"e":"«É possível que» pede conjuntivo; o facto é passado em relação ao presente."},
+{"t":"r","q":"Não estudaste e, por isso, reprovaste no exame.","s":"Mantém os verbos «estudar» e «reprovar»: Se…","a":["Se tivesses estudado, não terias reprovado no exame","Se tivesses estudado, não tinhas reprovado no exame"],"e":"Irreal no passado: tivesses estudado na condição; terias ou tinhas reprovado na consequência."}]},
+
+{"id":"futuro-conjuntivo","title":"Futuro do conjuntivo","sub":"quando vieres, se puderes, quem quiser","ref":"Referencial Camões, A.3.1 e B.5.2",
+"theory":[
+{"h":"Como se forma","p":"Parte-se da 3.ª pessoa do plural do pretérito perfeito simples e tira-se *-am*: fizeram, *fizer*; puderam, *puder*; vieram, *vier*; viram, *vir*; foram, *for*. Juntam-se as terminações -es, -mos, -em."},
+{"h":"Quando se usa","p":"Refere uma eventualidade futura depois de *se, quando, enquanto, assim que, logo que, sempre que, como, conforme*, e em relativas sem antecedente definido (*quem, onde, o que*)."},
+{"ex":["Se *puderes*, traz o dicionário.","Enquanto *houver* dúvidas, continuamos.","Faz como *quiseres*.","Quem *chegar* primeiro abre a porta."]},
+{"h":"Armadilhas","p":"*Vir* dá *vier*, mas *ver* dá *vir*: «quando vires a Ana» é do verbo ver; «quando vieres cá» é do verbo vir. Com *caso* usa-se o presente do conjuntivo: «caso possas», e nunca «caso puderes»."}],
+"ex":[
+{"t":"g","q":"Quando ___ (ver, tu) a Inês, dá-lhe um beijinho meu.","a":["vires"],"e":"Verbo ver: viram, vir, vires."},
+{"t":"g","q":"Se os teus pais ___ (vir, futuro do conjuntivo) no sábado, fazemos um arroz de marisco.","a":["vierem"],"e":"Verbo vir: vieram, vier, vierem."},
+{"t":"g","q":"Farei tudo o que ___ (estar, futuro do conjuntivo) ao meu alcance.","a":["estiver"],"e":"Relativa com valor de futuro: estiver."},
+{"t":"g","q":"Enquanto não ___ (haver, futuro do conjuntivo) acordo, as obras ficarão paradas.","a":["houver"],"e":"Haver: houveram, houver. Com sentido de existir fica sempre no singular."},
+{"t":"c","q":"Caso ___ de ajuda, não hesite em contactar-nos.","o":["precise","precisar","precisará"],"e":"«Caso» pede presente (ou imperfeito) do conjuntivo, não o futuro."},
+{"t":"c","q":"Qual é a forma mais natural em português europeu? Podes sentar-te onde ___.","o":["quiseres","queiras","queres"],"e":"Relativa sem antecedente com valor de futuro ou eventualidade: futuro do conjuntivo."},
+{"t":"r","q":"Caso tenhas tempo, passa pela livraria.","s":"Se…","a":["Se tiveres tempo, passa pela livraria"],"e":"«Caso» com presente do conjuntivo equivale a «se» com futuro do conjuntivo."},
+{"t":"r","q":"Ao saírem, apaguem as luzes.","s":"Quando…","a":["Quando saírem, apaguem as luzes"],"e":"Em «sair», como nos verbos regulares, o futuro do conjuntivo e o infinitivo pessoal têm a mesma forma."}]},
+
+{"id":"infinitivo-pessoal","title":"Infinitivo pessoal","sub":"para fazermos, apesar de terem dito","ref":"Referencial Camões C1, A.3.1 e B.5.2",
+"theory":[
+{"h":"Simples e composto","p":"O infinitivo pessoal leva as terminações -es, -mos, -em. O composto (*ter* + particípio) marca uma ação terminada antes de outra."},
+{"ex":["É melhor *irmos* já.","Trouxe o mapa para não nos *perdermos*.","Podemos decidir depois de *termos reunido* os dados.","Lamentei *terem chegado* atrasados."]},
+{"h":"Onde aparece","p":"Depois de preposições e locuções (*para, sem, até, antes de, depois de, apesar de, no caso de, ao*) e de expressões impessoais (*é preciso, é pena, convém*). Permite evitar uma oração com conjuntivo: «é preciso que venhas» equivale a «é preciso vires»."},
+{"h":"Quando não se flexiona","p":"Nos complexos verbais com o mesmo sujeito: «queremos sair», «podem entrar», e nunca «podem entrarem»."}],
+"ex":[
+{"t":"g","q":"Falei devagar para tu me ___ (entender).","a":["entenderes"],"e":"Sujeito próprio (tu) depois de «para»: infinitivo pessoal."},
+{"t":"g","q":"Apesar de ___ (estar, nós) cansados, continuámos a caminhada.","a":["estarmos"],"e":"Depois de «apesar de», infinitivo pessoal."},
+{"t":"g","q":"Depois de ___ (ler, eles, tempo composto) a proposta, pediram mais tempo.","a":["terem lido"],"e":"A leitura termina antes do pedido: infinitivo pessoal composto."},
+{"t":"c","q":"Os alunos querem ___ mais cedo.","o":["sair","saírem","de sair"],"e":"Mesmo sujeito e complexo verbal com «querer»: infinitivo sem flexão."},
+{"t":"c","q":"É pena ___ ontem à festa.","o":["não teres ido","não tiveres ido","não ter-te ido"],"e":"«É pena» com um facto passado: infinitivo pessoal composto."},
+{"t":"r","q":"É preciso que façamos uma pausa.","s":"Usa o infinitivo pessoal: É preciso…","a":["É preciso fazermos uma pausa","É preciso nós fazermos uma pausa"],"e":"A oração com conjuntivo passa a infinitivo pessoal e perde «que»."},
+{"t":"r","q":"Telefona-me antes que eles cheguem.","s":"Telefona-me antes de…","a":["Telefona-me antes de eles chegarem","Telefona-me antes de chegarem"],"e":"Na escrita cuidada não se contrai «de» com o sujeito do infinitivo: antes de eles chegarem."},
+{"t":"r","q":"Embora tivéssemos reservado, não havia mesa.","s":"Apesar de…","a":["Apesar de termos reservado, não havia mesa"],"e":"«Embora» com conjuntivo passa a «apesar de» com infinitivo, aqui composto."}]},
+
+{"id":"pronomes","title":"Colocação dos pronomes","sub":"disse-lhe, não lho disse, dir-lho-ei","ref":"Referencial Camões C1, A.5.1",
+"theory":[
+{"h":"Regra geral","p":"Em português europeu o pronome átono vai depois do verbo, com hífen: «ele *telefonou-me*». Passa para antes do verbo quando há uma palavra que o atrai."},
+{"tab":[["Atraem o pronome","Exemplo"],["Negação","Não *me* disseram nada."],["Interrogativos e exclamativos","Quem *te* contou? Que susto *me* pregaste!"],["Conjunções subordinativas e relativos","Acho que *se* enganou."],["Advérbios como já, ainda, sempre, também, só, bem","Já *lhe* escrevi."],["Indefinidos como todos, alguém, tudo","Todos *nos* ajudaram."]]},
+{"h":"Mesóclise","p":"No futuro simples e no condicional, sem palavra que atraia, o pronome entra no meio do verbo: *dir-te-ei*, *ajudá-lo-ia*. É própria do registo formal."},
+{"h":"Contrações e ajustes","p":"*me + o* dá *mo*; *te + a* dá *ta*; *lhe + o* e *lhes + o* dão *lho*. Depois de -r, -s, -z, cai a consoante e usa-se -lo: *fazê-lo*, *vemo-lo*, *fi-lo*. Depois de som nasal usa-se -no: *viram-no*."}],
+"ex":[
+{"t":"c","q":"Qual é a frase correta?","o":["Nunca me tinham falado disso.","Nunca tinham-me falado disso.","Nunca tinham falado-me disso."],"e":"«Nunca» atrai o pronome para antes do auxiliar."},
+{"t":"c","q":"Qual é a frase adequada ao início de um parágrafo?","o":["Disseram-me que o prazo tinha terminado.","Me disseram que o prazo tinha terminado.","Disseram me que o prazo tinha terminado."],"e":"Em português europeu o pronome átono não abre a frase, e a ênclise leva hífen."},
+{"t":"r","q":"Entreguei o livro à professora.","s":"Substitui os dois complementos por pronomes: Entreguei…","a":["Entreguei-lho"],"e":"lhe + o = lho."},
+{"t":"r","q":"Vão construir a ponte este ano.","s":"Substitui «a ponte» por um pronome: Vão…","a":["Vão construí-la este ano","Vão-na construir este ano"],"e":"Depois de -r, cai o -r e usa-se -la. «Construí» leva acento."},
+{"t":"r","q":"Enviaremos a resposta ao senhor amanhã.","s":"Substitui «ao senhor» por «lhe»: …","a":["Enviar-lhe-emos a resposta amanhã","Enviar-lhe-emos amanhã a resposta"],"e":"Futuro simples sem palavra que atraia o pronome: mesóclise."},
+{"t":"r","q":"Viram os ladrões a fugir.","s":"Substitui «os ladrões» por um pronome: …","a":["Viram-nos a fugir"],"e":"Depois de terminação nasal, -os passa a -nos."},
+{"t":"g","q":"Se alguém ___ (te + perguntar, futuro do conjuntivo) por mim, diz que já volto.","a":["te perguntar"],"e":"A conjunção «se» e o indefinido «alguém» atraem o pronome."},
+{"t":"r","q":"Ele deu-me as chaves.","s":"Nega a frase e substitui «as chaves»: Ele não…","a":["Ele não mas deu"],"e":"me + as = mas, e a negação coloca o pronome antes do verbo."}]},
+
+{"id":"hipotese","title":"Futuro e condicional compostos","sub":"terá saído, teria dito, será que","ref":"Referencial Camões C1, A.3.1",
+"theory":[
+{"h":"Passado do futuro","p":"O futuro composto apresenta uma ação futura como já concluída antes de outra: «Quando chegares, eu já *terei saído*»."},
+{"h":"Suposição e distância","p":"O futuro e o condicional servem também para supor ou para não garantir o que se diz. É muito frequente nas notícias."},
+{"tab":[["Forma","Valor"],["Onde *estará* a Rita?","suposição sobre o presente"],["*Terá perdido* o comboio.","suposição sobre o passado"],["O suspeito *teria* um cúmplice.","informação não confirmada"],["*Seria* possível falar com o diretor?","cortesia"],["Quem *diria* que ele chegava a ministro!","surpresa"]]},
+{"h":"Na língua falada","p":"O imperfeito substitui muitas vezes o condicional simples («gostava de saber»), e o mais-que-perfeito composto substitui o condicional composto («tinha ido contigo»). Numa carta formal prefere-se *gostaria* e *teria ido*."}],
+"ex":[
+{"t":"g","q":"Daqui a dois anos, eles já ___ (terminar, futuro composto) o curso.","a":["terão terminado"],"e":"Ação concluída antes de um momento futuro: futuro composto."},
+{"t":"c","q":"«O ministro terá apresentado a demissão esta manhã.» A frase indica que…","o":["a notícia não está confirmada","a demissão vai acontecer amanhã","o ministro tem de se demitir"],"e":"O futuro composto marca aqui distância em relação à informação."},
+{"t":"c","q":"A luz está apagada. ___ já?","o":["Terão saído","Tenham saído","Tivessem saído"],"e":"Suposição sobre um facto passado: futuro composto do indicativo."},
+{"t":"r","q":"Provavelmente ele esqueceu-se da reunião.","s":"Usa o futuro composto, sem «provavelmente»: Ele…","a":["Ele ter-se-á esquecido da reunião"],"e":"Futuro composto com pronome: mesóclise no auxiliar, ter-se-á esquecido."},
+{"t":"g","q":"___ (gostar, eu, condicional) de obter mais informações sobre o curso.","a":["gostaria"],"e":"Condicional de cortesia, próprio de uma carta formal."},
+{"t":"g","q":"Com mais tempo, nós ___ (fazer, condicional composto) um trabalho melhor.","a":["teríamos feito"],"e":"Consequência irreal no passado. «Com mais tempo» substitui a condição."},
+{"t":"c","q":"Escolhe a frase mais adequada a uma carta formal.","o":["Agradeceria que me enviassem uma cópia do recibo.","Queria que me mandam uma cópia do recibo.","Agradecia que me enviem uma cópia do recibo."],"e":"Condicional de cortesia com imperfeito do conjuntivo na subordinada."},
+{"t":"r","q":"Segundo fontes policiais, o condutor adormeceu.","s":"Marca a informação como não confirmada, com o futuro composto: Segundo fontes policiais, o condutor…","a":["Segundo fontes policiais, o condutor terá adormecido"],"e":"É o uso jornalístico do futuro composto."}]},
+
+{"id":"mais-que-perfeito","title":"Mais-que-perfeito simples","sub":"chegara, fizera, quem me dera","ref":"Referencial Camões C1, A.3.1",
+"theory":[
+{"h":"Uma forma literária","p":"*Falara, comera, abrira* significam o mesmo que *tinha falado, tinha comido, tinha aberto*. Hoje lê-se sobretudo em romances e em prosa jornalística cuidada. Na fala usa-se o composto."},
+{"h":"Formação","p":"Parte-se da 3.ª pessoa do plural do pretérito perfeito e tira-se o -m: disseram, *dissera*; tiveram, *tivera*; foram, *fora*. Na 1.ª pessoa do plural há acento: *faláramos, comêramos, abríramos, disséramos*."},
+{"ex":["Quando a polícia chegou, o homem já *fugira*.","Nascera em Viana e nunca *vira* a serra."]},
+{"h":"Expressões fixas, também orais","p":"*Quem me dera* (oxalá), *pudera!* (não admira), *tomara que* (oxalá). «Quem me dera estar de férias!»"},
+{"h":"Para quem fala espanhol","p":"*Falara* parece «hablara», mas é indicativo. «Si hablara» diz-se *se falasse*."}],
+"ex":[
+{"t":"r","q":"Ele tinha dito a verdade.","s":"Usa o mais-que-perfeito simples: Ele…","a":["Ele dissera a verdade"],"e":"Disseram, dissera."},
+{"t":"r","q":"Nós tínhamos vindo de longe.","s":"Usa o mais-que-perfeito simples: Nós…","a":["Nós viéramos de longe"],"e":"Vieram, viera, viéramos, com acento."},
+{"t":"c","q":"«Mudara de país e casara.» Em que tempo se pode reescrever sem mudar o sentido?","o":["Tinha mudado de país e tinha casado.","Mudasse de país e casasse.","Mudaria de país e casaria."],"e":"É indicativo e exprime anterioridade no passado."},
+{"t":"c","q":"Espanhol: «Si tuviera dinero, viajaría.» Em português:","o":["Se tivesse dinheiro, viajava.","Se tivera dinheiro, viajaria.","Se tenha dinheiro, viajaria."],"e":"A condição hipotética pede o imperfeito do conjuntivo: tivesse."},
+{"t":"g","q":"___ me dera ter a tua idade!","a":["quem"],"e":"Expressão fixa: quem me dera."},
+{"t":"c","q":"«Ele está zangado.» «___! Esperou duas horas à chuva.»","o":["Pudera","Tomara","Oxalá"],"e":"«Pudera!» significa «não admira»."},
+{"t":"g","q":"Ela recordou a casa onde ___ (nascer, mais-que-perfeito simples).","a":["nascera"],"e":"Nasceram, nascera."},
+{"t":"c","q":"Em «Vira o filme duas vezes antes de escrever a crítica», «vira» é…","o":["mais-que-perfeito de ver","presente de virar","futuro do conjuntivo de ver"],"e":"Viram, vira: tinha visto."}]},
+
+{"id":"gerundio-participio","title":"Gerúndio e particípio","sub":"tendo dito, feita a mala, foi aceite","ref":"Referencial Camões C1, A.3.1 e B.5.2",
+"theory":[
+{"h":"Orações reduzidas","p":"O gerúndio e o particípio abreviam subordinadas e dão densidade ao texto formal."},
+{"tab":[["Reduzida","Equivale a"],["*Estando* o país em alerta, ficámos em casa.","Como o país estava em alerta…"],["*Tendo ouvido* a notícia, telefonei-lhe.","Depois de ter ouvido…"],["*Mesmo não gostando* de calor, fui à praia.","Embora não gostasse…"],["*Feitas as contas*, perdemos dinheiro.","Depois de feitas as contas…"]]},
+{"h":"Particípios duplos","p":"Com *ter* e *haver* usa-se a forma regular; com *ser* e *estar*, a irregular: «tinham *aceitado* a proposta», «a proposta foi *aceite*»; «tinha *acendido*», «está *aceso*»; «tinham *prendido*», «foi *preso*»."},
+{"h":"Estar a fazer","p":"Para uma ação em curso, o português europeu padrão prefere *estar a* + infinitivo: «estou a ler». O gerúndio é corrente no Brasil e também se ouve no Alentejo."}],
+"ex":[
+{"t":"g","q":"A polícia tinha ___ (prender) o suspeito de madrugada.","a":["prendido"],"e":"Com «ter», forma regular: prendido."},
+{"t":"g","q":"O suspeito foi ___ (prender) de madrugada.","a":["preso"],"e":"Com «ser», forma irregular: preso."},
+{"t":"g","q":"___ (ler, gerúndio composto) o contrato com atenção, decidiu não assinar.","a":["tendo lido"],"e":"Ação concluída antes da principal: tendo lido."},
+{"t":"r","q":"Como não tinha bilhete, não pude entrar.","s":"Usa o gerúndio simples: Não…","a":["Não tendo bilhete, não pude entrar","Não tendo eu bilhete, não pude entrar"],"e":"Gerúndio com valor causal."},
+{"t":"r","q":"Depois de terminada a reunião, todos saíram.","s":"Usa só o particípio: …","a":["Terminada a reunião, todos saíram"],"e":"Oração participial com valor temporal. O particípio concorda com «reunião»."},
+{"t":"c","q":"As luzes ficaram ___ toda a noite.","o":["acesas","acendidas","acendido"],"e":"Estado, com «ficar»: forma irregular, que concorda com o nome."},
+{"t":"c","q":"Mesmo ___ pouco, ele ajuda sempre a família.","o":["ganhando","ganhado","ganhar"],"e":"«Mesmo» com gerúndio tem valor concessivo."},
+{"t":"c","q":"Qual soa mais natural em português europeu padrão?","o":["Estou a preparar o jantar.","Estou preparando o jantar.","Estou em preparar o jantar."],"e":"Ação em curso: estar a + infinitivo."}]},
+
+{"id":"concessivas","title":"Concessão e condição","sub":"por muito que, salvo se, tivesse eu sabido","ref":"Referencial Camões C1, A.9.2, B.2.2 e B.5.2",
+"theory":[
+{"h":"Conceder","p":"*Embora, ainda que, mesmo que, se bem que, por muito/mais que* levam conjuntivo. *Apesar de* e *não obstante* levam infinitivo ou nome."},
+{"ex":["*Por muito que* insistas, não mudo de ideias.","*Por mais caro que* seja, vale a pena.","*Apesar da* chuva, houve concerto.","*Embora cansado*, acabou o trabalho."]},
+{"h":"Condicionar","p":"*Caso, desde que, contanto que, a não ser que, salvo se, a menos que* levam conjuntivo. Repara: *salvo se* combina com o futuro ou o imperfeito do conjuntivo; *a não ser que* e *a menos que* combinam com o presente ou o imperfeito."},
+{"ex":["O contrato renova-se, *salvo se* uma das partes o denunciar.","Vamos a pé, *a não ser que* chova."]},
+{"h":"Condição sem «se»","p":"No registo cuidado inverte-se a ordem e cai a conjunção: «*Tivesse eu sabido*, não teria vindo»."}],
+"ex":[
+{"t":"g","q":"Por muito que ele ___ (tentar), não consegue deixar de fumar.","a":["tente"],"e":"Concessiva com «por muito que»: presente do conjuntivo."},
+{"t":"g","q":"Empresto-te o carro desde que ___ (ter, tu) cuidado.","a":["tenhas"],"e":"«Desde que» condicional pede conjuntivo."},
+{"t":"g","q":"A matrícula é válida, salvo se o aluno ___ (desistir) por escrito.","a":["desistir"],"e":"«Salvo se» com futuro do conjuntivo."},
+{"t":"c","q":"Vamos à praia, a não ser que ___.","o":["chova","chover","choverá"],"e":"«A não ser que» com presente do conjuntivo."},
+{"t":"r","q":"Se eu tivesse sabido do preço, não teria comprado.","s":"Sem «se», com inversão: Tivesse…","a":["Tivesse eu sabido do preço, não teria comprado"],"e":"Condicional sem conjunção, com o sujeito depois do verbo."},
+{"t":"r","q":"Embora estivesse doente, foi trabalhar.","s":"Apesar de…","a":["Apesar de estar doente, foi trabalhar"],"e":"«Apesar de» pede infinitivo."},
+{"t":"c","q":"___ os esforços da equipa, o projeto falhou.","o":["Não obstante","Embora","Ainda que"],"e":"Antes de um nome: não obstante, ou apesar de. «Embora» e «ainda que» introduzem orações."},
+{"t":"r","q":"O filme é muito longo, mas não me aborrece.","s":"Por mais longo…","a":["Por mais longo que seja, o filme não me aborrece","Por mais longo que o filme seja, não me aborrece","Por mais longo que seja o filme, não me aborrece","Por mais longo que seja, não me aborrece"],"e":"Por mais + adjetivo + que + conjuntivo."}]},
+
+{"id":"relativas","title":"Orações relativas","sub":"cujo, o qual, a quem, de que","ref":"Referencial Camões C1, B.5.2",
+"theory":[
+{"h":"Cujo","p":"Indica posse, concorda com o que vem depois e nunca leva artigo: «a autora *cujos livros* li», e não «cujos os livros»."},
+{"h":"Com preposição","p":"A preposição que o verbo pede vem antes do relativo: «o filme *de que* te falei», «a pessoa *a quem* escrevi», «a cidade *em que* nasci»."},
+{"h":"O qual","p":"*O qual, a qual, os quais, as quais* usam-se depois de preposições longas e para evitar ambiguidade: «a reunião *durante a qual* se decidiu tudo»."},
+{"ex":["O hotel *em cujo* restaurante jantámos fechou.","Foi uma época *sobre a qual* se escreveu muito."]},
+{"h":"Onde e aonde","p":"*Onde* indica lugar; *aonde* indica movimento para um lugar: «a aldeia onde vivo», «a aldeia aonde vou»."}],
+"ex":[
+{"t":"g","q":"É um escritor ___ romances estão traduzidos em vinte línguas.","a":["cujos"],"e":"Posse: concorda com «romances»."},
+{"t":"g","q":"A colega a ___ pedi ajuda foi muito simpática.","a":["quem"],"e":"Pedir ajuda a alguém. Com preposição e pessoa: quem."},
+{"t":"c","q":"O livro ___ te falei está esgotado.","o":["de que","que","cujo"],"e":"Falar de alguma coisa: a preposição mantém-se."},
+{"t":"c","q":"Foi uma guerra durante ___ muitos emigraram.","o":["a qual","que","cuja"],"e":"Depois de preposições de duas ou mais sílabas: a qual."},
+{"t":"r","q":"Visitei um museu. O diretor desse museu é galego.","s":"Junta as frases com «cujo»: Visitei um museu…","a":["Visitei um museu cujo diretor é galego"],"e":"Cujo sem artigo: cujo diretor."},
+{"t":"r","q":"Esta é a aldeia. Nós gostamos muito desta aldeia.","s":"Junta as frases: Esta é a aldeia de…","a":["Esta é a aldeia de que gostamos muito","Esta é a aldeia de que nós gostamos muito"],"e":"Gostar de: a aldeia de que gostamos."},
+{"t":"c","q":"Qual é a frase correta?","o":["A casa em cuja varanda jantámos é dos meus avós.","A casa cuja a varanda jantámos é dos meus avós.","A casa que na varanda dela jantámos é dos meus avós."],"e":"Jantar na varanda: em cuja varanda, sem artigo."},
+{"t":"c","q":"A praia ___ vamos todos os verões não tem rede de telemóvel.","o":["aonde","cuja","de onde"],"e":"Ir a um lugar: aonde, ou «a que»."}]},
+
+{"id":"enfase","title":"Ordem e ênfase","sub":"foi ele que, é que, que difícil não deve ter sido!","ref":"Referencial Camões C1, B.2.2 e B.3",
+"theory":[
+{"h":"Pôr em relevo","p":"Há várias formas de destacar uma parte da frase: *foi* a Ana *que* ligou; a Ana *é que* ligou; quem ligou *foi* a Ana. O tempo de *ser* acompanha o do verbo principal."},
+{"h":"Inversão","p":"O sujeito passa para depois do verbo em frases de desejo (*viva a república!*), com verbos como chegar, aparecer, faltar (*faltam dois dias*) e no discurso citado (*disse ela*)."},
+{"h":"Um «não» que afirma","p":"Em exclamações, *não* reforça em vez de negar: «Que difícil *não* deve ter sido a viagem!» quer dizer que foi muito difícil."},
+{"h":"Complemento repetido","p":"Para insistir ou contrastar: «*A mim* ninguém *me* avisou.»"},
+{"ex":["Foi em Braga *que* nos conhecemos.","Eu cá *é que* não pago.","*Chegaram* as encomendas."]}],
+"ex":[
+{"t":"r","q":"O Pedro pagou o jantar.","s":"Destaca o sujeito: Foi…","a":["Foi o Pedro que pagou o jantar","Foi o Pedro quem pagou o jantar","Foi o Pedro a pagar o jantar"],"e":"Construção com ser + que."},
+{"t":"r","q":"Nós decidimos isto.","s":"Destaca o sujeito: Fomos…","a":["Fomos nós que decidimos isto","Fomos nós quem decidiu isto","Fomos nós a decidir isto"],"e":"O verbo ser concorda com «nós». Com «que», o segundo verbo também (decidimos); com «quem», fica na 3.ª pessoa (decidiu)."},
+{"t":"c","q":"«Quantas vezes não lhe disse eu isso!» significa que…","o":["lho disse muitas vezes","nunca lho disse","não me lembro se lho disse"],"e":"O «não» das exclamativas reforça a afirmação."},
+{"t":"c","q":"«Achas que eu nasci ontem?» quer dizer:","o":["Não sou ingénuo.","Não me lembro do meu aniversário.","Sou muito novo."],"e":"Interrogativa com sentido não literal."},
+{"t":"g","q":"A ___ ninguém me perguntou nada.","a":["mim"],"e":"Complemento indireto repetido para insistir: a mim… me."},
+{"t":"c","q":"Na festa ___ mais de cem pessoas.","o":["apareceram","apareceu","aparecem-se"],"e":"O sujeito vem depois, mas o verbo concorda com ele."},
+{"t":"g","q":"Onde é ___ compraste esses sapatos?","a":["que"],"e":"«É que» nas interrogativas; é muito frequente na fala e sem ele a frase também é correta."},
+{"t":"r","q":"Conheci a minha mulher no Porto.","s":"Destaca o lugar: Foi no Porto…","a":["Foi no Porto que conheci a minha mulher"],"e":"Foi… que. Com lugares usa-se «que», não «onde»."}]},
+
+{"id":"regencia","title":"Regência","sub":"gostar de, assistir a, interessar-se por","ref":"Referencial Camões, A.8 e B.2",
+"theory":[
+{"h":"Verbos que pedem preposição","p":"A preposição faz parte do verbo e muitas vezes não coincide com a do espanhol."},
+{"tab":[["Com *de*","Com *a*","Com *em*, *com*, *por*"],["gostar de","assistir a","pensar em"],["precisar de","obedecer a","reparar em"],["esquecer-se de, lembrar-se de","aconselhar alguém a","sonhar com"],["desistir de","habituar-se a","interessar-se por"],["aperceber-se de","referir-se a","optar por"]]},
+{"h":"Sem «a» de pessoa","p":"O complemento direto de pessoa não leva preposição: «vi *o Rui*», e não «vi ao Rui»."},
+{"h":"Ir a, ir para","p":"*Ir a* supõe voltar depressa; *ir para*, ficar: «vou ao Porto amanhã», «foi para França trabalhar»."},
+{"h":"Ir sem «a»","p":"Com infinitivo não há preposição: «*vou ver*», e não «vou a ver»."}],
+"ex":[
+{"t":"g","q":"Não te esqueças ___ trazer o passaporte.","a":["de"],"e":"Esquecer-se de."},
+{"t":"g","q":"Interesso-me muito ___ história medieval.","a":["por","pela"],"e":"Interessar-se por. Com artigo, pela."},
+{"t":"g","q":"Reparaste ___ cor do céu? (preposição com artigo)","a":["na"],"e":"Reparar em: em + a = na."},
+{"t":"c","q":"Ontem ___ na rua.","o":["encontrei a tua irmã","encontrei à tua irmã","encontrei-me a tua irmã"],"e":"Complemento direto de pessoa, sem preposição."},
+{"t":"c","q":"Amanhã ___ os meus avós.","o":["vou visitar","vou a visitar","vou de visitar"],"e":"Ir + infinitivo, sem «a»."},
+{"t":"c","q":"O médico aconselhou-o ___ descansar.","o":["a","de","para"],"e":"Aconselhar alguém a fazer alguma coisa."},
+{"t":"g","q":"Ela sonha ___ uma casa junto ao mar.","a":["com"],"e":"Sonhar com."},
+{"t":"c","q":"Depois de muito pensar, optámos ___ ficar.","o":["por","a","em"],"e":"Optar por."}]},
+
+{"id":"conectores","title":"Conectores e registo","sub":"contudo, por conseguinte, no que diz respeito a","ref":"Guia EOI C1: organização e coesão",
+"theory":[
+{"h":"O que valoriza o exame","p":"A coesão é um critério próprio na correção da EOI. Não se trata de juntar muitos conectores, mas de escolher o que diz a relação certa."},
+{"tab":[["Relação","Corrente","Cuidado"],["Contraste","mas, só que","contudo, todavia, no entanto, porém"],["Consequência","por isso, então","por conseguinte, consequentemente, daí que"],["Causa","porque, como","uma vez que, visto que, dado que"],["Adição","e também, além disso","acresce que, não só… como também"],["Reformulação","quer dizer, ou seja","isto é, por outras palavras"],["Fecho","no fim de contas","em suma, em síntese"]]},
+{"h":"Atenção","p":"*Todavia* é um falso amigo: significa contudo. O espanhol «todavía» é *ainda*. *Daí que* pede conjuntivo: «daí que *seja* urgente». *No entanto* não se confunde com *entretanto*, que é temporal."}],
+"ex":[
+{"t":"c","q":"O estudo é rigoroso; ___, a amostra é pequena.","o":["todavia","ainda","por conseguinte"],"e":"Contraste: todavia, contudo, no entanto."},
+{"t":"c","q":"Os custos duplicaram. ___, o projeto foi suspenso.","o":["Por conseguinte","No entanto","Em contrapartida"],"e":"Relação de consequência."},
+{"t":"g","q":"Houve falhas graves, daí que ___ (ser) necessária uma auditoria.","a":["seja","fosse"],"e":"«Daí que» pede conjuntivo: seja, ou fosse se a necessidade já passou."},
+{"t":"c","q":"Vou às compras; ___, podes ir pondo a mesa.","o":["entretanto","no entanto","todavia"],"e":"Entretanto é temporal: nesse intervalo."},
+{"t":"c","q":"Qual conector convém a uma carta formal?","o":["Uma vez que não obtive resposta, volto a contactá-los.","Como tipo não me responderam, volto a contactá-los.","Só que não me responderam, volto a contactá-los."],"e":"«Uma vez que» introduz a causa em registo cuidado."},
+{"t":"g","q":"A medida beneficia não só os alunos, ___ também os professores.","a":["como","mas"],"e":"Não só… como também, ou não só… mas também."},
+{"t":"r","q":"Não enviaram o produto, por isso peço o reembolso.","s":"Começa pela causa: Dado que…","a":["Dado que não enviaram o produto, peço o reembolso"],"e":"Dado que + indicativo, com vírgula antes da oração principal."},
+{"t":"c","q":"A cidade cresceu muito. Duplicou, ___, a população em vinte anos.","o":["aliás","embora","todavia"],"e":"«Aliás» acrescenta uma precisão que reforça o que foi dito."}]},
+
+{"id":"ser-estar-ficar","title":"Ser, estar, ficar e perífrases","sub":"ficou contente, ia caindo, acabou por sair","ref":"Referencial Camões C1, A.3.2",
+"theory":[
+{"h":"Ficar","p":"Exprime mudança de estado (*ficou triste*), localização fixa (*o museu fica no centro*) e permanência (*fica aqui*)."},
+{"h":"Perífrases que dão matiz","tab":[["Construção","Valor"],["ia caindo","quase aconteceu"],["acabou por aceitar","resultado final"],["anda a dormir mal","repetição num período recente"],["veio a saber-se","desfecho posterior"],["chegou a viver em Goa","ponto extremo de um percurso"],["tem chovido muito","repetição até agora"]]},
+{"h":"Para quem fala espanhol","p":"*Tenho lido* não é «he leído». Para um facto único e terminado usa-se o pretérito perfeito simples: «hoje *li* o jornal»."}],
+"ex":[
+{"t":"c","q":"Quando soube da notícia, ela ___ muito contente.","o":["ficou","era","tem estado"],"e":"Mudança de estado: ficar."},
+{"t":"c","q":"A farmácia ___ ao lado dos correios.","o":["fica","está a ser","anda"],"e":"Localização de um edifício: fica, e também «é»."},
+{"t":"c","q":"«Hoy he desayunado tarde.» Em português:","o":["Hoje tomei o pequeno-almoço tarde.","Hoje tenho tomado o pequeno-almoço tarde.","Hoje tinha tomado o pequeno-almoço tarde."],"e":"Facto único: pretérito perfeito simples."},
+{"t":"g","q":"Ultimamente ___ (trabalhar, eu, tempo composto) demasiado.","a":["tenho trabalhado"],"e":"Repetição até ao presente: pretérito perfeito composto."},
+{"t":"c","q":"«O miúdo ia caindo.» O miúdo…","o":["quase caiu","caiu várias vezes","estava a cair devagar"],"e":"Ir no imperfeito + gerúndio: ação que quase se realizou. Noutros contextos pode ser gradual."},
+{"t":"g","q":"Hesitou muito, mas acabou ___ aceitar o convite.","a":["por"],"e":"Acabar por + infinitivo: resultado final."},
+{"t":"c","q":"___ a estudar para o exame há meses.","o":["Ando","Fico","Sou"],"e":"Andar a + infinitivo: atividade repetida num período."},
+{"t":"c","q":"Mais tarde ___ a saber-se que a carta era falsa.","o":["veio","foi","andou"],"e":"Vir a + infinitivo: desfecho posterior."}]},
+
+{"id":"passiva-indireto","title":"Passiva, «se» e discurso indireto","sub":"vendem-se casas, disse que viria","ref":"Referencial Camões, B.3.5 e B.5.2",
+"theory":[
+{"h":"Passiva","p":"Com *ser* e agente introduzido por *por*: «a ponte *foi inaugurada pelo* presidente». Com *estar* exprime o resultado: «a porta *está fechada*»."},
+{"h":"O «se»","p":"*Vendem-se* casas: o verbo concorda com «casas». Com preposição não há concordância: «*precisa-se de* empregados»."},
+{"h":"Contar o que alguém disse","p":"Com verbo introdutor no passado, tudo recua."},
+{"tab":[["Disse…","Disse que…"],["Estou cansado.","estava cansado"],["Cheguei ontem.","tinha chegado no dia anterior"],["Irei amanhã.","iria no dia seguinte"],["Vem cá!","fosse lá, ou para ir lá"],["Quando puder, ligo.","quando pudesse, ligava"]]},
+{"h":"Pedir para","p":"Com ordens e pedidos: «pediu-me *que esperasse*» ou «pediu-me *para esperar*»."}],
+"ex":[
+{"t":"r","q":"Um arquiteto galego desenhou o edifício.","s":"Passa para a voz passiva: O edifício…","a":["O edifício foi desenhado por um arquiteto galego"],"e":"Ser no mesmo tempo do verbo ativo, com particípio."},
+{"t":"g","q":"___ (alugar + se, presente) quartos a estudantes.","a":["alugam-se"],"e":"O verbo concorda com «quartos»."},
+{"t":"c","q":"___ de voluntários para a campanha.","o":["Precisa-se","Precisam-se","São precisados"],"e":"Com preposição o verbo fica no singular."},
+{"t":"r","q":"«Estou atrasada», disse a Sofia.","s":"A Sofia disse que…","a":["A Sofia disse que estava atrasada"],"e":"Presente passa a imperfeito."},
+{"t":"r","q":"«Comprei o carro ontem», explicou ele.","s":"Ele explicou que…","a":["Ele explicou que tinha comprado o carro no dia anterior","Ele explicou que tinha comprado o carro na véspera","Ele explicou que comprara o carro no dia anterior","Ele explicou que comprara o carro na véspera","Ele explicou que no dia anterior tinha comprado o carro","Ele explicou que na véspera tinha comprado o carro","Ele explicou que havia comprado o carro no dia anterior","Ele explicou que havia comprado o carro na véspera"],"e":"Pretérito perfeito passa a mais-que-perfeito; «ontem» passa a «no dia anterior»."},
+{"t":"g","q":"O diretor pediu que todos ___ (trazer) o relatório.","a":["trouxessem"],"e":"Pedido no passado: imperfeito do conjuntivo."},
+{"t":"g","q":"Ela prometeu que nos avisaria quando ___ (ter) novidades.","a":["tivesse"],"e":"O futuro do conjuntivo (quando tiver) passa a imperfeito do conjuntivo."},
+{"t":"c","q":"A carta ___ assinada: já a podemos enviar.","o":["está","é","foi ser"],"e":"Resultado: estar + particípio."}]},
+
+{"id":"lexico","title":"Falsos amigos e expressões","sub":"esquisito, oficina, meter água","ref":"Guia EOI C1: riqueza e correção lexical",
+"theory":[
+{"h":"Parecem espanhol, mas não são","tab":[["Português","Em espanhol"],["esquisito","raro"],["borracha","goma de borrar"],["ligar (a alguém)","llamar por teléfono"],["escritório / oficina","oficina / taller"],["comprido / largo","largo / ancho"],["copo / vaso","vaso / maceta"],["acordar","despertar"],["espantoso","asombroso"],["polvo / pó","pulpo / polvo"]]},
+{"h":"Expressões do dia a dia","tab":[["Expressão","Sentido"],["meter água","cometer um erro"],["fazer ouvidos de mercador","fingir que não se ouve"],["ficar a ver navios","não conseguir o que se queria"],["engolir sapos","aguentar sem protestar"],["ter a faca e o queijo na mão","ter tudo para decidir"],["pôr os pontos nos is","esclarecer"],["estar com os azeites","estar maldisposto"],["dar o braço a torcer","reconhecer que não se tem razão"]]}],
+"ex":[
+{"t":"c","q":"«Que sabor esquisito!» quer dizer que o sabor é…","o":["estranho","delicioso","muito fino"],"e":"Esquisito = estranho. O «exquisito» espanhol é delicioso ou requintado."},
+{"t":"c","q":"O carro avariou e está na ___.","o":["oficina","escritório","fábrica"],"e":"Oficina = taller. Escritório = oficina."},
+{"t":"g","q":"Apanhei frio e estou ___: não paro de espirrar. (resfriado)","a":["constipado","constipada"],"e":"Em português europeu, constipado = com uma constipação, um resfriado."},
+{"t":"c","q":"A rua é estreita e muito ___: tem quase dois quilómetros.","o":["comprida","larga","ampla"],"e":"Comprido = largo em espanhol."},
+{"t":"c","q":"Ele nunca dá o braço a torcer. Ele…","o":["nunca admite que está errado","nunca ajuda ninguém","nunca se magoa"],"e":"Dar o braço a torcer = reconhecer que não se tem razão."},
+{"t":"c","q":"Esperámos pelos bilhetes e ficámos a ___.","o":["ver navios","meter água","engolir sapos"],"e":"Ficar a ver navios = não conseguir o que se queria."},
+{"t":"g","q":"Tenho o sono pesado: nunca ___ com o despertador. (despertar, presente)","a":["acordo","desperto"],"e":"Acordar = despertar."},
+{"t":"c","q":"O orador ___: trocou o nome da convidada.","o":["meteu água","pôs os pontos nos is","teve a faca e o queijo na mão"],"e":"Meter água = cometer um erro."}]}
+]
