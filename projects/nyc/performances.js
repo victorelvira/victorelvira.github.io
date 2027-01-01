@@ -31,11 +31,7 @@ var performances = {
       "fuente": [
         "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233359077"
       ],
-      "estado": "lápiz",
-      "solista": "Kathleen Battle, soprano",
-      "lapiz": [
-        "solista"
-      ],
+      "estado": "boli",
       "version": "sung version",
       "version_label": "Sung",
       "version_group": "sung"
@@ -74,7 +70,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir"
     }
   },
@@ -476,7 +472,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir",
       "nota": [
         "Wikipedia (de): Walzer für Männerchor und Orchester"
@@ -517,7 +513,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir",
       "nota": [
         "Wikipedia (de): Walzer für Männerchor und Orchester"
@@ -660,7 +656,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir",
       "nota": [
         "Wikipedia (de): im Programmarchiv: Walzer für Männerchor und Orchester, wurde nur instrumental aufgeführt"
@@ -1013,7 +1009,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir"
     }
   },
@@ -2031,7 +2027,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir"
     }
   },
@@ -2054,7 +2050,7 @@ var performances = {
       ],
       "estado": "boli",
       "version": "f. Männerchor u. Orch.",
-      "version_label": "Male choir",
+      "version_label": "Written for male choir",
       "version_group": "male-choir",
       "nota": [
         "Wikipedia (de): Walzer für Männerchor und Orchester"

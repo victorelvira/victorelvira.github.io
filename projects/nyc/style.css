@@ -281,6 +281,7 @@ body[data-kind="composer"] { --e: var(--c-composer); }
 body[data-kind="form"] { --e: var(--c-form); }
 body[data-kind="piece"] { --e: var(--c-piece); }
 body[data-kind="ballet"] { --e: #7b3fa0; }
+body[data-kind="voice"] { --e: #0e7490; }
 body[data-kind] .years.lit .yr.on, body[data-kind] .bars.lit .tile.on { background: var(--e); color: #fff; opacity: 1; }
 body[data-kind] .years.lit .yr.on2, body[data-kind] .bars.lit .tile.on2 { background: var(--c-piece-deep); color: #fff; }
 body[data-kind] .prog .row.hl { background: color-mix(in srgb, var(--e) 13%, var(--paper)); }
@@ -515,6 +516,7 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   .prog .row .sub:has(.k-ver) .k-type::first-letter { text-transform: uppercase; }   /* "ballet", without its first words */
   .prog .row .sub:has(.k-ver) { flex-wrap: nowrap; }
   .prog .row .sub:has(.k-ver) .chip { flex: none; }
+  .prog .row .sub:has(.k-voice), .prog .row .sub:has(.k-ballet) { flex-wrap: wrap; }   /* a third line rather than a cut chip */
   .prog .row .sub .chip.k-ver { flex: 0 1 auto; min-width: 3.5em; overflow: hidden; text-overflow: ellipsis; }
   .prog .row .sub:has(.k-ver) .k-debut { font-size: 0; }
   .prog .row .sub:has(.k-ver) .k-debut::before { font-size: 11px; margin: 0; }
@@ -608,6 +610,11 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .chip.k.k-ballet { color: #fff; background: #7b3fa0; font-weight: 600; white-space: nowrap; }
 .notes dl.facts + .small { margin-top: 8px; }
 .c-ballet { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-s); }
+.chip.k.k-voice { color: #fff; background: #0e7490; font-weight: 600; white-space: nowrap; }
+.chip.k.k-voice:hover, .chip.k.k-voice:focus-visible { background: #0b5c73; }
+.chip.k.k-voice.on { background: #083f4f; }
+.who-list { list-style: none; padding-left: 0; }
+.who-list li { margin-bottom: 8px; }
 .chip.k.k-ballet.on { background: #4c2569; }
 .chip.k.k-ballet:hover, .chip.k.k-ballet:focus-visible { background: #64308a; }
 /* the estimated hour of each piece, on the day of the concert */
