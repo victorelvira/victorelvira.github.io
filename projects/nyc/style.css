@@ -584,6 +584,12 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 .prog .row .when { float: right; margin-left: var(--sp-2); font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 .part-head > .when { order: 2; font-size: var(--fs-s); line-height: 1; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
 
+/* at the end of the page the footer must not push the card up behind the pinned years: the card goes on beside it */
+@media (min-width: 761px) {
+  #layout > .card { margin-bottom: -150px; }
+  #view-concerts.on ~ footer { padding-right: calc(var(--ficha-w) + 32px); }
+}
+
 /* during the concert, away from the piece being played: a pill that goes back to it */
 #back-live { position: fixed; left: 50%; transform: translateX(-50%); z-index: 48; display: flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px);
   padding: 7px 14px 7px 12px; border: 1px solid #a87a24; border-radius: 999px; background: #fffaf0; color: var(--ink); font: inherit; font-size: var(--fs-s); line-height: 1.2; cursor: pointer; box-shadow: 0 3px 14px #1a1f3333; }
