@@ -59,7 +59,8 @@
   function official() {
     if (!led()) return where(planned());
     const { pause, end, ...seen } = remote.seen;
-    return where(starts({ 1: at(plan.start), ...seen }, { pause, end }), { pause, end });
+    const start = Math.min(at(plan.start), ...Object.values(remote.seen));      // a click before the hour counts: it has begun
+    return where(starts({ 1: start, ...seen }, { pause, end }), { pause, end });
   }
   // nothing chosen yet: estimated while the concert lasts, off once it is over
   const modeNow = () => mode || (official().state === "after" ? "off" : "est");
