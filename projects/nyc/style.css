@@ -100,8 +100,9 @@ button { font: inherit; color: inherit; }
 .bars, .bars-axis { display: none; }
 .bars-wrap { padding: 4px 16px 0; }
 .bars { grid-template-columns: repeat(var(--n, 87), minmax(0, 1fr)); gap: 2px; padding: 6px 0 2px; }
-.tile { height: 52px; border: 0; padding: 0; border-radius: 3px; cursor: pointer; background: var(--c); color: var(--tc);
+.tile { height: 62px; border: 0; padding: 0; border-radius: 3px; cursor: pointer; background: var(--c); color: var(--tc);
   transition: opacity .15s, transform .15s; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tile .cnt, .tile .hbar, .yr .y2 { display: none; }
 .tile span { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 var(--fs-xs)/1 var(--f-body);
   font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .tile:hover, .tile:focus-visible { transform: translateY(-2px); outline: none; }
@@ -115,8 +116,14 @@ button { font: inherit; color: inherit; }
 .yr.forerunner, .tile.forerunner {
   background: repeating-linear-gradient(135deg, var(--c) 0 5px, color-mix(in srgb, var(--c) 72%, #fff) 5px 10px); }
 /* the number behind a year's colour, after the year; on a phone the squares are too small and the tooltip says it */
-.yr .yv { font-size: .78em; font-weight: 400; opacity: .85; margin-left: 2px; }
-@media (max-width: 560px) { .yr .yv { display: none; } }
+.yr .yv { font-size: .85em; font-weight: 700; margin-left: 3px; }
+.yr .yv:empty { display: none; }
+/* on a phone the square is small: ’27 and its number */
+@media (max-width: 560px) {
+  .years.hist .yr:has(.yv:not(:empty)) .y4 { display: none; }
+  .years.hist .yr:has(.yv:not(:empty)) .y2 { display: inline; font-weight: 400; }
+  .yr .yv { font-size: 1em; margin-left: 2px; letter-spacing: -.08em; }
+}
 .yr.soon, .tile.soon { background: var(--soon-bg); color: var(--soon-ink); box-shadow: inset 0 0 0 1px var(--soon-line); font-weight: 600; }
 /* the key under the years: what the colours mean, and what to colour by, both from the left */
 .key { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; margin-top: 8px; }
@@ -554,6 +561,25 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   .years-pane { display: none; }
   .bars-wrap { position: sticky; top: var(--views-h, 50px); z-index: 30; background: var(--bg); box-shadow: var(--shadow-pin); }
   .card { top: calc(var(--pin-h, 200px) + 10px); max-height: calc(100vh - var(--pin-h, 200px) - 20px); }
+}
+
+/* a histogram over the years: number, bar, year. As tall as the plain strip with its axis, so nothing below moves */
+@media (min-width: 1180px) {
+  .bars.hist + .bars-axis { display: none; }
+  .bars.hist .tile { position: relative; height: 78px; overflow: visible; }
+  body .bars.bars.hist .tile.tile.tile { background: none; color: var(--ink); }
+  /* the year stays a button, in its colour; the bar grows out of it in the same colour */
+  .bars.hist .tile span { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; align-items: center; justify-content: center; background: var(--c); color: var(--tc); border-radius: 3px; }
+  body[data-kind] .bars.hist.lit .tile.on span { background: var(--e); color: #fff; }
+  .bars.hist .tile .hbar { display: block; position: absolute; left: 0; right: 0; bottom: 36px; height: calc(var(--h, 0) * 29px); border-radius: 2px; background: color-mix(in srgb, var(--c) 82%, var(--gold)); transition: height .25s; }
+  body[data-kind] .bars.hist.lit .tile.on .hbar { background: var(--e); }
+  .bars.hist .tile .cnt { display: block; position: absolute; left: -3px; right: -3px; text-align: center; bottom: calc(37px + var(--h, 0) * 29px); font: 700 var(--fs-xs)/1 var(--f-body); font-variant-numeric: tabular-nums; letter-spacing: -.03em; transition: bottom .25s; }
+  .bars.hist.vert .tile .cnt { z-index: 1; left: 0; right: 0; bottom: 36px; height: calc(var(--h, 0) * 29px); writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; color: var(--tc); font-weight: 600; letter-spacing: 0; }
+  /* the legend beside the buttons, in two lines at most: choosing never moves the page */
+  .key { flex-wrap: nowrap; flex-direction: row-reverse; align-items: center; min-height: 36px; }
+  .colour-by { flex: none; }
+  .strip-legend { flex: 1 1 0; min-width: 0; max-height: 36px; line-height: 18px; overflow: hidden; gap: 0 14px; }
+  .strip-legend .ramp, .strip-legend .ramp-l { display: none; }
 }
 
 /* 17 · motion ---------------------------------------------------------------------------------------- */

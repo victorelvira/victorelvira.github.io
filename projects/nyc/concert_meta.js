@@ -145,13 +145,13 @@ var concert_meta = {
     "date": "1960-01-01",
     "origin": {
       "14": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=251730485",
         "disc": false
       },
       "15": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=251730485",
         "disc": false
       }
     },
@@ -705,18 +705,18 @@ var concert_meta = {
     "date": "2014-01-01",
     "origin": {
       "19": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=269159018",
         "disc": true
       },
       "20": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=269159018",
         "disc": true
       },
       "21": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=269159018",
         "disc": true
       }
     },
@@ -980,18 +980,18 @@ var concert_meta = {
     "date": "2025-01-01",
     "origin": {
       "15": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=263394710",
         "disc": true
       },
       "16": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=263394710",
         "disc": true
       },
       "17": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=263394710",
         "disc": true
       }
     },
@@ -1005,18 +1005,18 @@ var concert_meta = {
     "date": "2026-01-01",
     "origin": {
       "16": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=265429826",
         "disc": true
       },
       "17": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=265429826",
         "disc": true
       },
       "18": {
-        "from": "hand",
-        "url": "",
+        "from": "wikipedia_de",
+        "url": "https://de.wikipedia.org/w/index.php?oldid=265429826",
         "disc": true
       }
     },

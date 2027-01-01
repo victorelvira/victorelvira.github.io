@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.16.0";
-const BUILD_AT = "2027-01-01 19:42";
+const DATA_V = "1.17.0";
+const BUILD_AT = "2027-01-01 20:34";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -83,6 +83,9 @@ const METRICS = {
   // minutes of music on the official disc, only where the disc has every piece of that concert
   duration: { label: t("Duration"), kind: "seq", unit: t("minutes on the audio disc (applause included)"),
     value: c => concertMinutes(c) },
+  // null where there was ballet but no source says over which pieces: a "?" instead of a number
+  ballets: { label: t("Ballets"), kind: "seq", unit: t("ballets on television"),
+    value: c => { const b = DANCED.filter(x => x.year === c.year), n = b.filter(x => x.pos).length; return b.length && !n ? null : n; } },
 };
 // The whole concert's length, from the track lengths of the confirmed disc; null when the disc lacks any piece
 // or is a DVD: those leave more applause in every track (same concert of 2019: 11:23 on DVD, 10:38 on CD).
@@ -128,7 +131,7 @@ function colourOf(c) {
 function tipOf(c) {
   const m = METRICS[colourBy];
   const d = (META[c.year] || {}).date;
-  return `${c.year}${d && !d.endsWith("-01-01") ? ` (${dateOf(c.year)})` : ""} · ${conductorOf(c).name}` + (m.kind === "seq" ? (m.value(c) === null ? " · " + (onDvd(c.year) ? t("only on DVD, with more applause: not compared") : t("no complete recording"))
+  return `${c.year}${d && !d.endsWith("-01-01") ? ` (${dateOf(c.year)})` : ""} · ${conductorOf(c).name}` + (m.kind === "seq" ? (m.value(c) === null ? " · " + (colourBy === "ballets" ? t("ballet, number not known yet") : onDvd(c.year) ? t("only on DVD, with more applause: not compared") : t("no complete recording"))
     : ` · ${m.value(c)}${colourBy === "beyond" ? "%" : colourBy === "duration" ? " min" : ""} ${colourBy === "duration" ? t("on the official disc") : m.label.toLowerCase()}`) : "");
 }
 
@@ -256,12 +259,36 @@ const textOn = hex => {          // dark ink on light colours, white on dark one
   const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#1a1f33" : "#ffffff";
 };
-// coloured by a count, each year also says its number ("2027 4"), so the colour can be read exactly
-const valueTag = c => {
+// How many per concert, as a histogram over the years (Víctor, 2027-01-01: clearer than colours): what the open card
+// counts (a composer's pieces, a form's, the ballets) or, without one, what "Colour by" measures. Wide screen: a bar
+// and its number over each year. Narrow: the number beside the year.
+function countsNow() {
+  const k = state.card;
+  const pieces = test => c => c.program.piece_id.filter(id => test(PIECE.get(id))).length;
+  if (k && k.kind === "composer") return { card: true, value: pieces(p => byComposer(p, k.id)), unit: t("pieces by {name} in each concert", { name: [...NAME2ID].find(([, id]) => id === k.id)[0] }) };
+  if (k && k.kind === "type") return { card: true, value: pieces(p => p.type === k.id), unit: t("{form}: pieces in each concert", { form: shown(k.id) }) };
+  if (k && k.kind === "ballets") return { card: true, value: METRICS.ballets.value, unit: t("{unit} per concert, encores included", { unit: METRICS.ballets.unit }) };
   const m = METRICS[colourBy];
-  const v = m.kind === "seq" ? m.value(c) : null;
-  return v === null ? "" : ` <small class="yv">${v}${colourBy === "beyond" ? "%" : ""}</small>`;
-};
+  return m.kind === "seq" ? { value: m.value, pct: colourBy === "beyond" ? "%" : "" } : null;
+}
+function paintCounts() {
+  const q = countsNow();
+  const max = q ? Math.max(1, ...CONCERTS.map(q.value)) : 1;
+  const danced = new Set(DANCED.map(b => b.year));
+  const ofBallets = q && q.value === METRICS.ballets.value;
+  ["bars", "years"].forEach(id => $(id).classList.toggle("hist", !!q));
+  $("bars").classList.toggle("vert", max > 99);      // three digits do not fit over a bar: inside it, upright
+  CONCERTS.forEach(c => {
+    const v = q ? q.value(c) : null;
+    const text = !q ? "" : v === null ? (ofBallets && danced.has(c.year) ? "?" : "") : v === 0 && (q.card || ofBallets) ? "" : String(v);
+    const tile = $("bars").querySelector(`[data-year="${c.year}"]`), yr = $("years").querySelector(`[data-year="${c.year}"]`);
+    tile.style.setProperty("--h", v === null ? (text ? 0.06 : 0) : v / max);
+    tile.querySelector(".cnt").textContent = text;
+    if (yr) yr.querySelector(".yv").textContent = text && v !== null ? text + (q.pct || "") : text;
+  });
+  if (q && q.card && WIDE.matches) $("strip-legend").innerHTML = `<span>${esc(q.unit)}</span>`; else drawLegend();
+  $("strip-legend").title = WIDE.matches ? $("strip-legend").innerText : "";
+}
 function drawYears() {
   // 1939 sits in the empty 1940 square (no concert on 1 January 1940), so the 1930s need no row of their own
   const first = Math.max(1940, Math.floor(CONCERTS[0].year / 10) * 10), last = Math.floor(CONCERTS[N - 1].year / 10) * 10;
@@ -278,7 +305,7 @@ function drawYears() {
       } else if (c) {
         const col = colourOf(c);
         html += `<button class="yr${y === FORERUNNER ? " forerunner" : ""}" role="option" data-year="${y}" style="--c:${col};--tc:${textOn(col)}"
-          title="${esc(tipOf(c))}${y === FORERUNNER ? " · " + t("before the numbered series") : ""}">${y}${valueTag(c)}</button>`;
+          title="${esc(tipOf(c))}${y === FORERUNNER ? " · " + t("before the numbered series") : ""}"><span class="y4">${y}</span><span class="y2">’${String(y).slice(2)}</span><b class="yv"></b></button>`;
       } else {
         const why = y === 1940 ? t("no concert on 1 January 1940: the turn of 1939/40 was marked on 31 December 1939") : "";
         html += `<span class="yr none" title="${y}${why ? " · " + why : ""}">${y}</span>`;
@@ -288,7 +315,7 @@ function drawYears() {
   $("years").innerHTML = html;
   $("bars").style.setProperty("--n", N + ANNOUNCED.size);
   $("bars").innerHTML = CONCERTS.map(c => `<button class="tile${c.year === FORERUNNER ? " forerunner" : ""}" data-year="${c.year}"
-      style="--c:${colourOf(c)};--tc:${textOn(colourOf(c))}" title="${esc(tipOf(c))}" aria-label="${esc(tipOf(c))}"><span>${c.year}</span></button>`).join("") +
+      style="--c:${colourOf(c)};--tc:${textOn(colourOf(c))}" title="${esc(tipOf(c))}" aria-label="${esc(tipOf(c))}"><b class="cnt"></b><i class="hbar"></i><span>${c.year}</span></button>`).join("") +
     [...ANNOUNCED.values()].map(a => `<button class="tile soon" data-year="${a.year}"
       title="${a.year} · ${esc(CONDUCTOR.get(a.conductor_id).name)} · ${t("announced")}" aria-label="${a.year}, ${t("announced")}"><span>${a.year}</span></button>`).join("");
   const all = [...CONCERTS.map(c => c.year), ...ANNOUNCED.keys()];
@@ -352,7 +379,7 @@ if (typeof ResizeObserver === "function") {
   ["views", "bars-wrap", "years-pane"].forEach(c => { const el = document.querySelector("." + c); if (el) watch.observe(el); });
 }
 function drawColourBy() {
-  $("colour-by").innerHTML = `<span class="cb-l">${t("Colour by")}</span>` + Object.entries(METRICS).map(([k, m]) =>
+  $("colour-by").innerHTML = `<span class="cb-l">${t("Show")}</span>` + Object.entries(METRICS).map(([k, m]) =>
     `<button type="button" class="cb${k === colourBy ? " on" : ""}" data-by="${k}"${m.kind === "none" ? ` disabled title="${esc(m.why)}"` : ""}
       aria-pressed="${k === colourBy}">${esc(m.label)}${m.kind === "none" ? ` <small>(${esc(m.why)})</small>` : ""}</button>`).join("");
 }
@@ -411,6 +438,7 @@ function paintStrip(litYears, strongYears) {
       b.classList.toggle("on2", !!strongYears && strongYears.has(y));
     });
   });
+  paintCounts();
 }
 
 // --- the concert, as a programme sheet ---------------------------------------------------------
@@ -844,6 +872,7 @@ function balletsCard(c) {
   return `<p class="k-eyebrow">${t("On television")}</p><h2>${t("The ballets")}</h2>
     <p class="small">${t("{n} concerts with dancing on television, the first in {year}. The lit years are the ones we have a source for; the list is still growing.", { n: years.length, year: years[0] })}</p>
     ${mini(new Set(years), year)}
+    <div class="stats"><div><b>${years.length}</b><span>${t("concerts")}</span></div><div><b>${DANCED.filter(b => b.pos).length}</b><span>${t("dances we can name")}</span></div><div><b>${years.filter(y => !DANCED.some(b => b.year === y && b.pos)).length}</b><span>${t("concerts with pieces still unknown")}</span></div></div>
     <h3>${t("In {year}", { year })}</h3>
     ${here.length ? here.map(b => `<div class="notes">${balletDetail(b, b.pos ? link(b) : "")}</div>`).join("") : `<p class="small">${t("No ballet that we know of.")}</p>`}
     <h3>${t("Every year")} ${orderButton()}</h3>
