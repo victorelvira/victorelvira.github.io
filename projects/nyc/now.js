@@ -59,8 +59,10 @@
   // the timetable of the page: [when each piece starts, {pause, end}]
   function timetable() {
     if (!led()) return [planned(), {}];
-    const { pause, end, ...seen } = remote.seen;
-    const start = Math.min(at(plan.start), ...Object.values(remote.seen));      // a click before the hour counts: it has begun
+    // his clock may run some seconds ahead of the reader's: what he has just marked has begun, not "begins in 8 s"
+    const marks = Object.fromEntries(Object.entries(remote.seen).map(([k, v]) => [k, v > clock() && v < clock() + 120e3 ? clock() : v]));
+    const { pause, end, ...seen } = marks;
+    const start = Math.min(at(plan.start), ...Object.values(marks));      // a click before the hour counts: it has begun
     return [starts({ 1: start, ...seen }, { pause, end }), { pause, end }];
   }
   const official = () => where(...timetable());
