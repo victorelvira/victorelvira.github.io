@@ -88,15 +88,18 @@
       note = t("Starts at {time} in Vienna", { time: there }) + (here !== there ? " · " + t("{time} for you", { time: here }) : "") + (min <= 90 ? " · " + t("in {n} min", { n: min }) : "");
     } else if (w && w.state === "interval") note = m === "est" ? t("Interval, until about {time}", { time: hhmm(w.when) }) : t("Interval");
     else if (w && w.state === "after") note = t("The concert is over.");
-    const html = `<span class="now-title">${t("Now playing")}</span>
+    // the piece itself, a tap away: on a phone its row is below the fold
+    const here = lit ? `<button type="button" class="now-go" data-show>♪ ${lit} · ${esc(splitOp(PIECE.get(ids[lit - 1]).piece).t.replace(/ \([^)]*\)$/, ""))}</button>` : "";
+    const html = `<span class="now-title">${t("Now playing")}</span>${here}
       <span class="now-modes" role="group" aria-label="${t("Now playing")}">${[["off", t("Off")], ["est", led() ? t("Live") : t("Estimated")], ["own", t("Set it yourself")]].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${k === m}">${l}</button>`).join("")}</span>${note ? `<span class="now-line">${note}</span>` : ""}`;
-    if (!box) { box = document.createElement("div"); box.className = "now"; head.append(box); }
+    if (!box) { box = document.createElement("div"); box.className = "now"; head.querySelector("h1").after(box); }
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }   // only when something changes
   }
   const show = () => { const r = document.querySelector("#concert .row.now"); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); };
   $("concert").addEventListener("click", e => {
     const m = e.target.closest("[data-mode]"), n = e.target.closest(".now-own .row .n");
-    if (m) { mode = m.dataset.mode; save(); draw(); show(); }
+    if (e.target.closest("[data-show]")) show();
+    else if (m) { mode = m.dataset.mode; save(); draw(); show(); }
     else if (n) { mine = { pos: Number(n.closest(".row").dataset.pos), at: clock() }; save(); draw(); }
     else return;
     e.stopPropagation();                                                // the number does not open the piece's card

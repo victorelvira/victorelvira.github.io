@@ -559,7 +559,9 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* "Now playing" (now.js): a small switch in the heading, and the box of the piece being played lights up - */
-.now { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-3); }
+.now { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin: var(--sp-1) 0 var(--sp-2); }
+.now-go { border: 0; background: none; padding: 2px 0; text-align: left; font: 700 var(--fs-m)/1.3 var(--f-body); color: var(--gold); cursor: pointer; }
+.now-go:hover { text-decoration: underline; text-underline-offset: 3px; }
 .now-title { font: 600 var(--fs-s)/1.2 var(--f-body); color: var(--muted); }
 .now-modes { display: flex; border: 1px solid var(--line); border-radius: var(--pill); overflow: hidden; background: var(--paper); }
 .now-modes button { border: 0; background: none; font: 600 var(--fs-s)/1.2 var(--f-body); color: var(--muted); padding: 5px 10px; cursor: pointer; white-space: nowrap; }
