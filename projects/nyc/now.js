@@ -168,11 +168,47 @@
     } catch { /* no answer: what was known goes on */ }
     asking = false;
   }
+  // While the concert lasts and the reader is somewhere else (another year, the analysis, another card, further down),
+  // a small pill stays at the top and takes them back to the piece being played.
+  const pill = document.createElement("button");
+  pill.type = "button"; pill.id = "back-live"; pill.hidden = true;
+  document.body.append(pill);
+  function offer() {
+    const on = ready && clock() >= FROM && clock() < UNTIL && !(remote && remote.mode === "off") && modeNow() === "est";
+    const w = on ? official() : null, playing = w && w.state === "playing";
+    let away = false;
+    if (playing || (w && w.state === "interval")) {
+      const spot = document.querySelector(playing ? `#concert .row[data-pos="${w.pos}"]` : "#concert .interval");
+      const box = spot && spot.offsetParent ? spot.getBoundingClientRect() : null, k = state.card;
+      away = state.view !== "concerts" || state.year !== YEAR || !box || box.bottom < pinnedTo() || box.top > innerHeight - 30
+        || !!(k && k !== auto && !(k.kind === "perf" && k.pos === w.pos));
+    }
+    pill.hidden = !away;
+    if (!away) return;
+    pill.style.top = Math.max(0, pinnedTo()) + 8 + "px";
+    const html = `<i aria-hidden="true"></i><b>${t("Back to live")}</b> <span>${playing ? `♪ ${w.pos} · ${esc(splitOp(PIECE.get(ids[w.pos - 1]).piece).t.replace(/ \([^)]*\)$/, ""))}` : t("Interval")}</span>`;
+    if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
+  }
+  // the lower edge of what is pinned at the top right now
+  const pinnedTo = () => Math.max(0, ...[".views", ".years-pane", ".bars-wrap", ".toc"].map(q => { const e = document.querySelector(q); return e && e.offsetParent && getComputedStyle(e).position === "sticky" && e.getBoundingClientRect().top < 120 ? e.getBoundingClientRect().bottom : 0; }));
+  pill.addEventListener("click", () => {
+    if (typeof leaveOver === "function") leaveOver();
+    closed = false; auto = null; carded = 0; state.pushedCard = false;
+    go(YEAR, null);
+    draw();
+    requestAnimationFrame(() => { show("instant"); moved = false; offer(); });
+  });
+  let soon = 0;
+  const later = () => { clearTimeout(soon); soon = setTimeout(offer, 160); };
+  window.addEventListener("scroll", later, { passive: true });
+  window.addEventListener("resize", later);
+  new MutationObserver(later).observe($("concert"), { childList: true });
+  new MutationObserver(later).observe($("card-body"), { childList: true });
   draw();
   window.addEventListener("load", () => setTimeout(() => { ready = true; draw(); }, 250));
   ask();
   setInterval(ask, 5e3);
-  setInterval(draw, 5000);
+  setInterval(() => { draw(); offer(); }, 5000);
   setInterval(refresh, 120e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { draw(); ask(); refresh(); } });
 })();

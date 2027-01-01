@@ -1,5 +1,6 @@
 // SALE · the Spanish of every sentence of the page, keyed by its English. Written by scripts/i18n.py from data/i18n/*.csv; do not edit
 var i18n_es = {
+  "Back to live": "Volver al directo",
   "% by composers outside the Strauss family": "% de compositores fuera de la familia Strauss",
   "* found automatically in Wikidata or IMSLP, not yet confirmed.": "* encontrado automáticamente en Wikidata o IMSLP, aún sin confirmar.",
   "+ 1 shared": "+ 1 compartida",

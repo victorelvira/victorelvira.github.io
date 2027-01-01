@@ -583,3 +583,23 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
 /* the estimated hour of each piece, on the day of the concert */
 .prog .row .when { float: right; margin-left: var(--sp-2); font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
 .part-head > .when { order: 2; font-size: var(--fs-s); line-height: 1; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* during the concert, away from the piece being played: a pill that goes back to it */
+#back-live { position: fixed; left: 50%; transform: translateX(-50%); z-index: 48; display: flex; align-items: center; gap: 7px; max-width: calc(100vw - 24px);
+  padding: 7px 14px 7px 12px; border: 1px solid #a87a24; border-radius: 999px; background: #fffaf0; color: var(--ink); font: inherit; font-size: var(--fs-s); line-height: 1.2; cursor: pointer; box-shadow: 0 3px 14px #1a1f3333; }
+#back-live[hidden] { display: none; }
+#back-live:hover { background: #f6e9cb; }
+#back-live b { white-space: nowrap; }
+#back-live span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); max-width: 26ch; }
+@media (max-width: 760px) { #back-live span { max-width: 13ch; } }
+#back-live i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #d02c2c; animation: live-dot 1.4s ease-in-out infinite; }
+@keyframes live-dot { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { #back-live i { animation: none; } }
+
+/* the card over the analysis: a column at the right; the charts make room for it (on a phone, the usual sheet) */
+@media (min-width: 761px) {
+  body.card-over #view-analysis { padding-right: calc(var(--ficha-w) + 32px); }
+  #view-analysis > .card { position: fixed; top: 12px; right: 16px; bottom: 12px; width: var(--ficha-w); max-height: none; z-index: 45; box-shadow: 0 6px 28px #1a1f3326; }
+  #view-analysis > .card .card-close { display: block; position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--wash, #f1ede4); font-size: 20px; cursor: pointer; }
+  #view-analysis > .card #card-body > .share { margin-right: 40px; }
+}
