@@ -2309,6 +2309,26 @@ var performances = {
       "lapiz": [
         "parte_desde"
       ]
+    },
+    "7": {
+      "fuente": [
+        "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
+      ],
+      "estado": "lápiz",
+      "ballet": "Wiener Staatsballett · Andrey Kaydanovskiy · Österreichische Akademie der Wissenschaften",
+      "lapiz": [
+        "ballet"
+      ]
+    },
+    "12": {
+      "fuente": [
+        "orf https://tv.orf.at/program/orf2/neujahrsko1728.html"
+      ],
+      "estado": "lápiz",
+      "ballet": "Wiener Staatsballett · Andrey Kaydanovskiy · Amalienbad · Anna-Maria + Eirini-Marina + Vasiliki Alexandri",
+      "lapiz": [
+        "ballet"
+      ]
     }
   }
 };

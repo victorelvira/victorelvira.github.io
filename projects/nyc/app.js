@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.14.3";
-const BUILD_AT = "2027-01-01 11:12";
+const DATA_V = "1.14.4";
+const BUILD_AT = "2027-01-01 11:39";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -774,7 +774,7 @@ const mmss = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function disagreementHtml(year, pos) {
   const list = (REC.disagreements[year] || {})[pos] || [];
   if (!list.length) return "";
-  const label = { wph: t("Vienna Philharmonic page"), wikipedia_de: "Wikipedia (de)", musicbrainz: t("disc") };
+  const label = { wph: t("Vienna Philharmonic page"), wikipedia_de: "Wikipedia (de)", musicbrainz: t("disc"), orf: "ORF", vienna_at: "vienna.at" };
   return list.map(d => `<div class="sources-differ"><p>${d.campo === "opus" ? t("<b>Sources disagree</b> on the opus number:") : t("<b>Sources disagree</b> on the encore:")}</p>
       <ul>${["wph", "wikipedia_de", "musicbrainz"].filter(k => d[k]).map(k => `<li>${label[k]}: ${esc(d[k])}</li>`).join("")}</ul>
       <p class="small">${esc(d.result_en)}</p></div>`).join("");
