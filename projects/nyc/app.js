@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.18.0";
-const BUILD_AT = "2027-01-01 23:21";
+const DATA_V = "1.18.1";
+const BUILD_AT = "2027-01-02 01:45";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -281,23 +281,29 @@ function paintCounts() {
   const list = q && Object.keys(LISTS).find(x => q.value === METRICS[x].value);      // a list: "?" where the number is not known
   const listed = new Set(list ? LISTS[list].map(b => b.year) : []);
   ["bars", "years"].forEach(id => $(id).classList.toggle("hist", !!q));
+  $("bars").classList.toggle("pct", !!(q && q.pct));      // "39%" is wider than a year: the sign goes under the number
   $("bars").classList.toggle("vert", max > 99);      // three digits do not fit over a bar: inside it, upright
   CONCERTS.forEach(c => {
     const v = q ? q.value(c) : null;
     const text = !q ? "" : v === null ? (listed.has(c.year) ? "?" : "") : v === 0 && (q.card || list) ? "" : String(v);
     const tile = $("bars").querySelector(`[data-year="${c.year}"]`), yr = $("years").querySelector(`[data-year="${c.year}"]`);
     tile.style.setProperty("--h", v === null ? (text ? 0.06 : 0) : v / max);
-    tile.querySelector(".cnt").textContent = text;
-    if (yr) yr.querySelector(".yv").textContent = text && v !== null ? text + (q.pct || "") : text;
+    const sign = text && v !== null && q.pct ? `<i>${q.pct}</i>` : "";
+    tile.querySelector(".cnt").innerHTML = text + sign;
+    if (yr) yr.querySelector(".yv").innerHTML = text + sign;
   });
   if (q && q.card && WIDE.matches) $("strip-legend").innerHTML = `<span>${esc(q.unit)}</span>`; else drawLegend();
+  const now = q && !q.card && BY_YEAR.get(state.year), n = now ? q.value(now) : null;
+  if (n !== null) $("strip-legend").insertAdjacentHTML("afterbegin", `<strong class="here">${state.year}: ${n}${q.pct || ""}</strong>`);
   $("strip-legend").title = WIDE.matches ? $("strip-legend").innerText : "";
 }
 function drawYears() {
   // 1939 sits in the empty 1940 square (no concert on 1 January 1940), so the 1930s need no row of their own
   const first = Math.max(1940, Math.floor(CONCERTS[0].year / 10) * 10), last = Math.floor(CONCERTS[N - 1].year / 10) * 10;
-  let html = "";
+  // phone with numbers: a table, the decade at the left and the last digit on top (hidden otherwise)
+  let html = `<span class="yh"></span>` + [...Array(10).keys()].map(i => `<span class="yh" aria-hidden="true">${i}</span>`).join("");
   for (let d = last; d >= first; d -= 10) {          // newest decade first, as on the old page
+    html += `<span class="yh" aria-hidden="true">${d}</span>`;
     for (let y0 = d; y0 < d + 10; y0++) {
       const y = y0 === 1940 && !BY_YEAR.has(1940) && BY_YEAR.has(FORERUNNER) ? FORERUNNER : y0;
       if (y > LAST_YEAR || y < CONCERTS[0].year) { html += `<span class="yr gap" aria-hidden="true"></span>`; continue; }  // keeps the decade in its row
@@ -309,7 +315,7 @@ function drawYears() {
       } else if (c) {
         const col = colourOf(c);
         html += `<button class="yr${y === FORERUNNER ? " forerunner" : ""}" role="option" data-year="${y}" style="--c:${col};--tc:${textOn(col)}"
-          title="${esc(tipOf(c))}${y === FORERUNNER ? " · " + t("before the numbered series") : ""}"><span class="y4">${y}</span><span class="y2">’${String(y).slice(2)}</span><b class="yv"></b></button>`;
+          title="${esc(tipOf(c))}${y === FORERUNNER ? " · " + t("before the numbered series") : ""}"><span class="y">${y}</span><b class="yv"></b></button>`;
       } else {
         const why = y === 1940 ? t("no concert on 1 January 1940: the turn of 1939/40 was marked on 31 December 1939") : "";
         html += `<span class="yr none" title="${y}${why ? " · " + why : ""}">${y}</span>`;
