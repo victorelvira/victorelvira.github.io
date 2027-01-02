@@ -422,6 +422,21 @@ sup.unconf { color: var(--lapiz); font-size: var(--fs-s); margin-left: 1px; }
 .stats.figures div { padding: 6px 10px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stats.figures b { display: inline; }
 .stats.figures small { display: block; font-size: var(--fs-s); color: var(--muted); }
+/* figures over a chart, without boxes: statistics at the left, records at the right of a thin line */
+.trait { display: flex; gap: 10px 28px; margin: 0 0 6px; }
+.trait .group { flex: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px 14px; align-content: start; }
+.trait .group + .group { border-left: 1px solid var(--line); padding-left: 28px; }
+#statsPane .trait h6 { grid-column: 1 / -1; margin: 0; font: 600 var(--fs-xs)/1.5 var(--f-body); color: var(--gold); }
+#statsPane .trait p { margin: 0; font-size: var(--fs-s); line-height: 1.35; color: var(--ink); max-width: none; }
+.trait b { font-size: var(--fs-m); font-variant-numeric: tabular-nums; }
+.trait small { display: block; font-size: var(--fs-xs); color: var(--muted); }
+@media (max-width: 760px) {
+  .trait { flex-direction: column; }
+  .trait .group + .group { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 6px; }
+  .trait .group { gap: 1px 8px; }
+  #statsPane .trait .group p { overflow-wrap: break-word; }
+  #statsPane .trait p { font-size: var(--fs-xs); }
+}
 /* a title with its explanation behind a question mark */
 .title-why { position: relative; margin-bottom: 12px; }
 .title-why .why { display: inline-block; vertical-align: middle; margin-left: 6px; }
@@ -680,3 +695,7 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   #view-analysis > .card .card-close { display: block; position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--wash, #f1ede4); font-size: 20px; cursor: pointer; }
   #view-analysis > .card #card-body > .share { margin-right: 40px; }
 }
+/* "top 3" in the programme: only where a line has room; the piece's card says it everywhere (Víctor, 2027-01-02) */
+.prog .tag-top { display: none; }
+.tag-top::before { content: none; }
+@media (min-width: 992px) { .prog .tag-top { display: inline; color: var(--gold); font-weight: 600; white-space: nowrap; } }

@@ -324,6 +324,21 @@ var performances = {
       "lapiz": [
         "parte_desde"
       ]
+    },
+    "13": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=234589720"
+      ],
+      "estado": "lápiz",
+      "version": "Bearbeitung: Max Schönherr",
+      "version_label": "Arr. Schönherr",
+      "version_group": "arr-schonherr",
+      "nota": [
+        "la instrumentación original no se conoció hasta después de 2000, según Wikipedia"
+      ],
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "1970": {
@@ -1234,6 +1249,18 @@ var performances = {
       "version": "Chorfassung, Ausführende: Wiener Sängerknaben",
       "version_label": "Vienna Boys' Choir",
       "version_group": "boys-choir"
+    },
+    "13": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=234910078"
+      ],
+      "estado": "lápiz",
+      "version": "Arrangement: Michael Rot",
+      "version_label": "Arr. Rot",
+      "version_group": "arr-rot",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "1999": {
@@ -1271,6 +1298,30 @@ var performances = {
       "version": "Introduktion und Coda in der Fassung für Solovioline und Orchester, Solo-Violine: Lorin Maazel",
       "version_label": "Solo violin",
       "version_group": "violin-solo"
+    },
+    "2": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=270903608"
+      ],
+      "estado": "lápiz",
+      "version": "Arrangement: Michael Rot",
+      "version_label": "Arr. Rot",
+      "version_group": "arr-rot",
+      "lapiz": [
+        "version"
+      ]
+    },
+    "11": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=270903608"
+      ],
+      "estado": "lápiz",
+      "version": "Arrangement: Michael Rot",
+      "version_label": "Arr. Rot",
+      "version_group": "arr-rot",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "2000": {
@@ -1474,6 +1525,30 @@ var performances = {
       ],
       "lapiz": [
         "parte_desde"
+      ]
+    },
+    "11": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233189854"
+      ],
+      "estado": "lápiz",
+      "version": "Arrangement: Josef Bayer",
+      "version_label": "Arr. Bayer",
+      "version_group": "arr-bayer",
+      "lapiz": [
+        "version"
+      ]
+    },
+    "18": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=233189854"
+      ],
+      "estado": "lápiz",
+      "version": "Arrangement: Michael Rot",
+      "version_label": "Arr. Rot",
+      "version_group": "arr-rot",
+      "lapiz": [
+        "version"
       ]
     }
   },
@@ -1754,6 +1829,18 @@ var performances = {
       "lapiz": [
         "version"
       ]
+    },
+    "15": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=266888227"
+      ],
+      "estado": "lápiz",
+      "version": "Arr. W. Dörner",
+      "version_label": "Arr. Dörner",
+      "version_group": "arr-dorner",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "2017": {
@@ -2018,6 +2105,19 @@ var performances = {
       "lapiz": [
         "parte_desde"
       ]
+    },
+    "13": {
+      "fuente": [
+        "wph https://www.wienerphilharmoniker.at/en/konzerte/new-years-concert/10466/",
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=264574586"
+      ],
+      "estado": "lápiz",
+      "version": "Orchestr. W. Dörner",
+      "version_label": "Orch. Dörner",
+      "version_group": "arr-dorner",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "1944": {
@@ -2166,6 +2266,18 @@ var performances = {
       "lapiz": [
         "parte_desde"
       ]
+    },
+    "5": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=253499492"
+      ],
+      "estado": "lápiz",
+      "version": "Bearbeitung: Max Schönherr",
+      "version_label": "Arr. Schönherr",
+      "version_group": "arr-schonherr",
+      "lapiz": [
+        "version"
+      ]
     }
   },
   "2014": {
@@ -2288,6 +2400,30 @@ var performances = {
       ],
       "descanso_en": "Depending on the channel, the interval film is *The Sound of Science* (ORF, by Alex Wieser): the discoveries of Newton, Marie Curie, Einstein, Doppler and Marietta Blau, with chamber music by members of the Vienna Philharmonic.",
       "descanso_es": "Según la cadena, en el descanso se emite el documental *El sonido de la ciencia* (ORF, de Alex Wieser): los descubrimientos de Newton, Marie Curie, Einstein, Doppler y Marietta Blau, con música de cámara de miembros de la Filarmónica."
+    },
+    "12": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=273549121"
+      ],
+      "estado": "lápiz",
+      "version": "Instrumentierung W. Dörner",
+      "version_label": "Orch. Dörner",
+      "version_group": "arr-dorner",
+      "lapiz": [
+        "version"
+      ]
+    },
+    "13": {
+      "fuente": [
+        "wikipedia_de https://de.wikipedia.org/w/index.php?oldid=273549121"
+      ],
+      "estado": "lápiz",
+      "version": "1. Fassung",
+      "version_label": "First version",
+      "version_group": "first-version",
+      "lapiz": [
+        "version"
+      ]
     }
   }
 };

@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.20.0";
-const BUILD_AT = "2027-01-02 12:03";
+const DATA_V = "1.21.0";
+const BUILD_AT = "2027-01-02 12:48";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -21,7 +21,9 @@ const DANCED = BALLETS.filter(b => b.kind !== "pictures");
 const KIND = { ballet: ["🩰", () => t("Ballet")], horses: ["🐎", () => t("Horses")], skating: ["⛸️", () => t("Ice skating")], ballroom: ["💃", () => t("Ballroom dancing")], pictures: ["🎞️", () => t("On television")], voice: ["🎤", () => t("Sung")] };
 // Who sings (nyc/singing.js). Ballets and voices work alike: a chip, its years lit with their number, and a card.
 const SUNG = typeof singing === "object" ? singing : [];
-const LISTS = { ballets: DANCED, singing: SUNG };
+// Who arranged the music (nyc/arrangements.js), the same way; its notes tell the story of a piece's arrangement.
+const ARR = typeof arrangements === "object" ? arrangements : { list: [], who: {}, notes: {} }, ARRANGED = ARR.list;
+const LISTS = { ballets: DANCED, singing: SUNG, arrangements: ARRANGED };
 // null where a concert had one but no source says over which pieces: a "?" instead of a number
 const countIn = list => c => { const b = list.filter(x => x.year === c.year), n = b.filter(x => x.pos).length; return b.length && !n ? null : n; };
 // concerts announced but not yet played (data/ids/announced.csv): only the conductor is known
@@ -49,6 +51,11 @@ CONCERTS.forEach(c => c.program.piece_id.forEach((pid, i) => {
   if (!PLAYS.has(pid)) PLAYS.set(pid, []);
   PLAYS.get(pid).push({ year: c.year, pos: i + 1 });
 }));
+// The place of a piece among all, by number of concerts as of today; ties share the place, so "top 10" has a few more than ten.
+const RANK = (() => {
+  const n = catalogue.map(p => [p.piece_id, new Set((PLAYS.get(p.piece_id) || []).map(x => x.year)).size]);
+  return new Map(n.map(([id, k]) => [id, { place: 1 + n.filter(x => x[1] > k).length, n: k }]).filter(([, r]) => r.place <= 10));
+})();
 
 // --- colour: what the tiles encode can be chosen ("Colour by") --------------------------------
 // One categorical encoding (conductor: the og.jpg palette, grey for the rest) and several
@@ -90,6 +97,7 @@ const METRICS = {
     value: c => concertMinutes(c) },
   ballets: { label: t("Ballets"), kind: "seq", unit: t("ballets on television"), value: countIn(DANCED) },
   singing: { label: t("Voices"), kind: "seq", unit: t("pieces with singing"), value: countIn(SUNG) },
+  arrangements: { label: t("Arrangements"), kind: "seq", unit: t("pieces with a named arranger"), value: countIn(ARRANGED) },
 };
 // The whole concert's length, from the track lengths of the confirmed disc; null when the disc lacks any piece
 // or is a DVD: those leave more applause in every track (same concert of 2019: 11:23 on DVD, 10:38 on CD).
@@ -487,7 +495,8 @@ function pieceAside(c, pos) {
   // every other line says which time it is, counting this concert (Víctor, 2026-12-30)
   const nth = ordinal(idx + 1, true);
   const count = ` <span class="tag tag-nth" title="${t("The {nth} time this piece is played at the New Year's Concert", { nth })}">${t("{nth} time", { nth })}</span>`;
-  return count + (gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap }).replace(/^(back|vuelve) /, '<span class="wide">$1 </span>')}</span>` : "");
+  const r = RANK.get(c.program.piece_id[pos - 1]), top = r ? ` <span class="tag tag-top" title="${t("Number {k} of the most played: {n} concerts up to today", { k: r.place, n: r.n })}">top ${r.place}</span>` : "";
+  return count + top + (gap >= BACK_AFTER ? ` <span class="tag tag-back tag-piece" title="${t("Not played at the concert for {n} years", { n: gap })}">${t("back after {n} years", { n: gap }).replace(/^(back|vuelve) /, '<span class="wide">$1 </span>')}</span>` : "");
 }
 function composerAside(c, name) {
   if (FIRST_YEAR_OF_NAME.get(name) !== c.year) return "";
@@ -511,7 +520,8 @@ function noteAside(c, pos) {
   const note = (PERF[c.year] || {})[pos] || {};
   const danced = DANCED.find(b => b.year === c.year && b.pos === pos), sung = SUNG.find(b => b.year === c.year && b.pos === pos);
   const k = state.card, on = k && k.kind === "perf" && k.arr && k.pos === pos && state.year === c.year;
-  const chip = note.version && !onlyVoice(note, c, pos) ? `<button type="button" class="chip k k-ver${on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
+  const byHand = ARRANGED.some(b => b.year === c.year && b.pos === pos);      // somebody's arrangement: the chip opens the list of all
+  const chip = note.version && !onlyVoice(note, c, pos) ? `<button type="button" class="chip k k-ver${byHand ? " k-arr" + listOn("arrangements") : on ? " on" : ""}" data-pos="${pos}" title="${esc(note.version)}">${wide(note.version_label ? shown(note.version_label) : t("Arrangement"))}</button>` : "";
   return chip + (note.solista ? ` <span class="tag">${t("soloist")}</span>` : "") + (sung ? voiceChip(sung) : "") + (danced ? balletChip(danced) : "");
 }
 // What the open card points at: the years to light, and which rows of the concert on screen match.
@@ -724,6 +734,7 @@ $("concert").addEventListener("click", e => {
   if (comp) return go(state.year, { kind: "composer", id: Number(comp.dataset.cid) });
   const type = e.target.closest(".k-type");
   if (type) return go(state.year, { kind: "type", id: type.dataset.type });
+  if (e.target.closest(".k-arr")) return go(state.year, { kind: "arrangements" });
   const ver = e.target.closest(".k-ver");
   if (ver) return go(state.year, { kind: "perf", pos: Number(ver.dataset.pos), arr: true });
   if (e.target.closest(".k-new")) { setColourBy("fresh"); return go(state.year, { kind: "fresh" }); }
@@ -901,6 +912,30 @@ function singingCard(c) {
     <h3>${t("Every year")} ${orderButton()}</h3>
     <ul class="fresh-list by-year">${ordered(years).map(y => `<li><button type="button" class="link" data-year="${y}" data-list="singing">${y}</button> <span>${SUNG.filter(b => b.year === y).map(b => `${link(b)} <span class="small">${esc(b.short[LANG] || b.short.en)}</span>`).join("<br>")}</span></li>`).join("")}</ul>`;
 }
+// The story of a piece's arrangement, with its sources
+function arrangementNote(pid) {
+  const n = ARR.notes[pid];
+  return n ? `<div class="notes"><p>${esc(n[LANG] || n.en)}</p><p class="small">${t("Sources")}: ${n.src.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`).join(" · ")}${n.lapiz ? ` · <span class="lapiz">${t("transcribed, not yet confirmed")}</span>` : ""}</p></div>` : "";
+}
+// Every arrangement with a name: the year on screen, who has arranged and when, two stories, then the list
+function arrangementsCard(c) {
+  const years = [...new Set(ARRANGED.map(b => b.year))], year = c ? c.year : state.year, here = ARRANGED.filter(b => b.year === year);
+  const title = b => splitOp(PIECE.get(BY_YEAR.get(b.year).program.piece_id[b.pos - 1]).piece).t;
+  const link = b => `<button type="button" class="link" data-year="${b.year}" data-pos="${b.pos}">${esc(title(b))}</button>`;
+  const people = Object.entries(ARR.who).map(([id, w]) => ({ ...w, list: ARRANGED.filter(b => b.who === id) })).filter(w => w.list.length).sort((a, b) => b.list.length - a.list.length);
+  return `<p class="k-eyebrow">${t("Arrangements")}</p><h2>${t("Who arranged the music")}</h2>
+    <p class="small">${t("Much of this music is played in somebody's arrangement. These are the ones the orchestra or Wikipedia name; the list is still growing.")}</p>
+    ${mini(new Set(years), year)}
+    <div class="stats"><div><b>${people.length}</b><span>${t("arrangers")}</span></div><div><b>${ARRANGED.length}</b><span>${t("performances")}</span></div><div><b>${years.length}</b><span>${t("concerts")}</span></div></div>
+    <h3>${t("In {year}", { year })}</h3>
+    ${here.length ? `<ul class="fresh-list">${here.map(b => `<li>${link(b)} <span class="small">${esc(ARR.who[b.who].name)}</span></li>`).join("")}</ul>` : `<p class="small">${t("No arranger named, that we know of.")}</p>`}
+    <h3>${t("Who, and when")}</h3>
+    <ul class="fresh-list who-list">${people.map(w => `<li><b>${w.wiki ? `<a href="${esc(w.wiki)}" target="_blank" rel="noopener">${esc(w.name)}</a>` : esc(w.name)}</b> <span class="small">${w.list.length}</span><br>${[...new Set(w.list.map(b => b.year))].map(y => `<button type="button" class="link" data-year="${y}" data-list="arrangements">${y}</button>`).join(" · ")}</li>`).join("")}</ul>
+    <h3>${t("Two stories")}</h3>
+    ${Object.keys(ARR.notes).map(pid => `<p class="story"><button type="button" class="link" data-go="piece-${pid}">${esc(splitOp(PIECE.get(Number(pid)).piece).t)}</button></p>${arrangementNote(pid)}`).join("")}
+    <h3>${t("Every year")} ${orderButton()}</h3>
+    <ul class="fresh-list by-year">${ordered(years).map(y => `<li><button type="button" class="link" data-year="${y}" data-list="arrangements">${y}</button> <span>${ARRANGED.filter(b => b.year === y).map(b => `${link(b)} <span class="small">${esc(ARR.who[b.who].name)}</span>`).join("<br>")}</span></li>`).join("")}</ul>`;
+}
 // Every year with dancing on television: the year on screen in full, then the list
 function balletsCard(c) {
   const years = [...new Set(DANCED.map(b => b.year))], year = c ? c.year : state.year;
@@ -964,9 +999,11 @@ function pieceCard(pid, c, pos) {
     <h2>${esc(title)}</h2>
     <p class="by">${namesOf(p).map(n => `<button type="button" data-go="composer-${NAME2ID.get(n) ?? p.composer_id}">${esc(n)}</button>`).join(", ")}${op ? " · " + esc(op) : ""}${p.type ? ` · <button type="button" class="chip k k-type" data-type="${esc(p.type)}">${esc(shown(p.type))}</button>` : ""}</p>
     ${here}
+    ${ARR.notes[pid] ? `<h3>${t("The arrangement")}</h3>${arrangementNote(pid)}` : ""}
     <h3>${t("Across all concerts")}</h3>
     ${mini(new Set(years), c ? c.year : null)}
     <div class="stats"><div><b>${years.length}</b><span>${t("concerts")}</span></div><div><b>${years[0]}</b><span>${t("first played")}</span></div><div><b>${gap.n || "–"}</b><span>${gap.n ? t("years away, {a}–{b}", { a: gap.a, b: gap.b }) : t("longest absence")}</span></div></div>
+    ${RANK.has(pid) ? `<p class="small">${t("Number {k} of the most played: {n} concerts up to today", { k: RANK.get(pid).place, n: RANK.get(pid).n })}</p>` : ""}
     ${repeatsNote(plays)}
     ${(() => {
       const timed = plays.filter(x => durationOf(x.year, x.pos)), audio = timed.filter(x => !onDvd(x.year));   // DVDs only when there is nothing else
@@ -1164,7 +1201,7 @@ function drawCard() {
   if ($("card").parentNode !== home) home.append($("card"));
   document.body.classList.toggle("card-over", !!state.over);
   document.body.classList.toggle("card-open", !!k && (state.view === "concerts" || !!state.over));
-  const family = !k ? "" : { perf: "piece", piece: "piece", composer: "composer", type: "form", conductor: "conductor", fresh: "piece", debuts: "composer", cdebuts: "conductor", ballets: "ballet", singing: "voice" }[k.kind];
+  const family = !k ? "" : { perf: "piece", piece: "piece", composer: "composer", type: "form", conductor: "conductor", fresh: "piece", debuts: "composer", cdebuts: "conductor", ballets: "ballet", singing: "voice", arrangements: "piece" }[k.kind];
   if (family) document.body.dataset.kind = family; else delete document.body.dataset.kind;
   if (!k) {
     body.innerHTML = `<p class="hint">${t("Tap a piece to see it as it was played that year, and across all the concerts.")}</p>`;
@@ -1180,6 +1217,7 @@ function drawCard() {
   else if (k.kind === "cdebuts") body.innerHTML = conductorDebutsCard(c);
   else if (k.kind === "ballets") body.innerHTML = balletsCard(c);
   else if (k.kind === "singing") body.innerHTML = singingCard(c);
+  else if (k.kind === "arrangements") body.innerHTML = arrangementsCard(c);
   body.insertAdjacentHTML("afterbegin", shareButton(t("Share this card")));
   paintStrip(yearsOf(k), sameArrangement(k));
   $("card").scrollTop = 0;
