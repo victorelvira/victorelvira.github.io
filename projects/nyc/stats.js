@@ -68,6 +68,40 @@
     });
   }
 
+  // 1c · how old the conductor was at each concert: one dot per concert, a thin line joins those of the same person
+  function conductorAge() {
+    const by = new Map(conductors.map(c => [Number(c.id), c]));
+    const pts = byYear.map(c => { const p = by.get(Number(c.conductor_id)); return { x: c.year, y: ageAt(p.born, c.year), who: p.name }; });
+    const people = [...new Set(pts.map(p => p.who))].map(n => pts.filter(p => p.who === n));
+    const young = pts.reduce((a, b) => (b.y < a.y ? b : a)), old = pts.reduce((a, b) => (b.y > a.y ? b : a));
+    const mean = l => Math.round(l.reduce((s, p) => s + p.y, 0) / l.length);
+    document.getElementById("readingConductorAge").textContent = t("Each dot is a concert, and a line joins those of the same conductor. The youngest was {young}, aged {a} in {ya}; the oldest, {old}, aged {b} in {yb}. Until 1986 the average was {m}; since 1987, when the conductors began to rotate, it has been {n}.",
+      { young: young.who, a: young.y, ya: young.x, old: old.who, b: old.y, yb: old.x, m: mean(pts.filter(p => p.x < 1987)), n: mean(pts.filter(p => p.x >= 1987)) });
+    draw("chartConductorAge", {
+      type: "line",
+      data: { datasets: people.map(l => mine({ label: l[0].who, data: l, borderColor: "rgba(46,125,79,.28)", backgroundColor: GREEN, borderWidth: 1.5, pointRadius: 3.5, pointHoverRadius: 6, pointBorderColor: "#fff", pointBorderWidth: 1, tension: 0, clip: false })) },
+      options: { interaction: { mode: "nearest", intersect: false }, layout: { padding: { right: 8 } },
+        scales: { x: yearAxis(), y: { min: 30, max: 90, ticks: { stepSize: 10 }, title: { display: true, text: t("Age") } } },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: i => i[0].raw.who, label: i => `${i.raw.x} · ${t("aged {n}", { n: i.raw.y })}` } } } },
+      // surnames beside the dots, the youngest and the oldest first; one that finds no free place is left to the tooltip
+      plugins: [over((ctx, ch) => {
+        ctx.font = font(600, narrow(ch) ? 11 : 12); ctx.textAlign = "left";
+        const at = p => [ch.scales.x.getPixelForValue(p.x), ch.scales.y.getPixelForValue(p.y)], a = ch.chartArea;
+        const taken = pts.map(p => { const [x, y] = at(p); return [x - 4, y - 4, x + 4, y + 4]; });
+        const last = people.map(l => (l.includes(young) ? young : l.includes(old) ? old : l[l.length - 1]));
+        last.sort((p, q) => [young, old].includes(q) - [young, old].includes(p) || people.find(l => l.includes(q)).length - people.find(l => l.includes(p)).length);
+        last.forEach(p => {
+          const s = p.who.split(" ").pop(), w = ctx.measureText(s).width, [x, y] = at(p);
+          for (const [l, m] of [[x + 7, y], [x - w / 2, y - 12], [x - w / 2, y + 13], [x - w - 7, y], [x - w + 4, y - 12], [x - w + 4, y + 13], [x - 4, y + 13], [x - 4, y - 12]]) {
+            const b = [l, m - 6, l + w, m + 6];
+            if (b[0] < a.left + 2 || b[2] > ch.width || b[1] < a.top || b[3] > a.bottom || taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+            taken.push(b); ctx.fillText(s, l, m); break;
+          }
+        });
+      })],
+    });
+  }
+
   // 2 and 4 · how many pieces of each kind in every concert (whole numbers)
   function perConcert(id, groups, groupOf) {
     draw(id, {
@@ -399,6 +433,10 @@
       const year = h ? markYear(ch, h) : byYear.filter(c => Number(c.conductor_id) === id).pop().year;
       return { year, card: { kind: "conductor", id } };
     },
+    chartConductorAge(ch, e) {
+      const h = near(ch, e, "nearest", { intersect: false }), p = h && ch.data.datasets[h.datasetIndex].data[h.index];
+      return p ? { year: p.x, card: { kind: "conductor", id: conductorId.get(p.who) } } : null;
+    },
     chartConductorPieces: rowOf(name => ({ year: repertoire.get(name).years.slice(-1)[0], card: { kind: "conductor", id: conductorId.get(name) } })),
     chartConductorRepeats(ch, e, x, y) {
       const label = row(ch, y);
@@ -452,6 +490,7 @@
     concertPicker();
     choices("conductor-pieces-how", [["then", t("when it was played")], ["ever", t("of all time")]], conductorPieces);
     choices("conductors-order", [["date", t("by date")], ["count", t("by number of concerts")]], conductorsInTime);
+    conductorAge();
     perConcert("chartFormsByYearCount", FORMS, formOf);
     byDecade("chartFormsByDecade", FORMS, formOf);
     squares();

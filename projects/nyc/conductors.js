@@ -7,7 +7,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Andris_Nelsons"
       }
-    }
+    },
+    "born": "1978-11-18"
   },
   {
     "name": "Carlos Kleiber",
@@ -16,7 +17,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Carlos_Kleiber"
       }
-    }
+    },
+    "born": "1930-07-03"
   },
   {
     "name": "Christian Thielemann",
@@ -25,7 +27,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Christian_Thielemann"
       }
-    }
+    },
+    "born": "1959-04-01"
   },
   {
     "name": "Claudio Abbado",
@@ -34,7 +37,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Claudio_Abbado"
       }
-    }
+    },
+    "born": "1933-06-26"
   },
   {
     "name": "Clemens Krauss",
@@ -43,7 +47,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Clemens_Krauss"
       }
-    }
+    },
+    "born": "1893-03-31"
   },
   {
     "name": "Daniel Barenboim",
@@ -52,7 +57,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Daniel_Barenboim"
       }
-    }
+    },
+    "born": "1942-11-15"
   },
   {
     "name": "Franz Welser-Moest",
@@ -61,7 +67,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Franz_Welser-M%C3%B6st"
       }
-    }
+    },
+    "born": "1960-08-16"
   },
   {
     "name": "Georges Prêtre",
@@ -70,7 +77,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Georges_Pr%C3%AAtre"
       }
-    }
+    },
+    "born": "1924-08-14"
   },
   {
     "name": "Gustavo Dudamel",
@@ -79,7 +87,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Gustavo_Dudamel"
       }
-    }
+    },
+    "born": "1981-01-26"
   },
   {
     "name": "Herbert von Karajan",
@@ -88,7 +97,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Herbert_von_Karajan"
       }
-    }
+    },
+    "born": "1908-04-05"
   },
   {
     "name": "Josef Krips",
@@ -97,7 +107,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Josef_Krips"
       }
-    }
+    },
+    "born": "1902-04-08"
   },
   {
     "name": "Lorin Maazel",
@@ -106,7 +117,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Lorin_Maazel"
       }
-    }
+    },
+    "born": "1930-03-06"
   },
   {
     "name": "Mariss Jansons",
@@ -115,7 +127,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Mariss_Jansons"
       }
-    }
+    },
+    "born": "1943-01-14"
   },
   {
     "name": "Nikolaus Harnoncourt",
@@ -124,7 +137,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Nikolaus_Harnoncourt"
       }
-    }
+    },
+    "born": "1929-12-06"
   },
   {
     "name": "Riccardo Muti",
@@ -133,7 +147,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Riccardo_Muti"
       }
-    }
+    },
+    "born": "1941-07-28"
   },
   {
     "name": "Seiji Ozawa",
@@ -142,7 +157,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Seiji_Ozawa"
       }
-    }
+    },
+    "born": "1935-09-01"
   },
   {
     "name": "Willi Boskovsky",
@@ -151,7 +167,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Willi_Boskovsky"
       }
-    }
+    },
+    "born": "1909-06-16"
   },
   {
     "name": "Zubin Mehta",
@@ -160,7 +177,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Zubin_Mehta"
       }
-    }
+    },
+    "born": "1936-04-29"
   },
   {
     "name": "Yannick Nézet-Séguin",
@@ -169,7 +187,8 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Yannick_N%C3%A9zet-S%C3%A9guin"
       }
-    }
+    },
+    "born": "1975-03-06"
   },
   {
     "name": "Tugan Sokhiev",
@@ -178,6 +197,7 @@ var conductors = [
       "wiki": {
         "en": "https://en.wikipedia.org/wiki/Tugan_Sokhiev"
       }
-    }
+    },
+    "born": "1977-10-21"
   }
 ];

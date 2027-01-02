@@ -3,8 +3,8 @@
 // nyc/performances.js (notes about a piece in a given concert; prototype only).
 "use strict";
 
-const DATA_V = "1.18.1";
-const BUILD_AT = "2027-01-02 01:45";
+const DATA_V = "1.19.0";
+const BUILD_AT = "2027-01-02 11:52";
 
 // --- indexes ---------------------------------------------------------------------------------
 const CONCERTS = [...concerts].sort((a, b) => a.year - b.year);
@@ -1047,6 +1047,11 @@ function composerCard(cid) {
     ${pieces.length > top.length ? `<p class="hint">${t("and {n} more", { n: pieces.length - top.length })}</p>` : ""}
     ${photoCredit("composer", cid)}`;
 }
+// Age on the day of the concert: 1 January, except the first one, on 31 December 1939.
+function ageAt(born, year) {
+  const [y, m, d] = born.split("-").map(Number), [Y, M, D] = year === 1939 ? [1939, 12, 31] : [year, 1, 1];
+  return Y - y - (M < m || (M === m && D < d) ? 1 : 0);
+}
 function conductorCard(id) {
   const cond = CONDUCTOR.get(id);
   const list = CONCERTS.filter(c => c.conductor_id === id);
@@ -1063,10 +1068,10 @@ function conductorCard(id) {
     ${upcoming}
     <div class="stats"><div><b>${list.length}</b><span>${t("concerts")}</span></div><div><b>${list[0].year}</b><span>${t("first")}</span></div><div><b>${list[list.length - 1].year}</b><span>${t("last")}</span></div></div>
     <h3>${t("Concerts")} ${orderButton()}</h3>
-    <table class="ctable"><thead><tr><th>${t("Year")}</th><th class="n">${t("Pieces")}</th><th class="n">${t("New to the concert")}</th></tr></thead><tbody>${ordered(list).map(c => {
+    <table class="ctable"><thead><tr><th>${t("Year")}</th><th class="n">${t("Age")}</th><th class="n">${t("Pieces")}</th><th class="n">${t("New to the concert")}</th></tr></thead><tbody>${ordered(list).map(c => {
       const fresh = c.program.piece_id.filter(p => PLAYS.get(p)[0].year === c.year).length;
       return `<tr><td><button type="button" class="link" data-year="${c.year}">${c.year}</button></td>
-        <td class="n">${c.program.piece_id.length}</td><td class="n">${fresh || "–"}</td></tr>`;
+        <td class="n">${ageAt(cond.born, c.year)}</td><td class="n">${c.program.piece_id.length}</td><td class="n">${fresh || "–"}</td></tr>`;
     }).join("")}</tbody></table>
     ${conductorPieces(list, cond.name)}
     ${photoCredit("conductor", id)}`;
@@ -1333,7 +1338,7 @@ function setupViews() {
   // the index of the analysis: one link per section, built from the section titles
   // short names for each chart inside its section: #analysis/strauss/pct
 var CHART_IDS = {
-  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartConductorPieces: "repertoire", chartPlayedByType: "played",
+  chartPiecesPerConcert_bar: "pieces", chartConductors: "count", chartConductorAge: "age", chartConductorPieces: "repertoire", chartPlayedByType: "played",
   chartCatalogueByType: "catalogue", chartFormsByYearCount: "by-year",
   chartStraussVsNonStraussPct: "pct", chartStraussVsNonStrauss: "count", chartComposerPerformancesAll: "performances",
   chartComposerCatalogueAll: "catalogue", chartComposersByYearCount: "by-year",
