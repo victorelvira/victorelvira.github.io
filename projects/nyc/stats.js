@@ -68,15 +68,55 @@
     });
   }
 
-  // 1c · how old the conductor was at each concert: one dot per concert, a thin line joins those of the same person
+  // 1c · who the conductors are: age, gender and nationality. Each view: some figures, a chart and how to read it
+  const person = new Map(conductors.map(c => [Number(c.id), c])), leads = c => person.get(Number(c.conductor_id));
+  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const figures = list => { document.getElementById("trait-figures").innerHTML = list.map(([v, text, small]) => `<div><b>${v}</b> <span>${text}</span>${small ? `<small>${small}</small>` : ""}</div>`).join(""); };
+  function conductorTrait(what) {
+    document.getElementById("chartConductorAge").parentNode.style.height = { age: 380, gender: 120, nationality: 370 }[what] + "px";
+    ({ age: conductorAge, gender: conductorGender, nationality: conductorCountry })[what]();
+  }
+  // one row per group, one mark per concert, the total at the right
+  function groupsInTime(rows) {
+    draw("chartConductorAge", {
+      type: "bar",
+      data: { labels: rows.map(r => r[0]), datasets: [mine({ label: t("Concerts"), backgroundColor: GREEN, grouped: false, barThickness: 13,
+        data: rows.flatMap(([n, cs]) => cs.map(c => ({ y: n, x: [c.year - 0.4, c.year + 0.4], who: leads(c).name }))) })] },
+      options: { indexAxis: "y", layout: { padding: { right: 30 } }, scales: { x: yearAxis(), y: names(n => n) },
+        plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: i => i[0].raw.who, label: i => String(Math.round(i.raw.x[0] + 0.4)) } } } },
+      plugins: [over((ctx, ch) => { ctx.font = font(); ctx.textAlign = "right"; rows.forEach(([, cs], k) => ctx.fillText(cs.length, ch.width - 4, ch.scales.y.getPixelForValue(k))); })],
+    });
+  }
+  function conductorGender() {
+    const women = byYear.filter(c => leads(c).gender === "female"), men = byYear.filter(c => leads(c).gender === "male"), heads = l => new Set(l.map(c => c.conductor_id)).size;
+    figures([[heads(men), t("men"), t("{n} concerts", { n: men.length })], [heads(women), t("women"), t("{n} concerts", { n: women.length })]]);
+    groupsInTime([[t("Men"), men], [t("Women"), women]]);
+    document.getElementById("readingConductorAge").textContent = women.length ? t("Each mark is a concert.") : t("Each mark is a concert. The second row is not a mistake: it is still waiting for its first one.");
+  }
+  function conductorCountry() {
+    const region = new Intl.DisplayNames([window.LANG === "es" ? "es" : "en"], { type: "region" }), by = new Map();
+    byYear.forEach(c => { const k = leads(c).country; by.set(k, [...(by.get(k) || []), c]); });
+    const rows = [...by].sort((a, b) => b[1].length - a[1].length || a[1][0].year - b[1][0].year);
+    const then = byYear.filter(c => c.year < 1987), since = byYear.filter(c => c.year >= 1987), austrian = l => l.filter(c => leads(c).country === "AT").length, part = l => `${Math.round(100 * austrian(l) / l.length)}%`;
+    figures([[by.size, t("countries")], [part(byYear), t("Austrian conductor"), t("{n} of {m} concerts", { n: austrian(byYear), m: byYear.length })],
+      [part(then), t("until 1986"), t("{n} of {m} concerts", { n: austrian(then), m: then.length })], [part(since), t("since 1987"), t("{n} of {m} concerts", { n: austrian(since), m: since.length })]]);
+    groupsInTime(rows.map(([k, cs]) => [region.of(k), cs]));
+    document.getElementById("readingConductorAge").textContent = t("Each mark is a concert, and the number on the right is the total. Each conductor counts once, under one country: Barenboim under Argentina, where he was born, though he also holds other citizenships; Kleiber and Harnoncourt, born in Berlin, under Austria.");
+  }
+  // one dot per concert, a thin line joins those of the same person
   function conductorAge() {
-    const by = new Map(conductors.map(c => [Number(c.id), c]));
-    const pts = byYear.map(c => { const p = by.get(Number(c.conductor_id)); return { x: c.year, y: ageAt(p.born, c.year), who: p.name }; });
+    const pts = byYear.map(c => ({ x: c.year, y: ageAt(leads(c).born, c.year), who: leads(c).name }));
     const people = [...new Set(pts.map(p => p.who))].map(n => pts.filter(p => p.who === n));
     const young = pts.reduce((a, b) => (b.y < a.y ? b : a)), old = pts.reduce((a, b) => (b.y > a.y ? b : a));
-    const mean = l => Math.round(l.reduce((s, p) => s + p.y, 0) / l.length);
-    document.getElementById("readingConductorAge").textContent = t("Each dot is a concert, and a line joins those of the same conductor. The youngest was {young}, aged {a} in {ya}; the oldest, {old}, aged {b} in {yb}. Until 1986 the average was {m}; since 1987, when the conductors began to rotate, it has been {n}.",
-      { young: young.who, a: young.y, ya: young.x, old: old.who, b: old.y, yb: old.x, m: mean(pts.filter(p => p.x < 1987)), n: mean(pts.filter(p => p.x >= 1987)) });
+    const ages = l => l.map(p => p.y), m = mean(ages(pts)), sd = Math.sqrt(mean(ages(pts).map(v => (v - m) ** 2))), debut = l => Math.round(mean(l.map(x => x[0].y)));
+    const back = people.filter(l => l.length > 1), once = people.filter(l => l.length === 1), span = l => l[l.length - 1].x - l[0].x, longest = back.reduce((a, b) => (span(b) > span(a) ? b : a));
+    const sur = p => p.who.split(" ").pop(), many = l => t("{n} conductors", { n: l.length });
+    figures([[Math.round(m), t("average age"), t("median: {n}", { n: [...ages(pts)].sort((a, b) => a - b)[pts.length >> 1] })], [`±${Math.round(sd)}`, t("years of spread"), t("standard deviation")],
+      [young.y, t("the youngest"), `${sur(young)}, ${young.x}`], [old.y, t("the oldest"), `${sur(old)}, ${old.x}`],
+      [debut(people), t("average debut"), many(people)], [debut(back), t("debut, returning"), many(back)], [debut(once), t("debut, only once"), many(once)],
+      [span(longest), t("years apart"), `${sur(longest[0])}, ${longest[0].x}-${longest[longest.length - 1].x}`]]);
+    document.getElementById("readingConductorAge").textContent = t("Each dot is a concert, and a line joins those of the same conductor. Until 1986 the average age was {m}; since 1987, when the conductors began to rotate, it has been {n}.",
+      { m: Math.round(mean(ages(pts.filter(p => p.x < 1987)))), n: Math.round(mean(ages(pts.filter(p => p.x >= 1987)))) });
     draw("chartConductorAge", {
       type: "line",
       data: { datasets: people.map(l => mine({ label: l[0].who, data: l, borderColor: "rgba(46,125,79,.28)", backgroundColor: GREEN, borderWidth: 1.5, pointRadius: 3.5, pointHoverRadius: 6, pointBorderColor: "#fff", pointBorderWidth: 1, tension: 0, clip: false })) },
@@ -435,7 +475,7 @@
     },
     chartConductorAge(ch, e) {
       const h = near(ch, e, "nearest", { intersect: false }), p = h && ch.data.datasets[h.datasetIndex].data[h.index];
-      return p ? { year: p.x, card: { kind: "conductor", id: conductorId.get(p.who) } } : null;
+      return p ? { year: Array.isArray(p.x) ? Math.round(p.x[0] + 0.4) : p.x, card: { kind: "conductor", id: conductorId.get(p.who) } } : null;
     },
     chartConductorPieces: rowOf(name => ({ year: repertoire.get(name).years.slice(-1)[0], card: { kind: "conductor", id: conductorId.get(name) } })),
     chartConductorRepeats(ch, e, x, y) {
@@ -490,7 +530,7 @@
     concertPicker();
     choices("conductor-pieces-how", [["then", t("when it was played")], ["ever", t("of all time")]], conductorPieces);
     choices("conductors-order", [["date", t("by date")], ["count", t("by number of concerts")]], conductorsInTime);
-    conductorAge();
+    choices("conductor-trait", [["age", t("age")], ["gender", t("gender")], ["nationality", t("nationality")]], conductorTrait);
     perConcert("chartFormsByYearCount", FORMS, formOf);
     byDecade("chartFormsByDecade", FORMS, formOf);
     squares();

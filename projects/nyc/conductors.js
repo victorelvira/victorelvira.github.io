@@ -8,7 +8,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Andris_Nelsons"
       }
     },
-    "born": "1978-11-18"
+    "born": "1978-11-18",
+    "gender": "male",
+    "country": "LV"
   },
   {
     "name": "Carlos Kleiber",
@@ -18,7 +20,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Carlos_Kleiber"
       }
     },
-    "born": "1930-07-03"
+    "born": "1930-07-03",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Christian Thielemann",
@@ -28,7 +32,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Christian_Thielemann"
       }
     },
-    "born": "1959-04-01"
+    "born": "1959-04-01",
+    "gender": "male",
+    "country": "DE"
   },
   {
     "name": "Claudio Abbado",
@@ -38,7 +44,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Claudio_Abbado"
       }
     },
-    "born": "1933-06-26"
+    "born": "1933-06-26",
+    "gender": "male",
+    "country": "IT"
   },
   {
     "name": "Clemens Krauss",
@@ -48,7 +56,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Clemens_Krauss"
       }
     },
-    "born": "1893-03-31"
+    "born": "1893-03-31",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Daniel Barenboim",
@@ -58,7 +68,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Daniel_Barenboim"
       }
     },
-    "born": "1942-11-15"
+    "born": "1942-11-15",
+    "gender": "male",
+    "country": "AR"
   },
   {
     "name": "Franz Welser-Moest",
@@ -68,7 +80,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Franz_Welser-M%C3%B6st"
       }
     },
-    "born": "1960-08-16"
+    "born": "1960-08-16",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Georges Prêtre",
@@ -78,7 +92,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Georges_Pr%C3%AAtre"
       }
     },
-    "born": "1924-08-14"
+    "born": "1924-08-14",
+    "gender": "male",
+    "country": "FR"
   },
   {
     "name": "Gustavo Dudamel",
@@ -88,7 +104,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Gustavo_Dudamel"
       }
     },
-    "born": "1981-01-26"
+    "born": "1981-01-26",
+    "gender": "male",
+    "country": "VE"
   },
   {
     "name": "Herbert von Karajan",
@@ -98,7 +116,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Herbert_von_Karajan"
       }
     },
-    "born": "1908-04-05"
+    "born": "1908-04-05",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Josef Krips",
@@ -108,7 +128,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Josef_Krips"
       }
     },
-    "born": "1902-04-08"
+    "born": "1902-04-08",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Lorin Maazel",
@@ -118,7 +140,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Lorin_Maazel"
       }
     },
-    "born": "1930-03-06"
+    "born": "1930-03-06",
+    "gender": "male",
+    "country": "US"
   },
   {
     "name": "Mariss Jansons",
@@ -128,7 +152,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Mariss_Jansons"
       }
     },
-    "born": "1943-01-14"
+    "born": "1943-01-14",
+    "gender": "male",
+    "country": "LV"
   },
   {
     "name": "Nikolaus Harnoncourt",
@@ -138,7 +164,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Nikolaus_Harnoncourt"
       }
     },
-    "born": "1929-12-06"
+    "born": "1929-12-06",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Riccardo Muti",
@@ -148,7 +176,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Riccardo_Muti"
       }
     },
-    "born": "1941-07-28"
+    "born": "1941-07-28",
+    "gender": "male",
+    "country": "IT"
   },
   {
     "name": "Seiji Ozawa",
@@ -158,7 +188,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Seiji_Ozawa"
       }
     },
-    "born": "1935-09-01"
+    "born": "1935-09-01",
+    "gender": "male",
+    "country": "JP"
   },
   {
     "name": "Willi Boskovsky",
@@ -168,7 +200,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Willi_Boskovsky"
       }
     },
-    "born": "1909-06-16"
+    "born": "1909-06-16",
+    "gender": "male",
+    "country": "AT"
   },
   {
     "name": "Zubin Mehta",
@@ -178,7 +212,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Zubin_Mehta"
       }
     },
-    "born": "1936-04-29"
+    "born": "1936-04-29",
+    "gender": "male",
+    "country": "IN"
   },
   {
     "name": "Yannick Nézet-Séguin",
@@ -188,7 +224,9 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Yannick_N%C3%A9zet-S%C3%A9guin"
       }
     },
-    "born": "1975-03-06"
+    "born": "1975-03-06",
+    "gender": "male",
+    "country": "CA"
   },
   {
     "name": "Tugan Sokhiev",
@@ -198,6 +236,8 @@ var conductors = [
         "en": "https://en.wikipedia.org/wiki/Tugan_Sokhiev"
       }
     },
-    "born": "1977-10-21"
+    "born": "1977-10-21",
+    "gender": "male",
+    "country": "RU"
   }
 ];
