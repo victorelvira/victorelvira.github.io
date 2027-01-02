@@ -695,7 +695,6 @@ table.cat tbody tr:hover { background: color-mix(in srgb, var(--c-piece) 8%, var
   #view-analysis > .card .card-close { display: block; position: absolute; top: 8px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--wash, #f1ede4); font-size: 20px; cursor: pointer; }
   #view-analysis > .card #card-body > .share { margin-right: 40px; }
 }
-/* "top 3" in the programme: only where a line has room; the piece's card says it everywhere (Víctor, 2027-01-02) */
-.prog .tag-top { display: none; }
+/* "top 3" in the programme: the ten most played, as of today (Víctor, 2027-01-02) */
+.tag-top { color: var(--gold); font-weight: 600; }
 .tag-top::before { content: none; }
-@media (min-width: 992px) { .prog .tag-top { display: inline; color: var(--gold); font-weight: 600; white-space: nowrap; } }
